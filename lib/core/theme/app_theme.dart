@@ -58,7 +58,7 @@ class AppTheme {
         backgroundColor: AppColors.surfaceElevated,
         modalBackgroundColor: AppColors.surfaceElevated,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(12.0)),
         ),
       ),
       tabBarTheme: const TabBarThemeData(
@@ -105,6 +105,9 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48.0, 48.0),
           tapTargetSize: MaterialTapTargetSize.padded,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -119,7 +122,7 @@ class AppTheme {
           ),
           padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 24.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.0),
+            borderRadius: BorderRadius.circular(12.0),
           ),
         ),
       ),
@@ -140,19 +143,19 @@ class AppTheme {
           horizontal: 16.0,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: const BorderSide(color: AppColors.borderDark, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: const BorderSide(color: AppColors.borderDark, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
       ),
@@ -221,7 +224,7 @@ class AppTheme {
         backgroundColor: AppColors.lightSurfaceElevated,
         modalBackgroundColor: AppColors.lightSurfaceElevated,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(12.0)),
         ),
       ),
       tabBarTheme: const TabBarThemeData(
@@ -268,6 +271,9 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48.0, 48.0),
           tapTargetSize: MaterialTapTargetSize.padded,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -282,7 +288,7 @@ class AppTheme {
           ),
           padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 24.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.0),
+            borderRadius: BorderRadius.circular(12.0),
           ),
         ),
       ),
@@ -303,19 +309,19 @@ class AppTheme {
           horizontal: 16.0,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
       ),

@@ -80,7 +80,7 @@ class AppErrorView extends StatelessWidget {
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.textOnPrimary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.xl),
+                    borderRadius: BorderRadius.circular(AppSpacing.sm),
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.xxl,

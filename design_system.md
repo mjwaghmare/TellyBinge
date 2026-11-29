@@ -135,7 +135,7 @@ tokens in [`lib/core/theme/app_spacing.dart`](lib/core/theme/app_spacing.dart).
 - **Touch Target Minimum**: Every interactive element (icon buttons, text buttons, cards) must maintain a minimum **48x48dp** touch target.
 
 ### Bottom Sheets & Modals
-- **Chrome**: 20pt top corners, `surfaceElevated` / `lightSurfaceElevated`
+- **Chrome**: 12pt top corners, `surfaceElevated` / `lightSurfaceElevated`
   background and a 36×4 drag handle. Use `AppBottomSheet.show()`, or
   `AppBottomSheet.shape` / `backgroundColor()` / `AppSheetHandle` for sheets
   that paint their own container ([`app_bottom_sheet.dart`](lib/core/widgets/app_bottom_sheet.dart)).

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
 /// Shared chrome for every modal bottom sheet in the app: Level 2
-/// `surfaceElevated` background, 20pt top corners and a drag handle.
+/// `surfaceElevated` background, 12pt top corners and a drag handle.
 ///
 /// Sheets with custom content should open through [show] (or reuse
 /// [backgroundColor], [shape] and [AppSheetHandle] when they paint their own
@@ -10,7 +10,7 @@ import '../theme/app_colors.dart';
 class AppBottomSheet {
   AppBottomSheet._();
 
-  static const double radius = 20.0;
+  static const double radius = 12.0;
 
   static const BorderRadius borderRadius =
       BorderRadius.vertical(top: Radius.circular(radius));
