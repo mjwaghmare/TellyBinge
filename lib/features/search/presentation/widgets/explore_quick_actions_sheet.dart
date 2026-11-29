@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../auth/presentation/widgets/auth_required_view.dart';
@@ -399,31 +397,6 @@ Future<void> showExploreQuickActions(
       ),
     );
   }
-
-  // 4. Share Polaroid Action (Universal)
-  actions.add(
-    AppActionSheetAction(
-      label: 'Share Polaroid',
-      subtitle: 'Export a 3D aesthetic photo card',
-      icon: Icons.photo_camera_rounded,
-      iconColor: AppColors.primary,
-      onTap: () {
-        AppHaptics.lightImpact();
-        final imagePath = backdropPath ?? posterPath;
-        final shareImageUrl = imagePath != null && imagePath.isNotEmpty
-            ? AppConstants.tmdbImageUrl(imagePath, size: 'w780')
-            : null;
-        PolaroidShareModal.show(
-          context,
-          title: title,
-          imageUrl: shareImageUrl,
-          rating: voteAverage,
-          mediaType: mediaType,
-          tmdbId: id,
-        );
-      },
-    ),
-  );
 
   await AppActionSheet.show(
     context,

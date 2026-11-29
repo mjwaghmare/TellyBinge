@@ -17,6 +17,7 @@ import '../theme/app_spacing.dart';
 /// Designed to be captured by a [RepaintBoundary] at high resolution for social sharing.
 class PolaroidShareCard extends StatelessWidget {
   final String title;
+  final String? milestoneLabel;
   final String? imageUrl;
   final double? rating; // 0.0 - 10.0 scale (TMDB or user rating)
   final DateTime? watchedDate;
@@ -31,6 +32,7 @@ class PolaroidShareCard extends StatelessWidget {
   const PolaroidShareCard({
     super.key,
     required this.title,
+    this.milestoneLabel,
     this.imageUrl,
     this.rating,
     this.watchedDate,
@@ -248,10 +250,28 @@ class PolaroidShareCard extends StatelessWidget {
     final double starScore =
         rating != null ? (rating! / 2.0).clamp(0.0, 5.0) : 0.0;
 
+    final milestone = milestoneLabel?.trim();
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        if (milestone != null && milestone.isNotEmpty) ...[
+          Text(
+            milestone.toUpperCase(),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: AppColors.lightTextSecondary,
+            ),
+          ),
+          const SizedBox(height: 2),
+        ],
+
         // Handwritten Title
         Text(
           title,

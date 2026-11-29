@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -226,6 +227,34 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
     }
   }
 
+  void _openWatchedPolaroid({
+    required String title,
+    required String? posterPath,
+    required String? backdropPath,
+    required double? rating,
+  }) {
+    if (!mounted) return;
+    final detailsState = context.read<MovieDetailsCubit>().state;
+    final images = detailsState is MovieDetailsSuccess
+        ? detailsState.movieDetails['images'] as Map<String, dynamic>?
+        : null;
+    final shareImageUrl = _getImageUrl(
+      TmdbArtwork.bestSharePath(images) ?? backdropPath ?? posterPath,
+      size: 'w780',
+    );
+    PolaroidShareModal.show(
+      context,
+      title: title,
+      milestoneLabel: 'Just Watched',
+      imageUrl: shareImageUrl,
+      rating: rating != null && rating > 0 ? rating : null,
+      watchedDate: DateTime.now(),
+      mediaType: 'movie',
+      tmdbId: widget.movieId,
+      images: images,
+    );
+  }
+
   void _showMoreActions({
     required BuildContext context,
     required String uid,
@@ -275,13 +304,24 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                 ? Icons.visibility_off_outlined
                 : Icons.check_circle_outline_rounded,
             iconColor: isWatched ? AppColors.ended : AppColors.brandGreen,
-            onTap: () {
-              AppHaptics.mediumImpact();
-              context.read<MovieWatchlistCubit>().toggleWatched(
-                uid: uid,
-                movieId: widget.movieId,
-                isWatched: !isWatched,
-              ).catchError((_) {});
+            onTap: () async {
+              unawaited(AppHaptics.mediumImpact());
+              final markWatched = !isWatched;
+              try {
+                await context.read<MovieWatchlistCubit>().toggleWatched(
+                  uid: uid,
+                  movieId: widget.movieId,
+                  isWatched: markWatched,
+                );
+                if (markWatched && mounted) {
+                  _openWatchedPolaroid(
+                    title: title,
+                    posterPath: posterPath,
+                    backdropPath: backdropPath,
+                    rating: rating,
+                  );
+                }
+              } catch (_) {}
             },
           ),
         if (isAdded)
@@ -899,60 +939,71 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                           Skeleton.ignore(
                                             child: ActionCircleButton(
                                               isActive: isWatched,
-                                              onTap: () {
-                                                AppHaptics.mediumImpact();
+                                              onTap: () async {
+                                                unawaited(
+                                                  AppHaptics.mediumImpact(),
+                                                );
                                                 if (uid == null) {
-                                                  AuthRequiredBottomSheet.show(
-                                                    context,
-                                                    title:
-                                                        'Sign in to Track Movies',
-                                                    subtitle:
-                                                        'Sign in to track movies you have watched.',
-                                                    icon: Icons
-                                                        .check_circle_outline_rounded,
+                                                  unawaited(
+                                                    AuthRequiredBottomSheet.show(
+                                                      context,
+                                                      title:
+                                                          'Sign in to Track Movies',
+                                                      subtitle:
+                                                          'Sign in to track movies you have watched.',
+                                                      icon: Icons
+                                                          .check_circle_outline_rounded,
+                                                    ),
                                                   );
                                                   return;
                                                 }
-                                                if (isAdded) {
-                                                  context
-                                                      .read<
-                                                        MovieWatchlistCubit
-                                                      >()
-                                                      .toggleWatched(
-                                                        uid: uid,
-                                                        movieId: widget.movieId,
-                                                        isWatched: !isWatched,
-                                                      );
-                                                } else {
-                                                  context
-                                                      .read<
-                                                        MovieWatchlistCubit
-                                                      >()
-                                                      .addMovie(
-                                                        uid: uid,
-                                                        movieId: widget.movieId,
-                                                        title: title,
-                                                        posterPath:
-                                                            movie['poster_path']
-                                                                as String?,
-                                                        backdropPath:
-                                                            movie['backdrop_path']
-                                                                as String?,
-                                                        releaseDate:
-                                                            releaseDate,
-                                                        runtime: runtimeMinutes,
-                                                        voteAverage:
-                                                            voteAverage,
-                                                        genres: genres,
-                                                        originCountry: movie['origin_country'] ??
-                            (movie['production_countries'] as List<dynamic>?)
-                                ?.map((c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString())
-                                .whereType<String>()
-                                .toList(),
-                                                        originalLanguage: movie['original_language'],
-                                                        isWatched: true,
-                                                      );
-                                                }
+                                                final markWatched = !isWatched;
+                                                final cubit = context
+                                                    .read<MovieWatchlistCubit>();
+                                                try {
+                                                  if (isAdded) {
+                                                    await cubit.toggleWatched(
+                                                      uid: uid,
+                                                      movieId: widget.movieId,
+                                                      isWatched: markWatched,
+                                                    );
+                                                  } else {
+                                                    await cubit.addMovie(
+                                                      uid: uid,
+                                                      movieId: widget.movieId,
+                                                      title: title,
+                                                      posterPath:
+                                                          movie['poster_path']
+                                                              as String?,
+                                                      backdropPath:
+                                                          movie['backdrop_path']
+                                                              as String?,
+                                                      releaseDate: releaseDate,
+                                                      runtime: runtimeMinutes,
+                                                      voteAverage: voteAverage,
+                                                      genres: genres,
+                                                      originCountry: movie['origin_country'] ??
+                                                          (movie['production_countries'] as List<dynamic>?)
+                                                              ?.map((c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString())
+                                                              .whereType<String>()
+                                                              .toList(),
+                                                      originalLanguage: movie['original_language'],
+                                                      isWatched: true,
+                                                    );
+                                                  }
+                                                  if (markWatched && mounted) {
+                                                    _openWatchedPolaroid(
+                                                      title: title,
+                                                      posterPath:
+                                                          movie['poster_path']
+                                                              as String?,
+                                                      backdropPath:
+                                                          movie['backdrop_path']
+                                                              as String?,
+                                                      rating: voteAverage,
+                                                    );
+                                                  }
+                                                } catch (_) {}
                                               },
                                               activeIcon: Icons.check,
                                               inactiveIcon: Icons.check,

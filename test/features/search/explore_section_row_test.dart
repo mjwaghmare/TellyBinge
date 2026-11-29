@@ -131,7 +131,8 @@ void main() {
 
       expect(find.text('Add to Watchlist'), findsOneWidget);
       expect(find.text('Mark as Watched'), findsOneWidget);
-      expect(find.text('Share Polaroid'), findsOneWidget);
+      expect(find.text('Share Polaroid'), findsNothing);
+      expect(find.text('Share watch card'), findsNothing);
     });
   });
 
@@ -259,7 +260,8 @@ void main() {
 
       expect(find.text('Add to Watchlist'), findsOneWidget);
       expect(find.text('Mark as Watched'), findsOneWidget);
-      expect(find.text('Share Polaroid'), findsOneWidget);
+      expect(find.text('Share Polaroid'), findsNothing);
+      expect(find.text('Share watch card'), findsNothing);
     });
   });
 }

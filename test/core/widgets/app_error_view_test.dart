@@ -25,20 +25,20 @@ void main() {
   }
 
   group('AppErrorView', () {
-    testWidgets('displays Connection Error title and message for NetworkFailure', (tester) async {
+    testWidgets('displays offline title and message for NetworkFailure', (tester) async {
       const failure = NetworkFailure('Check your internet connection.');
       await tester.pumpWidget(buildTestWidget(failure: failure));
 
-      expect(find.text('Connection Error'), findsOneWidget);
+      expect(find.text('You seem to be offline'), findsOneWidget);
       expect(find.text('Check your internet connection.'), findsOneWidget);
       expect(find.byType(ElevatedButton), findsNothing);
     });
 
-    testWidgets('displays Item Not Found title for ServerFailure 404', (tester) async {
+    testWidgets('displays not-found title for ServerFailure 404', (tester) async {
       const failure = ServerFailure('Movie not found', code: '404');
       await tester.pumpWidget(buildTestWidget(failure: failure));
 
-      expect(find.text('Item Not Found'), findsOneWidget);
+      expect(find.text('Nothing here'), findsOneWidget);
       expect(find.text('Movie not found'), findsOneWidget);
     });
 
@@ -55,7 +55,7 @@ void main() {
       expect(find.text('Unexpected error occurred'), findsOneWidget);
     });
 
-    testWidgets('renders RETRY button and triggers callback on tap', (tester) async {
+    testWidgets('renders Try again button and triggers callback on tap', (tester) async {
       bool retryPressed = false;
       const failure = NetworkFailure('Failed to connect');
 
@@ -66,7 +66,7 @@ void main() {
         ),
       );
 
-      final retryButton = find.text('RETRY');
+      final retryButton = find.text('Try again');
       expect(retryButton, findsOneWidget);
 
       await tester.tap(retryButton);
@@ -87,7 +87,7 @@ void main() {
       );
 
       expect(find.text('TRY AGAIN'), findsOneWidget);
-      expect(find.text('RETRY'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
     });
 
     testWidgets('renders custom image widget when provided', (tester) async {

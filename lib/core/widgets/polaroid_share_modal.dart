@@ -22,6 +22,7 @@ import 'polaroid_share_card.dart';
 /// frosted-glass controls, and choreographed entrance bounce animation.
 class PolaroidShareModal extends StatefulWidget {
   final String title;
+  final String? milestoneLabel;
   final String? imageUrl;
   final double? rating;
   final DateTime? watchedDate;
@@ -38,6 +39,7 @@ class PolaroidShareModal extends StatefulWidget {
   const PolaroidShareModal({
     super.key,
     required this.title,
+    this.milestoneLabel,
     this.imageUrl,
     this.rating,
     this.watchedDate,
@@ -50,6 +52,7 @@ class PolaroidShareModal extends StatefulWidget {
   static Future<void> show(
     BuildContext context, {
     required String title,
+    String? milestoneLabel,
     String? imageUrl,
     double? rating,
     DateTime? watchedDate,
@@ -65,6 +68,7 @@ class PolaroidShareModal extends StatefulWidget {
         barrierDismissible: false,
         pageBuilder: (context, animation, secondaryAnimation) => PolaroidShareModal(
           title: title,
+          milestoneLabel: milestoneLabel,
           imageUrl: imageUrl,
           rating: rating,
           watchedDate: watchedDate,
@@ -652,6 +656,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                   padding: const EdgeInsets.all(28), // Padding for the soft shadow
                   child: PolaroidShareCard(
                     title: widget.title,
+                    milestoneLabel: widget.milestoneLabel,
                     imageUrl: _displayedImageUrl,
                     rating: _currentRating,
                     watchedDate: widget.watchedDate,
@@ -765,6 +770,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                                     : _cardScaleAnimation,
                                 child: PolaroidShareCard(
                                   title: widget.title,
+                                  milestoneLabel: widget.milestoneLabel,
                                   imageUrl: _displayedImageUrl,
                                   rating: _currentRating,
                                   watchedDate: widget.watchedDate,

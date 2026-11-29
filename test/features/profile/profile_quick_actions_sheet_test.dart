@@ -46,7 +46,7 @@ void main() {
       expect(find.text('Mark as Watched'), findsOneWidget);
       expect(find.text('Add to Favorites'), findsOneWidget);
       expect(find.text('Remove from Watchlist'), findsOneWidget);
-      expect(find.text('Share Polaroid'), findsOneWidget);
+      expect(find.text('Share watch card'), findsNothing);
     });
 
     testWidgets('shows correct movie quick actions when watched and favorite', (
@@ -80,7 +80,7 @@ void main() {
       expect(find.text('Mark as Unwatched'), findsOneWidget);
       expect(find.text('Remove from Favorites'), findsOneWidget);
       expect(find.text('Remove from Watchlist'), findsOneWidget);
-      expect(find.text('Share Polaroid'), findsOneWidget);
+      expect(find.text('Share watch card'), findsOneWidget);
     });
 
     testWidgets('shows correct TV show quick actions when partially watched', (
@@ -119,7 +119,7 @@ void main() {
       expect(find.text('Log all released episodes (10/73)'), findsOneWidget);
       expect(find.text('Add to Favorites'), findsOneWidget);
       expect(find.text('Stop Tracking'), findsOneWidget);
-      expect(find.text('Share Polaroid'), findsOneWidget);
+      expect(find.text('Share watch card'), findsOneWidget);
     });
 
     testWidgets('shows correct TV show quick actions when all episodes watched', (
@@ -156,7 +156,7 @@ void main() {
       expect(find.text('Reset episode watch history'), findsOneWidget);
       expect(find.text('Remove from Favorites'), findsOneWidget);
       expect(find.text('Stop Tracking'), findsOneWidget);
-      expect(find.text('Share Polaroid'), findsOneWidget);
+      expect(find.text('Share watch card'), findsOneWidget);
     });
   });
 }

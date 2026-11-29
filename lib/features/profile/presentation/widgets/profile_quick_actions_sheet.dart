@@ -296,30 +296,35 @@ Future<void> showProfileQuickActions(
     );
   }
 
-  // 4. Share Polaroid Action (Universal)
-  actions.add(
-    AppActionSheetAction(
-      label: 'Share Polaroid',
-      subtitle: 'Export a 3D aesthetic photo card',
-      icon: Icons.photo_camera_rounded,
-      iconColor: AppColors.primary,
-      onTap: () {
-        AppHaptics.lightImpact();
-        final watchedDate = item.watchedAt != null
-            ? DateTime.tryParse(item.watchedAt!)
-            : null;
-        PolaroidShareModal.show(
-          context,
-          title: title,
-          imageUrl: item.imageUrl.isNotEmpty ? item.imageUrl : null,
-          rating: rating,
-          watchedDate: watchedDate,
-          mediaType: mediaType,
-          tmdbId: id,
-        );
-      },
-    ),
-  );
+  final bool canShareWatchCard = isMovie
+      ? item.isWatched
+      : item.watchedCount > 0;
+  if (canShareWatchCard) {
+    actions.add(
+      AppActionSheetAction(
+        label: 'Share watch card',
+        subtitle: 'Create a shareable snapshot',
+        icon: Icons.photo_camera_rounded,
+        iconColor: AppColors.primary,
+        onTap: () {
+          AppHaptics.lightImpact();
+          final watchedDate = item.watchedAt != null
+              ? DateTime.tryParse(item.watchedAt!)
+              : null;
+          PolaroidShareModal.show(
+            context,
+            title: title,
+            milestoneLabel: isMovie ? 'Just Watched' : null,
+            imageUrl: item.imageUrl.isNotEmpty ? item.imageUrl : null,
+            rating: rating,
+            watchedDate: watchedDate,
+            mediaType: mediaType,
+            tmdbId: id,
+          );
+        },
+      ),
+    );
+  }
 
   await AppActionSheet.show(
     context,

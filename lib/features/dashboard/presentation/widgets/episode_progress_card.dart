@@ -13,6 +13,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/animated_check_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
@@ -125,6 +126,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
       final showId = show.rawShowData['id'];
       final episodeKey = '${show.targetSeason}-${show.targetEpisode}';
 
+      final rootContext = Navigator.of(context, rootNavigator: true).context;
       try {
         await context.read<TvShowWatchlistCubit>().toggleEpisodeWatched(
           uid: uid,
@@ -136,18 +138,45 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
           episodeTitle: show.episodeTitle,
         );
 
-        if (mounted) {
-          if (isSeries) {
-            AppSnackbar.showSuccess(
-              context,
-              '🏆 Series Complete! You finished $showName!',
-            );
-          } else if (isFinale) {
-            AppSnackbar.showSuccess(
-              context,
-              '🎉 Season ${show.targetSeason} Complete for $showName!',
-            );
-          }
+        if (mounted && (isSeries || isFinale)) {
+          final milestone = isSeries
+              ? 'Series Complete'
+              : 'Season ${show.targetSeason} · Wrapped';
+          final message = isSeries
+              ? '$showName — series wrapped'
+              : '$showName · Season ${show.targetSeason} wrapped';
+          final backdropPath = show.rawShowData['backdropPath'] as String?;
+          final posterPath = show.rawShowData['posterPath'] as String?;
+          final imagePath = (backdropPath != null && backdropPath.isNotEmpty)
+              ? backdropPath
+              : posterPath;
+          final shareImageUrl = (imagePath != null && imagePath.isNotEmpty)
+              ? AppConstants.tmdbImageUrl(imagePath, size: 'w780')
+              : null;
+          final voteAverage =
+              (show.rawShowData['voteAverage'] as num?)?.toDouble();
+
+          AppSnackbar.showWithAction(
+            context,
+            message: message,
+            actionLabel: 'View card',
+            type: AppSnackbarType.success,
+            onAction: () {
+              if (!rootContext.mounted) return;
+              PolaroidShareModal.show(
+                rootContext,
+                title: showName,
+                milestoneLabel: milestone,
+                imageUrl: shareImageUrl,
+                rating: voteAverage != null && voteAverage > 0
+                    ? voteAverage
+                    : null,
+                watchedDate: DateTime.now(),
+                mediaType: 'tv',
+                tmdbId: showId,
+              );
+            },
+          );
         }
       } catch (e) {
         _markingSafetyTimer?.cancel();

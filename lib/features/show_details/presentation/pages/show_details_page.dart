@@ -163,6 +163,144 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     super.dispose();
   }
 
+  List<String> _releasedKeysForSeason({
+    required int seasonNumber,
+    required int epCount,
+    required int latestSeasonNumber,
+    required Map<int, List<dynamic>> seasonsData,
+  }) {
+    final List<String> keys = [];
+    if (seasonNumber < latestSeasonNumber) {
+      if (epCount <= 0) return keys;
+      for (int i = 1; i <= epCount; i++) {
+        keys.add('$seasonNumber-$i');
+      }
+      return keys;
+    }
+    final episodesForSeason = seasonsData[seasonNumber];
+    if (episodesForSeason == null || episodesForSeason.isEmpty) return keys;
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    for (final ep in episodesForSeason) {
+      if (ep is! Map) continue;
+      final epNum = (ep['episode_number'] as num?)?.toInt() ?? 0;
+      if (epNum <= 0) continue;
+      final airDateStr = ep['air_date'] as String?;
+      if (airDateStr == null || airDateStr.isEmpty) continue;
+      final airDate = DateTime.tryParse(airDateStr);
+      if (airDate == null) continue;
+      final targetDate = DateTime.utc(airDate.year, airDate.month, airDate.day);
+      if (!targetDate.isAfter(today)) {
+        keys.add('$seasonNumber-$epNum');
+      }
+    }
+    return keys;
+  }
+
+  String? _evaluateCompletionMilestone({
+    required Map<String, dynamic> details,
+    required Map<int, List<dynamic>> seasonsData,
+    required int seasonNumber,
+    required List<String> previousWatched,
+    required List<String> newlyMarkedKeys,
+  }) {
+    final seasons = details['seasons'] as List<dynamic>? ?? [];
+    final latestSeasonNumber =
+        ShowDetailsPage.computeLatestSeasonNumber(seasons, seasonsData);
+    Map<String, dynamic>? targetSeasonMap;
+    for (final s in seasons) {
+      if (s is Map<String, dynamic> &&
+          (s['season_number'] as num?)?.toInt() == seasonNumber) {
+        targetSeasonMap = s;
+        break;
+      }
+    }
+    if (targetSeasonMap == null) return null;
+    final epCount = (targetSeasonMap['episode_count'] as num?)?.toInt() ?? 0;
+    final releasedKeys = _releasedKeysForSeason(
+      seasonNumber: seasonNumber,
+      epCount: epCount,
+      latestSeasonNumber: latestSeasonNumber,
+      seasonsData: seasonsData,
+    );
+    if (releasedKeys.isEmpty) return null;
+
+    final prevSet = previousWatched.toSet();
+    if (releasedKeys.every(prevSet.contains)) return null;
+
+    final nextSet = {...prevSet, ...newlyMarkedKeys};
+    if (!releasedKeys.every(nextSet.contains)) return null;
+
+    final loadedSeasonEpisodes = seasonsData[seasonNumber]
+            ?.whereType<Map>()
+            .where((e) => ((e['episode_number'] as num?)?.toInt() ?? 0) > 0)
+            .length ??
+        0;
+    final totalSeasonEpisodes =
+        epCount > 0 ? epCount : loadedSeasonEpisodes;
+    final isFullSeasonComplete =
+        totalSeasonEpisodes > 0 && releasedKeys.length >= totalSeasonEpisodes;
+    if (!isFullSeasonComplete) {
+      return 'Season $seasonNumber · Caught Up';
+    }
+
+    final status = details['status']?.toString().toLowerCase();
+    final isShowEnded = status == 'ended' || status == 'canceled';
+    if (isShowEnded) {
+      final allSeasonsComplete = seasons.whereType<Map>().every((s) {
+        final sNum = (s['season_number'] as num?)?.toInt() ?? 0;
+        final sEpCount = (s['episode_count'] as num?)?.toInt() ?? 0;
+        final sLoadedCount = seasonsData[sNum]
+                ?.whereType<Map>()
+                .where(
+                  (e) => ((e['episode_number'] as num?)?.toInt() ?? 0) > 0,
+                )
+                .length ??
+            0;
+        final sTotalCount = sEpCount > 0 ? sEpCount : sLoadedCount;
+        if (sNum <= 0 || sTotalCount <= 0) return true;
+        final sKeys = _releasedKeysForSeason(
+          seasonNumber: sNum,
+          epCount: sEpCount,
+          latestSeasonNumber: latestSeasonNumber,
+          seasonsData: seasonsData,
+        );
+        return sKeys.length >= sTotalCount && sKeys.every(nextSet.contains);
+      });
+      if (allSeasonsComplete) {
+        return 'Series Complete';
+      }
+    }
+
+    return 'Season $seasonNumber · Wrapped';
+  }
+
+  void _openShowWinPolaroid(
+    BuildContext context,
+    Map<String, dynamic> details,
+    String milestone,
+  ) {
+    final images = details['images'] as Map<String, dynamic>?;
+    final shareImageUrl = _getImageUrl(
+      TmdbArtwork.bestSharePath(images) ??
+          details['backdrop_path'] as String? ??
+          details['poster_path'] as String?,
+      size: 'w780',
+    );
+    final rating = (details['vote_average'] as num?)?.toDouble();
+    PolaroidShareModal.show(
+      context,
+      title: (details['name'] ?? widget.title).toString(),
+      milestoneLabel: milestone,
+      imageUrl: shareImageUrl,
+      rating: rating != null && rating > 0 ? rating : null,
+      watchedDate: DateTime.now(),
+      mediaType: widget.mediaType,
+      tmdbId: widget.mediaId,
+      images: images,
+    );
+  }
+
   String _getImageUrl(String? path, {String size = 'w500'}) {
     return AppConstants.tmdbImageUrl(path ?? '', size: size);
   }
@@ -1647,48 +1785,13 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                     }
                   }
 
-                  List<String> releasedEpisodesKeys = [];
-                  if (epCount > 0) {
-                    if (seasonNumber < latestSeasonNumber) {
-                      for (int i = 1; i <= epCount; i++) {
-                        releasedEpisodesKeys.add('$seasonNumber-$i');
-                      }
-                    } else {
-                      final episodesForSeason = seasonsData[seasonNumber];
-                      if (episodesForSeason != null &&
-                          episodesForSeason.isNotEmpty) {
-                        for (var ep in episodesForSeason) {
-                          if (ep is! Map) continue;
-                          final epNum =
-                              (ep['episode_number'] as num?)?.toInt() ?? 0;
-                          if (epNum > 0) {
-                            final airDateStr = ep['air_date'] as String?;
-                            if (airDateStr != null && airDateStr.isNotEmpty) {
-                              final airDate = DateTime.tryParse(airDateStr);
-                              if (airDate != null) {
-                                final now = DateTime.now();
-                                final today = DateTime.utc(
-                                  now.year,
-                                  now.month,
-                                  now.day,
-                                );
-                                final targetDate = DateTime.utc(
-                                  airDate.year,
-                                  airDate.month,
-                                  airDate.day,
-                                );
-                                if (!targetDate.isAfter(today)) {
-                                  releasedEpisodesKeys.add(
-                                    '$seasonNumber-$epNum',
-                                  );
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
+                  final List<String> releasedEpisodesKeys =
+                      _releasedKeysForSeason(
+                    seasonNumber: seasonNumber,
+                    epCount: epCount,
+                    latestSeasonNumber: latestSeasonNumber,
+                    seasonsData: seasonsData,
+                  );
 
                   int watchedReleasedCount = 0;
                   for (String key in releasedEpisodesKeys) {
@@ -2398,10 +2501,20 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                               ep['name']?.toString() ??
                                               'Episode ${ep['episode_number']}',
                                         );
-                                        if (isSeasonFinale && context.mounted) {
-                                          AppSnackbar.showSuccess(
+                                        final milestone =
+                                            _evaluateCompletionMilestone(
+                                          details: details,
+                                          seasonsData: showState.seasonsData,
+                                          seasonNumber: seasonNumber,
+                                          previousWatched: watchedEpisodes,
+                                          newlyMarkedKeys: [episodeKey],
+                                        );
+                                        if (milestone != null &&
+                                            context.mounted) {
+                                          _openShowWinPolaroid(
                                             context,
-                                            '🎉 Season $seasonNumber Finale Complete!',
+                                            details,
+                                            milestone,
                                           );
                                         }
                                       } finally {
@@ -2421,6 +2534,10 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                         ...unwatchedPrev,
                                         episodeKey,
                                       ];
+                                      final rootContext = Navigator.of(
+                                        context,
+                                        rootNavigator: true,
+                                      ).context;
                                       setState(() {
                                         _loadingEpisodeKeys.addAll(allToMark);
                                       });
@@ -2430,10 +2547,32 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                           showId: widget.mediaId,
                                           episodeKeys: allToMark,
                                         );
-                                        if (isSeasonFinale && context.mounted) {
-                                          AppSnackbar.showSuccess(
+                                        final milestone =
+                                            _evaluateCompletionMilestone(
+                                          details: details,
+                                          seasonsData: showState.seasonsData,
+                                          seasonNumber: seasonNumber,
+                                          previousWatched: watchedEpisodes,
+                                          newlyMarkedKeys: allToMark,
+                                        );
+                                        if (milestone != null &&
+                                            context.mounted) {
+                                          final showName =
+                                              (details['name'] ?? widget.title)
+                                                  .toString();
+                                          AppSnackbar.showWithAction(
                                             context,
-                                            '🎉 Season $seasonNumber Finale Complete!',
+                                            message: '$milestone — $showName',
+                                            actionLabel: 'View card',
+                                            type: AppSnackbarType.success,
+                                            onAction: () {
+                                              if (!rootContext.mounted) return;
+                                              _openShowWinPolaroid(
+                                                rootContext,
+                                                details,
+                                                milestone,
+                                              );
+                                            },
                                           );
                                         }
                                       } finally {
@@ -2498,11 +2637,23 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                   });
                                 }
                               }
-                              if (!isWatched && context.mounted && isSeasonFinale) {
-                                AppSnackbar.showSuccess(
-                                  context,
-                                  '🎉 Season $seasonNumber Finale Complete!',
+                              if (!isWatched &&
+                                  context.mounted &&
+                                  showState is ShowDetailsSuccess) {
+                                final milestone = _evaluateCompletionMilestone(
+                                  details: showState.details,
+                                  seasonsData: showState.seasonsData,
+                                  seasonNumber: seasonNumber,
+                                  previousWatched: watchedEpisodes,
+                                  newlyMarkedKeys: [episodeKey],
                                 );
+                                if (milestone != null) {
+                                  _openShowWinPolaroid(
+                                    context,
+                                    showState.details,
+                                    milestone,
+                                  );
+                                }
                               }
                             },
                           );

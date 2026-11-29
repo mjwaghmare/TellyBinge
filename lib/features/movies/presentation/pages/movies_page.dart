@@ -12,6 +12,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/animated_check_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
@@ -749,9 +750,47 @@ class MoviesPageState extends State<MoviesPage> {
     );
   }
 
+  void _showWatchedMovieCardBanner(
+    BuildContext context, {
+    required BuildContext rootContext,
+    required int movieId,
+    required String title,
+    required String? backdropPath,
+    required String? posterPath,
+    required double voteAverage,
+  }) {
+    final imagePath = (backdropPath != null && backdropPath.isNotEmpty)
+        ? backdropPath
+        : posterPath;
+    final shareImageUrl = (imagePath != null && imagePath.isNotEmpty)
+        ? AppConstants.tmdbImageUrl(imagePath, size: 'w780')
+        : null;
+
+    AppSnackbar.showWithAction(
+      context,
+      message: 'Watched "$title"',
+      actionLabel: 'View card',
+      type: AppSnackbarType.success,
+      onAction: () {
+        if (!rootContext.mounted) return;
+        PolaroidShareModal.show(
+          rootContext,
+          title: title,
+          milestoneLabel: 'Just Watched',
+          imageUrl: shareImageUrl,
+          rating: voteAverage > 0 ? voteAverage : null,
+          watchedDate: DateTime.now(),
+          mediaType: 'movie',
+          tmdbId: movieId,
+        );
+      },
+    );
+  }
+
   Widget _buildMovieProgressCard(Map<String, dynamic> item, String? uid) {
     final title = item['title'] as String? ?? '';
     final posterPath = item['posterPath'] as String?;
+    final backdropPath = item['backdropPath'] as String?;
     final runtime = (item['runtime'] as num?)?.toInt();
     final isWatched = item['isWatched'] as bool? ?? false;
     final movieId = (item['id'] as num?)?.toInt() ?? 0;
@@ -774,15 +813,22 @@ class MoviesPageState extends State<MoviesPage> {
               await Future.delayed(const Duration(milliseconds: 400));
               if (context.mounted) {
                 try {
+                  final rootContext =
+                      Navigator.of(context, rootNavigator: true).context;
                   await context.read<MovieWatchlistCubit>().toggleWatched(
                     uid: uid,
                     movieId: movieId,
                     isWatched: true,
                   );
                   if (context.mounted) {
-                    AppSnackbar.showSuccess(
+                    _showWatchedMovieCardBanner(
                       context,
-                      'Marked "$title" as watched 🍿',
+                      rootContext: rootContext,
+                      movieId: movieId,
+                      title: title,
+                      backdropPath: backdropPath,
+                      posterPath: posterPath,
+                      voteAverage: voteAverage,
                     );
                   }
                 } catch (_) {
@@ -1105,6 +1151,10 @@ class MoviesPageState extends State<MoviesPage> {
                                   );
                                   if (context.mounted) {
                                     try {
+                                      final rootContext = Navigator.of(
+                                        context,
+                                        rootNavigator: true,
+                                      ).context;
                                       await context
                                           .read<MovieWatchlistCubit>()
                                           .toggleWatched(
@@ -1113,9 +1163,14 @@ class MoviesPageState extends State<MoviesPage> {
                                             isWatched: true,
                                           );
                                       if (context.mounted) {
-                                        AppSnackbar.showSuccess(
+                                        _showWatchedMovieCardBanner(
                                           context,
-                                          'Added "$title" to Watched Movies 🍿',
+                                          rootContext: rootContext,
+                                          movieId: movieId,
+                                          title: title,
+                                          backdropPath: backdropPath,
+                                          posterPath: posterPath,
+                                          voteAverage: voteAverage,
                                         );
                                       }
                                     } catch (_) {
