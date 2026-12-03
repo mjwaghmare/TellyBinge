@@ -49,7 +49,7 @@ class ExploreGenrePillsRow extends StatelessWidget {
               : (isLight ? AppColors.borderLight : AppColors.borderDark);
 
           final textColor = isSelected
-              ? AppColors.textOnPrimary
+              ? context.onPrimary
               : (isLight
                   ? AppColors.lightTextSecondary
                   : AppColors.textSecondary);

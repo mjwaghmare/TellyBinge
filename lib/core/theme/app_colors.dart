@@ -4,12 +4,18 @@ class AppColors {
   AppColors._();
 
   // 1. Primary Brand Accent Tokens
-  static const Color primary = Color(0xFF8B5CF6); // Electric Violet (Dark Mode)
-  static const Color primaryDark = Color(0xFF6D28D9); // Dark Violet accent
-  static const Color primaryLight = Color(0xFFA78BFA); // Light Violet accent
-  static const Color lightPrimary = Color(0xFF7C3AED); // Vivid Deep Violet (Light Mode, WCAG AA 5.8:1)
-  static const Color lightPrimaryContainer = Color(0xFFF3E8FF); // Soft pastel violet container
-  static const Color lightOnPrimaryContainer = Color(0xFF6D28D9); // Deep violet on pastel container
+  static const Color primary = Color(0xFFF59E0B); // Cinema Amber (Dark Mode)
+  static const Color primaryDark = Color(0xFFD97706); // Deep Amber accent
+  static const Color primaryLight = Color(0xFFFBBF24); // Warm Gold Amber accent
+  static const Color lightPrimary = Color(
+    0xFFB45309,
+  ); // Rich Amber (Light Mode, WCAG AA 5.0:1)
+  static const Color lightPrimaryContainer = Color(
+    0xFFFEF3C7,
+  ); // Soft warm amber container
+  static const Color lightOnPrimaryContainer = Color(
+    0xFF92400E,
+  ); // Deep amber on pastel container
 
   // 2. 3-Tier Surface Hierarchy (Dark Mode)
   static const Color darkBackground = Color(0xFF0D0D0D); // Level 0: Canvas
@@ -38,15 +44,19 @@ class AppColors {
   ];
 
   // 3. Status & Functional Tokens
-  static const Color watched = primary; // Violet watch indicator
+  static const Color watched = primary; // Amber watch indicator
   static const Color airing = Color(0xFF2196F3); // Blue for airing shows
-  static const Color ended = Color(0xFF8E8E93); // Neutral Grey for ended shows (WCAG AA 5.5:1 on dark surface)
+  static const Color ended = Color(
+    0xFF8E8E93,
+  ); // Neutral Grey for ended shows (WCAG AA 5.5:1 on dark surface)
   static const Color error = Color(0xFFE53935); // Red for error/destructive
   static const Color success = Color(0xFF4CAF50); // Green for positive states
 
   // Light Mode Status Tonal Containers
   static const Color lightSuccessContainer = Color(0xFFDCFCE7);
-  static const Color lightOnSuccessContainer = Color(0xFF166534); // Deep green (WCAG AA 6.0:1 on container)
+  static const Color lightOnSuccessContainer = Color(
+    0xFF166534,
+  ); // Deep green (WCAG AA 6.0:1 on container)
   static const Color lightAiringContainer = Color(0xFFDBEAFE);
   static const Color lightOnAiringContainer = Color(0xFF1D4ED8);
   static const Color lightErrorContainer = Color(0xFFFEE2E2);
@@ -81,15 +91,23 @@ class AppColors {
   static const Color surfaceStackedDarkElevated = Color(0xFF383838);
 
   // 5. Text Tokens (Dark Mode)
-  static const Color textPrimary = Color(0xFFF4F4F5); // 92% off-white (anti-halation, reduced eye fatigue)
-  static const Color textSecondary = Color(0xFFA1A1AA); // Balanced zinc secondary
-  static const Color textTertiary = Color(0xFF8E8E93); // Balanced zinc tertiary (WCAG AA 4.8:1 on elevated, 5.5:1 on surface)
+  static const Color textPrimary = Color(
+    0xFFF4F4F5,
+  ); // 92% off-white (anti-halation, reduced eye fatigue)
+  static const Color textSecondary = Color(
+    0xFFA1A1AA,
+  ); // Balanced zinc secondary
+  static const Color textTertiary = Color(
+    0xFF8E8E93,
+  ); // Balanced zinc tertiary (WCAG AA 4.8:1 on elevated, 5.5:1 on surface)
   static const Color textOnPrimary = Color(0xFFFFFFFF);
 
   // Text Tokens (Light Mode)
   static const Color lightTextPrimary = Color(0xFF1F2937);
   static const Color lightTextSecondary = Color(0xFF6B7280);
-  static const Color lightTextTertiary = Color(0xFF4B5563); // High contrast tertiary (WCAG AA 6.8:1 on light surface)
+  static const Color lightTextTertiary = Color(
+    0xFF4B5563,
+  ); // High contrast tertiary (WCAG AA 6.8:1 on light surface)
 
   // 6. Heatmap Activity Tokens
   static const Color heatmapEmptyLight = Color(0xFFEBEDF0);
@@ -111,20 +129,20 @@ class AppColors {
     Color(0xFF39D353), // Level 4: Glowing neon green
   ];
 
-  // Violet scale: Light mode (soft lavender to rich deep purple)
+  // Amber scale: Light mode (soft warm cream to deep cinema amber)
   static const List<Color> heatmapVioletScaleLight = [
-    Color(0xFFDDD6FE), // Level 1: Soft lavender
-    Color(0xFFA78BFA), // Level 2: Medium violet
-    Color(0xFF7C3AED), // Level 3: Vivid purple
-    Color(0xFF4C1D95), // Level 4: Deep royal purple
+    Color(0xFFFEF3C7), // Level 1: Soft amber
+    Color(0xFFFBBF24), // Level 2: Warm gold
+    Color(0xFFD97706), // Level 3: Deep amber
+    Color(0xFF92400E), // Level 4: Rich burnt amber
   ];
 
-  // Violet scale: Dark mode (deep muted to bright glowing violet)
+  // Amber scale: Dark mode (deep muted amber to bright cinema gold)
   static const List<Color> heatmapVioletScaleDark = [
-    Color(0xFF2E1065), // Level 1: Deep muted violet
-    Color(0xFF5B21B6), // Level 2: Deep purple
-    Color(0xFF7C3AED), // Level 3: Vivid purple
-    Color(0xFFA78BFA), // Level 4: Glowing light violet
+    Color(0xFF451A03), // Level 1: Deep muted amber
+    Color(0xFF92400E), // Level 2: Rich amber
+    Color(0xFFD97706), // Level 3: Vivid amber
+    Color(0xFFFBBF24), // Level 4: Glowing warm gold
   ];
 
   // Compatibility aliases
@@ -139,10 +157,12 @@ class AppColors {
   static Color primaryColor(BuildContext context) =>
       isLight(context) ? lightPrimary : primary;
 
-  static Color primaryContainerColor(BuildContext context) =>
-      isLight(context)
-          ? lightPrimaryContainer
-          : primary.withValues(alpha: 0.15);
+  static Color onPrimaryColor(BuildContext context) =>
+      isLight(context) ? textOnPrimary : darkBackground;
+
+  static Color primaryContainerColor(BuildContext context) => isLight(context)
+      ? lightPrimaryContainer
+      : primary.withValues(alpha: 0.15);
 
   static Color chipBorder(BuildContext context) =>
       isLight(context) ? borderLight : borderDark;
@@ -173,12 +193,12 @@ extension BuildContextColorX on BuildContext {
   Color adaptiveColor({required Color light, required Color dark}) =>
       isLight ? light : dark;
 
-  Color get primary =>
-      isLight ? AppColors.lightPrimary : AppColors.primary;
-  Color get primaryContainer =>
-      isLight
-          ? AppColors.lightPrimaryContainer
-          : AppColors.primary.withValues(alpha: 0.15);
+  Color get primary => isLight ? AppColors.lightPrimary : AppColors.primary;
+  Color get onPrimary =>
+      isLight ? AppColors.textOnPrimary : AppColors.darkBackground;
+  Color get primaryContainer => isLight
+      ? AppColors.lightPrimaryContainer
+      : AppColors.primary.withValues(alpha: 0.15);
   Color get onPrimaryContainer =>
       isLight ? AppColors.lightOnPrimaryContainer : AppColors.primaryLight;
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
 import 'app_motion.dart';
 
@@ -22,18 +23,17 @@ class AppTheme {
       cardColor: cardBg,
       dividerColor: dividerBg,
       textTheme:
-          GoogleFonts.plusJakartaSansTextTheme(
-            ThemeData.dark().textTheme,
-          ).apply(
-            bodyColor: AppColors.textPrimary,
-            displayColor: AppColors.textPrimary,
-          ),
+          GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme)
+              .apply(
+                bodyColor: AppColors.textPrimary,
+                displayColor: AppColors.textPrimary,
+              ),
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         secondary: AppColors.primaryDark,
         surface: cardBg,
         error: AppColors.error,
-        onPrimary: AppColors.textOnPrimary,
+        onPrimary: AppColors.darkBackground,
         onSurface: AppColors.textPrimary,
       ),
       appBarTheme: const AppBarTheme(
@@ -115,7 +115,7 @@ class AppTheme {
           minimumSize: const Size(48.0, 48.0),
           tapTargetSize: MaterialTapTargetSize.padded,
           backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textOnPrimary,
+          foregroundColor: AppColors.darkBackground,
           textStyle: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16.0,
@@ -186,12 +186,11 @@ class AppTheme {
       cardColor: cardBg,
       dividerColor: dividerBg,
       textTheme:
-          GoogleFonts.plusJakartaSansTextTheme(
-            ThemeData.light().textTheme,
-          ).apply(
-            bodyColor: AppColors.lightTextPrimary,
-            displayColor: AppColors.lightTextPrimary,
-          ),
+          GoogleFonts.plusJakartaSansTextTheme(ThemeData.light().textTheme)
+              .apply(
+                bodyColor: AppColors.lightTextPrimary,
+                displayColor: AppColors.lightTextPrimary,
+              ),
       colorScheme: const ColorScheme.light(
         primary: AppColors.lightPrimary,
         primaryContainer: AppColors.lightPrimaryContainer,
@@ -318,7 +317,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
-          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.lightPrimary,
+            width: 1.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),

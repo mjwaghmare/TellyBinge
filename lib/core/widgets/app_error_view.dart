@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_assets.dart';
 import '../errors/failures.dart';
 import '../theme/app_colors.dart';
@@ -28,12 +29,13 @@ class AppErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLight = AppColors.isLight(context);
 
-    final errorTitle = title ??
+    final errorTitle =
+        title ??
         (failure is NetworkFailure
             ? 'You seem to be offline'
             : (failure is ServerFailure && failure.code == '404')
-                ? 'Nothing here'
-                : 'Couldn\'t load this');
+            ? 'Nothing here'
+            : 'Couldn\'t load this');
 
     return Center(
       child: SingleChildScrollView(
@@ -77,8 +79,8 @@ class AppErrorView extends StatelessWidget {
               ElevatedButton(
                 onPressed: onRetry,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.textOnPrimary,
+                  backgroundColor: context.primary,
+                  foregroundColor: context.onPrimary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppSpacing.sm),
                   ),
@@ -89,9 +91,7 @@ class AppErrorView extends StatelessWidget {
                 ),
                 child: Text(
                   retryLabel ?? 'Try again',
-                  style: AppTextStyles.smBold.copyWith(
-                    letterSpacing: 0.4,
-                  ),
+                  style: AppTextStyles.smBold.copyWith(letterSpacing: 0.4),
                 ),
               ),
             ],

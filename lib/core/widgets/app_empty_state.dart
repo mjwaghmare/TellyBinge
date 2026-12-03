@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -131,10 +132,7 @@ class AppEmptyState extends StatelessWidget {
             child: Center(
               child: icon != null
                   ? Icon(icon, color: primaryColor, size: iconSize)
-                  : Text(
-                      emoji!,
-                      style: TextStyle(fontSize: emojiSize),
-                    ),
+                  : Text(emoji!, style: TextStyle(fontSize: emojiSize)),
             ),
           ),
 
@@ -144,11 +142,10 @@ class AppEmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: (compact ? AppTextStyles.mdBold : AppTextStyles.lg)
-                .copyWith(
-                  color: context.textPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
+            style: (compact ? AppTextStyles.mdBold : AppTextStyles.lg).copyWith(
+              color: context.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
 
           // Body
@@ -171,11 +168,9 @@ class AppEmptyState extends StatelessWidget {
               onPressed: onPrimary,
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
-                foregroundColor: AppColors.textOnPrimary,
+                foregroundColor: context.onPrimary,
                 minimumSize: const Size(0, 48),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -190,9 +185,7 @@ class AppEmptyState extends StatelessWidget {
             AppSpacing.gapH8,
             TextButton(
               onPressed: onSecondary,
-              style: TextButton.styleFrom(
-                foregroundColor: primaryColor,
-              ),
+              style: TextButton.styleFrom(foregroundColor: primaryColor),
               child: Text(secondaryLabel!, style: AppTextStyles.smMedium),
             ),
           ],
@@ -209,9 +202,7 @@ class AppEmptyState extends StatelessWidget {
         return SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: IntrinsicHeight(
-              child: Center(child: content),
-            ),
+            child: IntrinsicHeight(child: Center(child: content)),
           ),
         );
       },

@@ -180,37 +180,44 @@ class _AppConfirmSheetState extends State<AppConfirmSheet> {
                   ),
                   AppSpacing.gapW12,
                   Expanded(
-                    child: ElevatedButton(
-                      onPressed: _isPending ? null : _handleConfirm,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        backgroundColor: accentColor,
-                        foregroundColor: AppColors.textOnPrimary,
-                        disabledBackgroundColor:
-                            accentColor.withValues(alpha: 0.6),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0),
-                        ),
-                      ),
-                      child: _isPending
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator.adaptive(
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  AppColors.textOnPrimary,
-                                ),
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Text(
-                              widget.confirmLabel,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.smBold.copyWith(
-                                color: AppColors.textOnPrimary,
-                              ),
+                    child: Builder(
+                      builder: (context) {
+                        final confirmFg = widget.isDestructive
+                            ? AppColors.textOnPrimary
+                            : context.onPrimary;
+                        return ElevatedButton(
+                          onPressed: _isPending ? null : _handleConfirm,
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            backgroundColor: accentColor,
+                            foregroundColor: confirmFg,
+                            disabledBackgroundColor:
+                                accentColor.withValues(alpha: 0.6),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.0),
                             ),
+                          ),
+                          child: _isPending
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator.adaptive(
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      confirmFg,
+                                    ),
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  widget.confirmLabel,
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.smBold.copyWith(
+                                    color: confirmFg,
+                                  ),
+                                ),
+                        );
+                      },
                     ),
                   ),
                 ],

@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
@@ -96,7 +98,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
       ..addListener(() {
         if (_scrollController.hasClients) {
           // Title shows as the header finishes collapsing, on every device.
-          final isCurrentlyCollapsed = _scrollController.offset >=
+          final isCurrentlyCollapsed =
+              _scrollController.offset >=
               CollapsingHeaderSnap.collapseExtentOf(
                     context,
                     _heroExpandedHeight,
@@ -126,8 +129,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
         {'name': 'Action'},
         {'name': 'Adventure'},
       ],
-      'overview':
-          'This is a placeholder description text to display a beautiful loading shimmer representation of the details overview section of the page.',
+      'overview': 'This is a placeholder description text to display a beautiful loading shimmer representation of the details overview section of the page.',
       'vote_average': 8.5,
       'vote_count': 1000,
       'runtime': 120,
@@ -332,10 +334,10 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             isDestructive: true,
             onTap: () {
               AppHaptics.mediumImpact();
-              context.read<MovieWatchlistCubit>().removeMovie(
-                uid: uid,
-                movieId: widget.movieId,
-              ).catchError((_) {});
+              context
+                  .read<MovieWatchlistCubit>()
+                  .removeMovie(uid: uid, movieId: widget.movieId)
+                  .catchError((_) {});
             },
           ),
       ],
@@ -423,10 +425,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
           };
         }).toList();
 
-        final combinedCredits = [
-          ...directorCards,
-          ...castData,
-        ];
+        final combinedCredits = [...directorCards, ...castData];
 
         final cast = isLoading || isCastLoading
             ? _dummyCastList()
@@ -535,8 +534,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                               uid: uid,
                               movieId: widget.movieId,
                               releaseDate: releaseDate,
-                              runtime:
-                                  runtimeMinutes > 0 ? runtimeMinutes : null,
+                              runtime: runtimeMinutes > 0
+                                  ? runtimeMinutes
+                                  : null,
                               voteAverage: voteAverage > 0 ? voteAverage : null,
                             )
                             .catchError((_) {});
@@ -592,29 +592,41 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                       onPressed: () {
                         if (uid != null) {
                           AppHaptics.mediumImpact();
-                          context.read<MovieWatchlistCubit>().addMovie(
-                            uid: uid,
-                            movieId: widget.movieId,
-                            title: title,
-                            posterPath: movie['poster_path'],
-                            backdropPath: movie['backdrop_path'],
-                            releaseDate: releaseDate,
-                            runtime: runtimeMinutes,
-                            voteAverage: voteAverage,
-                            genres: genres,
-                            originCountry: movie['origin_country'] ??
-                            (movie['production_countries'] as List<dynamic>?)
-                                ?.map((c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString())
-                                .whereType<String>()
-                                .toList(),
-                            originalLanguage: movie['original_language'],
-                          ).catchError((_) {});
+                          context
+                              .read<MovieWatchlistCubit>()
+                              .addMovie(
+                                uid: uid,
+                                movieId: widget.movieId,
+                                title: title,
+                                posterPath: movie['poster_path'],
+                                backdropPath: movie['backdrop_path'],
+                                releaseDate: releaseDate,
+                                runtime: runtimeMinutes,
+                                voteAverage: voteAverage,
+                                genres: genres,
+                                originCountry:
+                                    movie['origin_country'] ??
+                                    (movie['production_countries']
+                                            as List<dynamic>?)
+                                        ?.map(
+                                          (c) =>
+                                              (c
+                                                      as Map<
+                                                        String,
+                                                        dynamic
+                                                      >)['iso_3166_1']
+                                                  ?.toString(),
+                                        )
+                                        .whereType<String>()
+                                        .toList(),
+                                originalLanguage: movie['original_language'],
+                              )
+                              .catchError((_) {});
                         } else {
                           AuthRequiredBottomSheet.show(
                             context,
                             title: 'Sign in to Track Movies',
-                            subtitle:
-                                'Sign in to add movies to your personal watchlist.',
+                            subtitle: 'Sign in to add movies to your personal watchlist.',
                             icon: Icons.movie_filter_rounded,
                           );
                         }
@@ -622,7 +634,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.textOnPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -646,85 +660,39 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                   Skeletonizer(
                     enabled: isLoading,
                     child: CollapsingHeaderSnap(
-                     controller: _scrollController,
-                     expandedHeight: _heroExpandedHeight,
-                     child: CustomScrollView(
                       controller: _scrollController,
-                      slivers: [
-                        SliverAppBar(
-                          automaticallyImplyLeading: false,
-                          leading: const SizedBox.shrink(),
-                          backgroundColor: Theme.of(
-                            context,
-                          ).scaffoldBackgroundColor,
-                          expandedHeight: _heroExpandedHeight,
-                          pinned: true,
-                          title: ValueListenableBuilder<bool>(
-                            valueListenable: _isCollapsed,
-                            builder: (context, isCollapsed, child) {
-                              return AnimatedOpacity(
-                                duration: const Duration(milliseconds: 250),
-                                opacity: isCollapsed ? 1.0 : 0.0,
-                                child: Text(
-                                  title,
-                                  style: AppTextStyles.mdBold,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              );
-                            },
-                          ),
-                          centerTitle: true,
-                          actions: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: AppSpacing.xs),
-                              child: Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.6),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: IconButton(
-                                  tooltip: 'Share',
-                                  padding: EdgeInsets.zero,
-                                  icon: const Icon(
-                                    Icons.ios_share_rounded,
-                                    size: 20,
-                                    color: AppColors.textOnPrimary,
+                      expandedHeight: _heroExpandedHeight,
+                      child: CustomScrollView(
+                        controller: _scrollController,
+                        slivers: [
+                          SliverAppBar(
+                            automaticallyImplyLeading: false,
+                            leading: const SizedBox.shrink(),
+                            backgroundColor: Theme.of(context)
+                                .scaffoldBackgroundColor,
+                            expandedHeight: _heroExpandedHeight,
+                            pinned: true,
+                            title: ValueListenableBuilder<bool>(
+                              valueListenable: _isCollapsed,
+                              builder: (context, isCollapsed, child) {
+                                return AnimatedOpacity(
+                                  duration: const Duration(milliseconds: 250),
+                                  opacity: isCollapsed ? 1.0 : 0.0,
+                                  child: Text(
+                                    title,
+                                    style: AppTextStyles.mdBold,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  onPressed: (isLoading || state is! MovieDetailsSuccess)
-                                      ? null
-                                      : () {
-                                          final images = movie['images']
-                                              as Map<String, dynamic>?;
-                                          final shareImageUrl = _getImageUrl(
-                                            TmdbArtwork.bestSharePath(images) ??
-                                                movie['backdrop_path'] ??
-                                                movie['poster_path'],
-                                            size: 'w780',
-                                          );
-                                          final watchedDate =
-                                              (isWatched && watchedAtStr != null)
-                                              ? DateTime.tryParse(watchedAtStr)
-                                              : null;
-                                          PolaroidShareModal.show(
-                                            context,
-                                            title: title,
-                                            imageUrl: shareImageUrl,
-                                            rating: voteAverage,
-                                            watchedDate: watchedDate,
-                                            mediaType: 'movie',
-                                            tmdbId: widget.movieId,
-                                            images: images,
-                                          );
-                                        },
-                                ),
-                              ),
+                                );
+                              },
                             ),
-                            if (uid != null)
+                            centerTitle: true,
+                            actions: [
                               Padding(
-                                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                padding: const EdgeInsets.only(
+                                  right: AppSpacing.xs,
+                                ),
                                 child: Container(
                                   width: 48,
                                   height: 48,
@@ -733,702 +701,844 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: IconButton(
-                                    tooltip: 'More actions',
+                                    tooltip: 'Share',
                                     padding: EdgeInsets.zero,
                                     icon: const Icon(
-                                      Icons.more_horiz,
-                                      size: 24,
+                                      Icons.ios_share_rounded,
+                                      size: 20,
                                       color: AppColors.textOnPrimary,
                                     ),
-                                    onPressed: () {
-                                      _showMoreActions(
-                                        context: context,
-                                        uid: uid,
-                                        isAdded: isAdded,
-                                        isWatched: isWatched,
-                                        released: released,
-                                        title: title,
-                                        posterPath: movie['poster_path'] as String? ?? widget.posterPath,
-                                        backdropPath: movie['backdrop_path'] as String? ?? widget.backdropPath,
-                                        releaseDate: movie['release_date'] as String?,
-                                        rating: voteAverage,
-                                        hasLoadedDetails: !isLoading && state is MovieDetailsSuccess,
-                                      );
-                                    },
+                                    onPressed:
+                                        (isLoading ||
+                                            state is! MovieDetailsSuccess)
+                                        ? null
+                                        : () {
+                                            final images =
+                                                movie['images']
+                                                    as Map<String, dynamic>?;
+                                            final shareImageUrl = _getImageUrl(
+                                              TmdbArtwork.bestSharePath(
+                                                    images,
+                                                  ) ??
+                                                  movie['backdrop_path'] ??
+                                                  movie['poster_path'],
+                                              size: 'w780',
+                                            );
+                                            final watchedDate =
+                                                (isWatched &&
+                                                    watchedAtStr != null)
+                                                ? DateTime.tryParse(
+                                                    watchedAtStr,
+                                                  )
+                                                : null;
+                                            PolaroidShareModal.show(
+                                              context,
+                                              title: title,
+                                              imageUrl: shareImageUrl,
+                                              rating: voteAverage,
+                                              watchedDate: watchedDate,
+                                              mediaType: 'movie',
+                                              tmdbId: widget.movieId,
+                                              images: images,
+                                            );
+                                          },
                                   ),
                                 ),
                               ),
-                          ],
-                          flexibleSpace: FlexibleSpaceBar(
-                            background: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                MediaHeroImage(
-                                  backdropPath: TmdbArtwork.bestBannerPath(
-                                        movie['images']
-                                            as Map<String, dynamic>?,
-                                      ) ??
-                                      backdropPath,
-                                  posterPath: movie['poster_path'] as String?,
-                                  backdropSize: 'w500',
-                                ),
-                                const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.black45,
-                                        Colors.transparent,
-                                        Colors.black,
-                                      ],
-                                      stops: [0.0, 0.4, 1.0],
+                              if (uid != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: AppSpacing.xs,
+                                  ),
+                                  child: Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.6,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: IconButton(
+                                      tooltip: 'More actions',
+                                      padding: EdgeInsets.zero,
+                                      icon: const Icon(
+                                        Icons.more_horiz,
+                                        size: 24,
+                                        color: AppColors.textOnPrimary,
+                                      ),
+                                      onPressed: () {
+                                        _showMoreActions(
+                                          context: context,
+                                          uid: uid,
+                                          isAdded: isAdded,
+                                          isWatched: isWatched,
+                                          released: released,
+                                          title: title,
+                                          posterPath:
+                                              movie['poster_path'] as String? ??
+                                              widget.posterPath,
+                                          backdropPath:
+                                              movie['backdrop_path']
+                                                  as String? ??
+                                              widget.backdropPath,
+                                          releaseDate:
+                                              movie['release_date'] as String?,
+                                          rating: voteAverage,
+                                          hasLoadedDetails:
+                                              !isLoading &&
+                                              state is MovieDetailsSuccess,
+                                        );
+                                      },
                                     ),
                                   ),
                                 ),
-                                Positioned(
-                                  left: 16.0,
-                                  right: 16.0,
-                                  bottom: 16.0,
-                                  child: Column(
+                            ],
+                            flexibleSpace: FlexibleSpaceBar(
+                              background: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  MediaHeroImage(
+                                    backdropPath:
+                                        TmdbArtwork.bestBannerPath(
+                                          movie['images']
+                                              as Map<String, dynamic>?,
+                                        ) ??
+                                        backdropPath,
+                                    posterPath: movie['poster_path'] as String?,
+                                    backdropSize: 'w500',
+                                  ),
+                                  const DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.black45,
+                                          Colors.transparent,
+                                          Colors.black,
+                                        ],
+                                        stops: [0.0, 0.4, 1.0],
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    left: 16.0,
+                                    right: 16.0,
+                                    bottom: 16.0,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          title,
+                                          style: AppTextStyles.xxl.copyWith(
+                                            color: AppColors.textPrimary,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        if (genres.isNotEmpty) ...[
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            genres,
+                                            style: AppTextStyles.sm.copyWith(
+                                              color: AppColors.textSecondary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: AppSpacing.sm),
+                                  // Date & Runtime Row
+                                  Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Text(
-                                        title,
-                                        style: AppTextStyles.xxl.copyWith(
-                                          color: AppColors.textPrimary,
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      if (genres.isNotEmpty) ...[
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          genres,
-                                          style: AppTextStyles.sm.copyWith(
-                                            color: AppColors.textSecondary,
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.calendar_today,
+                                            color: context.textTertiary,
+                                            size: 14,
                                           ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            _formatDate(releaseDate),
+                                            style: AppTextStyles.sm.copyWith(
+                                              color: context.textSecondary,
+                                            ),
+                                          ),
+                                          if (runtime.isNotEmpty) ...[
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: AppSpacing.xs,
+                                                  ),
+                                              child: Text(
+                                                '•',
+                                                style: AppTextStyles.sm
+                                                    .copyWith(
+                                                      color:
+                                                          context.textTertiary,
+                                                    ),
+                                              ),
+                                            ),
+                                            Text(
+                                              runtime,
+                                              style: AppTextStyles.sm.copyWith(
+                                                color: context.textTertiary,
+                                              ),
+                                            ),
+                                          ],
+                                          const Spacer(),
+                                          Skeleton.ignore(
+                                            child: ActionCircleButton(
+                                              isActive: isFavorite,
+                                              onTap: () {
+                                                AppHaptics.mediumImpact();
+                                                if (uid == null) {
+                                                  AuthRequiredBottomSheet.show(
+                                                    context,
+                                                    title: 'Sign in to Track Movies',
+                                                    subtitle: 'Sign in to favorite and track movies you want to watch.',
+                                                    icon: Icons
+                                                        .movie_filter_rounded,
+                                                  );
+                                                  return;
+                                                }
+                                                if (isAdded) {
+                                                  context
+                                                      .read<
+                                                        MovieWatchlistCubit
+                                                      >()
+                                                      .toggleFavorite(
+                                                        uid: uid,
+                                                        movieId: widget.movieId,
+                                                        isFavorite: !isFavorite,
+                                                      );
+                                                } else {
+                                                  context.read<MovieWatchlistCubit>().addMovie(
+                                                    uid: uid,
+                                                    movieId: widget.movieId,
+                                                    title: title,
+                                                    posterPath:
+                                                        movie['poster_path']
+                                                            as String?,
+                                                    backdropPath:
+                                                        movie['backdrop_path']
+                                                            as String?,
+                                                    releaseDate: releaseDate,
+                                                    runtime: runtimeMinutes,
+                                                    voteAverage: voteAverage,
+                                                    genres: genres,
+                                                    originCountry:
+                                                        movie['origin_country'] ??
+                                                        (movie['production_countries']
+                                                                as List<
+                                                                  dynamic
+                                                                >?)
+                                                            ?.map(
+                                                              (c) =>
+                                                                  (c
+                                                                          as Map<
+                                                                            String,
+                                                                            dynamic
+                                                                          >)['iso_3166_1']
+                                                                      ?.toString(),
+                                                            )
+                                                            .whereType<String>()
+                                                            .toList(),
+                                                    originalLanguage:
+                                                        movie['original_language'],
+                                                    isFavorite: true,
+                                                  );
+                                                }
+                                              },
+                                              activeIcon: Icons.favorite,
+                                              inactiveIcon:
+                                                  Icons.favorite_border,
+                                              activeIconColor: AppColors.error,
+                                              inactiveIconColor: context.isLight
+                                                  ? AppColors.lightTextSecondary
+                                                  : AppColors.textPrimary,
+                                              activeBgColor: context.isLight
+                                                  ? AppColors.error.withValues(
+                                                      alpha: 0.12,
+                                                    )
+                                                  : AppColors.error.withValues(
+                                                      alpha: 0.2,
+                                                    ),
+                                              inactiveBgColor: context.isLight
+                                                  ? AppColors.borderLight
+                                                        .withValues(alpha: 0.5)
+                                                  : AppColors.surfaceElevated
+                                                        .withValues(alpha: 0.5),
+                                              size: 28.0,
+                                              iconSize: 16.0,
+                                            ),
+                                          ),
+                                          if (released) AppSpacing.gapW12,
+                                          if (released)
+                                            Skeleton.ignore(
+                                              child: ActionCircleButton(
+                                                isActive: isWatched,
+                                                onTap: () async {
+                                                  unawaited(
+                                                    AppHaptics.mediumImpact(),
+                                                  );
+                                                  if (uid == null) {
+                                                    unawaited(
+                                                      AuthRequiredBottomSheet.show(
+                                                        context,
+                                                        title: 'Sign in to Track Movies',
+                                                        subtitle: 'Sign in to track movies you have watched.',
+                                                        icon: Icons
+                                                            .check_circle_outline_rounded,
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+                                                  final markWatched =
+                                                      !isWatched;
+                                                  final cubit = context
+                                                      .read<
+                                                        MovieWatchlistCubit
+                                                      >();
+                                                  try {
+                                                    if (isAdded) {
+                                                      await cubit.toggleWatched(
+                                                        uid: uid,
+                                                        movieId: widget.movieId,
+                                                        isWatched: markWatched,
+                                                      );
+                                                    } else {
+                                                      await cubit.addMovie(
+                                                        uid: uid,
+                                                        movieId: widget.movieId,
+                                                        title: title,
+                                                        posterPath:
+                                                            movie['poster_path']
+                                                                as String?,
+                                                        backdropPath:
+                                                            movie['backdrop_path']
+                                                                as String?,
+                                                        releaseDate:
+                                                            releaseDate,
+                                                        runtime: runtimeMinutes,
+                                                        voteAverage:
+                                                            voteAverage,
+                                                        genres: genres,
+                                                        originCountry:
+                                                            movie['origin_country'] ??
+                                                            (movie['production_countries']
+                                                                    as List<
+                                                                      dynamic
+                                                                    >?)
+                                                                ?.map(
+                                                                  (
+                                                                    c,
+                                                                  ) => (c as Map<String, dynamic>)['iso_3166_1']
+                                                                      ?.toString(),
+                                                                )
+                                                                .whereType<
+                                                                  String
+                                                                >()
+                                                                .toList(),
+                                                        originalLanguage:
+                                                            movie['original_language'],
+                                                        isWatched: true,
+                                                      );
+                                                    }
+                                                    if (markWatched &&
+                                                        mounted) {
+                                                      _openWatchedPolaroid(
+                                                        title: title,
+                                                        posterPath:
+                                                            movie['poster_path']
+                                                                as String?,
+                                                        backdropPath:
+                                                            movie['backdrop_path']
+                                                                as String?,
+                                                        rating: voteAverage,
+                                                      );
+                                                    }
+                                                  } catch (_) {}
+                                                },
+                                                activeIcon: Icons.check,
+                                                inactiveIcon: Icons.check,
+                                                activeIconColor:
+                                                    AppColors.success,
+                                                inactiveIconColor:
+                                                    context.isLight
+                                                    ? AppColors
+                                                          .lightTextSecondary
+                                                    : AppColors.textPrimary,
+                                                activeBgColor: context.isLight
+                                                    ? AppColors.success
+                                                          .withValues(
+                                                            alpha: 0.12,
+                                                          )
+                                                    : AppColors.success
+                                                          .withValues(
+                                                            alpha: 0.2,
+                                                          ),
+                                                inactiveBgColor: context.isLight
+                                                    ? AppColors.borderLight
+                                                          .withValues(
+                                                            alpha: 0.5,
+                                                          )
+                                                    : AppColors.surfaceElevated
+                                                          .withValues(
+                                                            alpha: 0.5,
+                                                          ),
+                                                size: 28.0,
+                                                iconSize: 16.0,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      if (isWatched) ...[
+                                        AppSpacing.gapH8,
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.remove_red_eye_outlined,
+                                              color: AppColors.success,
+                                              size: 14,
+                                            ),
+                                            AppSpacing.gapW4,
+                                            Text(
+                                              watchedAtStr != null
+                                                  ? _formatDate(watchedAtStr)
+                                                  : 'Watched',
+                                              style: AppTextStyles.xsBold
+                                                  .copyWith(
+                                                    color: AppColors.success,
+                                                  ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ],
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const SizedBox(height: AppSpacing.sm),
-                                // Date & Runtime Row
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
+                                  if (tagline.isNotEmpty) ...[
+                                    const SizedBox(height: AppSpacing.md),
+                                    Text(
+                                      '“$tagline”',
+                                      style: AppTextStyles.editorialTagline
+                                          .copyWith(
+                                            color: context.textSecondary,
+                                          ),
+                                    ),
+                                  ],
+                                  const SizedBox(height: AppSpacing.md),
+                                  AppSpacing.gapH16,
+                                  Divider(
+                                    color: Theme.of(context).dividerColor,
+                                    height: 1,
+                                    thickness: 0.5,
+                                  ),
+                                  AppSpacing.gapH16,
+
+                                  // Movie Info Section
+                                  Text(
+                                    'MOVIE INFO',
+                                    style: AppTextStyles.posterHeader.copyWith(
+                                      color: context.textPrimary,
+                                    ),
+                                  ),
+                                  AppSpacing.gapH8,
+                                  // Rating row
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.star,
+                                        color: AppColors.primary,
+                                        size: 16,
+                                      ),
+                                      AppSpacing.gapW4,
+                                      Text(
+                                        '${voteAverage.toStringAsFixed(1)} / 10',
+                                        style: AppTextStyles.smBold.copyWith(
+                                          color: context.textPrimary,
+                                        ),
+                                      ),
+                                      AppSpacing.gapW8,
+                                      Text(
+                                        '(${_formatVoteCount(voteCount)})',
+                                        style: AppTextStyles.xs.copyWith(
+                                          color: context.textTertiary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if (language.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
                                     Row(
                                       children: [
                                         Icon(
-                                          Icons.calendar_today,
+                                          Icons.language,
                                           color: context.textTertiary,
                                           size: 14,
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
-                                          _formatDate(releaseDate),
-                                          style: AppTextStyles.sm.copyWith(
+                                          'Language: $language',
+                                          style: AppTextStyles.xs.copyWith(
                                             color: context.textSecondary,
                                           ),
                                         ),
-                                        if (runtime.isNotEmpty) ...[
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: AppSpacing.xs,
-                                            ),
-                                            child: Text(
-                                              '•',
-                                              style: AppTextStyles.sm.copyWith(
-                                                color: context.textTertiary,
-                                              ),
-                                            ),
-                                          ),
-                                          Text(
-                                            runtime,
-                                            style: AppTextStyles.sm.copyWith(
-                                              color: context.textTertiary,
-                                            ),
-                                          ),
-                                        ],
-                                        const Spacer(),
-                                        Skeleton.ignore(
-                                          child: ActionCircleButton(
-                                            isActive: isFavorite,
-                                            onTap: () {
-                                              AppHaptics.mediumImpact();
-                                              if (uid == null) {
-                                                AuthRequiredBottomSheet.show(
-                                                  context,
-                                                  title:
-                                                      'Sign in to Track Movies',
-                                                  subtitle:
-                                                      'Sign in to favorite and track movies you want to watch.',
-                                                  icon: Icons
-                                                      .movie_filter_rounded,
-                                                );
-                                                return;
-                                              }
-                                              if (isAdded) {
-                                                context
-                                                    .read<MovieWatchlistCubit>()
-                                                    .toggleFavorite(
-                                                      uid: uid,
-                                                      movieId: widget.movieId,
-                                                      isFavorite: !isFavorite,
-                                                    );
-                                              } else {
-                                                context
-                                                    .read<MovieWatchlistCubit>()
-                                                    .addMovie(
-                                                      uid: uid,
-                                                      movieId: widget.movieId,
-                                                      title: title,
-                                                      posterPath:
-                                                          movie['poster_path']
-                                                              as String?,
-                                                      backdropPath:
-                                                          movie['backdrop_path']
-                                                              as String?,
-                                                      releaseDate: releaseDate,
-                                                      runtime: runtimeMinutes,
-                                                      voteAverage: voteAverage,
-                                                      genres: genres,
-                                                      originCountry: movie['origin_country'] ??
-                            (movie['production_countries'] as List<dynamic>?)
-                                ?.map((c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString())
-                                .whereType<String>()
-                                .toList(),
-                                                      originalLanguage: movie['original_language'],
-                                                      isFavorite: true,
-                                                    );
-                                              }
-                                            },
-                                            activeIcon: Icons.favorite,
-                                            inactiveIcon: Icons.favorite_border,
-                                            activeIconColor: AppColors.error,
-                                            inactiveIconColor: context.isLight
-                                                ? AppColors.lightTextSecondary
-                                                : AppColors.textPrimary,
-                                            activeBgColor: context.isLight
-                                                ? AppColors.error.withValues(alpha: 0.12)
-                                                : AppColors.error.withValues(alpha: 0.2),
-                                            inactiveBgColor: context.isLight
-                                                ? AppColors.borderLight.withValues(alpha: 0.5)
-                                                : AppColors.surfaceElevated.withValues(alpha: 0.5),
-                                            size: 28.0,
-                                            iconSize: 16.0,
-                                          ),
-                                        ),
-                                        if (released) AppSpacing.gapW12,
-                                        if (released)
-                                          Skeleton.ignore(
-                                            child: ActionCircleButton(
-                                              isActive: isWatched,
-                                              onTap: () async {
-                                                unawaited(
-                                                  AppHaptics.mediumImpact(),
-                                                );
-                                                if (uid == null) {
-                                                  unawaited(
-                                                    AuthRequiredBottomSheet.show(
-                                                      context,
-                                                      title:
-                                                          'Sign in to Track Movies',
-                                                      subtitle:
-                                                          'Sign in to track movies you have watched.',
-                                                      icon: Icons
-                                                          .check_circle_outline_rounded,
-                                                    ),
-                                                  );
-                                                  return;
-                                                }
-                                                final markWatched = !isWatched;
-                                                final cubit = context
-                                                    .read<MovieWatchlistCubit>();
-                                                try {
-                                                  if (isAdded) {
-                                                    await cubit.toggleWatched(
-                                                      uid: uid,
-                                                      movieId: widget.movieId,
-                                                      isWatched: markWatched,
-                                                    );
-                                                  } else {
-                                                    await cubit.addMovie(
-                                                      uid: uid,
-                                                      movieId: widget.movieId,
-                                                      title: title,
-                                                      posterPath:
-                                                          movie['poster_path']
-                                                              as String?,
-                                                      backdropPath:
-                                                          movie['backdrop_path']
-                                                              as String?,
-                                                      releaseDate: releaseDate,
-                                                      runtime: runtimeMinutes,
-                                                      voteAverage: voteAverage,
-                                                      genres: genres,
-                                                      originCountry: movie['origin_country'] ??
-                                                          (movie['production_countries'] as List<dynamic>?)
-                                                              ?.map((c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString())
-                                                              .whereType<String>()
-                                                              .toList(),
-                                                      originalLanguage: movie['original_language'],
-                                                      isWatched: true,
-                                                    );
-                                                  }
-                                                  if (markWatched && mounted) {
-                                                    _openWatchedPolaroid(
-                                                      title: title,
-                                                      posterPath:
-                                                          movie['poster_path']
-                                                              as String?,
-                                                      backdropPath:
-                                                          movie['backdrop_path']
-                                                              as String?,
-                                                      rating: voteAverage,
-                                                    );
-                                                  }
-                                                } catch (_) {}
-                                              },
-                                              activeIcon: Icons.check,
-                                              inactiveIcon: Icons.check,
-                                              activeIconColor: AppColors.success,
-                                              inactiveIconColor: context.isLight
-                                                  ? AppColors.lightTextSecondary
-                                                  : AppColors.textPrimary,
-                                              activeBgColor: context.isLight
-                                                  ? AppColors.success.withValues(alpha: 0.12)
-                                                  : AppColors.success.withValues(alpha: 0.2),
-                                              inactiveBgColor: context.isLight
-                                                  ? AppColors.borderLight.withValues(alpha: 0.5)
-                                                  : AppColors.surfaceElevated.withValues(alpha: 0.5),
-                                              size: 28.0,
-                                              iconSize: 16.0,
-                                            ),
-                                          ),
                                       ],
                                     ),
-                                    if (isWatched) ...[
-                                      AppSpacing.gapH8,
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.remove_red_eye_outlined,
-                                            color: AppColors.success,
-                                            size: 14,
+                                  ],
+                                  if (directors.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.movie_creation_outlined,
+                                          color: context.textTertiary,
+                                          size: 14,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'Director${directors.length > 1 ? 's' : ''}: ',
+                                          style: AppTextStyles.xs.copyWith(
+                                            color: context.textSecondary,
                                           ),
-                                          AppSpacing.gapW4,
-                                          Text(
-                                            watchedAtStr != null
-                                                ? _formatDate(watchedAtStr)
-                                                : 'Watched',
-                                            style: AppTextStyles.xsBold.copyWith(
-                                              color: AppColors.success,
+                                        ),
+                                        Expanded(
+                                          child: SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Row(
+                                              children: [
+                                                for (
+                                                  int i = 0;
+                                                  i < directors.length;
+                                                  i++
+                                                ) ...[
+                                                  if (i > 0)
+                                                    Text(
+                                                      ', ',
+                                                      style: AppTextStyles.xs
+                                                          .copyWith(
+                                                            color: context
+                                                                .textSecondary,
+                                                          ),
+                                                    ),
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      final id =
+                                                          (directors[i]['id']
+                                                                  as num?)
+                                                              ?.toInt() ??
+                                                          0;
+                                                      if (id > 0) {
+                                                        PersonDetailsBottomSheet.show(
+                                                          context,
+                                                          personId: id,
+                                                          initialName:
+                                                              directors[i]['name']
+                                                                  as String?,
+                                                          initialProfilePath:
+                                                              directors[i]['profile_path']
+                                                                  as String?,
+                                                        );
+                                                      }
+                                                    },
+                                                    child: Text(
+                                                      directors[i]['name']
+                                                              as String? ??
+                                                          '',
+                                                      style: AppTextStyles
+                                                          .xsMedium
+                                                          .copyWith(
+                                                            color: AppColors
+                                                                .primary,
+                                                            decoration:
+                                                                TextDecoration
+                                                                    .underline,
+                                                            decorationColor:
+                                                                AppColors
+                                                                    .primary
+                                                                    .withValues(
+                                                                      alpha:
+                                                                          0.5,
+                                                                    ),
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
                                             ),
                                           ),
-                                        ],
-                                      ),
-                                    ],
+                                        ),
+                                      ],
+                                    ),
                                   ],
-                                ),
-                                if (tagline.isNotEmpty) ...[
                                   const SizedBox(height: AppSpacing.md),
-                                  Text(
-                                    '“$tagline”',
-                                    style: AppTextStyles.editorialTagline.copyWith(
-                                      color: context.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: AppSpacing.md),
-                                AppSpacing.gapH16,
-                                Divider(
-                                  color: Theme.of(context).dividerColor,
-                                  height: 1,
-                                  thickness: 0.5,
-                                ),
-                                AppSpacing.gapH16,
-
-                                // Movie Info Section
-                                Text(
-                                  'MOVIE INFO',
-                                  style: AppTextStyles.posterHeader.copyWith(
-                                    color: context.textPrimary,
-                                  ),
-                                ),
-                                AppSpacing.gapH8,
-                                // Rating row
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.star,
-                                      color: AppColors.primary,
-                                      size: 16,
-                                    ),
-                                    AppSpacing.gapW4,
+                                  if (overview.isNotEmpty)
                                     Text(
-                                      '${voteAverage.toStringAsFixed(1)} / 10',
-                                      style: AppTextStyles.smBold.copyWith(
+                                      overview,
+                                      style: AppTextStyles.sm.copyWith(
                                         color: context.textPrimary,
+                                        height: 1.5,
                                       ),
                                     ),
-                                    AppSpacing.gapW8,
-                                    Text(
-                                      '(${_formatVoteCount(voteCount)})',
-                                      style: AppTextStyles.xs.copyWith(
-                                        color: context.textTertiary,
-                                      ),
+                                  if (trailer != null) ...[
+                                    const SizedBox(height: AppSpacing.lg),
+                                    Divider(
+                                      color: Theme.of(context).dividerColor,
+                                      height: 1,
+                                      thickness: 0.5,
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                    WatchTrailerButton(
+                                      trailer: trailer,
+                                      allTrailers: youtubeTrailers,
                                     ),
                                   ],
-                                ),
-                                if (language.isNotEmpty) ...[
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.language,
-                                        color: context.textTertiary,
-                                        size: 14,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Language: $language',
-                                        style: AppTextStyles.xs.copyWith(
-                                          color: context.textSecondary,
-                                        ),
-                                      ),
-                                    ],
+                                  const SizedBox(height: AppSpacing.lg),
+                                  Divider(
+                                    color: Theme.of(context).dividerColor,
+                                    height: 1,
+                                    thickness: 0.5,
                                   ),
-                                ],
-                                if (directors.isNotEmpty) ...[
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.movie_creation_outlined,
-                                        color: context.textTertiary,
-                                        size: 14,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Director${directors.length > 1 ? 's' : ''}: ',
-                                        style: AppTextStyles.xs.copyWith(
-                                          color: context.textSecondary,
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: SingleChildScrollView(
+                                  const SizedBox(height: AppSpacing.lg),
+
+                                  // Where to Watch Section
+                                  if (WatchProvidersSection.hasProviders(
+                                    movie['watch/providers'],
+                                  )) ...[
+                                    WatchProvidersSection(
+                                      watchProvidersData:
+                                          movie['watch/providers']
+                                              as Map<String, dynamic>?,
+                                      mediaTitle: title,
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                    Divider(
+                                      color: Theme.of(context).dividerColor,
+                                      height: 1,
+                                      thickness: 0.5,
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ],
+
+                                  // Cast Section
+                                  if (cast.isNotEmpty) ...[
+                                    Text(
+                                      'CAST & CREW',
+                                      style: AppTextStyles.posterHeader
+                                          .copyWith(color: context.textPrimary),
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    Skeletonizer(
+                                      enabled: isCastLoading,
+                                      child: SizedBox(
+                                        height: 180,
+                                        child: ListView.separated(
                                           scrollDirection: Axis.horizontal,
-                                          child: Row(
-                                            children: [
-                                              for (int i = 0;
-                                                  i < directors.length;
-                                                  i++) ...[
-                                                if (i > 0)
-                                                  Text(
-                                                    ', ',
-                                                    style: AppTextStyles.xs
-                                                        .copyWith(
-                                                      color:
-                                                          context.textSecondary,
-                                                    ),
-                                                  ),
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    final id =
-                                                        (directors[i]['id']
-                                                                as num?)
-                                                            ?.toInt() ??
-                                                        0;
-                                                    if (id > 0) {
-                                                      PersonDetailsBottomSheet
-                                                          .show(
-                                                        context,
-                                                        personId: id,
-                                                        initialName:
-                                                            directors[i]['name']
-                                                                as String?,
-                                                        initialProfilePath:
-                                                            directors[i][
-                                                                    'profile_path']
-                                                                as String?,
-                                                      );
-                                                    }
-                                                  },
-                                                  child: Text(
-                                                    directors[i]['name']
-                                                            as String? ??
-                                                        '',
-                                                    style: AppTextStyles
-                                                        .xsMedium
-                                                        .copyWith(
-                                                      color: AppColors.primary,
-                                                      decoration:
-                                                          TextDecoration
-                                                              .underline,
-                                                      decorationColor: AppColors
-                                                          .primary
-                                                          .withValues(
-                                                              alpha: 0.5),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
+                                          itemCount: cast.length,
+                                          separatorBuilder: (context, index) =>
+                                              AppSpacing.gapW12,
+                                          itemBuilder: (context, index) {
+                                            final actor =
+                                                cast[index]
+                                                    as Map<String, dynamic>;
+                                            final actorName =
+                                                actor['name'] as String? ?? '';
+                                            final character =
+                                                actor['character'] as String? ??
+                                                '';
+                                            final profilePath =
+                                                actor['profile_path']
+                                                    as String?;
+                                            final personId =
+                                                (actor['id'] as num?)
+                                                    ?.toInt() ??
+                                                0;
+                                            final isCrew =
+                                                actor['is_crew'] as bool? ??
+                                                false;
+                                            return _buildCastCard(
+                                              personId: personId,
+                                              imageUrl: _getImageUrl(
+                                                profilePath,
+                                                size: 'w185',
+                                              ),
+                                              realName: actorName,
+                                              characterName: character
+                                                  .toUpperCase(),
+                                              profilePath: profilePath,
+                                              isCrew: isCrew,
+                                            );
+                                          },
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ],
-                                const SizedBox(height: AppSpacing.md),
-                                if (overview.isNotEmpty)
-                                  Text(
-                                    overview,
-                                    style: AppTextStyles.sm.copyWith(
-                                      color: context.textPrimary,
-                                      height: 1.5,
                                     ),
-                                  ),
-                                if (trailer != null) ...[
-                                  const SizedBox(height: AppSpacing.lg),
-                                  Divider(
-                                    color: Theme.of(context).dividerColor,
-                                    height: 1,
-                                    thickness: 0.5,
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  WatchTrailerButton(
-                                    trailer: trailer,
-                                    allTrailers: youtubeTrailers,
-                                  ),
-                                ],
-                                const SizedBox(height: AppSpacing.lg),
-                                Divider(
-                                  color: Theme.of(context).dividerColor,
-                                  height: 1,
-                                  thickness: 0.5,
-                                ),
-                                const SizedBox(height: AppSpacing.lg),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ],
 
-                                // Where to Watch Section
-                                if (WatchProvidersSection.hasProviders(
-                                  movie['watch/providers'],
-                                )) ...[
-                                  WatchProvidersSection(
-                                    watchProvidersData:
-                                        movie['watch/providers']
-                                            as Map<String, dynamic>?,
-                                    mediaTitle: title,
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  Divider(
-                                    color: Theme.of(context).dividerColor,
-                                    height: 1,
-                                    thickness: 0.5,
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                ],
-
-                                // Cast Section
-                                if (cast.isNotEmpty) ...[
-                                  Text(
-                                    'CAST & CREW',
-                                    style: AppTextStyles.posterHeader.copyWith(
-                                      color: context.textPrimary,
+                                  // Franchise Collection Parts
+                                  if (!widget.fromRecommendation &&
+                                      visibleCollectionParts.isNotEmpty) ...[
+                                    Divider(
+                                      color: Theme.of(context).dividerColor,
+                                      height: 1,
+                                      thickness: 0.5,
                                     ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  Skeletonizer(
-                                    enabled: isCastLoading,
-                                    child: SizedBox(
-                                      height: 180,
+                                    const SizedBox(height: AppSpacing.lg),
+                                    Text(
+                                      collectionSectionTitle,
+                                      style: AppTextStyles.lg.copyWith(
+                                        color: context.textPrimary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    SizedBox(
+                                      height:
+                                          177.0 +
+                                          (40.0 *
+                                              MediaQuery.textScalerOf(context)
+                                                  .scale(1.0)
+                                                  .clamp(1.0, 2.0)),
                                       child: ListView.separated(
                                         scrollDirection: Axis.horizontal,
-                                        itemCount: cast.length,
+                                        itemCount:
+                                            visibleCollectionParts.length,
                                         separatorBuilder: (context, index) =>
-                                            AppSpacing.gapW12,
+                                            const SizedBox(width: 14),
                                         itemBuilder: (context, index) {
-                                          final actor =
-                                              cast[index] as Map<String, dynamic>;
-                                          final actorName =
-                                              actor['name'] as String? ?? '';
-                                          final character =
-                                              actor['character'] as String? ?? '';
-                                          final profilePath =
-                                              actor['profile_path'] as String?;
-                                          final personId =
-                                              (actor['id'] as num?)?.toInt() ?? 0;
-                                          final isCrew =
-                                              actor['is_crew'] as bool? ?? false;
-                                          return _buildCastCard(
-                                            personId: personId,
-                                            imageUrl: _getImageUrl(
-                                              profilePath,
-                                              size: 'w185',
+                                          final data = _parseRecommendationData(
+                                            visibleCollectionParts[index],
+                                          );
+                                          if (data == null) {
+                                            return const SizedBox.shrink();
+                                          }
+
+                                          return _buildRecommendationCard(
+                                            movieId: data.id,
+                                            posterPath: data.posterPath,
+                                            title: data.title,
+                                            releaseDate: data.releaseDate,
+                                            voteAverage: data.voteAverage,
+                                            backdropPath: data.backdropPath,
+                                            runtime: 0,
+                                            genres: '',
+                                            isAdded: watchlistedIds.contains(
+                                              data.id,
                                             ),
-                                            realName: actorName,
-                                            characterName: character
-                                                .toUpperCase(),
-                                            profilePath: profilePath,
-                                            isCrew: isCrew,
+                                            uid: uid,
                                           );
                                         },
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ],
+
+                                  // Similar Movie Recommendations
+                                  if (!widget.fromRecommendation &&
+                                      visibleSimilarMovies.isNotEmpty) ...[
+                                    Divider(
+                                      color: Theme.of(context).dividerColor,
+                                      height: 1,
+                                      thickness: 0.5,
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                    Text(
+                                      'MORE LIKE THIS',
+                                      style: AppTextStyles.posterHeader
+                                          .copyWith(color: context.textPrimary),
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    SizedBox(
+                                      height:
+                                          177.0 +
+                                          (40.0 *
+                                              MediaQuery.textScalerOf(context)
+                                                  .scale(1.0)
+                                                  .clamp(1.0, 2.0)),
+                                      child: ListView.separated(
+                                        scrollDirection: Axis.horizontal,
+                                        itemCount: visibleSimilarMovies.length,
+                                        separatorBuilder: (context, index) =>
+                                            const SizedBox(width: 14),
+                                        itemBuilder: (context, index) {
+                                          final rec =
+                                              visibleSimilarMovies[index]
+                                                  as Map<String, dynamic>;
+                                          final rawRecId = rec['id'];
+                                          int? recId;
+                                          if (rawRecId is num) {
+                                            recId = rawRecId.toInt();
+                                          } else if (rawRecId is String) {
+                                            recId = int.tryParse(rawRecId);
+                                          }
+                                          if (recId == null) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          final String recTitle =
+                                              rec['title'] ??
+                                              rec['name'] ??
+                                              'Unknown';
+                                          final String? recPoster =
+                                              rec['poster_path'];
+                                          final String? recBackdrop =
+                                              rec['backdrop_path'];
+                                          final String? recDate =
+                                              rec['release_date'];
+                                          final double recVote =
+                                              (rec['vote_average'] as num?)
+                                                  ?.toDouble() ??
+                                              0.0;
+
+                                          return _buildRecommendationCard(
+                                            movieId: recId,
+                                            posterPath: recPoster,
+                                            title: recTitle,
+                                            releaseDate: recDate,
+                                            voteAverage: recVote,
+                                            backdropPath: recBackdrop,
+                                            runtime: 0,
+                                            genres: '',
+                                            isAdded: watchlistedIds.contains(
+                                              recId,
+                                            ),
+                                            uid: uid,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                  ],
                                 ],
-
-                                // Franchise Collection Parts
-                                if (!widget.fromRecommendation &&
-                                    visibleCollectionParts.isNotEmpty) ...[
-                                  Divider(
-                                    color: Theme.of(context).dividerColor,
-                                    height: 1,
-                                    thickness: 0.5,
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  Text(
-                                    collectionSectionTitle,
-                                    style: AppTextStyles.lg.copyWith(
-                                      color: context.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  SizedBox(
-                                    height: 200,
-                                    child: ListView.separated(
-                                      scrollDirection: Axis.horizontal,
-                                      itemCount: visibleCollectionParts.length,
-                                      separatorBuilder: (context, index) =>
-                                          const SizedBox(width: 14),
-                                      itemBuilder: (context, index) {
-                                        final data = _parseRecommendationData(
-                                          visibleCollectionParts[index],
-                                        );
-                                        if (data == null) {
-                                          return const SizedBox.shrink();
-                                        }
-
-                                        return _buildRecommendationCard(
-                                          movieId: data.id,
-                                          posterPath: data.posterPath,
-                                          title: data.title,
-                                          releaseDate: data.releaseDate,
-                                          voteAverage: data.voteAverage,
-                                          backdropPath: data.backdropPath,
-                                          runtime: 0,
-                                          genres: '',
-                                          isAdded: watchlistedIds.contains(
-                                            data.id,
-                                          ),
-                                          uid: uid,
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                ],
-
-                                // Similar Movie Recommendations
-                                if (!widget.fromRecommendation &&
-                                    visibleSimilarMovies.isNotEmpty) ...[
-                                  Divider(
-                                    color: Theme.of(context).dividerColor,
-                                    height: 1,
-                                    thickness: 0.5,
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  Text(
-                                    'MORE LIKE THIS',
-                                    style: AppTextStyles.posterHeader.copyWith(
-                                      color: context.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  SizedBox(
-                                    height: 200,
-                                    child: ListView.separated(
-                                      scrollDirection: Axis.horizontal,
-                                      itemCount: visibleSimilarMovies.length,
-                                      separatorBuilder: (context, index) =>
-                                          const SizedBox(width: 14),
-                                      itemBuilder: (context, index) {
-                                        final rec =
-                                            visibleSimilarMovies[index]
-                                                as Map<String, dynamic>;
-                                        final rawRecId = rec['id'];
-                                        int? recId;
-                                        if (rawRecId is num) {
-                                          recId = rawRecId.toInt();
-                                        } else if (rawRecId is String) {
-                                          recId = int.tryParse(rawRecId);
-                                        }
-                                        if (recId == null) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        final String recTitle =
-                                            rec['title'] ??
-                                            rec['name'] ??
-                                            'Unknown';
-                                        final String? recPoster =
-                                            rec['poster_path'];
-                                        final String? recBackdrop =
-                                            rec['backdrop_path'];
-                                        final String? recDate =
-                                            rec['release_date'];
-                                        final double recVote =
-                                            (rec['vote_average'] as num?)
-                                                ?.toDouble() ??
-                                            0.0;
-
-                                        return _buildRecommendationCard(
-                                          movieId: recId,
-                                          posterPath: recPoster,
-                                          title: recTitle,
-                                          releaseDate: recDate,
-                                          voteAverage: recVote,
-                                          backdropPath: recBackdrop,
-                                          runtime: 0,
-                                          genres: '',
-                                          isAdded: watchlistedIds.contains(
-                                            recId,
-                                          ),
-                                          uid: uid,
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                ],
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                        CollapsingHeaderSnap.fullCollapseFiller(
-                          expandedHeight: _heroExpandedHeight,
-                        ),
-                      ],
-                     ),
+                          CollapsingHeaderSnap.fullCollapseFiller(
+                            expandedHeight: _heroExpandedHeight,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   Positioned(
@@ -1480,11 +1590,11 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
     return GestureDetector(
       onTap: personId > 0
           ? () => PersonDetailsBottomSheet.show(
-                context,
-                personId: personId,
-                initialName: realName,
-                initialProfilePath: profilePath,
-              )
+              context,
+              personId: personId,
+              initialName: realName,
+              initialProfilePath: profilePath,
+            )
           : null,
       child: Container(
         width: 120,
@@ -1495,17 +1605,37 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             dark: AppColors.surface,
           ),
         ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          // Actor photo
-          if (imageUrl.isNotEmpty)
-            CachedNetworkImage(
-              imageUrl: imageUrl,
-              width: 120,
-              height: 180,
-              fit: BoxFit.cover,
-              errorWidget: (context, url, error) => Container(
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            // Actor photo
+            if (imageUrl.isNotEmpty)
+              CachedNetworkImage(
+                imageUrl: imageUrl,
+                width: 120,
+                height: 180,
+                fit: BoxFit.cover,
+                errorWidget: (context, url, error) => Container(
+                  color: context.adaptiveColor(
+                    light: AppColors.lightSurfaceElevated,
+                    dark: AppColors.surfaceElevated,
+                  ),
+                  child: Center(
+                    child: Icon(
+                      Icons.person,
+                      color: context.adaptiveColor(
+                        light: AppColors.lightTextTertiary,
+                        dark: AppColors.textTertiary,
+                      ),
+                      size: 40,
+                    ),
+                  ),
+                ),
+              )
+            else
+              Container(
+                width: 120,
+                height: 180,
                 color: context.adaptiveColor(
                   light: AppColors.lightSurfaceElevated,
                   dark: AppColors.surfaceElevated,
@@ -1521,79 +1651,61 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                   ),
                 ),
               ),
-            )
-          else
-            Container(
-              width: 120,
-              height: 180,
-              color: context.adaptiveColor(
-                light: AppColors.lightSurfaceElevated,
-                dark: AppColors.surfaceElevated,
-              ),
-              child: Center(
-                child: Icon(
-                  Icons.person,
-                  color: context.adaptiveColor(
-                    light: AppColors.lightTextTertiary,
-                    dark: AppColors.textTertiary,
+            // Gradient for text readability
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 70,
+              child: Container(
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(8),
+                    bottomRight: Radius.circular(8),
                   ),
-                  size: 40,
-                ),
-              ),
-            ),
-          // Gradient for text readability
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: 70,
-            child: Container(
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(8),
-                  bottomRight: Radius.circular(8),
-                ),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black87],
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Colors.black87],
+                  ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            bottom: 8,
-            left: 8,
-            right: 8,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  realName,
-                  style: AppTextStyles.xsBold.copyWith(
-                    color: AppColors.textOnPrimary,
+            Positioned(
+              bottom: 8,
+              left: 8,
+              right: 8,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    realName,
+                    style: AppTextStyles.xsBold.copyWith(
+                      color: AppColors.textOnPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  characterName,
-                  style: AppTextStyles.xs.copyWith(
-                    color: isCrew ? AppColors.primary : AppColors.textSecondary,
-                    fontWeight: isCrew ? FontWeight.w600 : FontWeight.normal,
+                  const SizedBox(height: 2),
+                  Text(
+                    characterName,
+                    style: AppTextStyles.xs.copyWith(
+                      color: isCrew
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                      fontWeight: isCrew ? FontWeight.w600 : FontWeight.normal,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   _RecommendationData? _parseRecommendationData(dynamic item) {
     if (item is! Map<String, dynamic>) return null;
@@ -1651,6 +1763,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
       child: SizedBox(
         width: 110,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
@@ -1664,7 +1777,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                             imageUrl: _getImageUrl(posterPath, size: 'w342'),
                             fit: BoxFit.cover,
                             placeholder: (context, url) => Container(
-                              color: Theme.of(context).brightness ==
+                              color:
+                                  Theme.of(context).brightness ==
                                       Brightness.light
                                   ? AppColors.lightSurfaceElevated
                                   : AppColors.surfaceLight,
@@ -1675,7 +1789,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                               ),
                             ),
                             errorWidget: (context, url, error) => Container(
-                              color: Theme.of(context).brightness ==
+                              color:
+                                  Theme.of(context).brightness ==
                                       Brightness.light
                                   ? AppColors.lightSurfaceElevated
                                   : AppColors.surfaceLight,
@@ -1690,8 +1805,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                             ),
                           )
                         : Container(
-                            color: Theme.of(context).brightness ==
-                                    Brightness.light
+                            color:
+                                Theme.of(context).brightness == Brightness.light
                                 ? AppColors.lightSurfaceElevated
                                 : AppColors.surfaceLight,
                             child: Icon(
@@ -1713,9 +1828,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.xsBold.copyWith(
-                color: context.textPrimary,
-              ),
+              style: AppTextStyles.xsBold.copyWith(color: context.textPrimary),
             ),
             AppSpacing.gapH4,
             // Rating & Year Row
