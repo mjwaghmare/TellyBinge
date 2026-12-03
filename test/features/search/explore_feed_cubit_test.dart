@@ -96,7 +96,6 @@ void main() {
   test('setGenre updates feed genre and reloads with genre', () async {
     const action = GenreOption(
       label: 'Action',
-      emoji: '💥',
       movieGenreId: 28,
       tvGenreId: 10759,
     );

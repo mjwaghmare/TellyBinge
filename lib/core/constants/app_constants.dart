@@ -85,37 +85,36 @@ class AppConstants {
   static const String onboardingNextButton = 'Next';
   static const String onboardingStartButton = 'Start tracking';
 
-  static const String onboardingSlide1Badge = 'Tracking';
+  static const String onboardingSlide1Badge = 'Watchlist';
   static const String onboardingSlide1Title =
-      'Track your shows and movies in one place';
+      'Every show and film, in one queue';
   static const String onboardingSlide1Body =
-      'Mark episodes watched with a single tap, track your season '
-      'progress, and organize your complete movie watchlist.';
+      'Check off episodes in one tap and always know what\'s up next.';
 
   static const String onboardingSlide2Badge = 'Releases';
-  static const String onboardingSlide2Title = 'Never miss a premiere or finale';
+  static const String onboardingSlide2Title = 'Catch every premiere on time';
   static const String onboardingSlide2Body =
-      'Follow upcoming air-dates on your schedule and receive smart '
-      'alerts the moment new episodes and movies drop.';
+      'See upcoming air dates at a glance and get a heads-up before new '
+      'episodes drop.';
 
   static const String onboardingSlide3Badge = 'Surprise Me';
-  static const String onboardingSlide3Title = 'Can’t decide? Roll the dice';
+  static const String onboardingSlide3Title = 'Stuck on what to watch?';
   static const String onboardingSlide3Body =
-      'Tap Surprise Me to roll the dice and get instant, personalized '
-      'movie and TV show recommendations when you’re stuck.';
+      'Roll the dice for an instant pick tailored to what you\'re in the '
+      'mood for.';
 
-  static const String onboardingSlide4Badge = 'Your Stats';
+  static const String onboardingSlide4Badge = 'Your Log';
   static const String onboardingSlide4Title =
-      'Your watch habits, beautifully visualized';
+      'Your watch history, at a glance';
   static const String onboardingSlide4Body =
-      'Track your total watch time across shows and movies, build your '
-      'streak, and see your habits grow automatically.';
+      'See your watch time add up and share a snapshot whenever you wrap a '
+      'season or film.';
 
   static const String onboardingFindingMatchesTitle = 'Finding Matches';
   static const String onboardingSlide5Badge = 'For You';
   static const String onboardingSlide5Title = 'What do you love to watch?';
   static const String onboardingSlide5Body =
-      'Pick shows you like to customize your feed';
+      'Pick a few favorites to tune your Explore feed.';
   static const String preferredGenresTitle = 'Preferred Genres';
 
   // --- App Update Strings ---

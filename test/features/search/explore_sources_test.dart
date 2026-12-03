@@ -162,7 +162,6 @@ void main() {
   group('with a genre', () {
     const action = GenreOption(
       label: 'Action',
-      emoji: '💥',
       movieGenreId: 28,
       tvGenreId: 10759,
     );
@@ -202,7 +201,6 @@ void main() {
     test('anime genre applies required Japanese language and genre 16', () async {
       const anime = GenreOption(
         label: 'Anime',
-        emoji: '🌸',
         movieGenreId: 16,
         tvGenreId: 16,
         requiredLanguage: 'ja',
@@ -235,7 +233,7 @@ void main() {
       );
       expect(
         ExploreSection.topWeek.titleWithGenre(action),
-        '💥 Action • Top 5',
+        'Action • Top 5',
       );
       expect(
         ExploreSection.trending.titleWithGenre(null),
@@ -247,11 +245,11 @@ void main() {
       );
       expect(
         ExploreSection.trending.titleWithGenre(action),
-        '💥 Action • Popular Now',
+        'Action • Popular Now',
       );
       expect(
         ExploreSection.topWeek.titleWithGenre(action, languageName: 'Korean'),
-        '💥 Action in Korean • Top 5',
+        'Action in Korean • Top 5',
       );
       expect(
         ExploreSection.topWeek.titleWithGenre(null, languageName: 'Korean'),
@@ -263,7 +261,7 @@ void main() {
       );
       expect(
         ExploreSection.trending.titleWithGenre(action, languageName: 'Korean'),
-        '💥 Action in Korean • Popular Now',
+        'Action in Korean • Popular Now',
       );
     });
   });

@@ -1,9 +1,11 @@
+import 'package:flutter/material.dart';
+
 import 'explore_sources.dart';
 
 /// Represents a selectable genre filter pill in the Explore tab.
 class GenreOption {
   final String label;
-  final String emoji;
+  final IconData? icon;
   final int? movieGenreId;
   final int? tvGenreId;
 
@@ -12,7 +14,7 @@ class GenreOption {
 
   const GenreOption({
     required this.label,
-    this.emoji = '',
+    this.icon,
     this.movieGenreId,
     this.tvGenreId,
     this.requiredLanguage,
@@ -29,7 +31,7 @@ class GenreOption {
   int? genreIdFor(ExploreMediaType type) =>
       type == ExploreMediaType.movie ? movieGenreId : tvGenreId;
 
-  String get displayName => emoji.isNotEmpty ? '$emoji $label' : label;
+  String get displayName => label;
 
   @override
   bool operator ==(Object other) =>
@@ -52,26 +54,81 @@ class GenreOption {
 /// Curated genre pill options offered in the Explore tab.
 const kExploreGenres = <GenreOption>[
   GenreOption(label: 'All'),
-  GenreOption(label: 'Action', emoji: '💥', movieGenreId: 28, tvGenreId: 10759),
-  GenreOption(label: 'Adventure', emoji: '🗺️', movieGenreId: 12, tvGenreId: 10759),
-  GenreOption(label: 'Comedy', emoji: '😂', movieGenreId: 35, tvGenreId: 35),
-  GenreOption(label: 'Crime', emoji: '🕵️', movieGenreId: 80, tvGenreId: 80),
-  GenreOption(label: 'Drama', emoji: '🎭', movieGenreId: 18, tvGenreId: 18),
-  GenreOption(label: 'Family', emoji: '👨‍👩‍👧', movieGenreId: 10751, tvGenreId: 10751),
-  GenreOption(label: 'History', emoji: '📜', movieGenreId: 36, tvGenreId: 10768),
-  GenreOption(label: 'Horror', emoji: '👻', movieGenreId: 27, tvGenreId: 9648),
-  GenreOption(label: 'Reality', emoji: '🌟', movieGenreId: 10764, tvGenreId: 10764),
+  GenreOption(
+    label: 'Action',
+    icon: Icons.bolt_rounded,
+    movieGenreId: 28,
+    tvGenreId: 10759,
+  ),
+  GenreOption(
+    label: 'Adventure',
+    icon: Icons.explore_rounded,
+    movieGenreId: 12,
+    tvGenreId: 10759,
+  ),
+  GenreOption(
+    label: 'Comedy',
+    icon: Icons.sentiment_very_satisfied_rounded,
+    movieGenreId: 35,
+    tvGenreId: 35,
+  ),
+  GenreOption(
+    label: 'Crime',
+    icon: Icons.gavel_rounded,
+    movieGenreId: 80,
+    tvGenreId: 80,
+  ),
+  GenreOption(
+    label: 'Drama',
+    icon: Icons.theater_comedy_rounded,
+    movieGenreId: 18,
+    tvGenreId: 18,
+  ),
+  GenreOption(
+    label: 'Family',
+    icon: Icons.family_restroom_rounded,
+    movieGenreId: 10751,
+    tvGenreId: 10751,
+  ),
+  GenreOption(
+    label: 'History',
+    icon: Icons.history_edu_rounded,
+    movieGenreId: 36,
+    tvGenreId: 10768,
+  ),
+  GenreOption(
+    label: 'Horror',
+    icon: Icons.dark_mode_rounded,
+    movieGenreId: 27,
+    tvGenreId: 9648,
+  ),
+  GenreOption(
+    label: 'Reality',
+    icon: Icons.live_tv_rounded,
+    movieGenreId: 10764,
+    tvGenreId: 10764,
+  ),
   GenreOption(
     label: 'Romance',
-    emoji: '❤️',
+    icon: Icons.favorite_rounded,
     movieGenreId: 10749,
     tvGenreId: 10766,
   ),
-  GenreOption(label: 'Sci-Fi', emoji: '🚀', movieGenreId: 878, tvGenreId: 10765),
-  GenreOption(label: 'Thriller', emoji: '🔪', movieGenreId: 53, tvGenreId: 80),
+  GenreOption(
+    label: 'Sci-Fi',
+    icon: Icons.rocket_launch_rounded,
+    movieGenreId: 878,
+    tvGenreId: 10765,
+  ),
+  GenreOption(
+    label: 'Thriller',
+    icon: Icons.visibility_rounded,
+    movieGenreId: 53,
+    tvGenreId: 80,
+  ),
   GenreOption(
     label: 'Anime',
-    emoji: '🌸',
+    icon: Icons.auto_awesome_rounded,
     movieGenreId: 16,
     tvGenreId: 16,
     requiredLanguage: 'ja',
