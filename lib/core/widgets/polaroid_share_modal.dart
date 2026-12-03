@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -138,8 +139,12 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
   bool get _isImageReady =>
       _isImagePrecached && _selectedImageUrl == _displayedImageUrl;
 
-  // Choreographed Entrance Animations
+  // Choreographed Entrance & Polaroid Shake-to-Develop Animations
   late final AnimationController _entranceController;
+  late final AnimationController _developController;
+  late final AnimationController _shakeController;
+  Timer? _autoDevelopTimer;
+  DateTime? _lastShakeAt;
   late final Animation<Offset> _cardSlideAnimation;
   late final Animation<double> _cardScaleAnimation;
   late final Animation<double> _cardFadeAnimation;
@@ -161,6 +166,14 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 950),
+    );
+    _developController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 440),
     );
 
     // Card bounces up from bottom with spring overshoot
@@ -208,25 +221,29 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
 
     _entranceController.forward();
 
-    // 2. Pre-cache image so RepaintBoundary captures without delay
-    if (hasImage) {
+    // 2. Pre-cache image so RepaintBoundary captures without delay; for
+    // image-backed cards, start the develop cycle only once the displayed
+    // image is ready (ignoring completion if superseded by another selection).
+    if (!hasImage) {
+      _scheduleDevelopCycle();
+    } else {
+      final initialUrl = widget.imageUrl!;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          final future = precacheImage(
-            CachedNetworkImageProvider(widget.imageUrl!),
-            context,
-          );
-          _precacheFuture = future;
-          future.then((_) {
-            if (mounted) {
-              setState(() => _isImagePrecached = true);
-            }
-          }).catchError((_) {
-            if (mounted) {
-              setState(() => _isImagePrecached = true);
-            }
-          });
-        }
+        if (!mounted || _selectedImageUrl != initialUrl) return;
+        final future = precacheImage(
+          CachedNetworkImageProvider(initialUrl),
+          context,
+        );
+        _precacheFuture = future;
+        future.whenComplete(() {
+          if (!mounted ||
+              _selectedImageUrl != initialUrl ||
+              _displayedImageUrl != initialUrl) {
+            return;
+          }
+          setState(() => _isImagePrecached = true);
+          _scheduleDevelopCycle();
+        });
       });
     }
 
@@ -265,6 +282,8 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
     super.didChangeDependencies();
     if (AppMotion.isReducedMotion(context)) {
       _stopSensorsAndTicker();
+      _autoDevelopTimer?.cancel();
+      _developController.value = 1.0;
       if (_tiltX != 0.0 || _tiltY != 0.0) {
         setState(() {
           _tiltX = 0.0;
@@ -305,6 +324,14 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
           // Store targets for the smooth ticker loop (~5° max, noticeable gyro depth)
           _targetTiltX = dx * 0.09;
           _targetTiltY = dy * 0.09;
+
+          // Detect an intentional physical shake (dynamic acceleration above gravity)
+          final totalAccel = math.sqrt(
+            event.x * event.x + event.y * event.y + event.z * event.z,
+          );
+          if ((totalAccel - 9.81).abs() > 5.2) {
+            _onPhysicalShake();
+          }
         }, onError: (_) {
           // Sensors unavailable (e.g. desktop/simulator) - ignore gracefully
         });
@@ -386,13 +413,66 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
     }
   }
 
+  void _scheduleDevelopCycle() {
+    _autoDevelopTimer?.cancel();
+    if (!mounted) return;
+    _developController.value = 0.0;
+    _autoDevelopTimer = Timer(const Duration(seconds: 1), () {
+      if (!mounted || _isDismissing) return;
+      _beginDeveloping(withShake: true);
+    });
+  }
+
+  void _beginDeveloping({bool withShake = true}) {
+    _autoDevelopTimer?.cancel();
+    if (!mounted || _isDismissing) return;
+    if (AppMotion.isReducedMotion(context)) {
+      _developController.value = 1.0;
+      return;
+    }
+    if (!_developController.isCompleted && !_developController.isAnimating) {
+      _developController.forward();
+    }
+    if (withShake && !_shakeController.isAnimating) {
+      _shakeController.forward(from: 0.0);
+    }
+  }
+
+  void _onPhysicalShake() {
+    if (!mounted || _isDismissing || _isExporting || !_isImageReady) return;
+    final now = DateTime.now();
+    if (_lastShakeAt != null &&
+        now.difference(_lastShakeAt!) < const Duration(milliseconds: 200)) {
+      return;
+    }
+    _lastShakeAt = now;
+    _autoDevelopTimer?.cancel();
+
+    if (!_developController.isCompleted) {
+      _developController.value = (_developController.value + 0.14).clamp(
+        0.0,
+        1.0,
+      );
+      if (!_developController.isCompleted) {
+        _developController.forward();
+      }
+    }
+    if (!AppMotion.isReducedMotion(context)) {
+      _shakeController.forward(from: 0.0);
+    }
+    unawaited(AppHaptics.lightImpact());
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _isDismissing = true;
+    _autoDevelopTimer?.cancel();
     _stopSensorsAndTicker();
     _tiltTicker.dispose();
     _entranceController.dispose();
+    _developController.dispose();
+    _shakeController.dispose();
     super.dispose();
   }
 
@@ -465,6 +545,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
         } else {
           _displayedImageUrl = url;
           _isImagePrecached = true;
+          _scheduleDevelopCycle();
         }
       });
     });
@@ -768,22 +849,51 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                                 scale: isReduced
                                     ? const AlwaysStoppedAnimation(1.0)
                                     : _cardScaleAnimation,
-                                child: PolaroidShareCard(
-                                  title: widget.title,
-                                  milestoneLabel: widget.milestoneLabel,
-                                  imageUrl: _displayedImageUrl,
-                                  rating: _currentRating,
-                                  watchedDate: widget.watchedDate,
-                                  showRating: _showRating,
-                                  showDate: _showDate,
-                                  cardWidth: cardWidth,
-                                  tiltX: (_isExporting || isReduced) ? 0.0 : _tiltX,
-                                  tiltY: (_isExporting || isReduced) ? 0.0 : _tiltY,
-                                  showBackground: false,
-                                  onRatingChanged: (newRating) {
-                                    setState(() {
-                                      _currentRating = newRating;
-                                    });
+                                child: AnimatedBuilder(
+                                  animation: Listenable.merge([
+                                    _developController,
+                                    _shakeController,
+                                  ]),
+                                  builder: (context, _) {
+                                    final shakeT = _shakeController.value;
+                                    final damper = 1.0 - shakeT;
+                                    final shakeWave = _shakeController.isAnimating
+                                        ? math.sin(shakeT * math.pi * 6) * damper
+                                        : 0.0;
+                                    final develop = (_isExporting || isReduced)
+                                        ? 1.0
+                                        : Curves.easeInOutCubic.transform(
+                                            _developController.value,
+                                          );
+                                    return Transform.translate(
+                                      offset: Offset(shakeWave * 8.0, 0),
+                                      child: Transform.rotate(
+                                        angle: shakeWave * 0.045,
+                                        child: PolaroidShareCard(
+                                          title: widget.title,
+                                          milestoneLabel: widget.milestoneLabel,
+                                          imageUrl: _displayedImageUrl,
+                                          rating: _currentRating,
+                                          watchedDate: widget.watchedDate,
+                                          showRating: _showRating,
+                                          showDate: _showDate,
+                                          cardWidth: cardWidth,
+                                          tiltX: (_isExporting || isReduced)
+                                              ? 0.0
+                                              : _tiltX,
+                                          tiltY: (_isExporting || isReduced)
+                                              ? 0.0
+                                              : _tiltY,
+                                          showBackground: false,
+                                          developProgress: develop,
+                                          onRatingChanged: (newRating) {
+                                            setState(() {
+                                              _currentRating = newRating;
+                                            });
+                                          },
+                                        ),
+                                      ),
+                                    );
                                   },
                                 ),
                               ),

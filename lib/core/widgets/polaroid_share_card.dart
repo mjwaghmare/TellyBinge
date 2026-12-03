@@ -27,6 +27,7 @@ class PolaroidShareCard extends StatelessWidget {
   final double tiltX; // Roll (Y-axis 3D rotation)
   final double tiltY; // Pitch (X-axis 3D rotation)
   final bool showBackground; // Whether to render the 9:16 ambient story background canvas
+  final double developProgress; // 0.0 = unexposed black film, 1.0 = full color
   final ValueChanged<double>? onRatingChanged; // Optional callback when stars are tapped
 
   const PolaroidShareCard({
@@ -42,6 +43,7 @@ class PolaroidShareCard extends StatelessWidget {
     this.tiltX = 0.0,
     this.tiltY = 0.0,
     this.showBackground = true,
+    this.developProgress = 1.0,
     this.onRatingChanged,
   });
 
@@ -91,7 +93,7 @@ class PolaroidShareCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    _buildPhotoImage(),
+                    _buildDevelopingPhoto(),
                     _buildTiltSheen(),
                   ],
                 ),
@@ -195,6 +197,56 @@ class PolaroidShareCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDevelopingPhoto() {
+    final t = developProgress.clamp(0.0, 1.0);
+    if (t >= 0.999) return _buildPhotoImage();
+
+    // Real Polaroid film progression: starts deep black, reveals monochrome
+    // silhouettes first, then blooms into full contrast and color.
+    final sat = ((t - 0.18) / 0.82).clamp(0.0, 1.0);
+    final exposure = 0.25 + 0.75 * Curves.easeOut.transform(t);
+    final invS = 1.0 - sat;
+    final r = 0.2126 * invS * exposure;
+    final g = 0.7152 * invS * exposure;
+    final b = 0.0722 * invS * exposure;
+    final sExp = sat * exposure;
+
+    final veilProgress = Curves.easeOutCubic.transform((t / 0.72).clamp(0.0, 1.0));
+    final veilAlpha = ((1.0 - veilProgress) * 0.96).clamp(0.0, 1.0);
+    final chemicalTintAlpha = (math.sin(t * math.pi) * 0.08).clamp(0.0, 0.08);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ColorFiltered(
+          colorFilter: ColorFilter.matrix(<double>[
+            r + sExp, g,        b,        0, 0,
+            r,        g + sExp, b,        0, 0,
+            r,        g,        b + sExp, 0, 0,
+            0,        0,        0,        1, 0,
+          ]),
+          child: _buildPhotoImage(),
+        ),
+        if (chemicalTintAlpha > 0.002)
+          IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D2318).withValues(alpha: chemicalTintAlpha),
+              ),
+            ),
+          ),
+        if (veilAlpha > 0.002)
+          IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0A0A0D).withValues(alpha: veilAlpha),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
