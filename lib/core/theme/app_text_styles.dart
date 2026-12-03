@@ -59,51 +59,53 @@ class AppTextStyles {
   );
 
   // ---------------------------------------------------------------------------
-  // Display Accent 1: Bebas Neue (Cinematic, Poster, Bold Condensed)
+  // Display & Editorial Tokens (Unified Plus Jakarta Sans — weight & size hierarchy)
   // ---------------------------------------------------------------------------
 
-  /// Hero title style for large cinematic headlines.
-  static TextStyle get posterTitle => GoogleFonts.bebasNeue(
-    fontSize: 32.0,
-    letterSpacing: 1.2,
+  /// Hero title style for large cinematic headlines and rank numbers.
+  static TextStyle get posterTitle => GoogleFonts.plusJakartaSans(
+    fontSize: 28.0,
+    fontWeight: FontWeight.w800,
+    height: 1.1,
+    letterSpacing: -0.4,
   );
 
-  /// Section headers for movie & show pages (e.g., 'MOVIE INFO', 'CAST & CREW').
-  static TextStyle get posterHeader => GoogleFonts.bebasNeue(
-    fontSize: 22.0,
-    letterSpacing: 1.0,
+  /// Section headers for movie, show, and explore sections.
+  static TextStyle get posterHeader => GoogleFonts.plusJakartaSans(
+    fontSize: 18.0,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.2,
   );
 
   /// Display numbers for countdown timers, watch hours, and profile metrics.
-  static TextStyle get posterStat => GoogleFonts.bebasNeue(
+  static TextStyle get posterStat => GoogleFonts.plusJakartaSans(
     fontSize: 22.0,
-    letterSpacing: 0.8,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
   );
-
-  // ---------------------------------------------------------------------------
-  // Display Accent 2: Playfair Display (Prestige, Editorial, Award-Winning Serif)
-  // ---------------------------------------------------------------------------
 
   /// Movie/Show taglines and critic quotes.
-  static TextStyle get editorialTagline => GoogleFonts.playfairDisplay(
-    fontSize: 15.0,
-    fontStyle: FontStyle.italic,
-    height: 1.35,
-    letterSpacing: 0.2,
-  );
-
-  /// Editorial quotes or spotlight titles.
-  static TextStyle get editorialQuote => GoogleFonts.playfairDisplay(
-    fontSize: 17.0,
+  static TextStyle get editorialTagline => GoogleFonts.plusJakartaSans(
+    fontSize: 14.0,
+    fontWeight: FontWeight.w500,
     fontStyle: FontStyle.italic,
     height: 1.4,
   );
 
-  /// Elegant serif titles for prestige features or awards.
-  static TextStyle get editorialTitle => GoogleFonts.playfairDisplay(
+  /// Editorial quotes or spotlight titles.
+  static TextStyle get editorialQuote => GoogleFonts.plusJakartaSans(
+    fontSize: 16.0,
+    fontWeight: FontWeight.w500,
+    fontStyle: FontStyle.italic,
+    height: 1.4,
+  );
+
+  /// Elegant display titles for featured headers.
+  static TextStyle get editorialTitle => GoogleFonts.plusJakartaSans(
     fontSize: 24.0,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     height: 1.2,
+    letterSpacing: -0.3,
   );
 }
 
