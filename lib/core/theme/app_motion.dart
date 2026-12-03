@@ -1,5 +1,40 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+
+/// Physics-based [Curve] backed by [SpringSimulation].
+///
+/// With [dampingRatio] < 1.0, motion overshoots slightly and settles cleanly
+/// at 1.0; with [dampingRatio] >= 1.0, it settles critically damped without
+/// oscillation.
+class SettlingSpringCurve extends Curve {
+  final double stiffness;
+  final double dampingRatio;
+  final double durationSeconds;
+
+  const SettlingSpringCurve({
+    this.stiffness = 320.0,
+    this.dampingRatio = 0.85,
+    this.durationSeconds = 0.45,
+  });
+
+  @override
+  double transformInternal(double t) {
+    final simulation = SpringSimulation(
+      SpringDescription.withDampingRatio(
+        mass: 1.0,
+        stiffness: stiffness,
+        ratio: dampingRatio,
+      ),
+      0.0,
+      1.0,
+      0.0,
+    );
+    final end = simulation.x(durationSeconds);
+    if (end == 0.0) return t;
+    return simulation.x(t * durationSeconds) / end;
+  }
+}
 
 /// Centralized motion and animation tokens for PopVerse.
 ///
@@ -40,20 +75,36 @@ class AppMotion {
 
   // --- Curve Tokens ---
 
-  /// Standard cubic curve for natural UI state transitions.
-  static const Curve standard = Curves.easeInOutCubic;
+  /// Critically damped spring curve for standard UI state transitions.
+  static const Curve standard = SettlingSpringCurve(
+    stiffness: 380.0,
+    dampingRatio: 1.0,
+    durationSeconds: 0.35,
+  );
 
-  /// Emphasized deceleration curve for elements entering the screen.
-  static const Curve emphasized = Curves.easeOutCubic;
+  /// Subtle settling spring for elements entering the screen.
+  static const Curve emphasized = SettlingSpringCurve(
+    stiffness: 320.0,
+    dampingRatio: 0.86,
+    durationSeconds: 0.42,
+  );
 
-  /// Deceleration curve for quick dismissals or responsive touches.
-  static const Curve decelerate = Curves.easeOutQuad;
+  /// Snappy critically damped spring for quick dismissals and responsive touches.
+  static const Curve decelerate = SettlingSpringCurve(
+    stiffness: 460.0,
+    dampingRatio: 1.0,
+    durationSeconds: 0.25,
+  );
 
   /// Acceleration curve for exits.
   static const Curve accelerate = Curves.easeInQuad;
 
-  /// Playful spring/bounce curve (used only when reduced motion is disabled).
-  static const Curve bounce = Curves.elasticOut;
+  /// Playful settling spring with slight overshoot (used only when reduced motion is disabled).
+  static const Curve bounce = SettlingSpringCurve(
+    stiffness: 340.0,
+    dampingRatio: 0.68,
+    durationSeconds: 0.50,
+  );
 
   /// Flat linear curve for zero-overshoot or reduced motion transitions.
   static const Curve linear = Curves.linear;

@@ -70,6 +70,29 @@ void main() {
       expect(AppMotion.slow, equals(const Duration(milliseconds: 500)));
     });
 
+    test('Spring curves start at 0, end at 1, and bounce settles after overshoot', () {
+      for (final curve in [
+        AppMotion.standard,
+        AppMotion.emphasized,
+        AppMotion.decelerate,
+        AppMotion.bounce,
+      ]) {
+        expect(curve, isA<SettlingSpringCurve>());
+        expect(curve.transform(0.0), equals(0.0));
+        expect(curve.transform(1.0), equals(1.0));
+      }
+
+      // Critically damped standard curve stays within [0, 1].
+      for (int i = 1; i < 20; i++) {
+        final v = AppMotion.standard.transform(i / 20);
+        expect(v, inInclusiveRange(0.0, 1.0));
+      }
+
+      // Bounce spring overshoots slightly past 1.0 before settling at 1.0.
+      final samples = List.generate(20, (i) => AppMotion.bounce.transform(i / 20));
+      expect(samples.any((v) => v > 1.0), isTrue);
+    });
+
     testWidgets('Resolves normal durations and curves when reduced motion is disabled', (tester) async {
       await tester.pumpWidget(
         _wrapWithMediaQuery(
