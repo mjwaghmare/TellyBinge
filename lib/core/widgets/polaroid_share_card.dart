@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../services/app_haptics.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 
@@ -280,9 +279,11 @@ class PolaroidShareCard extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.caveat(
+          style: const TextStyle(
+            fontFamily: 'Caveat',
             fontSize: 24,
             fontWeight: FontWeight.w700,
+            fontVariations: [FontVariation('wght', 700)],
             height: 1.1,
             color: AppColors.lightTextPrimary, // Dark ink
           ),
@@ -303,9 +304,11 @@ class PolaroidShareCard extends StatelessWidget {
               if (hasDate && formattedDate != null)
                 Text(
                   formattedDate,
-                  style: GoogleFonts.caveat(
+                  style: const TextStyle(
+                    fontFamily: 'Caveat',
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
+                    fontVariations: [FontVariation('wght', 600)],
                     color: AppColors.lightTextSecondary,
                   ),
                 ),

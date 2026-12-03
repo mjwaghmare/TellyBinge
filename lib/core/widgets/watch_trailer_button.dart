@@ -85,6 +85,7 @@ class WatchTrailerButton extends StatelessWidget {
                     width: 120,
                     height: 68,
                     fit: BoxFit.cover,
+                    memCacheWidth: 360,
                     errorWidget: (context, url, error) => Container(
                       width: 120,
                       height: 68,

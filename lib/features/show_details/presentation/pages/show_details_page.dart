@@ -2056,6 +2056,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                     fit: BoxFit.cover,
                     height: 220,
                     width: double.infinity,
+                    memCacheWidth: 780,
                     errorWidget: (context, url, error) => SizedBox(
                       height: 220,
                       child: Icon(
@@ -2262,6 +2263,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                       ? CachedNetworkImage(
                           imageUrl: _getImageUrl(stillPath, size: 'w300'),
                           fit: BoxFit.cover,
+                          memCacheWidth: 300,
                           placeholder: (context, url) => Container(
                             color: context.adaptiveColor(
                               light: AppColors.lightSurfaceElevated,
@@ -2728,6 +2730,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 width: 120,
                 height: 180,
                 fit: BoxFit.cover,
+                memCacheWidth: 360,
                 errorWidget: (context, url, error) => Container(
                   color: context.adaptiveColor(
                     light: AppColors.lightSurfaceElevated,

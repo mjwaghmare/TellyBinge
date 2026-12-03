@@ -460,6 +460,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                           ? CachedNetworkImage(
                                               imageUrl: posterUrl,
                                               fit: BoxFit.cover,
+                                              memCacheWidth: 360,
                                               placeholder: (context, url) =>
                                                   Container(
                                                 color: isLight

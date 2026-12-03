@@ -452,6 +452,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                             ? CachedNetworkImage(
                                 imageUrl: logoUrl,
                                 fit: BoxFit.cover,
+                                memCacheWidth: 144,
                                 placeholder: (context, url) => Container(
                                   color: isLight
                                       ? AppColors.lightSurfaceElevated

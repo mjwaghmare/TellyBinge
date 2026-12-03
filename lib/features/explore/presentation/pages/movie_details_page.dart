@@ -1615,6 +1615,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                 width: 120,
                 height: 180,
                 fit: BoxFit.cover,
+                memCacheWidth: 360,
                 errorWidget: (context, url, error) => Container(
                   color: context.adaptiveColor(
                     light: AppColors.lightSurfaceElevated,
@@ -1776,6 +1777,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                         ? CachedNetworkImage(
                             imageUrl: _getImageUrl(posterPath, size: 'w342'),
                             fit: BoxFit.cover,
+                            memCacheWidth: 342,
                             placeholder: (context, url) => Container(
                               color:
                                   Theme.of(context).brightness ==

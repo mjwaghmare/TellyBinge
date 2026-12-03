@@ -2621,6 +2621,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                     ? CachedNetworkImage(
                                         imageUrl: posterUrl,
                                         fit: BoxFit.cover,
+                                        memCacheWidth: 300,
                                         errorWidget: (c, u, e) => Container(
                                           color: isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated,
                                           child: Icon(

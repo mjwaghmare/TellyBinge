@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:popverse/core/theme/app_colors.dart';
 import 'package:popverse/core/theme/app_theme.dart';
 import 'package:popverse/core/widgets/animated_check_button.dart';
@@ -31,10 +30,6 @@ double _contrastRatio(Color c1, Color c2) {
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   group('Accessibility: Contrast Checks (WCAG AA)', () {
     test('Dark mode text colors meet WCAG AA (>= 4.5:1) against dark surfaces', () {
       // Primary text on dark background & surface

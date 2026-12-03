@@ -607,6 +607,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                         ? CachedNetworkImage(
                             imageUrl: posterUrl,
                             fit: BoxFit.cover,
+                            memCacheWidth: 300,
                             placeholder: (_, _) => Center(
                               child: Icon(
                                 isMovie
