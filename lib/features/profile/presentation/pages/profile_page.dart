@@ -36,6 +36,8 @@ import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../../domain/services/achievements_service.dart';
+import '../cubit/achievements_cubit.dart';
+import '../cubit/achievements_state.dart';
 import 'achievements_page.dart';
 import '../cubit/profile_heatmap_cubit.dart';
 import '../cubit/profile_heatmap_state.dart';
@@ -707,7 +709,15 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                 final stats = _calculateProfileStats(watchlistState, showWatchlistState);
                 final totalMinutes = stats.totalMovieMinutes;
                 final totalShowMinutes = stats.totalShowMinutes;
-                final achievements = AchievementsService.evaluate(movies: rawMovies, shows: rawShows);
+                AchievementsState? achievementsState;
+                try {
+                  achievementsState = context.watch<AchievementsCubit>().state;
+                } catch (_) {
+                  achievementsState = null;
+                }
+                final achievements = achievementsState is AchievementsLoaded
+                    ? achievementsState.achievements
+                    : AchievementsService.evaluate(movies: rawMovies, shows: rawShows);
                 final unlockedAchievements = achievements.where((a) => a.isUnlocked).length;
                 final totalAchievements = achievements.length;
 

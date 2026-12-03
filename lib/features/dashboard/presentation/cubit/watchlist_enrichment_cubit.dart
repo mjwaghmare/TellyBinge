@@ -36,42 +36,89 @@ class WatchlistEnrichmentCubit extends Cubit<WatchlistEnrichmentState> {
   /// that finds nothing new updates only this, never Firestore. Keyed by
   /// [_checkKey] so accounts sharing a device never share checks.
   Map<String, ({DateTime at, int watchedHash})>? _checks;
+  Future<void>? _loadChecksFuture;
+  Future<void> _saveQueue = Future<void>.value();
+
+  static const int _isolateJsonCharThreshold = 16 * 1024;
+  static const int _isolateEncodeEntryThreshold = 200;
 
   static String _checkKey(String uid, int showId) => '$uid:$showId';
 
-  Future<void> _loadChecks() async {
-    if (_checks != null) return;
+  static Map<String, ({DateTime at, int watchedHash})> _parseChecksJson(
+    String raw,
+  ) {
     final map = <String, ({DateTime at, int watchedHash})>{};
+    (jsonDecode(raw) as Map<String, dynamic>).forEach((key, value) {
+      // Entries without a uid come from an older format; drop them.
+      if (!key.contains(':') || value is! Map) return;
+      final at = DateTime.tryParse(value['at'] as String? ?? '');
+      final hash = value['hash'];
+      if (at != null && hash is int) map[key] = (at: at, watchedHash: hash);
+    });
+    return map;
+  }
+
+  static String _encodeChecksJson(
+    List<({String key, String at, int hash})> entries,
+  ) {
+    return jsonEncode({
+      for (final e in entries) e.key: {'at': e.at, 'hash': e.hash},
+    });
+  }
+
+  Future<void> _loadChecks() {
+    if (_checks != null) return Future.value();
+    return _loadChecksFuture ??= _performLoadChecks();
+  }
+
+  Future<void> _performLoadChecks() async {
+    var loaded = <String, ({DateTime at, int watchedHash})>{};
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(AppStorageKeys.enrichmentCheckedAt);
       if (raw != null) {
-        (jsonDecode(raw) as Map<String, dynamic>).forEach((key, value) {
-          // Entries without a uid come from an older format; drop them.
-          if (!key.contains(':') || value is! Map) return;
-          final at = DateTime.tryParse(value['at'] as String? ?? '');
-          final hash = value['hash'];
-          if (at != null && hash is int) map[key] = (at: at, watchedHash: hash);
-        });
+        loaded = raw.length >= _isolateJsonCharThreshold
+            ? await compute(_parseChecksJson, raw)
+            : _parseChecksJson(raw);
       }
     } catch (e) {
       debugPrint('WatchlistEnrichmentCubit: could not load check times: $e');
+    } finally {
+      final existing = _checks;
+      if (existing != null) {
+        for (final entry in loaded.entries) {
+          existing.putIfAbsent(entry.key, () => entry.value);
+        }
+      } else {
+        _checks = loaded;
+      }
+      _loadChecksFuture = null;
     }
-    _checks = map;
   }
 
-  Future<void> _saveChecks() async {
+  Future<void> _saveChecks() {
+    final next = _saveQueue.then((_) => _performSaveChecks());
+    _saveQueue = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _performSaveChecks() async {
     final map = _checks;
     if (map == null) return;
     try {
+      final entries = [
+        for (final e in map.entries)
+          (
+            key: e.key,
+            at: e.value.at.toIso8601String(),
+            hash: e.value.watchedHash,
+          ),
+      ];
+      final encoded = entries.length >= _isolateEncodeEntryThreshold
+          ? await compute(_encodeChecksJson, entries)
+          : _encodeChecksJson(entries);
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        AppStorageKeys.enrichmentCheckedAt,
-        jsonEncode({
-          for (final e in map.entries)
-            e.key: {'at': e.value.at.toIso8601String(), 'hash': e.value.watchedHash},
-        }),
-      );
+      await prefs.setString(AppStorageKeys.enrichmentCheckedAt, encoded);
     } catch (e) {
       debugPrint('WatchlistEnrichmentCubit: could not save check times: $e');
     }

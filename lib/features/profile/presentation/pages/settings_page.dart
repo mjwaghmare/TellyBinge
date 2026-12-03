@@ -28,6 +28,8 @@ import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
 import '../../domain/services/achievements_service.dart';
+import '../cubit/achievements_cubit.dart';
+import '../cubit/achievements_state.dart';
 import '../cubit/settings_cubit.dart';
 import 'achievements_page.dart';
 import 'terms_and_conditions_page.dart';
@@ -375,13 +377,26 @@ class _SettingsPageState extends State<SettingsPage> {
             children: [
               Builder(
                 builder: (context) {
-                  final movieState = context.watch<MovieWatchlistCubit>().state;
-                  final showState = context.watch<TvShowWatchlistCubit>().state;
-                  final movies = movieState is MovieWatchlistSuccess ? movieState.movies : <Map<String, dynamic>>[];
-                  final shows = showState is TvShowWatchlistSuccess ? showState.shows : <Map<String, dynamic>>[];
-                  final achievements = AchievementsService.evaluate(movies: movies, shows: shows);
-                  final unlocked = achievements.where((a) => a.isUnlocked).length;
-                  final total = achievements.length;
+                  AchievementsState? achievementsState;
+                  try {
+                    achievementsState = context.watch<AchievementsCubit>().state;
+                  } catch (_) {
+                    achievementsState = null;
+                  }
+                  final int unlocked;
+                  final int total;
+                  if (achievementsState is AchievementsLoaded) {
+                    unlocked = achievementsState.unlockedCount;
+                    total = achievementsState.totalCount;
+                  } else {
+                    final movieState = context.watch<MovieWatchlistCubit>().state;
+                    final showState = context.watch<TvShowWatchlistCubit>().state;
+                    final movies = movieState is MovieWatchlistSuccess ? movieState.movies : <Map<String, dynamic>>[];
+                    final shows = showState is TvShowWatchlistSuccess ? showState.shows : <Map<String, dynamic>>[];
+                    final evaluated = AchievementsService.evaluate(movies: movies, shows: shows);
+                    unlocked = evaluated.where((a) => a.isUnlocked).length;
+                    total = evaluated.length;
+                  }
 
                   return _SettingsTile(
                     icon: Icons.emoji_events_rounded,

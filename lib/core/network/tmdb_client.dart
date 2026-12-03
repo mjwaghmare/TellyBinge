@@ -27,6 +27,10 @@ class TmdbClient {
     _dio.options.baseUrl = _baseUrl;
     _dio.options.connectTimeout = const Duration(seconds: 10);
     _dio.options.receiveTimeout = const Duration(seconds: 15);
+    if (dio == null) {
+      // Offload large TMDB JSON response decoding to a background isolate.
+      _dio.transformer = BackgroundTransformer();
+    }
 
     // Add interceptor to automatically append api_key and handle logging
     _dio.interceptors.add(

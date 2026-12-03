@@ -281,7 +281,7 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
   /// Laid-out rank numbers, reused across builds. Laying out five glyphs
   /// on every rebuild showed up as scroll jank.
   List<TextPainter>? _numbers;
-  double _slotWidth = 0;
+  List<TextPainter>? _fillNumbers;
   Brightness? _numbersBrightness;
 
   @override
@@ -308,41 +308,66 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
     for (final painter in _numbers ?? const <TextPainter>[]) {
       painter.dispose();
     }
+    for (final painter in _fillNumbers ?? const <TextPainter>[]) {
+      painter.dispose();
+    }
     _numbers = null;
+    _fillNumbers = null;
   }
 
-  List<TextPainter> _numbersFor(Brightness brightness) {
-    if (_numbers != null && _numbersBrightness == brightness) return _numbers!;
+  ({List<TextPainter> stroke, List<TextPainter> fill}) _numbersFor(
+    Brightness brightness,
+  ) {
+    if (_numbers != null &&
+        _fillNumbers != null &&
+        _numbersBrightness == brightness) {
+      return (stroke: _numbers!, fill: _fillNumbers!);
+    }
     _disposeNumbers();
     final isLight = brightness == Brightness.light;
-    final style = AppTextStyles.posterTitle.copyWith(
+    final strokeStyle = AppTextStyles.posterTitle.copyWith(
       fontSize: _fontSize,
       height: 1,
       letterSpacing: 0,
       foreground: Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = _strokeWidth
+        ..strokeWidth = _strokeWidth * 2
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round
         ..color = isLight
             ? AppColors.lightTextPrimary.withValues(alpha: 0.60)
             : AppColors.textPrimary.withValues(alpha: 0.70),
     );
-    final numbers = [
+    // Solid background-colored fill masks the inner half of the stroke and any
+    // overlapping variable-font contour seams inside digits like "4" and "5".
+    final fillStyle = AppTextStyles.posterTitle.copyWith(
+      fontSize: _fontSize,
+      height: 1,
+      letterSpacing: 0,
+      color: isLight ? AppColors.lightBackground : AppColors.darkBackground,
+    );
+    final strokeNumbers = [
       for (var rank = 1; rank <= exploreRowMaxItems; rank++)
         TextPainter(
-          text: TextSpan(text: '$rank', style: style),
+          text: TextSpan(text: '$rank', style: strokeStyle),
           textDirection: TextDirection.ltr,
           textScaler: TextScaler.noScaling,
           maxLines: 1,
         )..layout(),
     ];
-    // One slot width for every rank, sized to the widest digit, so each
-    // number sits flush against its poster and a narrow "1" leaves space on
-    // its left rather than pulling its poster closer.
-    _slotWidth = numbers.map((n) => n.width).reduce((a, b) => a > b ? a : b);
+    final fillNumbers = [
+      for (var rank = 1; rank <= exploreRowMaxItems; rank++)
+        TextPainter(
+          text: TextSpan(text: '$rank', style: fillStyle),
+          textDirection: TextDirection.ltr,
+          textScaler: TextScaler.noScaling,
+          maxLines: 1,
+        )..layout(),
+    ];
     _numbersBrightness = brightness;
-    return _numbers = numbers;
+    _numbers = strokeNumbers;
+    _fillNumbers = fillNumbers;
+    return (stroke: strokeNumbers, fill: fillNumbers);
   }
 
   @override
@@ -353,8 +378,6 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
         ? _skeletonItems(defaultType, count: exploreRowMaxItems)
         : widget.items.take(exploreRowMaxItems).toList(growable: false);
     final numbers = _numbersFor(Theme.of(context).brightness);
-    final slotWidth = _slotWidth;
-    final overlap = slotWidth * _overlapRatio;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,9 +402,11 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
                 final item = shown[index];
                 final rank = '${index + 1}';
                 final name = item['name'] ?? item['title'] ?? '';
+                final numberWidth = numbers.stroke[index].width;
+                final overlap = numberWidth * _overlapRatio;
                 return SizedBox(
                   key: ValueKey('top_${defaultType}_${item['id']}'),
-                  width: slotWidth - overlap + _posterWidth,
+                  width: numberWidth - overlap + _posterWidth,
                   // The title isn't shown here, so it goes in the label.
                   child: Semantics(
                     container: true,
@@ -396,8 +421,8 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
                             child: ExcludeSemantics(
                               child: CustomPaint(
                                 painter: _RankNumberPainter(
-                                  number: numbers[index],
-                                  slotWidth: slotWidth,
+                                  strokeNumber: numbers.stroke[index],
+                                  fillNumber: numbers.fill[index],
                                   fontSize: _fontSize,
                                 ),
                               ),
@@ -431,18 +456,18 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
 /// the poster so the bold outline is never clipped at the top or bottom.
 class _RankNumberPainter extends CustomPainter {
   _RankNumberPainter({
-    required this.number,
-    required this.slotWidth,
+    required this.strokeNumber,
+    required this.fillNumber,
     required this.fontSize,
   });
 
-  final TextPainter number;
-  final double slotWidth;
+  final TextPainter strokeNumber;
+  final TextPainter fillNumber;
   final double fontSize;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final baseline = number.computeDistanceToActualBaseline(
+    final baseline = strokeNumber.computeDistanceToActualBaseline(
       TextBaseline.alphabetic,
     );
     // In Bebas Neue, the visual glyph center sits 0.35 * fontSize above the
@@ -450,18 +475,17 @@ class _RankNumberPainter extends CustomPainter {
     // Placing the visual center at size.height / 2 positions all digits on
     // an identical baseline with balanced top and bottom clearance.
     final baselineY = (size.height / 2) + (0.35 * fontSize);
-    number.paint(
-      canvas,
-      Offset(slotWidth - number.width, baselineY - baseline),
-    );
+    final offset = Offset(0, baselineY - baseline);
+    strokeNumber.paint(canvas, offset);
+    fillNumber.paint(canvas, offset);
   }
 
   /// Numbers are cached, so an unchanged one is the identical painter.
   @override
   bool shouldRepaint(_RankNumberPainter oldDelegate) =>
-      oldDelegate.slotWidth != slotWidth ||
       oldDelegate.fontSize != fontSize ||
-      !identical(oldDelegate.number, number);
+      !identical(oldDelegate.strokeNumber, strokeNumber) ||
+      !identical(oldDelegate.fillNumber, fillNumber);
 }
 
 List<Map<String, dynamic>> _skeletonItems(
