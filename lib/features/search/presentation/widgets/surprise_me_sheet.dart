@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -433,8 +434,8 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
 
             TabBar(
               controller: _tabController,
-              indicatorColor: AppColors.primary,
-              labelColor: AppColors.primary,
+              indicatorColor: context.primary,
+              labelColor: context.primary,
               unselectedLabelColor: context.adaptiveColor(
                 light: AppColors.lightTextSecondary,
                 dark: AppColors.textSecondary,
@@ -637,8 +638,10 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                   clipBehavior: Clip.antiAlias,
                   child: posterPath != null && posterPath.isNotEmpty
                       ? CachedNetworkImage(
-                          imageUrl:
-                              AppConstants.tmdbImageUrl(posterPath, size: 'w342'),
+                          imageUrl: AppConstants.tmdbImageUrl(
+                            posterPath,
+                            size: 'w342',
+                          ),
                           fit: BoxFit.cover,
                           memCacheWidth: 342,
                           placeholder: (context, url) => Container(
@@ -691,18 +694,16 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                     Text(
                       '•',
                       style: AppTextStyles.xs.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+                        color: Theme.of(context).textTheme.bodyMedium?.color
+                            ?.withValues(alpha: 0.5),
                       ),
                     ),
                     AppSpacing.gapW4,
                     Text(
                       year,
                       style: AppTextStyles.xs.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                        color: Theme.of(context).textTheme.bodyMedium?.color
+                            ?.withValues(alpha: 0.7),
                       ),
                     ),
                   ],

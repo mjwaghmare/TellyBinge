@@ -157,7 +157,7 @@ class _RollingDiceButtonState extends State<RollingDiceButton>
                     Icons.casino,
                     size: 34,
                     color:
-                        Theme.of(context).iconTheme.color ?? AppColors.primary,
+                        Theme.of(context).iconTheme.color ?? context.primary,
                   );
                 },
               ),

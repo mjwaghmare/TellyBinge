@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/services/app_haptics.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -37,7 +39,9 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(milliseconds: 1000));
+    _confettiController = ConfettiController(
+      duration: const Duration(milliseconds: 1000),
+    );
   }
 
   @override
@@ -48,7 +52,8 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
 
   void _handleEasterEggTap(BuildContext context) {
     final now = DateTime.now();
-    if (_lastTapTime == null || now.difference(_lastTapTime!) > const Duration(seconds: 2)) {
+    if (_lastTapTime == null ||
+        now.difference(_lastTapTime!) > const Duration(seconds: 2)) {
       _tapCount = 1;
     } else {
       _tapCount++;
@@ -68,7 +73,8 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
       if (context.mounted) {
         AppSnackbar.show(
           context,
-          message: '🎉 You found the creator secret! Crafted with 💜 by ${AppConstants.appCreator}',
+          message:
+              '🎉 You found the creator secret! Crafted with 💜 by ${AppConstants.appCreator}',
           type: AppSnackbarType.info,
           duration: const Duration(seconds: 3),
         );
@@ -90,7 +96,10 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
       final Uri appUri = Uri.parse(appUrl);
       try {
         if (await canLaunchUrl(appUri)) {
-          final bool launched = await launchUrl(appUri, mode: LaunchMode.externalApplication);
+          final bool launched = await launchUrl(
+            appUri,
+            mode: LaunchMode.externalApplication,
+          );
           if (launched) return;
         }
       } catch (_) {
@@ -115,9 +124,15 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
   @override
   Widget build(BuildContext context) {
     final bool isLight = context.isLight;
-    final Color iconColor = isLight ? AppColors.primary : AppColors.primaryLight;
-    final Color labelColor = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
-    final Color tertiaryColor = isLight ? AppColors.lightTextTertiary : AppColors.textTertiary;
+    final Color iconColor = isLight
+        ? AppColors.lightPrimary
+        : AppColors.primaryLight;
+    final Color labelColor = isLight
+        ? AppColors.lightTextSecondary
+        : AppColors.textSecondary;
+    final Color tertiaryColor = isLight
+        ? AppColors.lightTextTertiary
+        : AppColors.textTertiary;
     final versionStr = widget.appVersion ?? AppConstants.defaultAppVersion;
 
     return Stack(
@@ -156,16 +171,30 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
                 onTap: () => _handleEasterEggTap(context),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xxs,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('Crafted with ', style: AppTextStyles.smMedium.copyWith(color: labelColor)),
-                      Text('💜', style: AppTextStyles.sm.copyWith(fontSize: 13)),
+                      Text(
+                        'Crafted with ',
+                        style: AppTextStyles.smMedium.copyWith(
+                          color: labelColor,
+                        ),
+                      ),
+                      Text(
+                        '💜',
+                        style: AppTextStyles.sm.copyWith(fontSize: 13),
+                      ),
                       Text(
                         ' by ${AppConstants.appCreator}',
-                        style: AppTextStyles.smMedium.copyWith(color: labelColor, fontWeight: FontWeight.w600),
+                        style: AppTextStyles.smMedium.copyWith(
+                          color: labelColor,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -225,7 +254,10 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
                     size: _iconGlyphSize,
                     touchSize: _touchTargetSize,
                     color: iconColor,
-                    onTap: () => _launchSocialLink(context: context, webUrl: AppConstants.mwStudioBuyMeACoffeeUrl),
+                    onTap: () => _launchSocialLink(
+                      context: context,
+                      webUrl: AppConstants.mwStudioBuyMeACoffeeUrl,
+                    ),
                     painter: _CoffeeOutlinePainter(color: iconColor),
                   ),
                 ],
@@ -235,7 +267,10 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
               // 3. APP VERSION & COPYRIGHT FOOTER
               Text(
                 '${AppConstants.appName} v$versionStr • All rights reserved',
-                style: AppTextStyles.xs.copyWith(color: tertiaryColor, letterSpacing: 0.2),
+                style: AppTextStyles.xs.copyWith(
+                  color: tertiaryColor,
+                  letterSpacing: 0.2,
+                ),
               ),
             ],
           ),
@@ -311,7 +346,10 @@ class _YouTubeOutlinePainter extends CustomPainter {
 
     // Outer rounded rectangle
     final rect = Rect.fromLTWH(0.5, 2.5, size.width - 1.0, size.height - 5.0);
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(size.width * 0.22));
+    final rrect = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(size.width * 0.22),
+    );
     canvas.drawRRect(rrect, strokePaint);
 
     // Centered play triangle
@@ -324,7 +362,8 @@ class _YouTubeOutlinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _YouTubeOutlinePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _YouTubeOutlinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _InstagramOutlinePainter extends CustomPainter {
@@ -346,18 +385,30 @@ class _InstagramOutlinePainter extends CustomPainter {
 
     // Outer rounded square
     final rect = Rect.fromLTWH(1.0, 1.0, size.width - 2.0, size.height - 2.0);
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(size.width * 0.28));
+    final rrect = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(size.width * 0.28),
+    );
     canvas.drawRRect(rrect, strokePaint);
 
     // Center lens circle
-    canvas.drawCircle(Offset(size.width * 0.5, size.height * 0.5), size.width * 0.22, strokePaint);
+    canvas.drawCircle(
+      Offset(size.width * 0.5, size.height * 0.5),
+      size.width * 0.22,
+      strokePaint,
+    );
 
     // Top right flash dot
-    canvas.drawCircle(Offset(size.width * 0.73, size.height * 0.27), size.width * 0.055, fillPaint);
+    canvas.drawCircle(
+      Offset(size.width * 0.73, size.height * 0.27),
+      size.width * 0.055,
+      fillPaint,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _InstagramOutlinePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _InstagramOutlinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _GitHubOutlinePainter extends CustomPainter {
@@ -419,7 +470,8 @@ class _GitHubOutlinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GitHubOutlinePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _GitHubOutlinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _CoffeeOutlinePainter extends CustomPainter {
@@ -444,7 +496,11 @@ class _CoffeeOutlinePainter extends CustomPainter {
       ..moveTo(3.0, 5.5)
       ..lineTo(14.0, 5.5)
       ..lineTo(12.8, 14.0)
-      ..arcToPoint(const Offset(4.2, 14.0), radius: const Radius.circular(2.5), clockwise: true)
+      ..arcToPoint(
+        const Offset(4.2, 14.0),
+        radius: const Radius.circular(2.5),
+        clockwise: true,
+      )
       ..close();
     canvas.drawPath(cupPath, strokePaint);
 
@@ -455,15 +511,28 @@ class _CoffeeOutlinePainter extends CustomPainter {
     canvas.drawPath(handlePath, strokePaint);
 
     // Saucer line
-    canvas.drawLine(const Offset(2.8, 16.8), const Offset(14.2, 16.8), strokePaint);
+    canvas.drawLine(
+      const Offset(2.8, 16.8),
+      const Offset(14.2, 16.8),
+      strokePaint,
+    );
 
     // Steam wisps above cup
-    canvas.drawLine(const Offset(6.5, 3.2), const Offset(6.5, 1.6), strokePaint);
-    canvas.drawLine(const Offset(10.5, 3.2), const Offset(10.5, 1.6), strokePaint);
+    canvas.drawLine(
+      const Offset(6.5, 3.2),
+      const Offset(6.5, 1.6),
+      strokePaint,
+    );
+    canvas.drawLine(
+      const Offset(10.5, 3.2),
+      const Offset(10.5, 1.6),
+      strokePaint,
+    );
 
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _CoffeeOutlinePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _CoffeeOutlinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

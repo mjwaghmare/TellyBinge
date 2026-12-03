@@ -353,10 +353,10 @@ class AuthGoogleSignInButton extends StatelessWidget {
               ? null
               : () => context.read<AuthCubit>().signInWithGoogle(),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.textOnPrimary,
-            disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
-            disabledForegroundColor: AppColors.textOnPrimary.withValues(
+            backgroundColor: context.primary,
+            foregroundColor: context.onPrimary,
+            disabledBackgroundColor: context.primary.withValues(alpha: 0.5),
+            disabledForegroundColor: context.onPrimary.withValues(
               alpha: 0.5,
             ),
             minimumSize: const Size.fromHeight(54.0),
@@ -366,13 +366,13 @@ class AuthGoogleSignInButton extends StatelessWidget {
             elevation: 0,
           ),
           child: isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   width: AppSpacing.xl,
                   height: AppSpacing.xl,
                   child: CircularProgressIndicator.adaptive(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.textOnPrimary,
+                      context.onPrimary,
                     ),
                   ),
                 )
@@ -384,10 +384,10 @@ class AuthGoogleSignInButton extends StatelessWidget {
                       AppAssets.googleLogo,
                       width: AppSpacing.xl,
                       height: AppSpacing.xl,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
+                      errorBuilder: (context, error, stackTrace) => Icon(
                         Icons.login,
                         size: AppSpacing.xl,
-                        color: AppColors.textOnPrimary,
+                        color: context.onPrimary,
                       ),
                     ),
                     AppSpacing.gapW12,
@@ -396,7 +396,7 @@ class AuthGoogleSignInButton extends StatelessWidget {
                         'Continue with Google',
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.mdBold.withColor(
-                          AppColors.textOnPrimary,
+                          context.onPrimary,
                         ),
                       ),
                     ),

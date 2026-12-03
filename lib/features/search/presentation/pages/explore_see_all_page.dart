@@ -192,7 +192,7 @@ class _ExploreSeeAllPageState extends State<ExploreSeeAllPage> {
               bottomPadding: bottomPadding,
             )
           : RefreshIndicator.adaptive(
-              color: AppColors.primary,
+              color: context.primary,
               backgroundColor: Theme.of(context).cardColor,
               onRefresh: () => _reload(forceRefresh: true),
               child: WatchlistedIdsBuilder(

@@ -187,9 +187,9 @@ class _GoogleSignInButton extends StatelessWidget {
               : () => context.read<AuthCubit>().signInWithGoogle(),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.textOnPrimary,
+            foregroundColor: AppColors.darkBackground,
             disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
-            disabledForegroundColor: AppColors.textOnPrimary.withValues(
+            disabledForegroundColor: AppColors.darkBackground.withValues(
               alpha: 0.5,
             ),
             minimumSize: const Size.fromHeight(56.0),
@@ -205,7 +205,7 @@ class _GoogleSignInButton extends StatelessWidget {
                   child: CircularProgressIndicator.adaptive(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.textOnPrimary,
+                      AppColors.darkBackground,
                     ),
                   ),
                 )
@@ -224,7 +224,7 @@ class _GoogleSignInButton extends StatelessWidget {
                         'Continue with Google',
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.mdBold.withColor(
-                          AppColors.textOnPrimary,
+                          AppColors.darkBackground,
                         ),
                       ),
                     ),

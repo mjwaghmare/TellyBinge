@@ -64,15 +64,15 @@ class TermsAndConditionsPage extends StatelessWidget {
                     vertical: AppSpacing.xxs,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
+                    color: context.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20.0),
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.25),
+                      color: context.primary.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Text(
                     'Legal Agreement',
-                    style: AppTextStyles.xsBold.copyWith(color: AppColors.primary),
+                    style: AppTextStyles.xsBold.copyWith(color: context.primary),
                   ),
                 ),
                 AppSpacing.gapH12,
@@ -106,14 +106,14 @@ class TermsAndConditionsPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.08),
+              color: context.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12.0),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+              border: Border.all(color: context.primary.withValues(alpha: 0.3)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 22),
+                Icon(Icons.info_outline_rounded, color: context.primary, size: 22),
                 AppSpacing.gapW12,
                 Expanded(
                   child: Column(
@@ -121,7 +121,7 @@ class TermsAndConditionsPage extends StatelessWidget {
                     children: [
                       Text(
                         'No-Streaming & Information Utility Notice',
-                        style: AppTextStyles.smBold.copyWith(color: AppColors.primary),
+                        style: AppTextStyles.smBold.copyWith(color: context.primary),
                       ),
                       AppSpacing.gapH4,
                       Text(
@@ -277,6 +277,10 @@ class TermsAndConditionsPage extends StatelessWidget {
     required Color primaryTextColor,
     required Color secondaryTextColor,
   }) {
+    final accentColor =
+        ThemeData.estimateBrightnessForColor(surfaceColor) == Brightness.light
+            ? AppColors.lightPrimary
+            : AppColors.primary;
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -294,13 +298,13 @@ class TermsAndConditionsPage extends StatelessWidget {
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.15),
+                  color: accentColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
                     number,
-                    style: AppTextStyles.xsBold.copyWith(color: AppColors.primary),
+                    style: AppTextStyles.xsBold.copyWith(color: accentColor),
                   ),
                 ),
               ),

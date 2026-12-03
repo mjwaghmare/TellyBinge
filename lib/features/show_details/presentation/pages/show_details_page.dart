@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -65,9 +66,8 @@ class ShowDetailsPage extends StatelessWidget {
     }
 
     return BlocProvider<ShowDetailsCubit>(
-      create: (context) => ShowDetailsCubit(
-        tmdbClient: context.read<TmdbClient>(),
-      ),
+      create: (context) =>
+          ShowDetailsCubit(tmdbClient: context.read<TmdbClient>()),
       child: ShowDetailsView(
         mediaId: mediaId,
         mediaType: mediaType,
@@ -90,14 +90,16 @@ class ShowDetailsPage extends StatelessWidget {
     List<dynamic> seasons,
     Map<int, List<dynamic>> seasonsData,
   ) {
-    return seasons.where((s) {
-      if (s is! Map) return false;
-      final sNum = (s['season_number'] as num?)?.toInt() ?? 0;
-      final epCount = (s['episode_count'] as num?)?.toInt() ?? 0;
-      final hasLoadedEpisodes = seasonsData[sNum]?.isNotEmpty ?? false;
-      return sNum > 0 && (epCount > 0 || hasLoadedEpisodes);
-    }).map((s) => (s['season_number'] as num?)?.toInt() ?? 0)
-      .fold<int>(0, (a, b) => b > a ? b : a);
+    return seasons
+        .where((s) {
+          if (s is! Map) return false;
+          final sNum = (s['season_number'] as num?)?.toInt() ?? 0;
+          final epCount = (s['episode_count'] as num?)?.toInt() ?? 0;
+          final hasLoadedEpisodes = seasonsData[sNum]?.isNotEmpty ?? false;
+          return sNum > 0 && (epCount > 0 || hasLoadedEpisodes);
+        })
+        .map((s) => (s['season_number'] as num?)?.toInt() ?? 0)
+        .fold<int>(0, (a, b) => b > a ? b : a);
   }
 }
 
@@ -135,7 +137,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       ..addListener(() {
         if (_scrollController.hasClients) {
           // Title shows as the header finishes collapsing, on every device.
-          final isCurrentlyCollapsed = _scrollController.offset >=
+          final isCurrentlyCollapsed =
+              _scrollController.offset >=
               CollapsingHeaderSnap.collapseExtentOf(
                     context,
                     _heroExpandedHeight,
@@ -205,8 +208,10 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     required List<String> newlyMarkedKeys,
   }) {
     final seasons = details['seasons'] as List<dynamic>? ?? [];
-    final latestSeasonNumber =
-        ShowDetailsPage.computeLatestSeasonNumber(seasons, seasonsData);
+    final latestSeasonNumber = ShowDetailsPage.computeLatestSeasonNumber(
+      seasons,
+      seasonsData,
+    );
     Map<String, dynamic>? targetSeasonMap;
     for (final s in seasons) {
       if (s is Map<String, dynamic> &&
@@ -231,13 +236,13 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     final nextSet = {...prevSet, ...newlyMarkedKeys};
     if (!releasedKeys.every(nextSet.contains)) return null;
 
-    final loadedSeasonEpisodes = seasonsData[seasonNumber]
+    final loadedSeasonEpisodes =
+        seasonsData[seasonNumber]
             ?.whereType<Map>()
             .where((e) => ((e['episode_number'] as num?)?.toInt() ?? 0) > 0)
             .length ??
         0;
-    final totalSeasonEpisodes =
-        epCount > 0 ? epCount : loadedSeasonEpisodes;
+    final totalSeasonEpisodes = epCount > 0 ? epCount : loadedSeasonEpisodes;
     final isFullSeasonComplete =
         totalSeasonEpisodes > 0 && releasedKeys.length >= totalSeasonEpisodes;
     if (!isFullSeasonComplete) {
@@ -250,11 +255,10 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       final allSeasonsComplete = seasons.whereType<Map>().every((s) {
         final sNum = (s['season_number'] as num?)?.toInt() ?? 0;
         final sEpCount = (s['episode_count'] as num?)?.toInt() ?? 0;
-        final sLoadedCount = seasonsData[sNum]
+        final sLoadedCount =
+            seasonsData[sNum]
                 ?.whereType<Map>()
-                .where(
-                  (e) => ((e['episode_number'] as num?)?.toInt() ?? 0) > 0,
-                )
+                .where((e) => ((e['episode_number'] as num?)?.toInt() ?? 0) > 0)
                 .length ??
             0;
         final sTotalCount = sEpCount > 0 ? sEpCount : sLoadedCount;
@@ -403,8 +407,9 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 );
               } else {
                 final cubit = context.read<TvShowWatchlistCubit>();
-                final showTitle =
-                    widget.title.isNotEmpty ? widget.title : 'this show';
+                final showTitle = widget.title.isNotEmpty
+                    ? widget.title
+                    : 'this show';
                 final staged = cubit.stageStopWatchingShow(
                   uid: uid,
                   showId: widget.mediaId,
@@ -421,10 +426,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                   );
                 } else {
                   unawaited(
-                    cubit.stopWatchingShow(
-                      uid: uid,
-                      showId: widget.mediaId,
-                    ),
+                    cubit.stopWatchingShow(uid: uid, showId: widget.mediaId),
                   );
                 }
               }
@@ -453,8 +455,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       'name': widget.title.isNotEmpty ? widget.title : 'Loading TV Show Title',
       'backdrop_path': null,
       'poster_path': null,
-      'overview':
-          'This is a placeholder overview for the show details page while the data is loading from the network.',
+      'overview': 'This is a placeholder overview for the show details page while the data is loading from the network.',
       'vote_average': 8.5,
       'number_of_seasons': 3,
       'status': 'Returning Series',
@@ -469,11 +470,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
         {'season_number': 1, 'name': 'Season 1', 'episode_count': 10},
       ],
       'created_by': [
-        {
-          'id': 10001,
-          'name': 'Creator Name',
-          'profile_path': null,
-        },
+        {'id': 10001, 'name': 'Creator Name', 'profile_path': null},
       ],
       'credits': {
         'cast': List.generate(
@@ -519,9 +516,10 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             ),
             body: AppErrorView(
               failure: state.failure,
-              onRetry: () => context
-                  .read<ShowDetailsCubit>()
-                  .loadDetails(widget.mediaId, widget.mediaType),
+              onRetry: () => context.read<ShowDetailsCubit>().loadDetails(
+                widget.mediaId,
+                widget.mediaType,
+              ),
             ),
           );
         }
@@ -627,9 +625,12 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     final displayedSeasons = validSeasons.isNotEmpty
         ? validSeasons
         : rawSeasons
-            .where((s) =>
-                s is Map && ((s['season_number'] as num?)?.toInt() ?? 0) > 0)
-            .toList();
+              .where(
+                (s) =>
+                    s is Map &&
+                    ((s['season_number'] as num?)?.toInt() ?? 0) > 0,
+              )
+              .toList();
 
     final int rawNumberOfSeasons =
         (details['number_of_seasons'] as num?)?.toInt() ?? 0;
@@ -703,21 +704,22 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
     final rawCastList =
         (details['credits'] != null && details['credits']['cast'] is List)
-            ? (details['credits']['cast'] as List).take(10).toList()
-            : <dynamic>[];
+        ? (details['credits']['cast'] as List).take(10).toList()
+        : <dynamic>[];
 
-    final creatorCards = creatorsOrDirectors.map((c) => {
-      'id': c['id'],
-      'name': c['name'],
-      'character': c['role'] ?? (isMovie ? 'DIRECTOR' : 'CREATOR'),
-      'profile_path': c['profile_path'],
-      'is_crew': true,
-    }).toList();
+    final creatorCards = creatorsOrDirectors
+        .map(
+          (c) => {
+            'id': c['id'],
+            'name': c['name'],
+            'character': c['role'] ?? (isMovie ? 'DIRECTOR' : 'CREATOR'),
+            'profile_path': c['profile_path'],
+            'is_crew': true,
+          },
+        )
+        .toList();
 
-    final combinedCredits = [
-      ...creatorCards,
-      ...rawCastList,
-    ];
+    final combinedCredits = [...creatorCards, ...rawCastList];
 
     // [bottom] is pinned under the collapsed toolbar. The header grows by its
     // height and the hero keeps clear of it, so the artwork stays the same.
@@ -736,10 +738,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             return AnimatedOpacity(
               duration: const Duration(milliseconds: 250),
               opacity: isCollapsed ? 1.0 : 0.0,
-              child: Text(
-                title,
-                style: AppTextStyles.mdBold,
-              ),
+              child: Text(title, style: AppTextStyles.mdBold),
             );
           },
         ),
@@ -848,149 +847,151 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
         ],
         flexibleSpace: FlexibleSpaceBar(
           background: Padding(
-           padding: EdgeInsets.only(bottom: bottomHeight),
-           child: Stack(
-            fit: StackFit.expand,
-            children: [
-              MediaHeroImage(
-                backdropPath: TmdbArtwork.bestBannerPath(
-                      details['images'] as Map<String, dynamic>?,
-                    ) ??
-                    backdropPath,
-                posterPath: posterPath,
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black54,
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.85),
-                    ],
-                    stops: const [0.0, 0.4, 1.0],
+            padding: EdgeInsets.only(bottom: bottomHeight),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                MediaHeroImage(
+                  backdropPath:
+                      TmdbArtwork.bestBannerPath(
+                        details['images'] as Map<String, dynamic>?,
+                      ) ??
+                      backdropPath,
+                  posterPath: posterPath,
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black54,
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.85),
+                      ],
+                      stops: const [0.0, 0.4, 1.0],
+                    ),
                   ),
                 ),
-              ),
-              Positioned(
-                left: 16.0,
-                right: 16.0,
-                bottom: 16.0,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            style: AppTextStyles.xxl.copyWith(
-                              color: AppColors.textPrimary,
+                Positioned(
+                  left: 16.0,
+                  right: 16.0,
+                  bottom: 16.0,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              style: AppTextStyles.xxl.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 6.0),
-                          Text(
-                            widget.mediaType == 'tv'
-                                ? () {
-                                    final parts = <String>[
-                                      if (numberOfSeasons > 0)
-                                        '$numberOfSeasons season${numberOfSeasons == 1 ? '' : 's'}',
-                                      if (networkName.isNotEmpty) networkName,
-                                    ];
-                                    if (parts.isEmpty) {
-                                      final year = _getYear(
-                                        details['first_air_date'],
-                                      );
-                                      if (year.isNotEmpty) parts.add(year);
-                                    }
-                                    return parts.join(' • ');
-                                  }()
-                                : _getYear(details['release_date']),
-                            style: AppTextStyles.sm.copyWith(
-                              color: AppColors.textSecondary,
+                            const SizedBox(height: 6.0),
+                            Text(
+                              widget.mediaType == 'tv'
+                                  ? () {
+                                      final parts = <String>[
+                                        if (numberOfSeasons > 0)
+                                          '$numberOfSeasons season${numberOfSeasons == 1 ? '' : 's'}',
+                                        if (networkName.isNotEmpty) networkName,
+                                      ];
+                                      if (parts.isEmpty) {
+                                        final year = _getYear(
+                                          details['first_air_date'],
+                                        );
+                                        if (year.isNotEmpty) parts.add(year);
+                                      }
+                                      return parts.join(' • ');
+                                    }()
+                                  : _getYear(details['release_date']),
+                              style: AppTextStyles.sm.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (widget.mediaType == 'tv' &&
-                              status.trim().isNotEmpty) ...[
-                            const SizedBox(height: 8.0),
-                            TvStatusBadge(
-                              status: status,
-                              numberOfSeasons: numberOfSeasons,
-                              firstAirDate: firstAirDate,
-                              isHero: true,
-                            ),
+                            if (widget.mediaType == 'tv' &&
+                                status.trim().isNotEmpty) ...[
+                              const SizedBox(height: 8.0),
+                              TvStatusBadge(
+                                status: status,
+                                numberOfSeasons: numberOfSeasons,
+                                firstAirDate: firstAirDate,
+                                isHero: true,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
-                      builder: (context, watchState) {
-                        bool isFavorite = false;
-                        bool isAdded = false;
-                        if (watchState is TvShowWatchlistSuccess) {
-                          for (var s in watchState.shows) {
-                            if (s['id'] == widget.mediaId) {
-                              isAdded = true;
-                              isFavorite = s['isFavorite'] as bool? ?? false;
-                              break;
+                      BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
+                        builder: (context, watchState) {
+                          bool isFavorite = false;
+                          bool isAdded = false;
+                          if (watchState is TvShowWatchlistSuccess) {
+                            for (var s in watchState.shows) {
+                              if (s['id'] == widget.mediaId) {
+                                isAdded = true;
+                                isFavorite = s['isFavorite'] as bool? ?? false;
+                                break;
+                              }
                             }
                           }
-                        }
-                        final authState = context.read<AuthCubit>().state;
-                        final uid = authState is Authenticated
-                            ? authState.user.uid
-                            : null;
+                          final authState = context.read<AuthCubit>().state;
+                          final uid = authState is Authenticated
+                              ? authState.user.uid
+                              : null;
 
-                        if (uid == null) {
-                          return const SizedBox.shrink();
-                        }
+                          if (uid == null) {
+                            return const SizedBox.shrink();
+                          }
 
-                        return ActionCircleButton(
-                          isActive: isFavorite,
-                          onTap: () {
-                            AppHaptics.mediumImpact();
-                            if (isAdded) {
-                              context
-                                  .read<TvShowWatchlistCubit>()
-                                  .toggleFavorite(
-                                    uid: uid,
-                                    showId: widget.mediaId,
-                                    isFavorite: !isFavorite,
-                                  );
-                            } else {
-                              AppSnackbar.showInfo(
-                                context,
-                                widget.mediaType == 'movie'
-                                    ? 'Add movie to watchlist first'
-                                    : 'Track show first',
-                              );
-                            }
-                          },
-                          activeIcon: Icons.favorite,
-                          inactiveIcon: Icons.favorite_border,
-                          activeIconColor: AppColors.error,
-                          inactiveIconColor: AppColors.textOnPrimary,
-                          activeBgColor:
-                              AppColors.surfaceElevated.withValues(alpha: 0.6),
-                          inactiveBgColor:
-                              AppColors.surfaceElevated.withValues(alpha: 0.6),
-                          size: 28.0,
-                          iconSize: 16.0,
-                        );
-                      },
-                    ),
-                  ],
+                          return ActionCircleButton(
+                            isActive: isFavorite,
+                            onTap: () {
+                              AppHaptics.mediumImpact();
+                              if (isAdded) {
+                                context
+                                    .read<TvShowWatchlistCubit>()
+                                    .toggleFavorite(
+                                      uid: uid,
+                                      showId: widget.mediaId,
+                                      isFavorite: !isFavorite,
+                                    );
+                              } else {
+                                AppSnackbar.showInfo(
+                                  context,
+                                  widget.mediaType == 'movie'
+                                      ? 'Add movie to watchlist first'
+                                      : 'Track show first',
+                                );
+                              }
+                            },
+                            activeIcon: Icons.favorite,
+                            inactiveIcon: Icons.favorite_border,
+                            activeIconColor: AppColors.error,
+                            inactiveIconColor: AppColors.textOnPrimary,
+                            activeBgColor: AppColors.surfaceElevated.withValues(
+                              alpha: 0.6,
+                            ),
+                            inactiveBgColor: AppColors.surfaceElevated
+                                .withValues(alpha: 0.6),
+                            size: 28.0,
+                            iconSize: 16.0,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-           ),
+              ],
+            ),
           ),
         ),
       );
@@ -1026,16 +1027,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               AppSpacing.gapH24
             else
               Row(children: [Expanded(child: _buildTrackButton(details))]),
-            Text(
-              'Show info',
-              style: AppTextStyles.mdBold,
-            ),
+            Text('Show info', style: AppTextStyles.mdBold),
             AppSpacing.gapH4,
             Text(
               '${_getYear(details['first_air_date'] ?? details['release_date'])} • ${_getGenresString(details['genres'])}',
-              style: AppTextStyles.sm.copyWith(
-                color: context.textSecondary,
-              ),
+              style: AppTextStyles.sm.copyWith(color: context.textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1064,9 +1060,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(
-                    isMovie
-                        ? Icons.movie_creation_outlined
-                        : Icons.tv_outlined,
+                    isMovie ? Icons.movie_creation_outlined : Icons.tv_outlined,
                     color: Theme.of(context).disabledColor,
                     size: 14,
                   ),
@@ -1082,9 +1076,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          for (int i = 0;
-                              i < creatorsOrDirectors.length;
-                              i++) ...[
+                          for (
+                            int i = 0;
+                            i < creatorsOrDirectors.length;
+                            i++
+                          ) ...[
                             if (i > 0)
                               Text(
                                 ', ',
@@ -1114,10 +1110,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                               child: Text(
                                 creatorsOrDirectors[i]['name'] as String? ?? '',
                                 style: AppTextStyles.smMedium.copyWith(
-                                  color: AppColors.primary,
+                                  color: context.primary,
                                   decoration: TextDecoration.underline,
-                                  decorationColor: AppColors.primary
-                                      .withValues(alpha: 0.5),
+                                  decorationColor: context.primary.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1132,7 +1129,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             AppSpacing.gapH12,
             Row(
               children: [
-                const Icon(Icons.star, color: AppColors.primary, size: 16),
+                Icon(Icons.star, color: context.primary, size: 16),
                 AppSpacing.gapW4,
                 Text(
                   '${voteAverage.toStringAsFixed(1)} / 10',
@@ -1154,9 +1151,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               Text(
                 '“$tagline”',
                 style: AppTextStyles.editorialTagline.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.color?.withValues(alpha: 0.75),
+                  color: Theme.of(context).textTheme.bodyMedium?.color
+                      ?.withValues(alpha: 0.75),
                 ),
               ),
             ],
@@ -1314,13 +1310,12 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                               memCacheWidth: 390,
                                               placeholder: (context, url) =>
                                                   Container(
-                                                    color: context
-                                                        .adaptiveColor(
-                                                          light: AppColors
-                                                              .lightSurfaceElevated,
-                                                          dark: AppColors
-                                                              .surfaceLight,
-                                                        ),
+                                                    color: context.adaptiveColor(
+                                                      light: AppColors
+                                                          .lightSurfaceElevated,
+                                                      dark: AppColors
+                                                          .surfaceLight,
+                                                    ),
                                                   ),
                                               errorWidget:
                                                   (
@@ -1328,13 +1323,12 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                                     url,
                                                     error,
                                                   ) => Container(
-                                                    color: context
-                                                        .adaptiveColor(
-                                                          light: AppColors
-                                                              .lightSurfaceElevated,
-                                                          dark: AppColors
-                                                              .surfaceLight,
-                                                        ),
+                                                    color: context.adaptiveColor(
+                                                      light: AppColors
+                                                          .lightSurfaceElevated,
+                                                      dark: AppColors
+                                                          .surfaceLight,
+                                                    ),
                                                     child: Center(
                                                       child: Icon(
                                                         Icons.movie_outlined,
@@ -1365,13 +1359,12 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                                 children: [
                                                   Icon(
                                                     Icons.movie_outlined,
-                                                    color: context
-                                                        .adaptiveColor(
-                                                          light: AppColors
-                                                              .lightTextTertiary,
-                                                          dark: AppColors
-                                                              .textTertiary,
-                                                        ),
+                                                    color: context.adaptiveColor(
+                                                      light: AppColors
+                                                          .lightTextTertiary,
+                                                      dark: AppColors
+                                                          .textTertiary,
+                                                    ),
                                                     size: 40,
                                                   ),
                                                   AppSpacing.gapH8,
@@ -1450,9 +1443,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                               Text(
                                                 (item['vote_average'] as num)
                                                     .toStringAsFixed(1),
-                                                style: AppTextStyles.xsBold.copyWith(
-                                                  color: AppColors.textOnPrimary,
-                                                ),
+                                                style: AppTextStyles.xsBold
+                                                    .copyWith(
+                                                      color: AppColors
+                                                          .textOnPrimary,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -1485,11 +1480,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppSpacing.gapH24,
-            _buildSeasonsAccordion(
-              displayedSeasons,
-              seasonsData,
-              details,
-            ),
+            _buildSeasonsAccordion(displayedSeasons, seasonsData, details),
             AppSpacing.gapH48,
           ],
         ),
@@ -1516,50 +1507,50 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
         length: 2,
         initialIndex: widget.initialTabIndex,
         child: CollapsingHeaderSnap(
-         controller: _scrollController,
-         expandedHeight: _heroExpandedHeight,
-         child: NestedScrollView(
           controller: _scrollController,
-          headerSliverBuilder: (context, innerBoxIsScrolled) {
-            const tabBar = TabBar(
-              tabs: [
-                Tab(text: 'ABOUT'),
-                Tab(text: 'EPISODES'),
-              ],
-            );
-            // The absorber records how much of the tabs' top the pinned header
-            // covers; each tab's injector pads by exactly that, so content
-            // stops at the tab bar instead of sliding under it.
-            return [
-              SliverOverlapAbsorber(
-                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                  context,
-                ),
-                sliver: buildSliverAppBar(
-                  bottom: PreferredSize(
-                    preferredSize: tabBar.preferredSize,
-                    child: ColoredBox(
-                      color: Theme.of(context).scaffoldBackgroundColor,
-                      child: tabBar,
+          expandedHeight: _heroExpandedHeight,
+          child: NestedScrollView(
+            controller: _scrollController,
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
+              const tabBar = TabBar(
+                tabs: [
+                  Tab(text: 'ABOUT'),
+                  Tab(text: 'EPISODES'),
+                ],
+              );
+              // The absorber records how much of the tabs' top the pinned header
+              // covers; each tab's injector pads by exactly that, so content
+              // stops at the tab bar instead of sliding under it.
+              return [
+                SliverOverlapAbsorber(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
+                  ),
+                  sliver: buildSliverAppBar(
+                    bottom: PreferredSize(
+                      preferredSize: tabBar.preferredSize,
+                      child: ColoredBox(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        child: tabBar,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ];
-          },
-          body: TabBarView(
-            children: [
-              _OverlapInjectedTab(
-                storageKey: 'about_tab',
-                child: buildAboutSection(),
-              ),
-              _OverlapInjectedTab(
-                storageKey: 'episodes_tab',
-                child: buildEpisodesSection(),
-              ),
-            ],
+              ];
+            },
+            body: TabBarView(
+              children: [
+                _OverlapInjectedTab(
+                  storageKey: 'about_tab',
+                  child: buildAboutSection(),
+                ),
+                _OverlapInjectedTab(
+                  storageKey: 'episodes_tab',
+                  child: buildEpisodesSection(),
+                ),
+              ],
+            ),
           ),
-         ),
         ),
       );
     }
@@ -1686,9 +1677,13 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                       backdropPath: details['backdrop_path'],
                       firstAirDate: details['first_air_date'],
                       voteAverage: (details['vote_average'] ?? 0).toDouble(),
-                      originCountry: details['origin_country'] ??
+                      originCountry:
+                          details['origin_country'] ??
                           (details['production_countries'] as List<dynamic>?)
-                              ?.map((c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString())
+                              ?.map(
+                                (c) => (c as Map<String, dynamic>)['iso_3166_1']
+                                    ?.toString(),
+                              )
                               .whereType<String>()
                               .toList(),
                       originalLanguage: details['original_language'],
@@ -1719,8 +1714,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textOnPrimary,
+          backgroundColor: context.primary,
+          foregroundColor: context.onPrimary,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         ),
         child: Text(
@@ -1735,8 +1730,10 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     Map<int, List<dynamic>> seasonsData,
     Map<String, dynamic> showDetails,
   ) {
-    final int latestSeasonNumber =
-        ShowDetailsPage.computeLatestSeasonNumber(seasons, seasonsData);
+    final int latestSeasonNumber = ShowDetailsPage.computeLatestSeasonNumber(
+      seasons,
+      seasonsData,
+    );
 
     return PageStorage(
       bucket: PageStorageBucket(),
@@ -1787,11 +1784,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
                   final List<String> releasedEpisodesKeys =
                       _releasedKeysForSeason(
-                    seasonNumber: seasonNumber,
-                    epCount: epCount,
-                    latestSeasonNumber: latestSeasonNumber,
-                    seasonsData: seasonsData,
-                  );
+                        seasonNumber: seasonNumber,
+                        epCount: epCount,
+                        latestSeasonNumber: latestSeasonNumber,
+                        seasonsData: seasonsData,
+                      );
 
                   int watchedReleasedCount = 0;
                   for (String key in releasedEpisodesKeys) {
@@ -1845,10 +1842,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                           childrenPadding: EdgeInsets.zero,
                           shape: const Border(),
                           collapsedShape: const Border(),
-                          iconColor: Colors
-                              .transparent, // Hide default rotating icon completely
-                          collapsedIconColor: Colors
-                              .transparent, // Hide default rotating icon completely
+                          iconColor: Colors.transparent, // Hide default rotating icon completely
+                          collapsedIconColor: Colors.transparent, // Hide default rotating icon completely
                           title: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -1886,8 +1881,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       AuthRequiredBottomSheet.show(
                                         context,
                                         title: 'Sign in to Track Episodes',
-                                        subtitle:
-                                            'Keep track of episodes you have watched and see your progress.',
+                                        subtitle: 'Keep track of episodes you have watched and see your progress.',
                                         icon:
                                             Icons.check_circle_outline_rounded,
                                       );
@@ -1937,7 +1931,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       color: allReleasedWatched
                                           ? AppColors.textOnPrimary
                                           : context.adaptiveColor(
-                                              light: AppColors.lightTextSecondary,
+                                              light:
+                                                  AppColors.lightTextSecondary,
                                               dark: AppColors.textSecondary,
                                             ),
                                     ),
@@ -1996,9 +1991,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                 Container(
                                   height: 4,
                                   width: double.infinity,
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.2,
-                                  ), // Light yellow track
+                                  color: context.primary.withValues(alpha: 0.2),
                                 ),
                                 TweenAnimationBuilder<double>(
                                   duration: const Duration(milliseconds: 800),
@@ -2015,7 +2008,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                         height: 4,
                                         color: allWatched
                                             ? AppColors.success
-                                            : AppColors.primary,
+                                            : context.primary,
                                       ),
                                     );
                                   },
@@ -2158,15 +2151,15 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
   Widget _buildEpisodesList(int seasonNumber, List<dynamic>? episodes) {
     if (episodes == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Center(
           child: SizedBox(
             width: 24,
             height: 24,
             child: CircularProgressIndicator.adaptive(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(context.primary),
             ),
           ),
         ),
@@ -2226,7 +2219,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
         final String episodeLabel = 'E${epNum.toString().padLeft(2, '0')}';
 
         return Container(
-          margin: const EdgeInsets.only(left: AppSpacing.micro, right: AppSpacing.micro, bottom: AppSpacing.xs),
+          margin: const EdgeInsets.only(
+            left: AppSpacing.micro,
+            right: AppSpacing.micro,
+            bottom: AppSpacing.xs,
+          ),
           decoration: BoxDecoration(
             color: context.adaptiveColor(
               light: AppColors.lightSurface,
@@ -2449,8 +2446,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                   AuthRequiredBottomSheet.show(
                                     context,
                                     title: 'Sign in to Track Episodes',
-                                    subtitle:
-                                        'Keep track of episodes you have watched and see your progress.',
+                                    subtitle: 'Keep track of episodes you have watched and see your progress.',
                                     icon: Icons.check_circle_outline_rounded,
                                   ),
                                 );
@@ -2495,20 +2491,21 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                           episodeKey: episodeKey,
                                           isWatched: true,
                                           showName: details['name']?.toString(),
-                                          showPoster:
-                                              details['poster_path']?.toString(),
+                                          showPoster: details['poster_path']
+                                              ?.toString(),
                                           episodeTitle:
                                               ep['name']?.toString() ??
                                               'Episode ${ep['episode_number']}',
                                         );
                                         final milestone =
                                             _evaluateCompletionMilestone(
-                                          details: details,
-                                          seasonsData: showState.seasonsData,
-                                          seasonNumber: seasonNumber,
-                                          previousWatched: watchedEpisodes,
-                                          newlyMarkedKeys: [episodeKey],
-                                        );
+                                              details: details,
+                                              seasonsData:
+                                                  showState.seasonsData,
+                                              seasonNumber: seasonNumber,
+                                              previousWatched: watchedEpisodes,
+                                              newlyMarkedKeys: [episodeKey],
+                                            );
                                         if (milestone != null &&
                                             context.mounted) {
                                           _openShowWinPolaroid(
@@ -2549,12 +2546,13 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                         );
                                         final milestone =
                                             _evaluateCompletionMilestone(
-                                          details: details,
-                                          seasonsData: showState.seasonsData,
-                                          seasonNumber: seasonNumber,
-                                          previousWatched: watchedEpisodes,
-                                          newlyMarkedKeys: allToMark,
-                                        );
+                                              details: details,
+                                              seasonsData:
+                                                  showState.seasonsData,
+                                              seasonNumber: seasonNumber,
+                                              previousWatched: watchedEpisodes,
+                                              newlyMarkedKeys: allToMark,
+                                            );
                                         if (milestone != null &&
                                             context.mounted) {
                                           final showName =
@@ -2600,9 +2598,9 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       ).then((confirmed) {
                                         if (confirmed) markAll();
                                       }),
-                                  );
-                                  return;
-                                }
+                                    );
+                                    return;
+                                  }
                                 }
                               }
 
@@ -2705,11 +2703,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     return GestureDetector(
       onTap: personId > 0
           ? () => PersonDetailsBottomSheet.show(
-                context,
-                personId: personId,
-                initialName: realName,
-                initialProfilePath: profilePath,
-              )
+              context,
+              personId: personId,
+              initialName: realName,
+              initialProfilePath: profilePath,
+            )
           : null,
       child: Container(
         width: 120,
@@ -2736,7 +2734,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                     dark: AppColors.surfaceElevated,
                   ),
                   child: Center(
-                    child: Icon(Icons.person, color: context.textTertiary, size: 40),
+                    child: Icon(
+                      Icons.person,
+                      color: context.textTertiary,
+                      size: 40,
+                    ),
                   ),
                 ),
               )
@@ -2749,7 +2751,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                   dark: AppColors.surfaceElevated,
                 ),
                 child: Center(
-                  child: Icon(Icons.person, color: context.textTertiary, size: 40),
+                  child: Icon(
+                    Icons.person,
+                    color: context.textTertiary,
+                    size: 40,
+                  ),
                 ),
               ),
             // Gradient for text readability
@@ -2791,7 +2797,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                   Text(
                     characterName,
                     style: AppTextStyles.xs.copyWith(
-                      color: isCrew ? AppColors.primary : AppColors.textSecondary,
+                      color: isCrew ? context.primary : AppColors.textSecondary,
                       fontWeight: isCrew ? FontWeight.w600 : FontWeight.normal,
                     ),
                     maxLines: 1,

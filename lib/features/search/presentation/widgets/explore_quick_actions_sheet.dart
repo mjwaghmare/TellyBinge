@@ -30,12 +30,12 @@ Future<void> showExploreQuickActions(
   final String mediaType = item['media_type'] ?? defaultType;
   final String? posterPath = item['poster_path'] as String?;
   final String? backdropPath = item['backdrop_path'] as String?;
-  final double voteAverage =
-      (item['vote_average'] as num?)?.toDouble() ?? 0.0;
+  final double voteAverage = (item['vote_average'] as num?)?.toDouble() ?? 0.0;
   final String? dateStr =
       item['release_date'] ?? item['first_air_date'] as String?;
   final int runtime = (item['runtime'] as num?)?.toInt() ?? 0;
-  final originCountry = item['origin_country'] ??
+  final originCountry =
+      item['origin_country'] ??
       (item['production_countries'] as List<dynamic>?)
           ?.map((c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString())
           .whereType<String>()
@@ -46,7 +46,9 @@ Future<void> showExploreQuickActions(
       ? dateStr.substring(0, 4)
       : '';
   final typeLabel = mediaType == 'tv' ? 'TV Series' : 'Movie';
-  final ratingPart = voteAverage >= 1.0 ? '★ ${voteAverage.toStringAsFixed(1)}' : '';
+  final ratingPart = voteAverage >= 1.0
+      ? '★ ${voteAverage.toStringAsFixed(1)}'
+      : '';
   final metaParts = [
     if (year.isNotEmpty) year,
     typeLabel,
@@ -104,7 +106,7 @@ Future<void> showExploreQuickActions(
         icon: isWatchlisted
             ? Icons.bookmark_remove_rounded
             : Icons.bookmark_add_rounded,
-        iconColor: isWatchlisted ? AppColors.error : AppColors.primary,
+        iconColor: isWatchlisted ? AppColors.error : context.primary,
         isDestructive: isWatchlisted,
         onTap: () {
           if (uid == null) {
@@ -191,7 +193,7 @@ Future<void> showExploreQuickActions(
         icon: isFavorite
             ? Icons.favorite_rounded
             : Icons.favorite_border_rounded,
-        iconColor: isFavorite ? AppColors.error : AppColors.primary,
+        iconColor: isFavorite ? AppColors.error : context.primary,
         onTap: () {
           if (uid == null) {
             requireAuth();
@@ -252,7 +254,7 @@ Future<void> showExploreQuickActions(
         icon: isTracked
             ? Icons.bookmark_remove_rounded
             : Icons.bookmark_add_rounded,
-        iconColor: isTracked ? AppColors.error : AppColors.primary,
+        iconColor: isTracked ? AppColors.error : context.primary,
         isDestructive: isTracked,
         onTap: () {
           if (uid == null) {
@@ -297,7 +299,8 @@ Future<void> showExploreQuickActions(
             context,
             icon: Icons.done_all_rounded,
             title: 'Mark All Watched?',
-            message: 'Are you sure you want to mark all released episodes of "$title" as watched?',
+            message:
+                'Are you sure you want to mark all released episodes of "$title" as watched?',
             confirmLabel: 'Mark All Watched',
             isDestructive: false,
           );
@@ -359,7 +362,7 @@ Future<void> showExploreQuickActions(
         icon: isFavorite
             ? Icons.favorite_rounded
             : Icons.favorite_border_rounded,
-        iconColor: isFavorite ? AppColors.error : AppColors.primary,
+        iconColor: isFavorite ? AppColors.error : context.primary,
         onTap: () {
           if (uid == null) {
             requireAuth();
@@ -382,11 +385,7 @@ Future<void> showExploreQuickActions(
               firstAirDate: dateStr,
               voteAverage: voteAverage,
             );
-            tvCubit?.toggleFavorite(
-              uid: uid,
-              showId: id,
-              isFavorite: true,
-            );
+            tvCubit?.toggleFavorite(uid: uid, showId: id, isFavorite: true);
           }
           if (isFavorite) {
             AppSnackbar.showInfo(context, 'Removed from favorites');

@@ -39,20 +39,20 @@ class ExploreGenrePillsRow extends StatelessWidget {
           final isSelected = genre == selectedGenre;
 
           final backgroundColor = isSelected
-              ? AppColors.primary
+              ? context.primary
               : (isLight
-                  ? AppColors.lightSurfaceElevated
-                  : AppColors.surfaceElevated);
+                    ? AppColors.lightSurfaceElevated
+                    : AppColors.surfaceElevated);
 
           final borderColor = isSelected
-              ? AppColors.primary
+              ? context.primary
               : (isLight ? AppColors.borderLight : AppColors.borderDark);
 
           final textColor = isSelected
               ? context.onPrimary
               : (isLight
-                  ? AppColors.lightTextSecondary
-                  : AppColors.textSecondary);
+                    ? AppColors.lightTextSecondary
+                    : AppColors.textSecondary);
 
           return Material(
             color: Colors.transparent,
@@ -77,7 +77,7 @@ class ExploreGenrePillsRow extends StatelessWidget {
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.35),
+                            color: context.primary.withValues(alpha: 0.35),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),

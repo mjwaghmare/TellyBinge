@@ -16,19 +16,19 @@ widgets are strictly prohibited.
 ### Brand Colors
 | Token Name | Hex Value | Preview | Usage |
 | :--- | :--- | :--- | :--- |
-| `AppColors.primary` | `#F59E0B` | Cinema Amber | Primary brand accent (Dark Mode buttons, tabs, highlights) |
-| `AppColors.lightPrimary` | `#B45309` | Rich Amber | Primary brand accent in Light Mode (WCAG AA 5.0:1 contrast on white) |
-| `AppColors.primaryDark` | `#D97706` | Deep Amber | Pressed states, secondary brand accents |
-| `AppColors.primaryLight` | `#FBBF24` | Warm Gold Amber | Dark mode highlights, badge background accents |
-| `AppColors.lightPrimaryContainer` | `#FEF3C7` | Soft Warm Amber | Light mode active chip, tab, and progress track fills |
-| `AppColors.lightOnPrimaryContainer` | `#92400E` | Deep Amber | Text/icons on `lightPrimaryContainer` |
+| `AppColors.primary` | `#F4F4F5` | Gallery Monochrome | Primary brand accent (Dark Mode buttons, tabs, highlights) |
+| `AppColors.lightPrimary` | `#18181B` | Zinc Ink | Primary brand accent in Light Mode (WCAG AAA 17.7:1 contrast on white) |
+| `AppColors.primaryDark` | `#D4D4D8` | Pressed Zinc | Pressed states, secondary brand accents |
+| `AppColors.primaryLight` | `#FFFFFF` | Crisp White | Dark mode highlights, badge background accents |
+| `AppColors.lightPrimaryContainer` | `#E4E4E7` | Soft Neutral | Light mode active chip, tab, and progress track fills |
+| `AppColors.lightOnPrimaryContainer` | `#18181B` | Zinc Ink | Text/icons on `lightPrimaryContainer` |
 
 ### Accent & Status Tokens
 | Token Name | Dark / Default Hex | Light Tonal Container / Text | Usage |
 | :--- | :--- | :--- | :--- |
 | `AppColors.brandGreen` | `#6B8E23` | `#DCFCE7` / `#15803D` | TV Time green watch progress badges & checkmarks |
 | `AppColors.accentBlue` | `#1E88E5` | `#DBEAFE` / `#1D4ED8` | Placeholder media icons & secondary action accents |
-| `AppColors.watched` | `#F59E0B` | `#FEF3C7` / `#B45309` | Watch progress bar fill & completed watch pills |
+| `AppColors.watched` | `#F4F4F5` | `#E4E4E7` / `#18181B` | Watch progress bar fill & completed watch pills |
 | `AppColors.airing` | `#2196F3` | `#DBEAFE` / `#1D4ED8` | Airing status tags for TV shows |
 | `AppColors.ended` | `#757575` | `#F3F4F6` / `#4B5563` | Neutral status tag for ended shows |
 | `AppColors.error` | `#E53935` | `#FEE2E2` / `#B91C1C` | Destructive buttons, error alerts, removing items |

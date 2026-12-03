@@ -456,13 +456,13 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                                   color: isLight
                                       ? AppColors.lightSurfaceElevated
                                       : AppColors.surfaceElevated,
-                                  child: const Center(
+                                  child: Center(
                                     child: SizedBox(
                                       width: 16,
                                       height: 16,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 1.5,
-                                        color: AppColors.primary,
+                                        color: context.primary,
                                       ),
                                     ),
                                   ),

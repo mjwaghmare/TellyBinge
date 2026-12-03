@@ -4,18 +4,12 @@ class AppColors {
   AppColors._();
 
   // 1. Primary Brand Accent Tokens
-  static const Color primary = Color(0xFFF59E0B); // Cinema Amber (Dark Mode)
-  static const Color primaryDark = Color(0xFFD97706); // Deep Amber accent
-  static const Color primaryLight = Color(0xFFFBBF24); // Warm Gold Amber accent
-  static const Color lightPrimary = Color(
-    0xFFB45309,
-  ); // Rich Amber (Light Mode, WCAG AA 5.0:1)
-  static const Color lightPrimaryContainer = Color(
-    0xFFFEF3C7,
-  ); // Soft warm amber container
-  static const Color lightOnPrimaryContainer = Color(
-    0xFF92400E,
-  ); // Deep amber on pastel container
+  static const Color primary = Color(0xFFF4F4F5); // Gallery Monochrome (Dark Mode)
+  static const Color primaryDark = Color(0xFFD4D4D8); // Pressed Zinc accent
+  static const Color primaryLight = Color(0xFFFFFFFF); // Crisp White highlight
+  static const Color lightPrimary = Color(0xFF18181B); // Zinc Ink (Light Mode, WCAG AAA 17.7:1)
+  static const Color lightPrimaryContainer = Color(0xFFE4E4E7); // Soft neutral container
+  static const Color lightOnPrimaryContainer = Color(0xFF18181B); // Zinc Ink on neutral container
 
   // 2. 3-Tier Surface Hierarchy (Dark Mode)
   static const Color darkBackground = Color(0xFF0D0D0D); // Level 0: Canvas
@@ -44,7 +38,7 @@ class AppColors {
   ];
 
   // 3. Status & Functional Tokens
-  static const Color watched = primary; // Amber watch indicator
+  static const Color watched = primary; // Monochrome watch indicator
   static const Color airing = Color(0xFF2196F3); // Blue for airing shows
   static const Color ended = Color(
     0xFF8E8E93,
@@ -129,20 +123,20 @@ class AppColors {
     Color(0xFF39D353), // Level 4: Glowing neon green
   ];
 
-  // Amber scale: Light mode (soft warm cream to deep cinema amber)
+  // Monochrome scale: Light mode (soft zinc to deep ink)
   static const List<Color> heatmapVioletScaleLight = [
-    Color(0xFFFEF3C7), // Level 1: Soft amber
-    Color(0xFFFBBF24), // Level 2: Warm gold
-    Color(0xFFD97706), // Level 3: Deep amber
-    Color(0xFF92400E), // Level 4: Rich burnt amber
+    Color(0xFFE4E4E7), // Level 1: Soft zinc
+    Color(0xFFA1A1AA), // Level 2: Medium zinc
+    Color(0xFF52525B), // Level 3: Deep zinc
+    Color(0xFF18181B), // Level 4: Zinc ink
   ];
 
-  // Amber scale: Dark mode (deep muted amber to bright cinema gold)
+  // Monochrome scale: Dark mode (muted charcoal to crisp bone)
   static const List<Color> heatmapVioletScaleDark = [
-    Color(0xFF451A03), // Level 1: Deep muted amber
-    Color(0xFF92400E), // Level 2: Rich amber
-    Color(0xFFD97706), // Level 3: Vivid amber
-    Color(0xFFFBBF24), // Level 4: Glowing warm gold
+    Color(0xFF27272A), // Level 1: Muted charcoal
+    Color(0xFF52525B), // Level 2: Slate zinc
+    Color(0xFFA1A1AA), // Level 3: Bright zinc
+    Color(0xFFF4F4F5), // Level 4: Crisp bone
   ];
 
   // Compatibility aliases

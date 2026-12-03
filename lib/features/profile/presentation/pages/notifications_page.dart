@@ -485,19 +485,19 @@ class _NotificationsPageState extends State<NotificationsPage> {
               padding: const EdgeInsets.only(right: AppSpacing.sm),
               child: TextButton.icon(
                 onPressed: _clearAllNotifications,
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_sweep_outlined,
                   size: 18,
-                  color: AppColors.primary,
+                  color: context.primary,
                 ),
                 label: Text(
                   'Clear all',
                   style: AppTextStyles.smBold.copyWith(
-                    color: AppColors.primary,
+                    color: context.primary,
                   ),
                 ),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: context.primary,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 ),
               ),
@@ -505,14 +505,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
         ],
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.primary),
               ),
             )
           : RefreshIndicator.adaptive(
               onRefresh: () => _fetchReceivedNotifications(isRefresh: true),
-              color: AppColors.primary,
+              color: context.primary,
               child: _errorMessage != null
                   ? _buildErrorState(isLight)
                   : _notifications.isEmpty
@@ -592,7 +592,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: !item.isRead
-                    ? AppColors.primary.withValues(alpha: 0.25)
+                    ? context.primary.withValues(alpha: 0.25)
                     : (isLight
                           ? AppColors.borderLight
                           : Colors.white.withValues(alpha: 0.04)),
@@ -656,12 +656,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                    decoration: BoxDecoration(
+                      color: context.primary,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary,
+                          color: context.primary,
                           blurRadius: 4,
                           spreadRadius: 1,
                         ),
@@ -771,8 +771,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Retry'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.textOnPrimary,
+                  backgroundColor: context.primary,
+                  foregroundColor: context.onPrimary,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,

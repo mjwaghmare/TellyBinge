@@ -478,7 +478,10 @@ class _CustomGlowBottomBar extends StatelessWidget {
                           center: Alignment.topCenter,
                           radius: 1,
                           colors: [
-                            AppColors.primary.withValues(alpha: 0.15),
+                            (isLight
+                                    ? AppColors.lightPrimary
+                                    : AppColors.primary)
+                                .withValues(alpha: 0.15),
                             Colors.transparent,
                           ],
                         ),

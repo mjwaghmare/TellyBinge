@@ -632,8 +632,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.textOnPrimary,
+                        backgroundColor: context.primary,
+                        foregroundColor: context.onPrimary,
                         padding: const EdgeInsets.symmetric(
                           vertical: AppSpacing.sm,
                         ),
@@ -1166,9 +1166,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                   // Rating row
                                   Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.star,
-                                        color: AppColors.primary,
+                                        color: context.primary,
                                         size: 16,
                                       ),
                                       AppSpacing.gapW4,
@@ -1270,13 +1270,13 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                       style: AppTextStyles
                                                           .xsMedium
                                                           .copyWith(
-                                                            color: AppColors
+                                                            color: context
                                                                 .primary,
                                                             decoration:
                                                                 TextDecoration
                                                                     .underline,
                                                             decorationColor:
-                                                                AppColors
+                                                                context
                                                                     .primary
                                                                     .withValues(
                                                                       alpha:
@@ -1691,7 +1691,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                     characterName,
                     style: AppTextStyles.xs.copyWith(
                       color: isCrew
-                          ? AppColors.primary
+                          ? context.primary
                           : AppColors.textSecondary,
                       fontWeight: isCrew ? FontWeight.w600 : FontWeight.normal,
                     ),
@@ -1835,7 +1835,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             Row(
               children: [
                 if (voteAverage > 0.0) ...[
-                  const Icon(Icons.star, color: AppColors.primary, size: 10.0),
+                  Icon(Icons.star, color: context.primary, size: 10.0),
                   AppSpacing.gapW4,
                   Text(
                     voteAverage.toStringAsFixed(1),

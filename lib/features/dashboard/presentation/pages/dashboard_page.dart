@@ -834,8 +834,8 @@ class DashboardPageState extends State<DashboardPage> {
                           height: 20,
                           child: CircularProgressIndicator.adaptive(
                             strokeWidth: 2,
-                            valueColor: const AlwaysStoppedAnimation(
-                              AppColors.primary,
+                            valueColor: AlwaysStoppedAnimation(
+                              context.primary,
                             ),
                           ),
                         ),
@@ -878,7 +878,7 @@ class DashboardPageState extends State<DashboardPage> {
                   minHeight: 6.0,
                   backgroundColor: Colors
                       .transparent, // Let image show through or slightly dim
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  valueColor: AlwaysStoppedAnimation<Color>(context.primary),
                 ),
               ),
               Positioned(

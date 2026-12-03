@@ -1010,8 +1010,8 @@ class MoviesPageState extends State<MoviesPage> {
                                             CircularProgressIndicator.adaptive(
                                               strokeWidth: 2,
                                               valueColor:
-                                                  const AlwaysStoppedAnimation(
-                                                    AppColors.primary,
+                                                  AlwaysStoppedAnimation(
+                                                    context.primary,
                                                   ),
                                             ),
                                       ),
@@ -1066,7 +1066,7 @@ class MoviesPageState extends State<MoviesPage> {
                                     if (voteAverage > 0.0) ...[
                                       Icon(
                                         Icons.star,
-                                        color: AppColors.primary,
+                                        color: context.primary,
                                         size: 13,
                                       ),
                                       AppSpacing.gapW4,
@@ -1286,8 +1286,8 @@ class MoviesPageState extends State<MoviesPage> {
                             height: 20,
                             child: CircularProgressIndicator.adaptive(
                               strokeWidth: 2,
-                              valueColor: const AlwaysStoppedAnimation(
-                                AppColors.primary,
+                              valueColor: AlwaysStoppedAnimation(
+                                context.primary,
                               ),
                             ),
                           ),
@@ -1322,7 +1322,7 @@ class MoviesPageState extends State<MoviesPage> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         if (voteAverage > 0.0) ...[
-                          Icon(Icons.star, color: AppColors.primary, size: 13),
+                          Icon(Icons.star, color: context.primary, size: 13),
                           AppSpacing.gapW4,
                           Text(
                             voteAverage.toStringAsFixed(1),
@@ -1508,8 +1508,8 @@ class MoviesPageState extends State<MoviesPage> {
                           height: 20,
                           child: CircularProgressIndicator.adaptive(
                             strokeWidth: 2,
-                            valueColor: const AlwaysStoppedAnimation(
-                              AppColors.primary,
+                            valueColor: AlwaysStoppedAnimation(
+                              context.primary,
                             ),
                           ),
                         ),

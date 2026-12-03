@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -69,8 +70,8 @@ class _MoviesFilterBottomSheetState extends State<MoviesFilterBottomSheet> {
               });
             },
             borderRadius: BorderRadius.circular(AppSpacing.xl),
-            focusColor: AppColors.primary.withValues(alpha: 0.25),
-            hoverColor: AppColors.primary.withValues(alpha: 0.1),
+            focusColor: context.primary.withValues(alpha: 0.25),
+            hoverColor: context.primary.withValues(alpha: 0.1),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
@@ -80,14 +81,14 @@ class _MoviesFilterBottomSheetState extends State<MoviesFilterBottomSheet> {
               ),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.primary
+                    ? context.primary
                     : (isDark
-                        ? AppColors.surfaceElevated
-                        : AppColors.lightSurfaceElevated),
+                          ? AppColors.surfaceElevated
+                          : AppColors.lightSurfaceElevated),
                 borderRadius: BorderRadius.circular(AppSpacing.xl),
                 border: Border.all(
                   color: isSelected
-                      ? AppColors.primary
+                      ? context.primary
                       : context.adaptiveColor(
                           light: AppColors.borderLight,
                           dark: AppColors.borderDark,
@@ -102,7 +103,7 @@ class _MoviesFilterBottomSheetState extends State<MoviesFilterBottomSheet> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.xsBold.copyWith(
                   color: isSelected
-                      ? AppColors.textOnPrimary
+                      ? context.onPrimary
                       : context.adaptiveColor(
                           light: AppColors.lightTextPrimary,
                           dark: AppColors.textPrimary,
@@ -154,10 +155,7 @@ class _MoviesFilterBottomSheetState extends State<MoviesFilterBottomSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Divider(
-              color: Theme.of(context).dividerColor,
-              height: 1,
-            ),
+            Divider(color: Theme.of(context).dividerColor, height: 1),
             const SizedBox(height: AppSpacing.sm),
 
             // Progress Section
@@ -205,13 +203,13 @@ class _MoviesFilterBottomSheetState extends State<MoviesFilterBottomSheet> {
                         ? Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primary,
+                              color: context.primary,
                             ),
                             padding: AppSpacing.allXXS,
                             child: Icon(
                               Icons.check,
                               size: 16,
-                              color: AppColors.textOnPrimary,
+                              color: context.onPrimary,
                             ),
                           )
                         : Container(
@@ -270,7 +268,9 @@ class _MoviesFilterBottomSheetState extends State<MoviesFilterBottomSheet> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppSpacing.xl),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.sm,
+                          ),
                         ),
                         child: Text(
                           'RESET',
@@ -295,16 +295,19 @@ class _MoviesFilterBottomSheetState extends State<MoviesFilterBottomSheet> {
                           });
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: context.primary,
+                          foregroundColor: context.onPrimary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.xl),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.sm,
+                          ),
                         ),
                         child: Text(
                           'APPLY',
                           style: AppTextStyles.smBold.copyWith(
-                            color: AppColors.textOnPrimary,
+                            color: context.onPrimary,
                             letterSpacing: 1.2,
                           ),
                         ),

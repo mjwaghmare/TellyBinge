@@ -811,7 +811,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                 children: [
                                   Expanded(
                                     child: _buildStatColumn(
-                                      icon: const Icon(Icons.tv_rounded, color: AppColors.primary, size: 18),
+                                      icon: Icon(Icons.tv_rounded, color: context.primary, size: 18),
                                       count: '${stats.totalEpisodesCount}',
                                       label: 'Episodes watched',
                                       timeSpent: _formatTime(totalShowMinutes),
@@ -831,7 +831,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                   ),
                                   Expanded(
                                     child: _buildStatColumn(
-                                      icon: const Icon(Icons.movie_rounded, color: AppColors.primary, size: 18),
+                                      icon: Icon(Icons.movie_rounded, color: context.primary, size: 18),
                                       count: '${watchedMovies.length}',
                                       label: 'Movies watched',
                                       timeSpent: _formatTime(totalMinutes),
@@ -879,7 +879,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       'Tap any card to view Watch Activity',
                                       style: AppTextStyles.xsBold.copyWith(
                                         color: Theme.of(context).brightness == Brightness.light
-                                            ? AppColors.primaryDark
+                                            ? AppColors.lightPrimary
                                             : AppColors.primaryLight,
                                       ),
                                     ),
@@ -888,7 +888,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       Icons.info_outline_rounded,
                                       size: 13,
                                       color: Theme.of(context).brightness == Brightness.light
-                                          ? AppColors.primaryDark
+                                          ? AppColors.lightPrimary
                                           : AppColors.primaryLight,
                                     ),
                                   ],
@@ -927,7 +927,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                               letterSpacing: 0.5,
                               fontWeight: FontWeight.w700,
                             ),
-                            indicatorColor: AppColors.primary,
+                            indicatorColor: context.primary,
                             indicatorWeight: 3.0,
                             indicatorSize: TabBarIndicatorSize.tab,
                             dividerColor: Theme.of(context).brightness == Brightness.light
@@ -1051,8 +1051,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                           }
                                         },
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.primary,
-                                          foregroundColor: AppColors.textOnPrimary,
+                                          backgroundColor: context.primary,
+                                          foregroundColor: context.onPrimary,
                                           elevation: isShowFilterActive ? 0 : 4,
                                           side: isShowFilterActive
                                               ? BorderSide(color: AppColors.success, width: 1.5)
@@ -1157,8 +1157,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                           }
                                         },
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.primary,
-                                          foregroundColor: AppColors.textOnPrimary,
+                                          backgroundColor: context.primary,
+                                          foregroundColor: context.onPrimary,
                                           elevation: isMovieFilterActive ? 0 : 4,
                                           side: isMovieFilterActive
                                               ? BorderSide(color: AppColors.success, width: 1.5)
@@ -1200,16 +1200,16 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
   Widget _buildProfileTag(ProfileTag tag) {
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final accentColor = isLight ? AppColors.primaryDark : AppColors.primaryLight;
+    final accentColor = isLight ? AppColors.lightPrimary : AppColors.primaryLight;
 
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.xxs),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
       decoration: BoxDecoration(
-        color: isLight ? AppColors.primary.withValues(alpha: 0.08) : AppColors.primary.withValues(alpha: 0.15),
+        color: isLight ? AppColors.lightPrimary.withValues(alpha: 0.08) : AppColors.primary.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: isLight ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primary.withValues(alpha: 0.35),
+          color: isLight ? AppColors.lightPrimary.withValues(alpha: 0.22) : AppColors.primary.withValues(alpha: 0.35),
           width: 0.8,
         ),
       ),
@@ -1327,8 +1327,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     Color? accentColor,
   }) {
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final Color effectiveAccent = accentColor ?? AppColors.primary;
-    final Color effectiveAccentLight = accentColor != null ? accentColor.withValues(alpha: 0.8) : AppColors.primaryLight;
+    final Color effectiveAccent = accentColor ?? context.primary;
+    final Color effectiveAccentLight = accentColor != null ? accentColor.withValues(alpha: 0.8) : AppColors.lightPrimary;
     final Color effectiveAccentDark = accentColor ?? AppColors.lightPrimary;
 
     return InkWell(
@@ -1552,7 +1552,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         children.add(
           _buildSectionHeader(
             label: 'Not Watched',
-            dotColor: AppColors.primary,
+            dotColor: context.primary,
             count: notWatched.length,
             isExpanded: isExpanded,
             onTap: () {
@@ -1637,7 +1637,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   Color _categoryDotColor(String category) {
     switch (category) {
       case 'WATCH_NEXT':
-        return AppColors.primary;
+        return context.primary;
       case 'HAVENT_STARTED':
         return AppColors.textTertiary;
       case 'UP_TO_DATE':
@@ -1647,7 +1647,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       case 'FINISHED':
         return AppColors.airing;
       default:
-        return AppColors.primary;
+        return context.primary;
     }
   }
 

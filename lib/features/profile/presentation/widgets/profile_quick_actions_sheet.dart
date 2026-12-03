@@ -100,7 +100,7 @@ Future<void> showProfileQuickActions(
         icon: isFavorite
             ? Icons.favorite_rounded
             : Icons.favorite_border_rounded,
-        iconColor: isFavorite ? AppColors.error : AppColors.primary,
+        iconColor: isFavorite ? AppColors.error : context.primary,
         onTap: () {
           if (uid == null) return;
           AppHaptics.mediumImpact();
@@ -260,7 +260,7 @@ Future<void> showProfileQuickActions(
         icon: isFavorite
             ? Icons.favorite_rounded
             : Icons.favorite_border_rounded,
-        iconColor: isFavorite ? AppColors.error : AppColors.primary,
+        iconColor: isFavorite ? AppColors.error : context.primary,
         onTap: () {
           if (uid == null) return;
           AppHaptics.mediumImpact();
@@ -305,7 +305,7 @@ Future<void> showProfileQuickActions(
         label: 'Share watch card',
         subtitle: 'Create a shareable snapshot',
         icon: Icons.photo_camera_rounded,
-        iconColor: AppColors.primary,
+        iconColor: context.primary,
         onTap: () {
           AppHaptics.lightImpact();
           final watchedDate = item.watchedAt != null

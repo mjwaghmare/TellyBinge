@@ -86,10 +86,9 @@ class FeedbackPill extends StatelessWidget {
     Key? key,
     required bool isLight,
   }) {
-    final textColor = isLight ? AppColors.primary : AppColors.primaryLight;
-    final bgColor = isLight
-        ? AppColors.primary.withValues(alpha: 0.1)
-        : AppColors.primary.withValues(alpha: 0.18);
+    final textColor = isLight ? AppColors.lightPrimary : AppColors.primaryLight;
+    final bgColor = (isLight ? AppColors.lightPrimary : AppColors.primary)
+        .withValues(alpha: isLight ? 0.1 : 0.18);
     return FeedbackPill(
       key: key,
       label: 'Admin',

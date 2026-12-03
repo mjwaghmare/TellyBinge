@@ -57,7 +57,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             child: Text(
               'SAVE',
               style: AppTextStyles.smBold.copyWith(
-                color: AppColors.primary,
+                color: context.primary,
                 letterSpacing: 0.5,
               ),
             ),
@@ -104,7 +104,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     child: Text(
                       'Choose profile photo',
                       style: AppTextStyles.mdMedium.copyWith(
-                        color: AppColors.primary,
+                        color: context.primary,
                       ),
                     ),
                   ),
@@ -140,7 +140,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     style: AppTextStyles.md.copyWith(
                       color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
-                    cursorColor: AppColors.primary,
+                    cursorColor: context.primary,
                     decoration: const InputDecoration(
                       filled: false,
                       fillColor: Colors.transparent,

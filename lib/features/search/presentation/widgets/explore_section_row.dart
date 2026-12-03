@@ -55,7 +55,7 @@ class ExploreSectionHeader extends StatelessWidget {
                 onSeeAll!();
               },
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
+                foregroundColor: context.primary,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 visualDensity: VisualDensity.compact,
               ),

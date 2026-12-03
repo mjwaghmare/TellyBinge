@@ -146,7 +146,7 @@ class ExplorePosterCard extends StatelessWidget {
                 Row(
                   children: [
                     if (voteAverage >= 1.0) ...[
-                      Icon(Icons.star, color: AppColors.primary, size: 10.0),
+                      Icon(Icons.star, color: context.primary, size: 10.0),
                       AppSpacing.gapW4,
                       Text(
                         voteAverage.toStringAsFixed(1),

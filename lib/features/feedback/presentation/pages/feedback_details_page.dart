@@ -407,8 +407,8 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.textOnPrimary,
+                        backgroundColor: context.primary,
+                        foregroundColor: context.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14.0),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.0),
@@ -877,15 +877,8 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           Container(
                             width: 26,
                             height: 26,
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppColors.primary,
-                                  AppColors.primaryDark,
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
+                            decoration: BoxDecoration(
+                              color: context.primary,
                               shape: BoxShape.circle,
                             ),
                             child: Center(
@@ -894,7 +887,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                     ? _item.userName[0].toUpperCase()
                                     : 'U',
                                 style: AppTextStyles.xsBold.copyWith(
-                                  color: AppColors.textOnPrimary,
+                                  color: context.onPrimary,
                                   fontSize: 11,
                                 ),
                               ),
@@ -968,12 +961,12 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: isLight
-                          ? AppColors.primary.withValues(alpha: 0.06)
-                          : AppColors.primary.withValues(alpha: 0.15),
+                      color: context.primary.withValues(
+                        alpha: isLight ? 0.06 : 0.15,
+                      ),
                       borderRadius: BorderRadius.circular(14.0),
                       border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.3),
+                        color: context.primary.withValues(alpha: 0.3),
                         width: 1.0,
                       ),
                     ),
@@ -985,12 +978,12 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: AppColors.primary,
+                                color: context.primary,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.verified_rounded,
-                                color: AppColors.textOnPrimary,
+                                color: context.onPrimary,
                                 size: 14,
                               ),
                             ),
@@ -998,7 +991,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             Text(
                               'Official Response',
                               style: AppTextStyles.smBold.copyWith(
-                                color: AppColors.primaryLight,
+                                color: context.primary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -1087,18 +1080,18 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             height: 52,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primary.withValues(
+                              color: context.primary.withValues(
                                 alpha: isLight ? 0.08 : 0.16,
                               ),
                               border: Border.all(
-                                color: AppColors.primary.withValues(
+                                color: context.primary.withValues(
                                   alpha: isLight ? 0.2 : 0.25,
                                 ),
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.chat_bubble_outline_rounded,
-                              color: AppColors.primary,
+                              color: context.primary,
                               size: 24,
                             ),
                           ),
@@ -1424,9 +1417,9 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                             strokeWidth: 2,
                                           ),
                                         )
-                                      : const Icon(
+                                      : Icon(
                                           Icons.send_rounded,
-                                          color: AppColors.primary,
+                                          color: context.primary,
                                           size: 23,
                                         ),
                                 )
@@ -1455,15 +1448,15 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
     final isUpvoted = _item.isUpvoted;
 
     final borderColor = isUpvoted
-        ? AppColors.primary
+        ? context.primary
         : (isLight ? AppColors.borderLight : AppColors.borderDark);
 
     final numberColor = isUpvoted
-        ? AppColors.primary
+        ? context.primary
         : (isLight ? AppColors.lightTextPrimary : AppColors.textPrimary);
 
     final arrowColor = isUpvoted
-        ? AppColors.primary
+        ? context.primary
         : (isLight ? AppColors.lightTextSecondary : AppColors.textSecondary);
 
     return Material(

@@ -92,7 +92,7 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
     final statusColor = isExpired
         ? AppColors.error
         : isExpiringSoon
-        ? AppColors.primary
+        ? context.primary
         : AppColors.success;
 
     final statusLabel = isExpired

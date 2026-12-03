@@ -264,7 +264,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
       ),
       decoration: BoxDecoration(
         color: isYellow
-            ? AppColors.primary
+            ? context.primary
             : (isDark ? AppColors.borderDark : AppColors.borderLight),
         borderRadius: BorderRadius.circular(4.0),
       ),
@@ -272,7 +272,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
         label,
         style: AppTextStyles.xsBold.copyWith(
           color: isYellow
-              ? AppColors.textOnPrimary
+              ? context.onPrimary
               : (isDark ? AppColors.textPrimary : AppColors.lightTextPrimary),
           fontSize: 8.0,
         ),

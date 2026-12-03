@@ -85,12 +85,12 @@ class FeedbackCommentTile extends StatelessWidget {
         gradient: LinearGradient(
           colors: isLight
               ? [
-                  AppColors.primary.withValues(alpha: 0.12),
-                  AppColors.primaryLight.withValues(alpha: 0.22),
+                  AppColors.lightPrimary.withValues(alpha: 0.10),
+                  AppColors.lightPrimary.withValues(alpha: 0.16),
                 ]
               : [
                   AppColors.surfaceElevated,
-                  AppColors.primaryDark.withValues(alpha: 0.35),
+                  AppColors.primary.withValues(alpha: 0.25),
                 ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -105,7 +105,7 @@ class FeedbackCommentTile extends StatelessWidget {
       child: Text(
         initials,
         style: AppTextStyles.xsBold.copyWith(
-          color: isLight ? AppColors.primaryDark : AppColors.primaryLight,
+          color: isLight ? AppColors.lightPrimary : AppColors.primaryLight,
           fontSize: 12.0,
         ),
       ),
@@ -226,12 +226,12 @@ class FeedbackCommentTile extends StatelessWidget {
                                   vertical: 1.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(
+                                  color: context.primary.withValues(
                                     alpha: isLight ? 0.12 : 0.22,
                                   ),
                                   borderRadius: BorderRadius.circular(6.0),
                                   border: Border.all(
-                                    color: AppColors.primary
+                                    color: context.primary
                                         .withValues(alpha: 0.35),
                                     width: 0.8,
                                   ),
@@ -240,7 +240,7 @@ class FeedbackCommentTile extends StatelessWidget {
                                   'Author',
                                   style: AppTextStyles.xsMedium.copyWith(
                                     color: isLight
-                                        ? AppColors.primaryDark
+                                        ? AppColors.lightPrimary
                                         : AppColors.primaryLight,
                                     fontSize: 10.0,
                                     fontWeight: FontWeight.w600,

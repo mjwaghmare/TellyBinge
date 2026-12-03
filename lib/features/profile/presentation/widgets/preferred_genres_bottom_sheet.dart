@@ -218,17 +218,17 @@ class _PreferredGenresBottomSheetState
                 child: ElevatedButton(
                   onPressed: _saveAndClose,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.primary,
+                    foregroundColor: context.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.0),
+                      borderRadius: BorderRadius.circular(12.0),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Save Preferences',
                     style: AppTextStyles.mdMedium.copyWith(
-                      color: Colors.white,
+                      color: context.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -250,10 +250,10 @@ class _PreferredGenresBottomSheetState
         bottom: AppSpacing.xxs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.15),
+        color: context.primary.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(16.0),
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.4),
+          color: context.primary.withValues(alpha: 0.4),
         ),
       ),
       child: Row(

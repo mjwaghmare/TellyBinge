@@ -155,11 +155,7 @@ class FeedbackCard extends StatelessWidget {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [AppColors.primary, AppColors.primaryDark],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: context.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -168,7 +164,7 @@ class FeedbackCard extends StatelessWidget {
                               ? item.userName[0].toUpperCase()
                               : 'U',
                           style: AppTextStyles.xsBold.copyWith(
-                            color: AppColors.textOnPrimary,
+                            color: context.onPrimary,
                             fontSize: 11,
                           ),
                         ),
@@ -267,17 +263,17 @@ class FeedbackCard extends StatelessWidget {
     final isUpvoted = item.isUpvoted;
 
     final borderColor = isUpvoted
-        ? AppColors.primary
+        ? context.primary
         : (isLight
             ? AppColors.borderLight
             : AppColors.borderDark);
 
     final numberColor = isUpvoted
-        ? AppColors.primary
+        ? context.primary
         : (isLight ? AppColors.lightTextPrimary : AppColors.textPrimary);
 
     final arrowColor = isUpvoted
-        ? AppColors.primary
+        ? context.primary
         : (isLight ? AppColors.lightTextSecondary : AppColors.textSecondary);
 
     return Material(

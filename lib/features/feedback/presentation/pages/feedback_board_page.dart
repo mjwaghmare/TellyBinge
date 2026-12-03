@@ -298,15 +298,11 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: context.primary,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.35),
+                    color: context.primary.withValues(alpha: 0.25),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -314,9 +310,9 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
               ),
               child: IconButton(
                 padding: EdgeInsets.zero,
-                icon: const Icon(
+                icon: Icon(
                   Icons.add_rounded,
-                  color: AppColors.textOnPrimary,
+                  color: context.onPrimary,
                   size: 24,
                 ),
                 onPressed: _openSubmitSheet,
@@ -444,7 +440,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                   Expanded(
                     child: RefreshIndicator.adaptive(
                       onRefresh: _handleRefresh,
-                      color: AppColors.primary,
+                      color: context.primary,
                       child: items.isEmpty
                           ? _buildEmptyState(isLight)
                           : ListView.builder(
@@ -520,12 +516,12 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           ),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.primary
+                ? context.primary
                 : (isLight ? AppColors.lightSurface : AppColors.surface),
             borderRadius: BorderRadius.circular(20.0),
             border: Border.all(
               color: isSelected
-                  ? AppColors.primary
+                  ? context.primary
                   : (isLight
                         ? AppColors.borderLight
                         : AppColors.borderDark),
@@ -536,7 +532,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
             displayLabel,
             style: AppTextStyles.smMedium.copyWith(
               color: isSelected
-                  ? AppColors.textOnPrimary
+                  ? context.onPrimary
                   : (isLight
                         ? AppColors.lightTextPrimary
                         : AppColors.textPrimary),

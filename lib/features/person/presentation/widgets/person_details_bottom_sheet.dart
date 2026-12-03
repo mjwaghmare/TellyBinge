@@ -774,13 +774,10 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: context.adaptiveColor(
-                  light: AppColors.lightPrimary,
-                  dark: AppColors.primary,
-                ),
-                foregroundColor: AppColors.textOnPrimary,
+                backgroundColor: context.primary,
+                foregroundColor: context.onPrimary,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),

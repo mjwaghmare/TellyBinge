@@ -851,7 +851,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Colors.white,
+                                        color: AppColors.darkBackground,
                                       ),
                                     )
                                   : const Icon(Icons.share_rounded, size: 20),
@@ -862,12 +862,12 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                                         ? 'Loading Image...'
                                         : 'Share to Stories & Friends'),
                                 style: AppTextStyles.mdBold.copyWith(
-                                  color: Colors.white,
+                                  color: AppColors.darkBackground,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                foregroundColor: AppColors.darkBackground,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),

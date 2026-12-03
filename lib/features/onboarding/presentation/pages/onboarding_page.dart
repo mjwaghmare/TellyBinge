@@ -173,7 +173,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       onPressed: _next,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.textOnPrimary,
+                        foregroundColor: AppColors.darkBackground,
                         minimumSize: const Size.fromHeight(56.0),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.0),
@@ -185,7 +185,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             ? AppConstants.onboardingStartButton
                             : AppConstants.onboardingNextButton,
                         style: AppTextStyles.mdBold.withColor(
-                          AppColors.textOnPrimary,
+                          AppColors.darkBackground,
                         ),
                       ),
                     ),

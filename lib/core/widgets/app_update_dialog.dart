@@ -113,7 +113,7 @@ class AppUpdateDialog extends StatelessWidget {
                     height: 76,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.primary.withValues(
+                      color: context.primary.withValues(
                         alpha: isLight ? 0.1 : 0.12,
                       ),
                     ),
@@ -123,18 +123,18 @@ class AppUpdateDialog extends StatelessWidget {
                     height: 60,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.primary.withValues(
+                      color: context.primary.withValues(
                         alpha: isLight ? 0.18 : 0.22,
                       ),
                       border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.4),
+                        color: context.primary.withValues(alpha: 0.4),
                         width: 1.5,
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.rocket_launch_rounded,
-                      color: AppColors.primary,
+                      color: context.primary,
                       size: 28,
                     ),
                   ),
@@ -173,11 +173,11 @@ class AppUpdateDialog extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: onUpdate,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.textOnPrimary,
+                      backgroundColor: context.primary,
+                      foregroundColor: context.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: Row(
@@ -186,14 +186,14 @@ class AppUpdateDialog extends StatelessWidget {
                         Text(
                           AppConstants.updateNowButtonLabel,
                           style: AppTextStyles.mdBold.copyWith(
-                            color: AppColors.textOnPrimary,
+                            color: context.onPrimary,
                           ),
                         ),
                         AppSpacing.gapW8,
-                        const Icon(
+                        Icon(
                           Icons.arrow_forward_rounded,
                           size: 18,
-                          color: AppColors.textOnPrimary,
+                          color: context.onPrimary,
                         ),
                       ],
                     ),
@@ -233,18 +233,18 @@ class AppUpdateDialog extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: onUpdate,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.textOnPrimary,
+                            backgroundColor: context.primary,
+                            foregroundColor: context.onPrimary,
                             padding: EdgeInsets.zero,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           child: Text(
                             AppConstants.updateButtonLabel,
                             style: AppTextStyles.smBold.copyWith(
-                              color: AppColors.textOnPrimary,
+                              color: context.onPrimary,
                             ),
                           ),
                         ),

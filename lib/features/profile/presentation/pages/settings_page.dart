@@ -182,11 +182,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         Text(
                           themeText,
                           style: AppTextStyles.smMedium.copyWith(
-                            color: AppColors.primaryLight,
+                            color: context.primary,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.primaryLight, size: 20),
+                        Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
                       ],
                     ),
                     onTap: () => ThemeSelectionBottomSheet.show(context),
@@ -216,10 +216,10 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Image.asset(
                           _selectedAppIcon.previewAsset,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => const Icon(
+                          errorBuilder: (context, error, stackTrace) => Icon(
                             Icons.crop_square_rounded,
                             size: 16,
-                            color: AppColors.primaryLight,
+                            color: context.primary,
                           ),
                         ),
                       ),
@@ -228,11 +228,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     Text(
                       _selectedAppIcon.title,
                       style: AppTextStyles.smMedium.copyWith(
-                        color: AppColors.primaryLight,
+                        color: context.primary,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded, color: AppColors.primaryLight, size: 20),
+                    Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
                   ],
                 ),
                 onTap: () async {
@@ -262,13 +262,13 @@ class _SettingsPageState extends State<SettingsPage> {
                         Text(
                           text,
                           style: AppTextStyles.smMedium.copyWith(
-                            color: AppColors.primaryLight,
+                            color: context.primary,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
-                          color: AppColors.primaryLight,
+                          color: context.primary,
                           size: 20,
                         ),
                       ],
@@ -288,8 +288,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     subtitle: 'Vibrate on taps and gestures',
                     trailing: Switch.adaptive(
                       value: settingsState.hapticsEnabled,
-                      activeTrackColor: AppColors.primary,
-                      activeThumbColor: AppColors.textOnPrimary,
+                      activeTrackColor: context.primary,
+                      activeThumbColor: context.onPrimary,
                       onChanged: (value) {
                         AppHaptics.lightImpact();
                         context.read<SettingsCubit>().toggleHaptics(value);
@@ -309,8 +309,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     subtitle: 'Reduce motion and micro-animations',
                     trailing: Switch.adaptive(
                       value: settingsState.reducedMotion,
-                      activeTrackColor: AppColors.primary,
-                      activeThumbColor: AppColors.textOnPrimary,
+                      activeTrackColor: context.primary,
+                      activeThumbColor: context.onPrimary,
                       onChanged: (value) {
                         AppHaptics.lightImpact();
                         context.read<SettingsCubit>().toggleReducedMotion(value);
@@ -337,8 +337,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         subtitle: 'Get alerted 1 hour before releases',
                         trailing: Switch.adaptive(
                           value: settingsState.notificationsEnabled,
-                          activeTrackColor: AppColors.primary,
-                          activeThumbColor: AppColors.textOnPrimary,
+                          activeTrackColor: context.primary,
+                          activeThumbColor: context.onPrimary,
                           onChanged: (value) {
                             AppHaptics.lightImpact();
                             context.read<SettingsCubit>().toggleNotifications(value);
@@ -353,8 +353,8 @@ class _SettingsPageState extends State<SettingsPage> {
                           subtitle: 'Get an extra reminder 24 hours in advance',
                           trailing: Switch.adaptive(
                             value: settingsState.notify1DayBefore,
-                            activeTrackColor: AppColors.primary,
-                            activeThumbColor: AppColors.textOnPrimary,
+                            activeTrackColor: context.primary,
+                            activeThumbColor: context.onPrimary,
                             onChanged: (value) {
                               AppHaptics.lightImpact();
                               context.read<SettingsCubit>().toggleNotify1DayBefore(value);
@@ -395,12 +395,12 @@ class _SettingsPageState extends State<SettingsPage> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.12),
+                            color: context.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             '$unlocked / $total',
-                            style: AppTextStyles.xsMedium.copyWith(color: AppColors.primaryLight),
+                            style: AppTextStyles.xsMedium.copyWith(color: context.primary),
                           ),
                         ),
                         AppSpacing.gapW4,
@@ -443,10 +443,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     ? Container(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
+                          color: context.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text('Clear', style: AppTextStyles.xsMedium.copyWith(color: AppColors.primaryLight)),
+                        child: Text('Clear', style: AppTextStyles.xsMedium.copyWith(color: context.primary)),
                       )
                     : Icon(
                         Icons.check_circle_outline_rounded,
@@ -496,7 +496,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   subtitle: defaultTargetPlatform == TargetPlatform.iOS
                       ? 'Enjoying Popverse? Rate us on the App Store'
                       : 'Enjoying Popverse? Rate us on Google Play',
-                  trailing: const Icon(Icons.open_in_new_rounded, color: AppColors.primaryLight, size: 18),
+                  trailing: Icon(Icons.open_in_new_rounded, color: context.primary, size: 18),
                   onTap: () => _launchAppRating(context),
                 ),
               ],
@@ -546,10 +546,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     Text(
                       'View Attribution',
-                      style: AppTextStyles.xsMedium.copyWith(color: AppColors.primaryLight, fontSize: 13),
+                      style: AppTextStyles.xsMedium.copyWith(color: context.primary, fontSize: 13),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded, color: AppColors.primaryLight, size: 20),
+                    Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
                   ],
                 ),
                 onTap: () => _showTmdbAttributionSheet(context),
@@ -881,10 +881,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.alternate_email_rounded,
                         size: 18,
-                        color: AppColors.primary,
+                        color: context.primary,
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       Flexible(
@@ -1030,11 +1030,11 @@ class _SettingsTile extends StatelessWidget {
                       color:
                           iconBgColor ??
                           (isLight
-                              ? AppColors.primary.withValues(alpha: 0.1)
+                              ? AppColors.lightPrimary.withValues(alpha: 0.08)
                               : AppColors.primary.withValues(alpha: 0.14)),
                       borderRadius: BorderRadius.circular(10.0),
                     ),
-                    child: Center(child: Icon(icon, color: iconColor ?? AppColors.primaryLight, size: 20)),
+                    child: Center(child: Icon(icon, color: iconColor ?? context.primary, size: 20)),
                   ),
               AppSpacing.gapW12,
               Expanded(

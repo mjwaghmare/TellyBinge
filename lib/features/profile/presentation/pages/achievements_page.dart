@@ -88,8 +88,8 @@ class _AchievementsViewState extends State<_AchievementsView> {
         body: BlocBuilder<AchievementsCubit, AchievementsState>(
           builder: (context, state) {
             if (state is! AchievementsLoaded) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+              return Center(
+                child: CircularProgressIndicator(color: context.primary),
               );
             }
 
@@ -109,22 +109,22 @@ class _AchievementsViewState extends State<_AchievementsView> {
                           vertical: AppSpacing.xxs,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
+                          color: context.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.emoji_events_rounded,
-                              color: AppColors.primaryLight,
+                              color: context.primary,
                               size: 16,
                             ),
                             AppSpacing.gapW4,
                             Text(
                               '${state.unlockedCount} / ${state.totalCount} Unlocked',
                               style: AppTextStyles.xsMedium.copyWith(
-                                color: AppColors.primaryLight,
+                                color: context.primary,
                               ),
                             ),
                           ],
@@ -242,14 +242,14 @@ class _FilterChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.primary
+                ? context.primary
                 : (isLight
                       ? Colors.black.withValues(alpha: 0.04)
                       : Colors.white.withValues(alpha: 0.06)),
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
               color: isSelected
-                  ? AppColors.primary
+                  ? context.primary
                   : (isLight ? AppColors.borderLight : AppColors.borderDark),
               width: 1,
             ),
@@ -386,7 +386,7 @@ class _AchievementGridTile extends StatelessWidget {
                     achievement.icon,
                     size: size * 0.4,
                     color: achievement.isUnlocked
-                        ? AppColors.primary
+                        ? context.primary
                         : (isLight
                               ? AppColors.lightTextTertiary
                               : AppColors.textTertiary),

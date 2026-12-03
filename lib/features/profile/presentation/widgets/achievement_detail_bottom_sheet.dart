@@ -641,7 +641,7 @@ class _TierMilestoneStepper extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: currentVal >= entries[i + 1].value
                           ? (isLight
-                              ? AppColors.primary
+                              ? AppColors.lightPrimary
                               : AppColors.primaryLight)
                           : (isLight
                               ? AppColors.borderLight
@@ -683,14 +683,14 @@ class _TierMilestoneStepper extends StatelessWidget {
         color: isLight ? tierColor : AppColors.textOnPrimary,
       );
     } else if (isNext) {
-      nodeBg = AppColors.primary.withValues(alpha: isLight ? 0.14 : 0.22);
-      nodeBorder = AppColors.primary;
+      nodeBg = context.primary.withValues(alpha: isLight ? 0.14 : 0.22);
+      nodeBorder = context.primary;
       nodeContent = Container(
         width: 7,
         height: 7,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.primary,
+          color: context.primary,
         ),
       );
     } else {
@@ -745,7 +745,7 @@ class _TierMilestoneStepper extends StatelessWidget {
             color: isReached
                 ? (isLight ? AppColors.lightTextPrimary : AppColors.textPrimary)
                 : (isNext
-                    ? AppColors.primaryLight
+                    ? context.primary
                     : (isLight
                         ? AppColors.lightTextTertiary
                         : AppColors.textTertiary)),
@@ -845,7 +845,7 @@ class _TierNextProgress extends StatelessWidget {
               Text(
                 '$remaining remaining',
                 style: AppTextStyles.xsMedium.copyWith(
-                  color: isLight ? AppColors.primary : AppColors.primaryLight,
+                  color: isLight ? AppColors.lightPrimary : AppColors.primaryLight,
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -861,8 +861,8 @@ class _TierNextProgress extends StatelessWidget {
               backgroundColor: isLight
                   ? AppColors.borderLight
                   : AppColors.borderDark,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.primary,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                context.primary,
               ),
             ),
           ),
@@ -905,7 +905,7 @@ class _AchievementProgress extends StatelessWidget {
               Text(
                 '$remaining remaining',
                 style: AppTextStyles.xsMedium.copyWith(
-                  color: isLight ? AppColors.primary : AppColors.primaryLight,
+                  color: isLight ? AppColors.lightPrimary : AppColors.primaryLight,
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -921,8 +921,8 @@ class _AchievementProgress extends StatelessWidget {
               backgroundColor: isLight
                   ? AppColors.borderLight
                   : AppColors.borderDark,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.primary,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                context.primary,
               ),
             ),
           ),

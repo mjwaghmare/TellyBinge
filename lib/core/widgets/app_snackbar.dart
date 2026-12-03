@@ -115,7 +115,7 @@ class AppSnackbar {
     final isLight = AppColors.isLight(context);
 
     final (Color accentColor, IconData icon) = switch (type) {
-      AppSnackbarType.info => (AppColors.primary, Icons.info_outline_rounded),
+      AppSnackbarType.info => (context.primary, Icons.info_outline_rounded),
       AppSnackbarType.success => (
         AppColors.success,
         Icons.check_circle_outline_rounded,
@@ -191,7 +191,7 @@ class AppSnackbar {
                   child: Text(
                     actionLabel,
                     style: AppTextStyles.smBold.copyWith(
-                      color: AppColors.primary,
+                      color: context.primary,
                       letterSpacing: 0.8,
                     ),
                   ),

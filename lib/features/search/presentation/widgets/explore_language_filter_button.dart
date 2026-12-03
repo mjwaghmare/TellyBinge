@@ -62,20 +62,13 @@ class ExploreLanguageFilterButton extends StatelessWidget {
         label: label,
         subtitle: subtitleText,
         iconWidget: flag != null
-            ? Text(
-                flag,
-                style: const TextStyle(fontSize: 20),
-              )
+            ? Text(flag, style: const TextStyle(fontSize: 20))
             : null,
         icon: flag == null
             ? (value == 'all' ? Icons.public_rounded : Icons.translate_rounded)
             : null,
         trailing: isSelected
-            ? const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.primary,
-                size: 22,
-              )
+            ? Icon(Icons.check_circle_rounded, color: context.primary, size: 22)
             : const SizedBox.shrink(),
         onTap: () {
           if (isSelected) return;
@@ -138,16 +131,18 @@ class ExploreLanguageFilterButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isFiltered
                     ? (isLight
-                        ? AppColors.lightPrimaryContainer
-                        : AppColors.primaryDark.withValues(alpha: 0.35))
+                          ? AppColors.lightPrimaryContainer
+                          : AppColors.primaryDark.withValues(alpha: 0.35))
                     : (isLight
-                        ? AppColors.lightSurfaceElevated
-                        : AppColors.surfaceElevated),
+                          ? AppColors.lightSurfaceElevated
+                          : AppColors.surfaceElevated),
                 borderRadius: BorderRadius.circular(12.0),
                 border: Border.all(
                   color: isFiltered
                       ? (isLight ? AppColors.lightPrimary : AppColors.primary)
-                      : (isLight ? AppColors.borderLight : AppColors.borderDark),
+                      : (isLight
+                            ? AppColors.borderLight
+                            : AppColors.borderDark),
                   width: isFiltered ? 1.5 : 1.0,
                 ),
               ),

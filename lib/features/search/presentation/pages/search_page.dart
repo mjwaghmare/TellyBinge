@@ -316,7 +316,7 @@ class _SearchPageState extends State<SearchPage>
                   value.text.trim().length >= SearchCubit.minQueryLength;
               if (isSearching) {
                 return RefreshIndicator.adaptive(
-                  color: AppColors.primary,
+                  color: context.primary,
                   backgroundColor: Theme.of(context).cardColor,
                   onRefresh: () async {
                     await _searchCubitFor(isTv).executeSearch(_queryFor(isTv));
@@ -330,7 +330,7 @@ class _SearchPageState extends State<SearchPage>
               }
 
               return RefreshIndicator.adaptive(
-                color: AppColors.primary,
+                color: context.primary,
                 backgroundColor: Theme.of(context).cardColor,
                 onRefresh: () async {
                   await context.read<ExploreFeedCubit>().refresh(type);
@@ -369,7 +369,7 @@ class _SearchPageState extends State<SearchPage>
                       ? AppColors.lightTextPrimary
                       : AppColors.textPrimary,
                 ),
-                cursorColor: AppColors.primary,
+                cursorColor: context.primary,
                 textAlignVertical: TextAlignVertical.center,
                 decoration: InputDecoration(
                   isDense: true,
@@ -442,8 +442,8 @@ class _SearchPageState extends State<SearchPage>
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12.0),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
+                    borderSide: BorderSide(
+                      color: context.primary,
                       width: 1.5,
                     ),
                   ),

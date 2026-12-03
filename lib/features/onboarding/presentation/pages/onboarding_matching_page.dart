@@ -163,17 +163,17 @@ class _OnboardingMatchingPageState extends State<OnboardingMatchingPage> {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.darkBackground,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16.0),
+                  borderRadius: BorderRadius.circular(12.0),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
               ),
               child: Text(
                 'Continue',
                 style: AppTextStyles.mdMedium.copyWith(
-                  color: Colors.white,
+                  color: AppColors.darkBackground,
                   fontWeight: FontWeight.w600,
                   fontSize: 16.0,
                 ),

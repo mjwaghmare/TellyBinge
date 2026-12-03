@@ -70,8 +70,8 @@ class _ShowsFilterBottomSheetState extends State<ShowsFilterBottomSheet> {
               });
             },
             borderRadius: BorderRadius.circular(AppSpacing.xl),
-            focusColor: AppColors.primary.withValues(alpha: 0.25),
-            hoverColor: AppColors.primary.withValues(alpha: 0.1),
+            focusColor: context.primary.withValues(alpha: 0.25),
+            hoverColor: context.primary.withValues(alpha: 0.1),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
@@ -81,14 +81,14 @@ class _ShowsFilterBottomSheetState extends State<ShowsFilterBottomSheet> {
               ),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.primary
+                    ? context.primary
                     : (isDark
                         ? AppColors.surfaceElevated
                         : AppColors.lightSurfaceElevated),
                 borderRadius: BorderRadius.circular(AppSpacing.xl),
                 border: Border.all(
                   color: isSelected
-                      ? AppColors.primary
+                      ? context.primary
                       : context.adaptiveColor(
                           light: AppColors.borderLight,
                           dark: AppColors.borderDark,
@@ -103,7 +103,7 @@ class _ShowsFilterBottomSheetState extends State<ShowsFilterBottomSheet> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.xsBold.copyWith(
                   color: isSelected
-                      ? AppColors.textOnPrimary
+                      ? context.onPrimary
                       : context.adaptiveColor(
                           light: AppColors.lightTextPrimary,
                           dark: AppColors.textPrimary,
@@ -206,13 +206,13 @@ class _ShowsFilterBottomSheetState extends State<ShowsFilterBottomSheet> {
                         ? Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primary,
+                              color: context.primary,
                             ),
                             padding: AppSpacing.allXXS,
                             child: Icon(
                               Icons.check,
                               size: 16,
-                              color: AppColors.textOnPrimary,
+                              color: context.onPrimary,
                             ),
                           )
                         : Container(
@@ -298,9 +298,10 @@ class _ShowsFilterBottomSheetState extends State<ShowsFilterBottomSheet> {
                           });
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: context.primary,
+                          foregroundColor: context.onPrimary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.xl),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           padding: const EdgeInsets.symmetric(
                             vertical: AppSpacing.sm,
@@ -309,7 +310,7 @@ class _ShowsFilterBottomSheetState extends State<ShowsFilterBottomSheet> {
                         child: Text(
                           'APPLY',
                           style: AppTextStyles.smBold.copyWith(
-                            color: AppColors.textOnPrimary,
+                            color: context.onPrimary,
                             letterSpacing: 1.2,
                           ),
                         ),

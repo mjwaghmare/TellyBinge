@@ -171,7 +171,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                         crossAxisCount: 3,
                         mainAxisSpacing: AppSpacing.md,
                         crossAxisSpacing: AppSpacing.md,
-                        childAspectRatio: 0.72,
+                        childAspectRatio: 0.68,
                       ),
                       itemCount: AppIconOption.values.length,
                       itemBuilder: (context, index) {
@@ -308,8 +308,8 @@ class _AppIconTile extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Container(
                             color: isDark ? AppColors.surface : AppColors.lightSurfaceElevated,
-                            child: const Center(
-                              child: Icon(Icons.movie_filter_rounded, size: 28, color: AppColors.primary),
+                            child: Center(
+                              child: Icon(Icons.movie_filter_rounded, size: 28, color: context.primary),
                             ),
                           ),
                         ),
@@ -383,10 +383,10 @@ class _AppIconTile extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.check_rounded,
                       size: 11,
-                      color: Colors.white,
+                      color: context.onPrimary,
                     ),
                   ),
                 ),

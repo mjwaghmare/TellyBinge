@@ -88,10 +88,10 @@ class ExplorePosterGrid extends StatelessWidget {
                 ElevatedButton(
                   onPressed: onRetry,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textOnPrimary,
+                    backgroundColor: context.primary,
+                    foregroundColor: context.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.xl),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xl,
@@ -210,7 +210,7 @@ class ExplorePosterGrid extends StatelessWidget {
                   TextButton(
                     onPressed: onRetry,
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
+                      foregroundColor: context.primary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
                         vertical: AppSpacing.xs,
@@ -233,7 +233,7 @@ class ExplorePosterGrid extends StatelessWidget {
                 child: TextButton(
                   onPressed: onLoadMore,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
+                    foregroundColor: context.primary,
                   ),
                   child: Text('Load more', style: AppTextStyles.smBold),
                 ),
