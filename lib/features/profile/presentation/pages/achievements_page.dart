@@ -260,7 +260,7 @@ class _FilterChip extends StatelessWidget {
               fontSize: 12.5,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               color: isSelected
-                  ? Colors.white
+                  ? context.onPrimary
                   : (isLight
                         ? AppColors.lightTextSecondary
                         : AppColors.textSecondary),
