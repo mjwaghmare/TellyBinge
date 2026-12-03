@@ -1,57 +1,87 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTextStyles {
   AppTextStyles._();
 
-  static String? get fontFamily => GoogleFonts.plusJakartaSans().fontFamily;
+  static const String fontFamily = 'PlusJakartaSans';
 
-  static TextStyle get xs => GoogleFonts.plusJakartaSans(
+  static const TextStyle xs = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 12.0,
     fontWeight: FontWeight.normal,
   );
 
-  static TextStyle get xsMedium =>
-      GoogleFonts.plusJakartaSans(fontSize: 12.0, fontWeight: FontWeight.w500);
+  static const TextStyle xsMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.0,
+    fontWeight: FontWeight.w500,
+  );
 
-  static TextStyle get sm => GoogleFonts.plusJakartaSans(
+  static const TextStyle sm = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14.0,
     fontWeight: FontWeight.normal,
   );
 
-  static TextStyle get smMedium =>
-      GoogleFonts.plusJakartaSans(fontSize: 14.0, fontWeight: FontWeight.w500);
+  static const TextStyle smMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.0,
+    fontWeight: FontWeight.w500,
+  );
 
-  static TextStyle get smBold =>
-      GoogleFonts.plusJakartaSans(fontSize: 14.0, fontWeight: FontWeight.bold);
+  static const TextStyle smBold = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.0,
+    fontWeight: FontWeight.bold,
+  );
 
-  static TextStyle get md => GoogleFonts.plusJakartaSans(
+  static const TextStyle md = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 16.0,
     fontWeight: FontWeight.normal,
   );
 
-  static TextStyle get mdMedium =>
-      GoogleFonts.plusJakartaSans(fontSize: 16.0, fontWeight: FontWeight.w500);
+  static const TextStyle mdMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontWeight: FontWeight.w500,
+    fontSize: 16.0,
+  );
 
-  static TextStyle get mdBold =>
-      GoogleFonts.plusJakartaSans(fontSize: 16.0, fontWeight: FontWeight.bold);
+  static const TextStyle mdBold = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.0,
+    fontWeight: FontWeight.bold,
+  );
 
-  static TextStyle get lg =>
-      GoogleFonts.plusJakartaSans(fontSize: 20.0, fontWeight: FontWeight.w600);
+  static const TextStyle lg = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20.0,
+    fontWeight: FontWeight.w600,
+  );
 
-  static TextStyle get xl =>
-      GoogleFonts.plusJakartaSans(fontSize: 24.0, fontWeight: FontWeight.bold);
+  static const TextStyle xl = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24.0,
+    fontWeight: FontWeight.bold,
+  );
 
-  static TextStyle get xsBold =>
-      GoogleFonts.plusJakartaSans(fontSize: 12.0, fontWeight: FontWeight.bold);
+  static const TextStyle xsBold = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.0,
+    fontWeight: FontWeight.bold,
+  );
 
-  static TextStyle get xxl =>
-      GoogleFonts.plusJakartaSans(fontSize: 32.0, fontWeight: FontWeight.bold);
+  static const TextStyle xxl = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 32.0,
+    fontWeight: FontWeight.bold,
+  );
 
   /// Onboarding / login hero headline. Tighter leading and negative tracking
   /// than the scale below it, so a multi-line headline reads as one block.
-  static TextStyle get display => GoogleFonts.plusJakartaSans(
+  static const TextStyle display = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 38.0,
     fontWeight: FontWeight.w800,
     height: 1.05,
@@ -63,7 +93,8 @@ class AppTextStyles {
   // ---------------------------------------------------------------------------
 
   /// Hero title style for large cinematic headlines and rank numbers.
-  static TextStyle get posterTitle => GoogleFonts.plusJakartaSans(
+  static const TextStyle posterTitle = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 28.0,
     fontWeight: FontWeight.w800,
     height: 1.1,
@@ -71,21 +102,24 @@ class AppTextStyles {
   );
 
   /// Section headers for movie, show, and explore sections.
-  static TextStyle get posterHeader => GoogleFonts.plusJakartaSans(
+  static const TextStyle posterHeader = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 18.0,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.2,
   );
 
   /// Display numbers for countdown timers, watch hours, and profile metrics.
-  static TextStyle get posterStat => GoogleFonts.plusJakartaSans(
+  static const TextStyle posterStat = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 22.0,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.3,
   );
 
   /// Movie/Show taglines and critic quotes.
-  static TextStyle get editorialTagline => GoogleFonts.plusJakartaSans(
+  static const TextStyle editorialTagline = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14.0,
     fontWeight: FontWeight.w500,
     fontStyle: FontStyle.italic,
@@ -93,7 +127,8 @@ class AppTextStyles {
   );
 
   /// Editorial quotes or spotlight titles.
-  static TextStyle get editorialQuote => GoogleFonts.plusJakartaSans(
+  static const TextStyle editorialQuote = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 16.0,
     fontWeight: FontWeight.w500,
     fontStyle: FontStyle.italic,
@@ -101,7 +136,8 @@ class AppTextStyles {
   );
 
   /// Elegant display titles for featured headers.
-  static TextStyle get editorialTitle => GoogleFonts.plusJakartaSans(
+  static const TextStyle editorialTitle = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 24.0,
     fontWeight: FontWeight.w700,
     height: 1.2,

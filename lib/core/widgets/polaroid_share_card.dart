@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
 
 /// A pure presentation widget that renders a physical-looking, crisp gallery-white
 /// Polaroid photograph floating on a colored blurred cinematic canvas.
@@ -262,7 +263,8 @@ class PolaroidShareCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: const TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
@@ -379,7 +381,8 @@ class PolaroidShareCard extends StatelessWidget {
         children: [
           Text(
             'PopVerse',
-            style: GoogleFonts.plusJakartaSans(
+            style: const TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.4,

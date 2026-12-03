@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_motion.dart';
+import 'app_text_styles.dart';
 
 class AppTheme {
   AppTheme._();
@@ -18,16 +18,16 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: AppTextStyles.fontFamily,
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: scaffoldBg,
       cardColor: cardBg,
       dividerColor: dividerBg,
-      textTheme:
-          GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme)
-              .apply(
-                bodyColor: AppColors.textPrimary,
-                displayColor: AppColors.textPrimary,
-              ),
+      textTheme: ThemeData.dark().textTheme.apply(
+        fontFamily: AppTextStyles.fontFamily,
+        bodyColor: AppColors.textPrimary,
+        displayColor: AppColors.textPrimary,
+      ),
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         secondary: AppColors.primaryDark,
@@ -181,16 +181,16 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: AppTextStyles.fontFamily,
       primaryColor: AppColors.lightPrimary,
       scaffoldBackgroundColor: scaffoldBg,
       cardColor: cardBg,
       dividerColor: dividerBg,
-      textTheme:
-          GoogleFonts.plusJakartaSansTextTheme(ThemeData.light().textTheme)
-              .apply(
-                bodyColor: AppColors.lightTextPrimary,
-                displayColor: AppColors.lightTextPrimary,
-              ),
+      textTheme: ThemeData.light().textTheme.apply(
+        fontFamily: AppTextStyles.fontFamily,
+        bodyColor: AppColors.lightTextPrimary,
+        displayColor: AppColors.lightTextPrimary,
+      ),
       colorScheme: const ColorScheme.light(
         primary: AppColors.lightPrimary,
         primaryContainer: AppColors.lightPrimaryContainer,
