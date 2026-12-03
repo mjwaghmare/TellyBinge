@@ -446,13 +446,24 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       previous.reducedMotion != current.reducedMotion,
                   builder: (context, settingsState) {
                     final mediaQuery = MediaQuery.of(context);
+                    final shortestSide = mediaQuery.size.shortestSide;
+                    // Tighten typography slightly on compact (<= 360 dp) phones
+                    // where Plus Jakarta Sans reads large at 1.0x scale.
+                    final double widthFactor = shortestSide <= 360
+                        ? 0.90
+                        : (shortestSide < 385 ? 0.95 : 1.0);
+                    final systemScale = mediaQuery.textScaler.scale(10.0) / 10.0;
+                    final effectiveTextScaler = widthFactor == 1.0
+                        ? mediaQuery.textScaler.clamp(maxScaleFactor: 1.3)
+                        : TextScaler.linear(
+                            (systemScale.clamp(0.85, 1.3) * widthFactor)
+                                .clamp(0.85, 1.3),
+                          );
                     return MediaQuery(
                       data: mediaQuery.copyWith(
                         disableAnimations: mediaQuery.disableAnimations ||
                             settingsState.reducedMotion,
-                        textScaler: mediaQuery.textScaler.clamp(
-                          maxScaleFactor: 1.3,
-                        ),
+                        textScaler: effectiveTextScaler,
                       ),
                       child: child ?? const SizedBox.shrink(),
                     );
