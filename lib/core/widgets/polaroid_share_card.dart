@@ -286,7 +286,8 @@ class PolaroidShareCard extends StatelessWidget {
 
     return CachedNetworkImage(
       imageUrl: imageUrl!,
-      fit: BoxFit.cover,
+      imageBuilder: (context, imageProvider) =>
+          _AdaptivePhotoImage(imageProvider: imageProvider),
       placeholder: (context, url) => Container(
         color: AppColors.surfaceElevated,
         child: const Center(
@@ -471,6 +472,101 @@ class PolaroidShareCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Renders portrait images edge-to-edge ([BoxFit.cover]) and landscape images
+/// uncropped ([BoxFit.contain]) over a blurred fill so wide backdrops are never
+/// sliced inside the portrait Polaroid frame.
+class _AdaptivePhotoImage extends StatefulWidget {
+  const _AdaptivePhotoImage({required this.imageProvider});
+
+  final ImageProvider imageProvider;
+
+  @override
+  State<_AdaptivePhotoImage> createState() => _AdaptivePhotoImageState();
+}
+
+class _AdaptivePhotoImageState extends State<_AdaptivePhotoImage> {
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+  bool? _isLandscape;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveImage();
+  }
+
+  @override
+  void didUpdateWidget(_AdaptivePhotoImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageProvider != widget.imageProvider) {
+      _detachListener();
+      _isLandscape = null;
+      _resolveImage();
+    }
+  }
+
+  void _resolveImage() {
+    final stream = widget.imageProvider.resolve(ImageConfiguration.empty);
+    final listener = ImageStreamListener((ImageInfo info, bool synchronousCall) {
+      final isLandscape = info.image.width > info.image.height;
+      if (_isLandscape == isLandscape) return;
+      if (synchronousCall) {
+        _isLandscape = isLandscape;
+      } else if (mounted) {
+        setState(() => _isLandscape = isLandscape);
+      }
+    });
+    _stream = stream;
+    _listener = listener;
+    stream.addListener(listener);
+  }
+
+  void _detachListener() {
+    if (_stream != null && _listener != null) {
+      _stream!.removeListener(_listener!);
+    }
+    _stream = null;
+    _listener = null;
+  }
+
+  @override
+  void dispose() {
+    _detachListener();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLandscape == true) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: Transform.scale(
+              scale: 1.2,
+              child: Image(
+                image: widget.imageProvider,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          ColoredBox(color: Colors.black.withValues(alpha: 0.25)),
+          Image(
+            image: widget.imageProvider,
+            fit: BoxFit.contain,
+          ),
+        ],
+      );
+    }
+
+    return Image(
+      image: widget.imageProvider,
+      fit: BoxFit.cover,
     );
   }
 }

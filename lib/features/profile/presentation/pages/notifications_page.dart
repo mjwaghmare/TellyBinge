@@ -186,24 +186,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
           }
         }
 
-        // For shows: extract episode subtitle from body (e.g. "Episode S03 | E06 airs tomorrow.")
-        if (!isMovie) {
-          final epRegex = RegExp(r'S(\d+)[E| |\|]+(\d+)', caseSensitive: false);
-          final epMatch = epRegex.firstMatch(raw.body);
-          if (epMatch != null) {
-            final sNum = epMatch.group(1)?.padLeft(2, '0');
-            final eNum = epMatch.group(2)?.padLeft(2, '0');
-            final rest = raw.body.substring(epMatch.end).trim();
-            if (rest.isNotEmpty) {
-              episodeSubtitle = 'Episode S$sNum | E$eNum $rest';
-            } else {
-              episodeSubtitle = 'Episode S$sNum | E$eNum';
-            }
-          } else if (raw.body.isNotEmpty) {
-            episodeSubtitle = raw.body;
-          }
-        }
-
         DateTime dt;
         try {
           dt = DateTime.parse(raw.timestamp);
@@ -211,11 +193,34 @@ class _NotificationsPageState extends State<NotificationsPage> {
           dt = DateTime.now();
         }
 
-        // Clean leading emojis from title
+        // Clean leading emojis from title and keep only the media name in title
         String cleanTitle = raw.title
             .replaceAll(RegExp(r'^[^\w\s]+'), '')
             .trim();
         if (cleanTitle.isEmpty) cleanTitle = raw.title;
+
+        String? titleEpisodeCode;
+        if (!isMovie) {
+          final epTitleMatch = RegExp(
+            r'\s*[·•\-]\s*S(\d+)[E\s\|]+(\d+)\s*$',
+            caseSensitive: false,
+          ).firstMatch(cleanTitle);
+          if (epTitleMatch != null) {
+            titleEpisodeCode = _formatEpisodeCode(epTitleMatch);
+            final stripped = cleanTitle
+                .substring(0, epTitleMatch.start)
+                .trim();
+            if (stripped.isNotEmpty) {
+              cleanTitle = stripped;
+            }
+          }
+        }
+
+        episodeSubtitle = _formatNotificationSubtitle(
+          rawBody: raw.body,
+          isMovie: isMovie,
+          fallbackEpisodeCode: titleEpisodeCode,
+        );
 
         mapped.add(
           CleanNotificationItem(
@@ -287,6 +292,57 @@ class _NotificationsPageState extends State<NotificationsPage> {
         }
       }
     }
+  }
+
+  static String _formatEpisodeCode(RegExpMatch match) {
+    final sNum = match.group(1)?.padLeft(2, '0');
+    final eNum = match.group(2)?.padLeft(2, '0');
+    return 'S$sNum | E$eNum';
+  }
+
+  /// Formats a concise notification subtitle with episode code (if any) and
+  /// primary timing/status clause without duplicating details in the title.
+  static String? _formatNotificationSubtitle({
+    required String rawBody,
+    required bool isMovie,
+    String? fallbackEpisodeCode,
+  }) {
+    final trimmed = rawBody.trim();
+    if (trimmed.isEmpty) {
+      if (isMovie) return 'Movie release alert';
+      return fallbackEpisodeCode;
+    }
+
+    // Keep only the concise primary clause (drop secondary tagline sentence).
+    String concise(String text) {
+      final dotIdx = text.indexOf('.');
+      final first = dotIdx > 0 ? text.substring(0, dotIdx).trim() : text.trim();
+      if (first.isEmpty) return '';
+      return '${first[0].toUpperCase()}${first.substring(1)}';
+    }
+
+    if (isMovie) {
+      final result = concise(trimmed);
+      return result.isEmpty ? 'Movie release alert' : result;
+    }
+
+    final epRegex = RegExp(r'S(\d+)[E\s\|]+(\d+)', caseSensitive: false);
+    final epMatch = epRegex.firstMatch(trimmed);
+    final String? episodeCode;
+    final String rest;
+
+    if (epMatch != null) {
+      episodeCode = _formatEpisodeCode(epMatch);
+      rest = concise(trimmed.substring(epMatch.end));
+    } else {
+      episodeCode = fallbackEpisodeCode;
+      rest = concise(trimmed);
+    }
+
+    if (episodeCode != null) {
+      return rest.isNotEmpty ? '$episodeCode · $rest' : episodeCode;
+    }
+    return rest.isEmpty ? null : rest;
   }
 
   void _onNotificationTap(CleanNotificationItem item) {
@@ -636,19 +692,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         ),
                       ),
 
-                      // Subtitle (show episode) if present
+                      // Subtitle (episode & timing / movie alert) if present
                       if (item.episodeSubtitle != null &&
                           item.episodeSubtitle!.isNotEmpty) ...[
                         const SizedBox(height: 2.0),
                         Text(
                           item.episodeSubtitle!,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.xs.copyWith(
                             color: isLight
                                 ? AppColors.lightTextSecondary
                                 : AppColors.textSecondary,
-                            fontSize: 12.0,
+                            fontSize: 11.5,
+                            height: 1.25,
                           ),
                         ),
                       ],

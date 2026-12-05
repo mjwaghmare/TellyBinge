@@ -120,22 +120,22 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     AppSpacing.gapH32,
                     const _GoogleSignInButton(),
-                    AppSpacing.gapH24,
+                    AppSpacing.gapH20,
                     const _OrDivider(),
-                    AppSpacing.gapH8,
+                    AppSpacing.gapH12,
                     const _BrowseWithoutAccountButton(),
                     AppSpacing.gapH4,
                     SizedBox(
                       width: double.infinity,
                       child: Text(
-                        'Browse Explore free — sign in anytime later to save & sync your watchlist.',
+                        'Free to browse · Sign in later to save & sync',
                         textAlign: TextAlign.center,
-                        style: AppTextStyles.xs.withColor(
-                          AppColors.textSecondary,
-                        ),
+                        style: AppTextStyles.xs
+                            .withColor(AppColors.textTertiary)
+                            .copyWith(fontSize: 11.5),
                       ),
                     ),
-                    AppSpacing.gapH12,
+                    AppSpacing.gapH20,
                     SizedBox(
                       width: double.infinity,
                       child: Text.rich(
@@ -166,7 +166,7 @@ class _LoginPageState extends State<LoginPage> {
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    AppSpacing.gapH16,
+                    AppSpacing.gapH8,
                   ],
                 ),
               ),
@@ -288,6 +288,8 @@ class _BrowseWithoutAccountButton extends StatelessWidget {
         onPressed: () => context.read<AuthCubit>().continueAsGuest(),
         style: TextButton.styleFrom(
           minimumSize: const Size.fromHeight(48.0),
+          padding: const EdgeInsets.symmetric(vertical: 6.0),
+          visualDensity: VisualDensity.compact,
           foregroundColor: AppColors.textSecondary,
         ),
         child: Text(
