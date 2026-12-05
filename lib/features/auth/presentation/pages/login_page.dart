@@ -124,7 +124,18 @@ class _LoginPageState extends State<LoginPage> {
                     const _OrDivider(),
                     AppSpacing.gapH8,
                     const _BrowseWithoutAccountButton(),
-                    AppSpacing.gapH8,
+                    AppSpacing.gapH4,
+                    SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        'Browse Explore free — sign in anytime later to save & sync your watchlist.',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.xs.withColor(
+                          AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    AppSpacing.gapH12,
                     SizedBox(
                       width: double.infinity,
                       child: Text.rich(
