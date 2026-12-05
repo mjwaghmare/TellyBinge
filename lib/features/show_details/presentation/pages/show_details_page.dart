@@ -439,15 +439,45 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             icon: Icons.delete_outline_rounded,
             isDestructive: true,
             onTap: () {
-              AppHaptics.mediumImpact();
-              context.read<TvShowWatchlistCubit>().removeShow(
-                uid: uid,
-                showId: widget.mediaId,
-              );
+              final showTitle = widget.title.isNotEmpty
+                  ? widget.title
+                  : 'this show';
+              unawaited(_confirmAndRemoveShow(uid: uid, showTitle: showTitle));
             },
           ),
       ],
     );
+  }
+
+  Future<void> _confirmAndRemoveShow({
+    required String uid,
+    required String showTitle,
+  }) async {
+    final confirmed = await AppConfirmSheet.show(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: 'Remove from Watchlist?',
+      message:
+          'This will remove "$showTitle" and its tracked episode progress.',
+      confirmLabel: 'Remove',
+      isDestructive: true,
+    );
+    if (confirmed == true && mounted) {
+      unawaited(AppHaptics.mediumImpact());
+      try {
+        await context.read<TvShowWatchlistCubit>().removeShow(
+          uid: uid,
+          showId: widget.mediaId,
+        );
+      } catch (_) {
+        if (mounted) {
+          AppSnackbar.showError(
+            context,
+            'Failed to remove "$showTitle" from watchlist.',
+          );
+        }
+      }
+    }
   }
 
   Map<String, dynamic> _dummyShowDetails() {
@@ -1622,10 +1652,25 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 isTracked: isTracked,
                 onPressed: () {
                   if (isTracked) {
-                    context.read<MovieWatchlistCubit>().removeMovie(
+                    final movieCubit = context.read<MovieWatchlistCubit>();
+                    final movieTitle =
+                        (details['title'] as String?) ??
+                        (widget.title.isNotEmpty ? widget.title : 'this movie');
+                    final staged = movieCubit.stageRemoveMovie(
                       uid: uid,
                       movieId: widget.mediaId,
                     );
+                    if (staged) {
+                      AppSnackbar.showWithAction(
+                        context,
+                        message: 'Removed "$movieTitle" from watchlist',
+                        actionLabel: 'UNDO',
+                        onAction: () {
+                          AppHaptics.lightImpact();
+                          movieCubit.cancelPendingMovieRemoval(widget.mediaId);
+                        },
+                      );
+                    }
                   } else {
                     final genresList = details['genres'] as List<dynamic>?;
                     final genresStr =
@@ -1664,9 +1709,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 isTracked: isTracked,
                 onPressed: () {
                   if (isTracked) {
-                    context.read<TvShowWatchlistCubit>().removeShow(
-                      uid: uid,
-                      showId: widget.mediaId,
+                    final showTitle =
+                        (details['name'] as String?) ??
+                        (widget.title.isNotEmpty ? widget.title : 'this show');
+                    unawaited(
+                      _confirmAndRemoveShow(uid: uid, showTitle: showTitle),
                     );
                   } else {
                     context.read<TvShowWatchlistCubit>().addShow(

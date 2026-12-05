@@ -14,6 +14,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/action_circle_button.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../auth/presentation/widgets/auth_required_view.dart';
@@ -334,10 +335,25 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             isDestructive: true,
             onTap: () {
               AppHaptics.mediumImpact();
-              context
-                  .read<MovieWatchlistCubit>()
-                  .removeMovie(uid: uid, movieId: widget.movieId)
-                  .catchError((_) {});
+              final movieCubit = context.read<MovieWatchlistCubit>();
+              final staged = movieCubit.stageRemoveMovie(
+                uid: uid,
+                movieId: widget.movieId,
+              );
+              if (staged) {
+                final movieTitle = (widget.title?.isNotEmpty ?? false)
+                    ? widget.title!
+                    : 'this movie';
+                AppSnackbar.showWithAction(
+                  context,
+                  message: 'Removed "$movieTitle" from watchlist',
+                  actionLabel: 'UNDO',
+                  onAction: () {
+                    AppHaptics.lightImpact();
+                    movieCubit.cancelPendingMovieRemoval(widget.movieId);
+                  },
+                );
+              }
             },
           ),
       ],
