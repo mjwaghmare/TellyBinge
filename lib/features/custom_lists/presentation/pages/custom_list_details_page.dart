@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
+import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
@@ -29,10 +30,12 @@ enum CustomListSortOption {
 
 class CustomListDetailsPage extends StatefulWidget {
   final String listId;
+  final VoidCallback? onBrowseExplore;
 
   const CustomListDetailsPage({
     super.key,
     required this.listId,
+    this.onBrowseExplore,
   });
 
   @override
@@ -367,33 +370,20 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.movie_filter_outlined,
-                            size: 64,
-                            color: context.textTertiary,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            'This list is empty',
-                            style: AppTextStyles.mdBold.copyWith(
-                              color: context.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Open any movie or show details page and tap "Add to list" to add titles here.',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.sm.copyWith(
-                              color: context.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: AppEmptyState(
+                      icon: Icons.movie_filter_outlined,
+                      title: 'This list is empty',
+                      body:
+                          'Open any movie or show details page and tap "Add to list" to add titles here.',
+                      primaryLabel: widget.onBrowseExplore != null
+                          ? 'Browse titles'
+                          : null,
+                      onPrimary: widget.onBrowseExplore != null
+                          ? () {
+                              AppHaptics.lightImpact();
+                              widget.onBrowseExplore!();
+                            }
+                          : null,
                     ),
                   ),
                 )

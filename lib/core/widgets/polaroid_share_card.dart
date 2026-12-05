@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+
 import '../services/app_haptics.dart';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 
@@ -26,9 +29,11 @@ class PolaroidShareCard extends StatelessWidget {
   final double cardWidth;
   final double tiltX; // Roll (Y-axis 3D rotation)
   final double tiltY; // Pitch (X-axis 3D rotation)
-  final bool showBackground; // Whether to render the 9:16 ambient story background canvas
+  final bool
+  showBackground; // Whether to render the 9:16 ambient story background canvas
   final double developProgress; // 0.0 = unexposed black film, 1.0 = full color
-  final ValueChanged<double>? onRatingChanged; // Optional callback when stars are tapped
+  final ValueChanged<double>?
+  onRatingChanged; // Optional callback when stars are tapped
 
   const PolaroidShareCard({
     super.key,
@@ -92,10 +97,7 @@ class PolaroidShareCard extends StatelessWidget {
                 aspectRatio: 0.84, // Taller photo area
                 child: Stack(
                   fit: StackFit.expand,
-                  children: [
-                    _buildDevelopingPhoto(),
-                    _buildTiltSheen(),
-                  ],
+                  children: [_buildDevelopingPhoto(), _buildTiltSheen()],
                 ),
               ),
             ),
@@ -165,9 +167,8 @@ class PolaroidShareCard extends StatelessWidget {
         child: CachedNetworkImage(
           imageUrl: imageUrl!,
           fit: BoxFit.cover,
-          errorWidget: (context, url, error) => Container(
-            color: AppColors.background,
-          ),
+          errorWidget: (context, url, error) =>
+              Container(color: AppColors.background),
         ),
       ),
     );
@@ -214,7 +215,9 @@ class PolaroidShareCard extends StatelessWidget {
     final b = 0.0722 * invS * exposure;
     final sExp = sat * exposure;
 
-    final veilProgress = Curves.easeOutCubic.transform((t / 0.72).clamp(0.0, 1.0));
+    final veilProgress = Curves.easeOutCubic.transform(
+      (t / 0.72).clamp(0.0, 1.0),
+    );
     final veilAlpha = ((1.0 - veilProgress) * 0.96).clamp(0.0, 1.0);
     final chemicalTintAlpha = (math.sin(t * math.pi) * 0.08).clamp(0.0, 0.08);
 
@@ -223,10 +226,26 @@ class PolaroidShareCard extends StatelessWidget {
       children: [
         ColorFiltered(
           colorFilter: ColorFilter.matrix(<double>[
-            r + sExp, g,        b,        0, 0,
-            r,        g + sExp, b,        0, 0,
-            r,        g,        b + sExp, 0, 0,
-            0,        0,        0,        1, 0,
+            r + sExp,
+            g,
+            b,
+            0,
+            0,
+            r,
+            g + sExp,
+            b,
+            0,
+            0,
+            r,
+            g,
+            b + sExp,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
           ]),
           child: _buildPhotoImage(),
         ),
@@ -234,7 +253,8 @@ class PolaroidShareCard extends StatelessWidget {
           IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xFF2D2318).withValues(alpha: chemicalTintAlpha),
+                color: const Color(0xFF2D2318)
+                    .withValues(alpha: chemicalTintAlpha),
               ),
             ),
           ),
@@ -295,12 +315,14 @@ class PolaroidShareCard extends StatelessWidget {
 
   Widget _buildPolaroidChin() {
     final hasDate = showDate && watchedDate != null;
-    final formattedDate =
-        hasDate ? DateFormat('MMM d').format(watchedDate!) : null;
+    final formattedDate = hasDate
+        ? DateFormat('MMM d').format(watchedDate!)
+        : null;
 
     // Convert 0-10 rating to 0-5 stars
-    final double starScore =
-        rating != null ? (rating! / 2.0).clamp(0.0, 5.0) : 0.0;
+    final double starScore = rating != null
+        ? (rating! / 2.0).clamp(0.0, 5.0)
+        : 0.0;
 
     final milestone = milestoneLabel?.trim();
 
@@ -349,10 +371,8 @@ class PolaroidShareCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (showRating)
-                _buildStarRow(starScore),
-              if (showRating && hasDate)
-                const SizedBox(width: 8),
+              if (showRating) _buildStarRow(starScore),
+              if (showRating && hasDate) const SizedBox(width: 8),
               if (hasDate && formattedDate != null)
                 Text(
                   formattedDate,
@@ -370,10 +390,7 @@ class PolaroidShareCard extends StatelessWidget {
         ],
 
         // Bottom Stamp Row: Clean [ PopVerse 🍿 ] in the bottom right corner
-        Align(
-          alignment: Alignment.centerRight,
-          child: _buildPopVerseStamp(),
-        ),
+        Align(alignment: Alignment.centerRight, child: _buildPopVerseStamp()),
       ],
     );
   }

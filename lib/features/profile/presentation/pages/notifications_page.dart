@@ -20,6 +20,8 @@ import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
+import '../cubit/settings_cubit.dart';
+import 'settings_page.dart';
 
 /// Clean Notification Model supporting poster, title, episode code, and deep link
 class CleanNotificationItem {
@@ -79,7 +81,9 @@ class SarcasticEmptyState {
 }
 
 class NotificationsPage extends StatefulWidget {
-  const NotificationsPage({super.key});
+  final VoidCallback? onBrowseExplore;
+
+  const NotificationsPage({super.key, this.onBrowseExplore});
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
@@ -716,15 +720,48 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   Widget _buildEmptyState(bool isLight) {
+    var notificationsEnabled = true;
+    try {
+      notificationsEnabled =
+          context.watch<SettingsCubit>().state.notificationsEnabled;
+    } catch (_) {
+      notificationsEnabled = true;
+    }
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(height: MediaQuery.of(context).size.height * 0.15),
-        AppEmptyState(
-          icon: _emptyState.icon,
-          title: _emptyState.title,
-          body: _emptyState.subtitle,
-        ),
+        if (!notificationsEnabled)
+          AppEmptyState(
+            icon: Icons.notifications_off_outlined,
+            title: 'Notifications are paused',
+            body:
+                'Turn on push alerts in Settings to get notified before new episodes and premieres drop.',
+            primaryLabel: 'Open Settings',
+            onPrimary: () {
+              AppHaptics.lightImpact();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsPage()),
+              );
+            },
+          )
+        else
+          AppEmptyState(
+            icon: _emptyState.icon,
+            title: _emptyState.title,
+            body: _emptyState.subtitle,
+            primaryLabel: widget.onBrowseExplore != null
+                ? 'Explore titles'
+                : null,
+            onPrimary: widget.onBrowseExplore != null
+                ? () {
+                    AppHaptics.lightImpact();
+                    widget.onBrowseExplore!();
+                  }
+                : null,
+          ),
       ],
     );
   }

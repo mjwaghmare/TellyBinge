@@ -134,6 +134,15 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   int _lastTotalShowMinutes = 0;
   int _profileVisitCount = 0;
 
+  void _navigateToExploreFromPushedPage(BuildContext pushedContext) {
+    Navigator.of(pushedContext).pop();
+    if (widget.onNavigateToShowsExplore != null) {
+      widget.onNavigateToShowsExplore!();
+    } else if (widget.tabNotifier is ValueNotifier<int>) {
+      (widget.tabNotifier as ValueNotifier<int>).value = 2;
+    }
+  }
+
   String _formatTime(int mins) {
     if (mins == 0) return '0m';
     final d = mins ~/ (24 * 60);
@@ -467,7 +476,15 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
             onPressed: () async {
               await NotificationService().markNotificationsAsRead();
               if (context.mounted) {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsPage()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (pushedContext) => NotificationsPage(
+                      onBrowseExplore: () =>
+                          _navigateToExploreFromPushedPage(pushedContext),
+                    ),
+                  ),
+                );
               }
             },
           ),
@@ -2518,7 +2535,13 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                 AppHaptics.lightImpact();
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => CustomListDetailsPage(listId: list.id)),
+                  MaterialPageRoute(
+                    builder: (pushedContext) => CustomListDetailsPage(
+                      listId: list.id,
+                      onBrowseExplore: () =>
+                          _navigateToExploreFromPushedPage(pushedContext),
+                    ),
+                  ),
                 );
               },
               style: TextButton.styleFrom(
