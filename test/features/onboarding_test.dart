@@ -72,7 +72,7 @@ void main() {
     );
   }
 
-  testWidgets('OnboardingPage displays 5 slides including genre matching and completes on finish',
+  testWidgets('OnboardingPage displays 4 slides including genre matching and completes on finish',
       (tester) async {
     bool finished = false;
 
@@ -113,18 +113,7 @@ void main() {
     expect(find.text(AppConstants.onboardingSlide3Badge.toUpperCase()), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide3Title), findsOneWidget);
 
-    // Tap Next -> Slide 4 (Stats)
-    await tester.tap(find.text(AppConstants.onboardingNextButton));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.byType(StatsSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide4Badge.toUpperCase()), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide4Title), findsOneWidget);
-    // Button on slide 4 is 'Next' because there is a 5th slide
-    expect(find.text(AppConstants.onboardingNextButton), findsOneWidget);
-
-    // Tap Next -> Slide 5 (MatchingSlide)
+    // Tap Next -> Slide 4 (MatchingSlide)
     await tester.tap(find.text(AppConstants.onboardingNextButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -132,8 +121,13 @@ void main() {
     expect(find.byType(MatchingSlide), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide5Title), findsOneWidget);
-    // Button on slide 5 is 'Start tracking'
+    // Button on slide 4 is 'Start tracking' before any genre is selected
     expect(find.text(AppConstants.onboardingStartButton), findsOneWidget);
+
+    // Selecting a genre switches CTA to 'Build My Feed'
+    await tester.tap(find.text('Comedy'));
+    await tester.pump();
+    expect(find.text(AppConstants.onboardingBuildFeedButton), findsOneWidget);
 
     final skipVisibility = tester.widget<Visibility>(
       find.ancestor(
@@ -143,8 +137,8 @@ void main() {
     );
     expect(skipVisibility.visible, isFalse);
 
-    // Tap 'Start tracking'
-    await tester.tap(find.text(AppConstants.onboardingStartButton));
+    // Tap 'Build My Feed'
+    await tester.tap(find.text(AppConstants.onboardingBuildFeedButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -167,23 +161,27 @@ void main() {
     );
     await tester.pump();
 
-    // Verify Title & initial clean-slate Subtitle presence
+    // Verify Title, initial payoff Subtitle, and 'Continue' button before selection
     expect(find.text('What do you love to watch?'), findsOneWidget);
-    expect(
-      find.text('Pick shows you like to customize your feed'),
-      findsOneWidget,
-    );
+    expect(find.text(AppConstants.onboardingSlide5Body), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Continue'), findsOneWidget);
 
     // Tap Comedy on Friends poster to select a genre
     await tester.tap(find.text('Comedy'));
     await tester.pump();
-    expect(find.text('1 genre selected • Tap to adjust'), findsOneWidget);
+    expect(
+      find.text('1 genre selected • Builds your "For You" feed'),
+      findsOneWidget,
+    );
 
     // Verify exactly 12 posters are rendered
     expect(find.byType(Image), findsNWidgets(12));
 
-    // Verify Continue button is present
-    final continueButton = find.widgetWithText(ElevatedButton, 'Continue');
+    // Verify Build My Feed button is present after selecting a genre
+    final continueButton = find.widgetWithText(
+      ElevatedButton,
+      AppConstants.onboardingBuildFeedButton,
+    );
     expect(continueButton, findsOneWidget);
 
     // Tap Continue button

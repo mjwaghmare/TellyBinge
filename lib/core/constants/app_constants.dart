@@ -84,6 +84,7 @@ class AppConstants {
   static const String onboardingSkipButton = 'Skip';
   static const String onboardingNextButton = 'Next';
   static const String onboardingStartButton = 'Start tracking';
+  static const String onboardingBuildFeedButton = 'Build My Feed';
 
   static const String onboardingSlide1Badge = 'Watchlist';
   static const String onboardingSlide1Title =
@@ -103,18 +104,11 @@ class AppConstants {
       'Roll the dice for an instant pick tailored to what you\'re in the '
       'mood for.';
 
-  static const String onboardingSlide4Badge = 'Your Log';
-  static const String onboardingSlide4Title =
-      'Your watch history, at a glance';
-  static const String onboardingSlide4Body =
-      'See your watch time add up and share a snapshot whenever you wrap a '
-      'season or film.';
-
   static const String onboardingFindingMatchesTitle = 'Finding Matches';
   static const String onboardingSlide5Badge = 'For You';
   static const String onboardingSlide5Title = 'What do you love to watch?';
   static const String onboardingSlide5Body =
-      'Pick a few favorites to tune your Explore feed.';
+      'Builds your personalized "For You" feed — change anytime in Settings';
   static const String preferredGenresTitle = 'Preferred Genres';
 
   // --- App Update Strings ---
