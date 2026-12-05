@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -24,6 +28,7 @@ import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../profile/presentation/cubit/settings_cubit.dart';
+import '../../../profile/presentation/widgets/preferred_genres_bottom_sheet.dart';
 import 'explore_see_all_page.dart';
 
 class SearchPage extends StatefulWidget {
@@ -55,6 +60,7 @@ class _SearchPageState extends State<SearchPage>
   late final SearchCubit _moviesSearch;
 
   int _previousTabIndex = 0;
+  bool _isGenreNudgeDismissed = true;
 
   static const Map<String, String> _languageNames = exploreLanguageNames;
 
@@ -152,6 +158,27 @@ class _SearchPageState extends State<SearchPage>
 
     _showsSearchScrollController.addListener(() => _onSearchScroll(true));
     _moviesSearchScrollController.addListener(() => _onSearchScroll(false));
+    unawaited(_loadGenreNudgeDismissed());
+  }
+
+  Future<void> _loadGenreNudgeDismissed() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final dismissed =
+          prefs.getBool(AppStorageKeys.exploreGenreNudgeDismissed) ?? false;
+      if (mounted && !dismissed) {
+        setState(() => _isGenreNudgeDismissed = false);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _dismissGenreNudge() async {
+    unawaited(AppHaptics.lightImpact());
+    setState(() => _isGenreNudgeDismissed = true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(AppStorageKeys.exploreGenreNudgeDismissed, true);
+    } catch (_) {}
   }
 
   void _onSearchScroll(bool isTv) {
@@ -541,6 +568,19 @@ class _SearchPageState extends State<SearchPage>
       );
     }
 
+    final hasPreferredGenres =
+        context.watch<SettingsCubit>().state.preferredGenres.isNotEmpty;
+    if (!hasPreferredGenres &&
+        !_isGenreNudgeDismissed &&
+        (feed.genre?.isAll ?? true)) {
+      rows.add(
+        _ExploreGenreNudgeBanner(
+          onPickGenres: () => PreferredGenresBottomSheet.show(context),
+          onDismiss: _dismissGenreNudge,
+        ),
+      );
+    }
+
     for (final section in const [
       ExploreSection.forYou,
       ExploreSection.trending,
@@ -789,5 +829,111 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
   Widget build(BuildContext context) {
     super.build(context);
     return widget.child;
+  }
+}
+
+class _ExploreGenreNudgeBanner extends StatelessWidget {
+  final VoidCallback onPickGenres;
+  final VoidCallback onDismiss;
+
+  const _ExploreGenreNudgeBanner({
+    required this.onPickGenres,
+    required this.onDismiss,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isLight = context.isLight;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: isLight ? AppColors.lightSurface : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isLight ? AppColors.borderLight : AppColors.borderDark,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: context.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                size: 18,
+                color: context.primary,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Personalize your feed',
+                    style: AppTextStyles.smBold.copyWith(
+                      color: context.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Pick 2–3 genres to unlock tailored rows.',
+                    style: AppTextStyles.xs.copyWith(
+                      color: context.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            TextButton(
+              onPressed: onPickGenres,
+              style: TextButton.styleFrom(
+                backgroundColor: context.primary,
+                foregroundColor: context.onPrimary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xxs,
+                ),
+                minimumSize: const Size(0, 34),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                'Pick genres',
+                style: AppTextStyles.xsBold.copyWith(
+                  color: context.onPrimary,
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: onDismiss,
+              tooltip: 'Dismiss',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              icon: Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: context.textTertiary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

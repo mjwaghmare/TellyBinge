@@ -7,6 +7,8 @@ class AppStorageKeys {
   static const String preferredGenres = 'preferred_genres';
   static const String pendingOnboardingGenresSync =
       'pending_onboarding_genres_sync';
+  static const String exploreGenreNudgeDismissed =
+      'explore_genre_nudge_dismissed';
 
   // Settings & Preferences
   static const String allowAdultContent = 'allow_adult_content';
