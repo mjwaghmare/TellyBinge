@@ -33,9 +33,9 @@ class SyncStatusState extends Equatable {
     if (justSynced) return 'All changes synced';
     if (isSyncing) return 'Syncing';
     return switch (pendingCount) {
-      0 => 'Offline · will sync',
-      1 => 'Offline · 1 change waiting',
-      _ => 'Offline · $pendingCount changes waiting',
+      0 => 'Saved offline · will sync',
+      1 => 'Saved offline · 1 will sync',
+      _ => 'Saved offline · $pendingCount will sync',
     };
   }
 

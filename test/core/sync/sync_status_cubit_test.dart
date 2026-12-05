@@ -188,7 +188,7 @@ void main() {
 
       expect(cubit.state.hasPendingWrites, isTrue);
       expect(cubit.state.shouldShowBanner, isTrue);
-      expect(cubit.state.bannerText, equals('Offline · 1 change waiting'));
+      expect(cubit.state.bannerText, equals('Saved offline · 1 will sync'));
     });
 
     test('transitions to justSynced when all pending writes resolve to false', () async {
@@ -215,7 +215,7 @@ void main() {
 
       expect(cubit.state.pendingCount, 3);
       expect(cubit.state.isSyncing, isFalse);
-      expect(cubit.state.bannerText, 'Offline · 3 changes waiting');
+      expect(cubit.state.bannerText, 'Saved offline · 3 will sync');
     });
 
     test('reports progress once back online', () async {

@@ -65,7 +65,7 @@ void main() {
         find.byType(AnimatedOpacity),
       );
       expect(animatedOpacity.opacity, equals(0.0));
-      expect(find.text('Offline · will sync'), findsOneWidget);
+      expect(find.text('Saved offline · will sync'), findsOneWidget);
     });
 
     testWidgets('displays the queued change count with cloud icon when offline', (tester) async {
@@ -78,7 +78,7 @@ void main() {
         find.byType(AnimatedOpacity),
       );
       expect(animatedOpacity.opacity, equals(1.0));
-      expect(find.text('Offline · 1 change waiting'), findsOneWidget);
+      expect(find.text('Saved offline · 1 will sync'), findsOneWidget);
       expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
     });
 
@@ -128,7 +128,7 @@ void main() {
       syncStatusCubit.updatePending('movies', offline(3));
       await tester.pumpAndSettle();
 
-      expect(find.text('Offline · 3 changes waiting'), findsOneWidget);
+      expect(find.text('Saved offline · 3 will sync'), findsOneWidget);
       expect(find.textContaining('%'), findsNothing);
     });
 
@@ -192,7 +192,7 @@ void main() {
       syncStatusCubit.updatePending('movies', offline(1));
       await tester.pumpAndSettle();
 
-      final textTop = tester.getTopLeft(find.text('Offline · 1 change waiting')).dy;
+      final textTop = tester.getTopLeft(find.text('Saved offline · 1 will sync')).dy;
       expect(textTop, inInclusiveRange(24, 24 + 40));
     });
 
@@ -202,7 +202,7 @@ void main() {
       syncStatusCubit.updatePending('movies', offline(1));
       await tester.pumpAndSettle();
 
-      expect(find.text('Offline · 1 change waiting'), findsOneWidget);
+      expect(find.text('Saved offline · 1 will sync'), findsOneWidget);
       expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
     });
   });
