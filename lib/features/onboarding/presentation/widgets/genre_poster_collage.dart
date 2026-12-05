@@ -383,7 +383,7 @@ class GenrePosterCollage extends StatelessWidget {
                         child: Center(
                           child: Icon(
                             Icons.check_rounded,
-                            color: Colors.white,
+                            color: AppColors.darkBackground,
                             size: 12.0 * scale,
                           ),
                         ),

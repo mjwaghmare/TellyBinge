@@ -76,7 +76,7 @@ class OnboardingBadge extends StatelessWidget {
       child: Text(
         label.toUpperCase(),
         style: AppTextStyles.xsBold
-            .withColor(AppColors.textOnPrimary)
+            .withColor(AppColors.darkBackground)
             .copyWith(letterSpacing: 0.8),
       ),
     );

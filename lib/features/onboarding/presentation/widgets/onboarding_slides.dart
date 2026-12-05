@@ -125,7 +125,7 @@ class _EpisodeRow extends StatelessWidget {
           ? const Icon(
               Icons.check,
               size: AppSpacing.sm,
-              color: AppColors.textOnPrimary,
+              color: AppColors.darkBackground,
             )
           : (icon != null
               ? Icon(icon, size: 13.0, color: AppColors.primary)
