@@ -1876,9 +1876,11 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                 right: 0,
                 child: LinearProgressIndicator(
                   value: (item.watchedCount / item.totalEpisodes).clamp(0.0, 1.0),
-                  minHeight: 6.0,
-                  backgroundColor: Colors.transparent,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  minHeight: 5.0,
+                  backgroundColor: Colors.black.withValues(alpha: 0.45),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.primary,
+                  ),
                 ),
               ),
               Positioned(

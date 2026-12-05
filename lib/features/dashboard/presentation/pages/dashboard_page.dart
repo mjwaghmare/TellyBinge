@@ -875,10 +875,11 @@ class DashboardPageState extends State<DashboardPage> {
                 right: 0,
                 child: LinearProgressIndicator(
                   value: progress,
-                  minHeight: 6.0,
-                  backgroundColor: Colors
-                      .transparent, // Let image show through or slightly dim
-                  valueColor: AlwaysStoppedAnimation<Color>(context.primary),
+                  minHeight: 5.0,
+                  backgroundColor: Colors.black.withValues(alpha: 0.45),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.primary,
+                  ),
                 ),
               ),
               Positioned(

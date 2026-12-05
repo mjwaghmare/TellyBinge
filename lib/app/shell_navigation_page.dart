@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/services/app_haptics.dart';
 import '../core/constants/app_assets.dart';
@@ -301,7 +302,21 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
                   ),
           ];
 
-          return Scaffold(
+          final isLight = Theme.of(context).brightness == Brightness.light;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness:
+                  isLight ? Brightness.dark : Brightness.light,
+              statusBarBrightness:
+                  isLight ? Brightness.light : Brightness.dark,
+              systemNavigationBarColor: isLight
+                  ? AppColors.lightBackground
+                  : AppColors.darkBackground,
+              systemNavigationBarIconBrightness:
+                  isLight ? Brightness.dark : Brightness.light,
+            ),
+            child: Scaffold(
             extendBody: true,
             resizeToAvoidBottomInset: false,
             body: Stack(
@@ -338,6 +353,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
               currentIndex: _tabNotifier.value,
               onTap: _onItemTapped,
             ),
+          ),
           );
         },
       ),
