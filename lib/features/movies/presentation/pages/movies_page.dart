@@ -1469,7 +1469,13 @@ class MoviesPageState extends State<MoviesPage> {
 
     final title = item['title'] as String? ?? 'Movie';
 
-    return GestureDetector(
+    // One node per poster: title plus what the date overlay means, instead
+    // of the overlay alone ("04 Dec").
+    return Semantics(
+      container: true,
+      button: true,
+      label: _movieGridSemanticLabel(title, item['releaseDate'] as String?),
+      child: GestureDetector(
       onTap: () {
         Navigator.push(
           context,
@@ -1482,7 +1488,8 @@ class MoviesPageState extends State<MoviesPage> {
           ),
         );
       },
-      child: Container(
+      child: ExcludeSemantics(
+        child: Container(
         margin: AppSpacing.allXXS,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -1677,7 +1684,27 @@ class MoviesPageState extends State<MoviesPage> {
           ],
         ),
       ),
+      ),
+      ),
     );
+  }
+
+  static const _fullMonthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  String _movieGridSemanticLabel(String title, String? releaseDate) {
+    final relDate = DateTime.tryParse(releaseDate ?? '');
+    if (relDate == null) return title;
+    final now = DateTime.now();
+    final days = DateTime.utc(relDate.year, relDate.month, relDate.day)
+        .difference(DateTime.utc(now.year, now.month, now.day))
+        .inDays;
+    if (days == 0) return '$title, releases today';
+    if (days == 1) return '$title, releases tomorrow';
+    if (days > 1) return '$title, releases in $days days';
+    return '$title, released ${relDate.day} ${_fullMonthNames[relDate.month - 1]} ${relDate.year}';
   }
 
   Widget _buildBlueClapperboardPlaceholder() {

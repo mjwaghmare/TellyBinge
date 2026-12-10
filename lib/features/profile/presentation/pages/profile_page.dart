@@ -1798,8 +1798,31 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   }
 
 
+  /// Screen-reader label for a Profile grid poster: the title plus the state
+  /// the badges show visually (progress, stopped, watched, favorite).
+  String _gridItemSemanticLabel(HorizontalItem item) {
+    final parts = <String>[item.title];
+    if (item.isMovie) {
+      parts.add('movie');
+      if (item.isWatched) parts.add('watched');
+    } else if (item.totalEpisodes > 0) {
+      final watched = item.watchedCount.clamp(0, item.totalEpisodes);
+      parts.add('$watched of ${item.totalEpisodes} episodes watched');
+    }
+    if (item.isStopped) parts.add('stopped watching');
+    if (item.isFavorite) parts.add('favorite');
+    return parts.join(', ');
+  }
+
   Widget _buildGridItem(HorizontalItem item) {
-    return GestureDetector(
+    // One node per poster: the label carries the title and state; the
+    // visual badges and progress bar are excluded so they aren't read
+    // separately ("18/18", "100").
+    return Semantics(
+      container: true,
+      button: true,
+      label: _gridItemSemanticLabel(item),
+      child: GestureDetector(
       onTap: () {
         if (item.movieId <= 0) return;
         if (item.isMovie) {
@@ -1817,7 +1840,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         if (item.movieId <= 0) return;
         showProfileQuickActions(context, item: item);
       },
-      child: SizedBox(
+      child: ExcludeSemantics(
+        child: SizedBox(
         width: 150,
         height: 225,
         child: Stack(
@@ -1923,6 +1947,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
               ),
           ],
         ),
+      ),
+      ),
       ),
     );
   }
