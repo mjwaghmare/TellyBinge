@@ -253,8 +253,16 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   // Local FAB visibility — driven by NotificationListener inside NestedScrollView body
   final ValueNotifier<bool> _isFabVisible = ValueNotifier<bool>(true);
   Timer? _fabTimer;
-  final ScrollController _showsScrollController = ScrollController();
-  final ScrollController _moviesScrollController = ScrollController();
+  // Lets FILTERS reset the grid's scroll position through NestedScrollView's
+  // own coordinated inner controller (the grids must not own a controller,
+  // or they scroll independently of the profile header).
+  final GlobalKey<NestedScrollViewState> _nestedScrollKey = GlobalKey<NestedScrollViewState>();
+
+  void _scrollGridToTop() {
+    final inner = _nestedScrollKey.currentState?.innerController;
+    if (inner == null || !inner.hasClients) return;
+    if (inner.positions.any((p) => p.pixels > 0)) inner.jumpTo(0);
+  }
 
   @override
   void initState() {
@@ -338,8 +346,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     _isFabVisible.dispose();
     widget.tabNotifier?.removeListener(_onAppTabChanged);
     _tabController.dispose();
-    _showsScrollController.dispose();
-    _moviesScrollController.dispose();
 
     super.dispose();
   }
@@ -825,6 +831,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                             ));
 
                 return NestedScrollView(
+                  key: _nestedScrollKey,
                   headerSliverBuilder: (context, innerBoxIsScrolled) {
                     return [
                       SliverToBoxAdapter(
@@ -938,33 +945,38 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                           ],
                         ),
                       ),
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _SliverAppBarDelegate(
-                          TabBar(
-                            controller: _tabController,
-                            labelColor: Theme.of(context).brightness == Brightness.light
-                                ? AppColors.lightTextPrimary
-                                : AppColors.textPrimary,
-                            unselectedLabelColor: Theme.of(context).brightness == Brightness.light
-                                ? AppColors.lightTextSecondary
-                                : AppColors.textSecondary,
-                            labelStyle: AppTextStyles.smBold.copyWith(letterSpacing: 0.5, fontWeight: FontWeight.w800),
-                            unselectedLabelStyle: AppTextStyles.smBold.copyWith(
-                              letterSpacing: 0.5,
-                              fontWeight: FontWeight.w700,
+                      // Absorbs the pinned tab bar's overlap; each tab's scroll view
+                      // injects it so its first row isn't hidden under the bar.
+                      SliverOverlapAbsorber(
+                        handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                        sliver: SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _SliverAppBarDelegate(
+                            TabBar(
+                              controller: _tabController,
+                              labelColor: Theme.of(context).brightness == Brightness.light
+                                  ? AppColors.lightTextPrimary
+                                  : AppColors.textPrimary,
+                              unselectedLabelColor: Theme.of(context).brightness == Brightness.light
+                                  ? AppColors.lightTextSecondary
+                                  : AppColors.textSecondary,
+                              labelStyle: AppTextStyles.smBold.copyWith(letterSpacing: 0.5, fontWeight: FontWeight.w800),
+                              unselectedLabelStyle: AppTextStyles.smBold.copyWith(
+                                letterSpacing: 0.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              indicatorColor: context.primary,
+                              indicatorWeight: 3.0,
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              dividerColor: Theme.of(context).brightness == Brightness.light
+                                  ? AppColors.borderLight
+                                  : AppColors.borderDark,
+                              tabs: const [
+                                Tab(text: 'SHOWS'),
+                                Tab(text: 'MOVIES'),
+                                Tab(text: 'LISTS'),
+                              ],
                             ),
-                            indicatorColor: context.primary,
-                            indicatorWeight: 3.0,
-                            indicatorSize: TabBarIndicatorSize.tab,
-                            dividerColor: Theme.of(context).brightness == Brightness.light
-                                ? AppColors.borderLight
-                                : AppColors.borderDark,
-                            tabs: const [
-                              Tab(text: 'SHOWS'),
-                              Tab(text: 'MOVIES'),
-                              Tab(text: 'LISTS'),
-                            ],
                           ),
                         ),
                       ),
@@ -1001,7 +1013,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                             child: _buildGroupedShowsGrid(
                               displayedShows,
                               showsEmptyWidget,
-                              controller: _showsScrollController,
                               isLoading: isLoadingShows || _isFilteringShows,
                             ),
                           ),
@@ -1066,9 +1077,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                                   break;
                                               }
                                             });
-                                            if (_showsScrollController.hasClients) {
-                                              _showsScrollController.jumpTo(0);
-                                            }
+                                            _scrollGridToTop();
                                             await Future.delayed(const Duration(milliseconds: 300));
                                             if (mounted) {
                                               setState(() {
@@ -1113,7 +1122,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                             child: _buildGroupedMoviesGrid(
                               displayedMovies,
                               moviesEmptyWidget,
-                              controller: _moviesScrollController,
                               isLoading: isLoadingMovies || _isFilteringMovies,
                             ),
                           ),
@@ -1172,9 +1180,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                                   break;
                                               }
                                             });
-                                            if (_moviesScrollController.hasClients) {
-                                              _moviesScrollController.jumpTo(0);
-                                            }
+                                            _scrollGridToTop();
                                             await Future.delayed(const Duration(milliseconds: 300));
                                             if (mounted) {
                                               setState(() {
@@ -1552,7 +1558,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   Widget _buildGroupedMoviesGrid(
     List<HorizontalItem> items,
     Widget emptyWidget, {
-    ScrollController? controller,
     bool isLoading = false,
   }) {
     if (items.isEmpty) {
@@ -1652,12 +1657,9 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
     children.add(const SizedBox(height: 160));
 
-    return ListView.builder(
-      controller: controller,
-      primary: false,
+    return _buildTabScrollView(
       padding: const EdgeInsets.only(top: AppSpacing.micro),
-      itemCount: children.length,
-      itemBuilder: (context, index) => children[index],
+      children: children,
     );
   }
 
@@ -1691,7 +1693,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   Widget _buildGroupedShowsGrid(
     List<HorizontalItem> items,
     Widget emptyWidget, {
-    ScrollController? controller,
     bool isLoading = false,
   }) {
     if (items.isEmpty) {
@@ -1785,12 +1786,9 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
     children.add(const SizedBox(height: 160));
 
-    return ListView.builder(
-      controller: controller,
-      primary: false,
+    return _buildTabScrollView(
       padding: const EdgeInsets.only(top: AppSpacing.micro),
-      itemCount: children.length,
-      itemBuilder: (context, index) => children[index],
+      children: children,
     );
   }
 
@@ -2403,6 +2401,23 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     AppHaptics.mediumImpact();
   }
 
+  /// Scroll view for a Profile tab inside the NestedScrollView body. Uses the
+  /// NestedScrollView's coordinated controller (no own controller) and injects
+  /// the pinned tab bar's overlap.
+  Widget _buildTabScrollView({required EdgeInsetsGeometry padding, required List<Widget> children}) {
+    return Builder(
+      builder: (context) => CustomScrollView(
+        slivers: [
+          SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
+          SliverPadding(
+            padding: padding,
+            sliver: SliverList(delegate: SliverChildListDelegate(children)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCustomListsTab() {
     final isLight = context.isLight;
     final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
@@ -2437,7 +2452,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           );
         }
 
-        return ListView(
+        return _buildTabScrollView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.bottomTabPadding),
           children: [
             // Top "+ Create New List" banner card
