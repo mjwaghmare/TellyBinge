@@ -397,7 +397,16 @@ class PolaroidShareCard extends StatelessWidget {
   }
 
   Widget _buildStarRow(double score) {
-    return Row(
+    final scoreText = score == score.roundToDouble()
+        ? score.toStringAsFixed(0)
+        : score.toStringAsFixed(1);
+    final ratingLabel = score > 0 ? 'Rating: $scoreText out of 5 stars' : 'Not rated';
+    final interactive = onRatingChanged != null;
+
+    return Semantics(
+      container: true,
+      label: ratingLabel,
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (index) {
         final double fill = score - index;
@@ -419,8 +428,14 @@ class PolaroidShareCard extends StatelessWidget {
           ),
         );
 
-        if (onRatingChanged != null) {
-          return GestureDetector(
+        if (interactive) {
+          final stars = index + 1;
+          return Semantics(
+            container: true,
+            button: true,
+            selected: stars == score,
+            label: 'Rate $stars ${stars == 1 ? 'star' : 'stars'}',
+            child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
               unawaited(AppHaptics.selectionClick());
@@ -429,11 +444,13 @@ class PolaroidShareCard extends StatelessWidget {
               onRatingChanged!(newRating);
             },
             child: starWidget,
+            ),
           );
         }
 
         return starWidget;
       }),
+      ),
     );
   }
 

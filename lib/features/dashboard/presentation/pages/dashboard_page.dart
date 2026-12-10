@@ -685,7 +685,11 @@ class DashboardPageState extends State<DashboardPage> {
     return Positioned(
       top: 14,
       right: 16,
-      child: GestureDetector(
+      child: Semantics(
+        container: true,
+        button: true,
+        label: _isGridView ? 'Switch to list view' : 'Switch to grid view',
+        child: GestureDetector(
         onTap: () {
           AppHaptics.lightImpact();
           setState(() {
@@ -708,6 +712,7 @@ class DashboardPageState extends State<DashboardPage> {
             size: 18,
           ),
         ),
+      ),
       ),
     );
   }

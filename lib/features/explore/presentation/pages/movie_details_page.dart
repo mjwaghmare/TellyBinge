@@ -925,6 +925,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                           Skeleton.ignore(
                                             child: ActionCircleButton(
                                               isActive: isFavorite,
+                                              inactiveLabel: 'Add to favorites',
+                                              activeLabel: 'Favorite, remove from favorites',
                                               onTap: () {
                                                 AppHaptics.mediumImpact();
                                                 if (uid == null) {
@@ -1013,6 +1015,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                             Skeleton.ignore(
                                               child: ActionCircleButton(
                                                 isActive: isWatched,
+                                                inactiveLabel: 'Mark as watched',
+                                                activeLabel: 'Watched, mark as unwatched',
                                                 onTap: () async {
                                                   unawaited(
                                                     AppHaptics.mediumImpact(),

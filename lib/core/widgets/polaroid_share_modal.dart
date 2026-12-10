@@ -640,7 +640,12 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
           final isSelected = option.fullUrl == _selectedImageUrl;
           final isLoading = isSelected && option.fullUrl != _displayedImageUrl;
 
-          return GestureDetector(
+          return Semantics(
+            container: true,
+            button: true,
+            selected: isSelected,
+            label: 'Artwork ${index + 1} of ${_artworkOptions.length}',
+            child: GestureDetector(
             onTap: () => _selectArtwork(option.fullUrl),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
@@ -683,6 +688,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                   ],
                 ),
               ),
+            ),
             ),
           );
         },
@@ -730,6 +736,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
             left: 0,
             top: 0,
             child: IgnorePointer(
+              child: ExcludeSemantics(
               child: RepaintBoundary(
                 key: _boundaryKey,
                 child: Container(
@@ -749,6 +756,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                     showBackground: false, // ONLY the Polaroid photo! No blurred background canvas!
                   ),
                 ),
+              ),
               ),
             ),
           ),
@@ -814,6 +822,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                             ),
                           ),
                           child: IconButton(
+                            tooltip: 'Close',
                             padding: EdgeInsets.zero,
                             icon: const Icon(
                               Icons.close_rounded,

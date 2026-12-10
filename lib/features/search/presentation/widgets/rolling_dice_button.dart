@@ -123,7 +123,11 @@ class _RollingDiceButtonState extends State<RollingDiceButton>
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl, right: AppSpacing.xxs),
-      child: GestureDetector(
+      child: Semantics(
+        container: true,
+        button: true,
+        label: widget.isRolling ? 'Shuffling suggestions' : 'Shuffle suggestions',
+        child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           if (!widget.isRolling) {
@@ -164,6 +168,7 @@ class _RollingDiceButtonState extends State<RollingDiceButton>
             ),
           ),
         ),
+      ),
       ),
     );
   }

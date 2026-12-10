@@ -458,6 +458,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           if (defaultTargetPlatform == TargetPlatform.iOS && (user?.isAdmin ?? false))
             const ProfileExpirationIndicator(),
           IconButton(
+            tooltip: 'Notifications',
             icon: ValueListenableBuilder<bool>(
               valueListenable: NotificationService().hasUnreadNotifier,
               builder: (context, hasUnread, child) {
@@ -469,10 +470,13 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       Positioned(
                         right: 0,
                         top: 0,
-                        child: Container(
+                        child: Semantics(
+                          label: 'Unread',
+                          child: Container(
                           padding: const EdgeInsets.all(AppSpacing.xxs),
                           decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
                           constraints: const BoxConstraints(minWidth: 8, minHeight: 8),
+                        ),
                         ),
                       ),
                   ],
@@ -495,6 +499,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
             },
           ),
           IconButton(
+            tooltip: 'Menu',
             icon: Icon(Icons.menu, color: Theme.of(context).textTheme.bodyLarge?.color, size: 28),
             onPressed: _showSettingsMenu,
           ),

@@ -12,6 +12,12 @@ class ActionCircleButton extends StatelessWidget {
   final double size;
   final double iconSize;
 
+  /// Screen-reader label when [isActive] is false (the action a tap performs).
+  final String inactiveLabel;
+
+  /// Screen-reader label when [isActive] is true (current state + tap action).
+  final String activeLabel;
+
   const ActionCircleButton({
     super.key,
     required this.isActive,
@@ -22,26 +28,33 @@ class ActionCircleButton extends StatelessWidget {
     required this.inactiveIconColor,
     required this.activeBgColor,
     required this.inactiveBgColor,
+    required this.inactiveLabel,
+    required this.activeLabel,
     this.size = 36.0,
     this.iconSize = 20.0,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: isActive ? activeBgColor : inactiveBgColor,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          isActive ? activeIcon : inactiveIcon,
-          color: isActive ? activeIconColor : inactiveIconColor,
-          size: iconSize,
+    return Semantics(
+      container: true,
+      button: true,
+      label: isActive ? activeLabel : inactiveLabel,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: isActive ? activeBgColor : inactiveBgColor,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            isActive ? activeIcon : inactiveIcon,
+            color: isActive ? activeIconColor : inactiveIconColor,
+            size: iconSize,
+          ),
         ),
       ),
     );

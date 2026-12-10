@@ -454,6 +454,17 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                             ),
                           ),
                         ),
+                        // Explicit close: dragging the sheet down is the only other
+                        // way out, which screen-reader and switch users can't do.
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: IconButton(
+                            tooltip: 'Close trailer',
+                            icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                        ),
                         Positioned(
                           left: screenW / 2 - currentLayoutW / 2,
                           top: currentCenterSheet - currentLayoutH / 2,

@@ -984,6 +984,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
                           return ActionCircleButton(
                             isActive: isFavorite,
+                            inactiveLabel: 'Add to favorites',
+                            activeLabel: 'Favorite, remove from favorites',
                             onTap: () {
                               AppHaptics.mediumImpact();
                               if (isAdded) {

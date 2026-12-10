@@ -419,6 +419,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                     ],
                   ),
                   IconButton(
+                    tooltip: 'Close',
                     icon: Icon(
                       Icons.close,
                       color: context.adaptiveColor(
