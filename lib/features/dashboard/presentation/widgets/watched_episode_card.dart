@@ -11,6 +11,9 @@ import '../../../../features/auth/presentation/cubit/auth_state.dart';
 import '../../domain/models/watch_history_item.dart';
 import '../../../../core/widgets/animated_check_button.dart';
 import '../cubit/tv_show_watchlist_cubit.dart';
+import '../cubit/watch_history_cubit.dart';
+import '../../../../core/services/app_haptics.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 
 class WatchedEpisodeCard extends StatefulWidget {
   final WatchHistoryItem item;
@@ -22,69 +25,37 @@ class WatchedEpisodeCard extends StatefulWidget {
 }
 
 class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
-  bool _isReverting = false;
-  DateTime? _revertStartTime;
-  Timer? _revertTimer;
-
-  @override
-  void dispose() {
-    _revertTimer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(WatchedEpisodeCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.item != oldWidget.item) {
-      if (_isReverting) {
-        _revertTimer?.cancel();
-        final elapsed = _revertStartTime != null
-            ? DateTime.now().difference(_revertStartTime!)
-            : const Duration(milliseconds: 500);
-        const minDuration = Duration(milliseconds: 500);
-        if (elapsed < minDuration) {
-          final remaining = minDuration - elapsed;
-          _revertTimer = Timer(remaining, () {
-            if (mounted) {
-              setState(() {
-                _isReverting = false;
-                _revertStartTime = null;
-              });
-            }
-          });
-        } else {
-          setState(() {
-            _isReverting = false;
-            _revertStartTime = null;
-          });
-        }
-      }
-    }
-  }
-
-  void _handleUnwatch() async {
-    if (_isReverting) return;
-    _revertStartTime = DateTime.now();
-    setState(() => _isReverting = true);
-
-    await Future.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
-
+  /// Hides the card and shows an UNDO snackbar; the episode is only marked
+  /// unwatched once the undo window passes (see [WatchHistoryCubit]).
+  void _handleUnwatch() {
     final authState = context.read<AuthCubit>().state;
-    if (authState is Authenticated) {
-      unawaited(
-        context.read<TvShowWatchlistCubit>().toggleEpisodeWatched(
-          uid: authState.user.uid,
-          showId: widget.item.showId,
-          episodeKey: widget.item.episodeKey,
-          isWatched: false,
-        ).catchError((_) {
-          if (mounted) {
-            setState(() => _isReverting = false);
-          }
-        }),
-      );
-    }
+    if (authState is! Authenticated) return;
+
+    unawaited(AppHaptics.lightImpact());
+    final item = widget.item;
+    final historyCubit = context.read<WatchHistoryCubit>();
+    final watchlistCubit = context.read<TvShowWatchlistCubit>();
+    final uid = authState.user.uid;
+
+    // Grab the messenger before staging: staging removes this card.
+    AppSnackbar.showWithAction(
+      context,
+      message: '${item.showName} ${item.displayCode} marked unwatched',
+      actionLabel: 'UNDO',
+      onAction: () {
+        AppHaptics.lightImpact();
+        historyCubit.cancelPendingUnwatch(item.id);
+      },
+    );
+    historyCubit.stageUnwatch(
+      item,
+      commit: () => watchlistCubit.toggleEpisodeWatched(
+        uid: uid,
+        showId: item.showId,
+        episodeKey: item.episodeKey,
+        isWatched: false,
+      ),
+    );
   }
 
   @override
@@ -102,7 +73,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
     final episodeTitle = widget.item.episodeTitle;
 
     return Opacity(
-      opacity: _isReverting ? 0.3 : 0.6,
+      opacity: 0.6,
       child: Container(
         margin: AppSpacing.cardMargin,
         clipBehavior: Clip.antiAlias,
@@ -254,7 +225,6 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
               padding: const EdgeInsets.only(right: AppSpacing.md),
               child: AnimatedCheckButton(
                 isWatched: true,
-                isLoading: _isReverting,
                 activeColor: AppColors.brandGreen,
                 size: 40.0,
                 onTap: _handleUnwatch,

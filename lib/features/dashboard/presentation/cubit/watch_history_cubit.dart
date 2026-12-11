@@ -45,6 +45,16 @@ class WatchHistoryCubit extends Cubit<WatchHistoryState> {
   StreamSubscription? _historySubscription;
   String? _currentUid;
 
+  /// Latest history from the repository, before pending removals are hidden.
+  List<WatchHistoryItem> _latestHistory = const [];
+
+  /// Un-watches waiting out their undo window, keyed by history item id.
+  final Map<String, _PendingUnwatch> _pendingUnwatches = {};
+
+  /// Items whose un-watch has been sent, kept hidden until the history
+  /// stream drops them so they don't flash back in the meantime.
+  final Set<String> _committedUnwatchIds = {};
+
   WatchHistoryCubit({WatchHistoryRepository? repository})
     : _repository = repository ?? WatchHistoryRepositoryImpl(),
       super(WatchHistoryInitial());
@@ -67,7 +77,10 @@ class WatchHistoryCubit extends Cubit<WatchHistoryState> {
           .listen(
             (history) {
               if (isClosed) return;
-              emit(WatchHistoryLoaded(history));
+              _latestHistory = history;
+              final ids = history.map((h) => h.id).toSet();
+              _committedUnwatchIds.removeWhere((id) => !ids.contains(id));
+              _emitVisibleHistory();
             },
             onError: (e) {
               if (isClosed) return;
@@ -82,9 +95,83 @@ class WatchHistoryCubit extends Cubit<WatchHistoryState> {
     }
   }
 
+  void _emitVisibleHistory() {
+    if (isClosed) return;
+    if (_pendingUnwatches.isEmpty && _committedUnwatchIds.isEmpty) {
+      emit(WatchHistoryLoaded(_latestHistory));
+      return;
+    }
+    emit(
+      WatchHistoryLoaded(
+        _latestHistory
+            .where(
+              (h) =>
+                  !_pendingUnwatches.containsKey(h.id) &&
+                  !_committedUnwatchIds.contains(h.id),
+            )
+            .toList(),
+      ),
+    );
+  }
+
+  /// Hides [item] right away and runs [commit] (the real un-watch) after
+  /// [delay], unless [cancelPendingUnwatch] is called first. Mirrors the
+  /// staged "Stop watching" flow so an undo never has to rewrite data.
+  void stageUnwatch(
+    WatchHistoryItem item, {
+    required Future<void> Function() commit,
+    Duration delay = const Duration(seconds: 4),
+  }) {
+    _pendingUnwatches[item.id]?.timer.cancel();
+    late final _PendingUnwatch pending;
+    pending = _PendingUnwatch(
+      commit: commit,
+      timer: Timer(delay, () => _commitUnwatch(item.id, pending)),
+    );
+    _pendingUnwatches[item.id] = pending;
+    _emitVisibleHistory();
+  }
+
+  /// Undo: drops the pending un-watch and shows the item again. Returns false
+  /// if it was already sent.
+  bool cancelPendingUnwatch(String id) {
+    final pending = _pendingUnwatches.remove(id);
+    if (pending == null) return false;
+    pending.timer.cancel();
+    _emitVisibleHistory();
+    return true;
+  }
+
+  Future<void> _commitUnwatch(String id, _PendingUnwatch pending) async {
+    if (_pendingUnwatches[id] != pending) return;
+    _pendingUnwatches.remove(id);
+    _committedUnwatchIds.add(id);
+    try {
+      await pending.commit();
+    } catch (e) {
+      // The watchlist cubit reports the failure; show the item again.
+      debugPrint('Error un-watching history item $id: $e');
+      _committedUnwatchIds.remove(id);
+      _emitVisibleHistory();
+    }
+  }
+
   @override
   Future<void> close() {
     _historySubscription?.cancel();
+    // Leaving the screen inside the undo window still applies the un-watch.
+    for (final pending in _pendingUnwatches.values) {
+      pending.timer.cancel();
+      unawaited(pending.commit().catchError((_) {}));
+    }
+    _pendingUnwatches.clear();
     return super.close();
   }
+}
+
+class _PendingUnwatch {
+  final Future<void> Function() commit;
+  final Timer timer;
+
+  _PendingUnwatch({required this.commit, required this.timer});
 }
