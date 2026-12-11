@@ -162,52 +162,65 @@ class _ThemePhoneOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeAccent = isDark ? AppColors.primaryLight : AppColors.lightPrimary;
     final inactiveText = isDark ? AppColors.textPrimary : AppColors.lightTextPrimary;
+    final inactiveMuted =
+        isDark ? AppColors.textTertiary : AppColors.lightTextTertiary;
     final ringColor = isDark ? AppColors.primary : AppColors.lightPrimary;
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Outer selection border container (wraps around phone with subtle gap)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            padding: AppSpacing.allXXS,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: isSelected ? ringColor : Colors.transparent,
-                width: 2.0,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isSelected,
+      label: '$title theme',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Selection ring with a small gap around the phone; no glow.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(21),
+                border: Border.all(
+                  color: isSelected ? ringColor : Colors.transparent,
+                  width: 2.0,
+                ),
               ),
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: ringColor.withValues(alpha: isDark ? 0.35 : 0.2),
-                        blurRadius: 8,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
+              child: AspectRatio(
+                aspectRatio: 1 / 1.8,
+                child: _PhoneDeviceFrame(mode: mode),
+              ),
             ),
-            child: AspectRatio(
-              aspectRatio: 1 / 1.95,
-              child: _PhoneDeviceFrame(mode: mode),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm),
 
-          // Option label
-          AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            style: isSelected
-                ? AppTextStyles.smBold.copyWith(color: activeAccent)
-                : AppTextStyles.smMedium.copyWith(color: inactiveText),
-            child: Text(title),
-          ),
-        ],
+            // Option label with a radio-style indicator.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isSelected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 16,
+                  color: isSelected ? activeAccent : inactiveMuted,
+                ),
+                const SizedBox(width: 6),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  style: isSelected
+                      ? AppTextStyles.smBold.copyWith(color: activeAccent)
+                      : AppTextStyles.smMedium.copyWith(color: inactiveText),
+                  child: Text(title),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -268,9 +281,7 @@ class _PhoneDeviceFrame extends StatelessWidget {
                     border: Border.all(
                       color: mode == ThemeMode.light
                           ? AppColors.borderLight
-                          : (mode == ThemeMode.dark
-                              ? AppColors.borderDark
-                              : AppColors.textTertiary),
+                          : AppColors.borderDark,
                       width: 1.5,
                     ),
                   ),
@@ -290,26 +301,15 @@ class _PhoneDeviceFrame extends StatelessWidget {
       case ThemeMode.dark:
         return const _MiniPopverseScreen(isDark: true);
       case ThemeMode.system:
-        // Reuses the exact same custom mini screen widget in a split view
+        // Light and dark screens split along a diagonal, so neither half
+        // cuts a poster column down the middle.
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Left Half: Light Theme
-            ClipRect(
-              clipper: _LeftHalfClipper(),
+            const _MiniPopverseScreen(isDark: true),
+            ClipPath(
+              clipper: _DiagonalLightClipper(),
               child: const _MiniPopverseScreen(isDark: false),
-            ),
-            // Right Half: Dark Theme
-            ClipRect(
-              clipper: _RightHalfClipper(),
-              child: const _MiniPopverseScreen(isDark: true),
-            ),
-            // Center Split Hairline
-            Center(
-              child: Container(
-                width: 1.0,
-                color: AppColors.textSecondary.withValues(alpha: 0.4),
-              ),
             ),
           ],
         );
@@ -328,8 +328,6 @@ class _MiniPopverseScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = isDark ? AppColors.darkBackground : AppColors.lightBackground;
     final surface = isDark ? AppColors.surface : AppColors.lightSurface;
-    final cardBg = isDark ? AppColors.surfaceElevated : AppColors.lightSurfaceElevated;
-    final cardAccent = isDark ? AppColors.surfaceStackedDark : AppColors.borderLight;
     final textMuted = isDark ? AppColors.textTertiary : AppColors.lightTextTertiary;
     final primary = isDark ? AppColors.primary : AppColors.lightPrimary;
     final chipBg = isDark ? AppColors.surfaceElevated : AppColors.lightSurfaceElevated;
@@ -423,7 +421,7 @@ class _MiniPopverseScreen extends StatelessWidget {
 
           const SizedBox(height: AppSpacing.micro),
 
-          // ── 3-Column Poster Grid with gradient overlays ──
+          // ── 3-column poster grid, filled to the bottom and clipped ──
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
@@ -434,96 +432,45 @@ class _MiniPopverseScreen extends StatelessWidget {
                   final cellWidth =
                       (constraints.maxWidth - spacing * (crossAxisCount - 1)) /
                           crossAxisCount;
-                  final cellHeight = cellWidth * 1.5; // 2:3 aspect ratio
+                  final cellHeight = cellWidth * 1.5; // 2:3 poster
+                  final rows =
+                      (constraints.maxHeight / (cellHeight + spacing)).ceil();
 
-                  return Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    children: List.generate(6, (index) {
-                      final hasDate = index == 0 || index == 2 || index == 4;
-                      return SizedBox(
-                        width: cellWidth,
-                        height: cellHeight,
-                        child: Container(
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(2),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [cardAccent, cardBg],
+                  return ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topCenter,
+                      maxHeight: double.infinity,
+                      child: Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: List.generate(rows * crossAxisCount, (i) {
+                          final tone =
+                              _posterTones[i % _posterTones.length];
+                          return Container(
+                            width: cellWidth,
+                            height: cellHeight,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(2),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  tone,
+                                  Color.lerp(tone, Colors.black, 0.45)!,
+                                ],
+                              ),
                             ),
-                          ),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              // Bottom gradient overlay (matches real movie card)
-                              if (hasDate)
-                                Positioned(
-                                  bottom: 0,
-                                  left: 0,
-                                  right: 0,
-                                  child: Container(
-                                    height: cellHeight * 0.5,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.bottomCenter,
-                                        end: Alignment.topCenter,
-                                        colors: [
-                                          AppColors.darkBackground
-                                              .withValues(alpha: 0.9),
-                                          AppColors.darkBackground
-                                              .withValues(alpha: 0.3),
-                                          Colors.transparent,
-                                        ],
-                                        stops: const [0.0, 0.5, 1.0],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              // Date text at bottom-left
-                              if (hasDate)
-                                Positioned(
-                                  bottom: 2,
-                                  left: 2,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        width: 5,
-                                        height: 3.5,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.9),
-                                          borderRadius:
-                                              BorderRadius.circular(0.5),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 0.5),
-                                      Container(
-                                        width: 7,
-                                        height: 2,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.7),
-                                          borderRadius:
-                                              BorderRadius.circular(0.5),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }),
+                          );
+                        }),
+                      ),
+                    ),
                   );
                 },
               ),
             ),
           ),
+
+          const SizedBox(height: AppSpacing.micro),
 
           // ── 5-Slot Bottom Navigation with center FAB ──
           Container(
@@ -581,20 +528,29 @@ class _MiniPopverseScreen extends StatelessWidget {
   }
 }
 
-/// Custom clipper that clips a widget to its left 50% width.
-class _LeftHalfClipper extends CustomClipper<Rect> {
+/// Muted stand-ins for poster artwork; the same in both themes, as real
+/// posters are, so the previews differ only in the app chrome.
+const List<Color> _posterTones = [
+  Color(0xFF4A5B78),
+  Color(0xFF8A6A45),
+  Color(0xFF3F6E68),
+  Color(0xFF74506A),
+  Color(0xFF8C8150),
+  Color(0xFF56657A),
+  Color(0xFF7A4B45),
+  Color(0xFF4E6B4A),
+  Color(0xFF5E5578),
+];
+
+/// Keeps the upper-left triangle (light half of the System preview).
+class _DiagonalLightClipper extends CustomClipper<Path> {
   @override
-  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width / 2, size.height);
+  Path getClip(Size size) => Path()
+    ..moveTo(0, 0)
+    ..lineTo(size.width, 0)
+    ..lineTo(0, size.height)
+    ..close();
 
   @override
-  bool shouldReclip(covariant CustomClipper<Rect> oldClipper) => false;
-}
-
-/// Custom clipper that clips a widget to its right 50% width.
-class _RightHalfClipper extends CustomClipper<Rect> {
-  @override
-  Rect getClip(Size size) => Rect.fromLTWH(size.width / 2, 0, size.width / 2, size.height);
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Rect> oldClipper) => false;
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
