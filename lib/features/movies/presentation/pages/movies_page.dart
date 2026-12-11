@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/animated_check_button.dart';
+import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -280,11 +281,15 @@ class MoviesPageState extends State<MoviesPage> {
             appBar: AppBar(
               elevation: 0,
               toolbarHeight: 0, // Hide main toolbar for clean tab view
-              bottom: const TabBar(
-                tabs: [
+              bottom: TabBarWithTrailing(
+                tabs: const [
                   Tab(text: 'WATCH LIST'),
                   Tab(text: 'UPCOMING'),
                 ],
+                trailing: GridListToggleButton(
+                  isGridView: _isGridView,
+                  onToggle: () => setState(() => _isGridView = !_isGridView),
+                ),
               ),
             ),
             body: TabBarView(
@@ -296,33 +301,6 @@ class MoviesPageState extends State<MoviesPage> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildGridToggle() {
-    return GestureDetector(
-      onTap: () {
-        AppHaptics.lightImpact();
-        setState(() {
-          _isGridView = !_isGridView;
-        });
-      },
-      child: Container(
-        height: 30,
-        width: 30,
-        decoration: BoxDecoration(
-          color: context.adaptiveColor(
-            light: AppColors.lightSurfaceElevated,
-            dark: AppColors.surfaceLight,
-          ),
-          borderRadius: BorderRadius.circular(6.0),
-        ),
-        child: Icon(
-          _isGridView ? Icons.view_list_rounded : Icons.grid_view_rounded,
-          color: Theme.of(context).iconTheme.color ?? AppColors.textSecondary,
-          size: 18,
-        ),
-      ),
     );
   }
 
@@ -549,7 +527,6 @@ class MoviesPageState extends State<MoviesPage> {
         ),
       ),
     ),
-        Positioned(top: 14, right: 16, child: _buildGridToggle()),
       ],
     );
   }
@@ -676,7 +653,6 @@ class MoviesPageState extends State<MoviesPage> {
       ),
     ),
   ),
-        Positioned(top: 14, right: 16, child: _buildGridToggle()),
       ],
     );
   }
@@ -1742,7 +1718,11 @@ class _MovieStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return SizedBox.expand(child: child);
+    // Solid bar so cards scroll underneath it instead of showing through.
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SizedBox.expand(child: child),
+    );
   }
 
   @override

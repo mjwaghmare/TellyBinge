@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -27,6 +26,7 @@ import '../../../../core/services/widget_service.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/widgets/tab_bar_with_trailing.dart';
 
 class DashboardPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -81,17 +81,32 @@ class DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    // The layout toggle lives in the tab bar (not floating over the list)
+    // and only appears when there are shows to lay out.
+    final authState = context.watch<AuthCubit>().state;
+    final watchlistState = context.watch<TvShowWatchlistCubit>().state;
+    final showGridToggle = authState is Authenticated &&
+        watchlistState is! TvShowWatchlistError &&
+        !(watchlistState is TvShowWatchlistSuccess &&
+            watchlistState.shows.isEmpty);
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           elevation: 0,
           toolbarHeight: 0,
-          bottom: const TabBar(
-            tabs: [
+          bottom: TabBarWithTrailing(
+            tabs: const [
               Tab(text: 'WATCH LIST'),
               Tab(text: 'UPCOMING'),
             ],
+            trailing: showGridToggle
+                ? GridListToggleButton(
+                    isGridView: _isGridView,
+                    onToggle: () => setState(() => _isGridView = !_isGridView),
+                  )
+                : null,
           ),
         ),
         body: BlocBuilder<AuthCubit, AuthState>(
@@ -259,7 +274,6 @@ class DashboardPageState extends State<DashboardPage> {
                       ),
                 ],
               ),
-              _buildGridToggle(),
             ],
           ),
         ),
@@ -301,7 +315,6 @@ class DashboardPageState extends State<DashboardPage> {
                       ),
                 ],
               ),
-              _buildGridToggle(),
             ],
           ),
         ),
@@ -522,7 +535,6 @@ class DashboardPageState extends State<DashboardPage> {
                 ],
               ),
             ),
-            _buildGridToggle(),
           ],
         );
       },
@@ -672,7 +684,6 @@ class DashboardPageState extends State<DashboardPage> {
             ],
           ),
         ),
-        _buildGridToggle(),
       ],
     );
   }
@@ -680,42 +691,6 @@ class DashboardPageState extends State<DashboardPage> {
   // --- COMPONENT BUILDERS ---
 
 
-
-  Widget _buildGridToggle() {
-    return Positioned(
-      top: 14,
-      right: 16,
-      child: Semantics(
-        container: true,
-        button: true,
-        label: _isGridView ? 'Switch to list view' : 'Switch to grid view',
-        child: GestureDetector(
-        onTap: () {
-          AppHaptics.lightImpact();
-          setState(() {
-            _isGridView = !_isGridView;
-          });
-        },
-        child: Container(
-          height: 30,
-          width: 30,
-          decoration: BoxDecoration(
-            color: context.adaptiveColor(
-              light: AppColors.lightSurfaceElevated,
-              dark: AppColors.surfaceLight,
-            ),
-            borderRadius: BorderRadius.circular(6.0),
-          ),
-          child: Icon(
-            _isGridView ? Icons.view_list_rounded : Icons.grid_view_rounded,
-            color: Theme.of(context).iconTheme.color ?? AppColors.textSecondary,
-            size: 18,
-          ),
-        ),
-      ),
-      ),
-    );
-  }
 
   Widget _buildStickyHeader(String title) {
     return SliverPersistentHeader(
@@ -1007,7 +982,11 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return SizedBox.expand(child: child);
+    // Solid bar so cards scroll underneath it instead of showing through.
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SizedBox.expand(child: child),
+    );
   }
 
   @override
