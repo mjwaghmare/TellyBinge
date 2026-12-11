@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -72,21 +74,22 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
     final displayCode = widget.item.displayCode;
     final episodeTitle = widget.item.episodeTitle;
 
-    return Opacity(
-      opacity: 0.6,
-      child: Container(
-        margin: AppSpacing.cardMargin,
-        clipBehavior: Clip.antiAlias,
-        height: 96.0,
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(6.0),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Poster
-            ClipRRect(
+    return Container(
+      margin: AppSpacing.cardMargin,
+      clipBehavior: Clip.antiAlias,
+      height: 96.0,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(6.0),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Poster: only the artwork is dimmed to mark the episode as done;
+          // text stays at full contrast (WCAG 1.4.3).
+          Opacity(
+            opacity: 0.6,
+            child: ClipRRect(
               borderRadius: BorderRadius.zero,
               child: SizedBox(
                 width: 100,
@@ -130,108 +133,107 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                       ),
               ),
             ),
-            AppSpacing.gapW12,
+          ),
+          AppSpacing.gapW12,
 
-            // Info
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  0.0,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Show Name Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xs,
-                        vertical: AppSpacing.xxs,
+          // Info
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                0.0,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Show Name Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.borderDark
+                            : AppColors.borderLight,
+                        width: 1.0,
                       ),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? AppColors.borderDark
-                              : AppColors.borderLight,
-                          width: 1.0,
-                        ),
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              showName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.xsBold.copyWith(
-                                color:
-                                    Theme.of(context).brightness ==
-                                        Brightness.dark
-                                    ? AppColors.textPrimary
-                                    : AppColors.lightTextPrimary,
-                                fontSize: 9.0,
-                                letterSpacing: 1.0,
-                              ),
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            showName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.xsBold.copyWith(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.textPrimary
+                                  : AppColors.lightTextPrimary,
+                              fontSize: 9.0,
+                              letterSpacing: 1.0,
                             ),
                           ),
-                          AppSpacing.gapW4,
-                          Icon(
-                            Icons.chevron_right,
-                            size: 14,
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                ? AppColors.textSecondary
-                                : AppColors.lightTextSecondary,
-                          ),
-                        ],
-                      ),
+                        ),
+                        AppSpacing.gapW4,
+                        Icon(
+                          Icons.chevron_right,
+                          size: 14,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? AppColors.textSecondary
+                              : AppColors.lightTextSecondary,
+                        ),
+                      ],
                     ),
-                    AppSpacing.gapH4,
+                  ),
+                  AppSpacing.gapH4,
 
-                    // Episode Code
-                    Text(
-                      displayCode,
-                      style: AppTextStyles.smMedium.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.5,
-                      ),
+                  // Episode Code
+                  Text(
+                    displayCode,
+                    style: AppTextStyles.smMedium.copyWith(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
                     ),
+                  ),
 
-                    // Episode Title
-                    Text(
-                      episodeTitle.isNotEmpty ? episodeTitle : 'TBA',
-                      style: AppTextStyles.xs.copyWith(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? AppColors.textSecondary
-                            : AppColors.lightTextSecondary,
-                        fontSize: 11.0,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  // Episode Title
+                  Text(
+                    episodeTitle.isNotEmpty ? episodeTitle : 'TBA',
+                    style: AppTextStyles.xs.copyWith(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.textSecondary
+                          : AppColors.lightTextSecondary,
+                      fontSize: 11.0,
                     ),
-                  ],
-                ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ),
+          ),
 
-            // Checkmark
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: AnimatedCheckButton(
-                isWatched: true,
-                activeColor: AppColors.brandGreen,
-                size: 40.0,
-                onTap: _handleUnwatch,
-              ),
+          // Checkmark
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.md),
+            child: AnimatedCheckButton(
+              isWatched: true,
+              activeColor: AppColors.brandGreen,
+              size: 40.0,
+              onTap: _handleUnwatch,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
