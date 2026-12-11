@@ -25,6 +25,8 @@ class PolaroidShareModal extends StatefulWidget {
   final String title;
   final String? milestoneLabel;
   final String? imageUrl;
+
+  /// TMDB average. No longer pre-fills the stars (the user rates from empty).
   final double? rating;
   final DateTime? watchedDate;
   final String? mediaType;
@@ -154,7 +156,9 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
   @override
   void initState() {
     super.initState();
-    _currentRating = widget.rating;
+    // Stars start empty: the card shows the user's own rating, so it is
+    // not pre-filled from the TMDB average passed in as [rating].
+    _currentRating = null;
     _showRating = true;
 
     final hasImage = widget.imageUrl != null && widget.imageUrl!.isNotEmpty;
@@ -748,7 +752,8 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                     imageUrl: _displayedImageUrl,
                     rating: _currentRating,
                     watchedDate: widget.watchedDate,
-                    showRating: true,
+                    // Unrated exports drop the row instead of 5 empty stars.
+                    showRating: _currentRating != null,
                     showDate: _showDate,
                     cardWidth: 320.0,
                     tiltX: 0.0,

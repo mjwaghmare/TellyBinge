@@ -1010,7 +1010,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                               iconSize: 16.0,
                                             ),
                                           ),
-                                          if (released) AppSpacing.gapW12,
+                                          // No gap: the two 48 dp tap areas
+                                          // already sit 20 dp apart visually.
                                           if (released)
                                             Skeleton.ignore(
                                               child: ActionCircleButton(

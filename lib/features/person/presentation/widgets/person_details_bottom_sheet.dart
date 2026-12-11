@@ -339,25 +339,27 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
             overflow: _isBioExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
           ),
           if (isLong)
-            GestureDetector(
-              onTap: () {
+            // 48 dp tall hit area (the bare text was about 16 dp); zero
+            // padding keeps the label flush with the bio text.
+            TextButton(
+              onPressed: () {
                 AppHaptics.selectionClick();
                 setState(() {
                   _isBioExpanded = !_isBioExpanded;
                 });
               },
-              child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                child: Text(
-                  _isBioExpanded ? 'Read less' : 'Read more',
-                  style: AppTextStyles.xsBold.copyWith(
-                    color: context.adaptiveColor(
-                      light: AppColors.lightPrimary,
-                      dark: AppColors.primaryLight,
-                    ),
-                  ),
+              style: TextButton.styleFrom(
+                foregroundColor: context.adaptiveColor(
+                  light: AppColors.lightPrimary,
+                  dark: AppColors.primaryLight,
                 ),
+                minimumSize: const Size(48, 48),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: AppTextStyles.xsBold,
               ),
+              child: Text(_isBioExpanded ? 'Read less' : 'Read more'),
             ),
         ],
       ),

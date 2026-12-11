@@ -286,14 +286,20 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                             : AppColors.textTertiary,
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Text(
-                        'Close',
-                        style: AppTextStyles.smBold.copyWith(
-                          color: context.primary,
+                    // TextButton gives a 48 dp hit area and a button role;
+                    // the bare text was an 18 dp target.
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.primary,
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
                         ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        textStyle: AppTextStyles.smBold,
                       ),
+                      child: const Text('Close'),
                     ),
                   ],
                 ),

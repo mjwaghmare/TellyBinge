@@ -73,3 +73,4 @@ fastlane/test_output
 
 # Icon generator output
 /lib/IconKitchen-Output/
+docs/uiux_audit.md

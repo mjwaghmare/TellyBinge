@@ -183,6 +183,15 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
   int _currentTrailerIndex = 0;
   static const double _maxExtent = 0.9;
 
+  /// True while the sheet sits in its tall, rotated "full screen" layout.
+  bool _isExpanded = false;
+
+  /// Covers the player until playback actually starts, hiding the YouTube
+  /// iframe's stretched placeholder icon. A notifier because the cover lives
+  /// in the player's own overlay (see [_buildLoadingCover]).
+  final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(true);
+  Timer? _loadingFallbackTimer;
+
   @override
   void initState() {
     super.initState();
@@ -201,6 +210,12 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
         widget.allTrailers[_currentTrailerIndex] as Map<String, dynamic>;
     final videoKey = currentTrailer['key'] as String;
 
+    _isLoading.value = true;
+    _loadingFallbackTimer?.cancel();
+    // If autoplay is blocked the player never reports "playing"; uncover it
+    // after a while so its own play button is reachable.
+    _loadingFallbackTimer = Timer(const Duration(seconds: 8), _markLoaded);
+
     _controller = YoutubePlayerController.fromVideoId(
       videoId: videoKey,
       autoPlay: true,
@@ -212,6 +227,13 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
     );
 
     _streamSubscription = _controller.stream.listen((value) {
+      // "cued" fires as soon as the video loads, while YouTube still shows
+      // its stretched placeholder; only real playback uncovers the player.
+      if (_isLoading.value &&
+          (value.playerState == PlayerState.playing ||
+              value.playerState == PlayerState.ended)) {
+        _markLoaded();
+      }
       if (value.error != YoutubeError.none && !_hasError) {
         if (!mounted) return;
 
@@ -240,6 +262,57 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
         }
       }
     });
+  }
+
+  void _markLoaded() {
+    _loadingFallbackTimer?.cancel();
+    _isLoading.value = false;
+  }
+
+  /// Drawn through [YoutubePlayer.controlsBuilder]: on mobile the player
+  /// renders its web view in an app-level overlay, so only widgets in that
+  /// overlay can sit on top of it. Ignores touches so the player stays usable.
+  Widget _buildLoadingCover(BuildContext context, bool isFullscreen) {
+    return IgnorePointer(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: _isLoading,
+        builder: (context, loading, _) => AnimatedOpacity(
+          opacity: loading ? 1 : 0,
+          duration: const Duration(milliseconds: 250),
+          child: Semantics(
+            label: loading ? 'Loading trailer' : null,
+            child: ColoredBox(
+              color: Colors.black,
+              child: loading
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: Colors.white70,
+                        strokeWidth: 2.5,
+                      ),
+                    )
+                  : const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Animates between the compact sheet and the tall rotated layout, the
+  /// same states the sheet reaches by dragging.
+  void _toggleExpanded() {
+    final minExtent = _minExtent;
+    if (minExtent == null || !_dragController.isAttached) return;
+    final target = _isExpanded ? minExtent : _maxExtent;
+    if (MediaQuery.of(context).disableAnimations) {
+      _dragController.jumpTo(target);
+    } else {
+      _dragController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   void _tryNextTrailer() {
@@ -291,6 +364,11 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
       return;
     }
 
+    final bool expanded = size > (minExtent + _maxExtent) / 2;
+    if (expanded != _isExpanded) {
+      setState(() => _isExpanded = expanded);
+    }
+
     // Check if the sheet is stable (close to minExtent or _maxExtent)
     final bool isNearMin = (size - minExtent).abs() < 0.005;
     final bool isNearMax = (size - _maxExtent).abs() < 0.005;
@@ -310,11 +388,77 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
 
   @override
   void dispose() {
+    _loadingFallbackTimer?.cancel();
+    _isLoading.dispose();
     _streamSubscription?.cancel();
     _dragController.removeListener(_onDragChanged);
     _dragController.dispose();
     _controller.close();
     super.dispose();
+  }
+
+  Widget _buildHeader() {
+    final currentTrailer =
+        widget.allTrailers[_currentTrailerIndex] as Map<String, dynamic>;
+    final title = currentTrailer['name'] as String? ?? 'Trailer';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 16, bottom: 8),
+          child: Container(
+            height: 4,
+            width: 40,
+            decoration: BoxDecoration(
+              color: Colors.white30,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: kMinInteractiveDimension,
+          child: Row(
+            children: [
+              const SizedBox(width: 16),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: _isExpanded ? 'Exit full screen' : 'Full screen',
+                icon: Icon(
+                  _isExpanded
+                      ? Icons.fullscreen_exit_rounded
+                      : Icons.fullscreen_rounded,
+                  color: Colors.white70,
+                ),
+                onPressed: _hasError ? null : _toggleExpanded,
+              ),
+              // Explicit close: dragging the sheet down is the only other
+              // way out, which screen-reader and switch users can't do.
+              IconButton(
+                tooltip: 'Close trailer',
+                icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -324,10 +468,10 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
     final screenH = screenSize.height;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
-    const double handleHeight =
-        40.0; // 24px top padding + 4px handle + 12px bottom padding
-    const double topMargin =
-        16.0; // Margin between drag handle and video player
+    // Drag handle (16 top + 4 + 8 bottom) plus a 48 dp row holding the
+    // trailer title, full screen toggle and close button.
+    const double handleHeight = 28.0 + kMinInteractiveDimension;
+    const double topMargin = 8.0; // Margin between header and video player
     const double bottomPaddingValue = 24.0; // Same as top handle padding
     final double playerH = screenW * 9 / 16;
     final double initialHeight =
@@ -441,29 +585,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                           top: 0,
                           left: 0,
                           right: 0,
-                          child: Container(
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.only(top: 24, bottom: 12),
-                            child: Container(
-                              height: 4,
-                              width: 40,
-                              decoration: BoxDecoration(
-                                color: Colors.white30,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Explicit close: dragging the sheet down is the only other
-                        // way out, which screen-reader and switch users can't do.
-                        Positioned(
-                          top: 4,
-                          right: 4,
-                          child: IconButton(
-                            tooltip: 'Close trailer',
-                            icon: const Icon(Icons.close_rounded, color: Colors.white70),
-                            onPressed: () => Navigator.of(context).maybePop(),
-                          ),
+                          child: _buildHeader(),
                         ),
                         Positioned(
                           left: screenW / 2 - currentLayoutW / 2,
@@ -578,6 +700,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                                       controller: _controller,
                                       aspectRatio:
                                           currentLayoutW / currentLayoutH,
+                                      controlsBuilder: _buildLoadingCover,
                                     ),
                             ),
                           ),

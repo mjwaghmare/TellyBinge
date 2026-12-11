@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,9 +21,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  late final TapGestureRecognizer _termsRecognizer;
-  late final TapGestureRecognizer _privacyRecognizer;
-
   /// Fades the poster wall into the canvas so the copy and buttons in the lower
   /// half sit on solid colour rather than on artwork.
   static final LinearGradient _scrim = LinearGradient(
@@ -38,20 +34,6 @@ class _LoginPageState extends State<LoginPage> {
     ],
     stops: const [0.0, 0.34, 0.58, 1.0],
   );
-
-  @override
-  void initState() {
-    super.initState();
-    _termsRecognizer = TapGestureRecognizer()..onTap = _openTerms;
-    _privacyRecognizer = TapGestureRecognizer()..onTap = _openPrivacy;
-  }
-
-  @override
-  void dispose() {
-    _termsRecognizer.dispose();
-    _privacyRecognizer.dispose();
-    super.dispose();
-  }
 
   void _openTerms() {
     AppHaptics.lightImpact();
@@ -135,38 +117,29 @@ class _LoginPageState extends State<LoginPage> {
                             .copyWith(fontSize: 11.5),
                       ),
                     ),
-                    AppSpacing.gapH20,
-                    SizedBox(
-                      width: double.infinity,
-                      child: Text.rich(
-                        TextSpan(
-                          text: 'By continuing you agree to our ',
+                    AppSpacing.gapH4,
+                    // Links are real buttons with 48 dp tall hit areas; inline
+                    // TextSpan recognizers were only about 23 dp tall.
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'By continuing you agree to our',
                           style: AppTextStyles.xs.withColor(
                             AppColors.textTertiary,
                           ),
-                          children: [
-                            TextSpan(
-                              text: 'Terms',
-                              recognizer: _termsRecognizer,
-                              style: AppTextStyles.xsBold.withColor(
-                                AppColors.primaryLight,
-                              ),
-                            ),
-                            const TextSpan(text: ' and '),
-                            TextSpan(
-                              text: 'Privacy Policy',
-                              recognizer: _privacyRecognizer,
-                              style: AppTextStyles.xsBold.withColor(
-                                AppColors.primaryLight,
-                              ),
-                            ),
-                            const TextSpan(text: '.'),
-                          ],
                         ),
-                        textAlign: TextAlign.center,
-                      ),
+                        _LegalLink(label: 'Terms', onTap: _openTerms),
+                        Text(
+                          'and',
+                          style: AppTextStyles.xs.withColor(
+                            AppColors.textTertiary,
+                          ),
+                        ),
+                        _LegalLink(label: 'Privacy Policy', onTap: _openPrivacy),
+                      ],
                     ),
-                    AppSpacing.gapH8,
                   ],
                 ),
               ),
@@ -174,6 +147,28 @@ class _LoginPageState extends State<LoginPage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LegalLink extends StatelessWidget {
+  const _LegalLink({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.primaryLight,
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        textStyle: AppTextStyles.xsBold,
+      ),
+      child: Text(label),
     );
   }
 }

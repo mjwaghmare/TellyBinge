@@ -9,8 +9,13 @@ class ActionCircleButton extends StatelessWidget {
   final Color inactiveIconColor;
   final Color activeBgColor;
   final Color inactiveBgColor;
+
+  /// Diameter of the visible circle. The tap area is never smaller than
+  /// [minTapTarget] (Material's 48 dp), whatever the visual size.
   final double size;
   final double iconSize;
+
+  static const double minTapTarget = kMinInteractiveDimension;
 
   /// Screen-reader label when [isActive] is false (the action a tap performs).
   final String inactiveLabel;
@@ -42,18 +47,24 @@ class ActionCircleButton extends StatelessWidget {
       label: isActive ? activeLabel : inactiveLabel,
       child: GestureDetector(
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: isActive ? activeBgColor : inactiveBgColor,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            isActive ? activeIcon : inactiveIcon,
-            color: isActive ? activeIconColor : inactiveIconColor,
-            size: iconSize,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox.square(
+          dimension: size < minTapTarget ? minTapTarget : size,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: isActive ? activeBgColor : inactiveBgColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isActive ? activeIcon : inactiveIcon,
+                color: isActive ? activeIconColor : inactiveIconColor,
+                size: iconSize,
+              ),
+            ),
           ),
         ),
       ),
