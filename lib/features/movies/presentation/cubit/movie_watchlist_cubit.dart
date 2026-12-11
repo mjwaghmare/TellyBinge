@@ -617,6 +617,15 @@ class MovieWatchlistCubit extends Cubit<MovieWatchlistState> {
     }
   }
 
+  /// Commits a staged removal right away, used when its UNDO snackbar closes.
+  /// No-op if nothing is pending for [movieId].
+  void commitPendingMovieRemoval(int movieId) {
+    final pending = _pendingMovieRemovals[movieId];
+    if (pending == null || pending.isCommitting) return;
+    pending.timer.cancel();
+    pending.commitFuture = _commitRemoveMovie(pending);
+  }
+
   bool cancelPendingMovieRemoval(int movieId) {
     final pending = _pendingMovieRemovals[movieId];
     if (pending == null || pending.isCommitting) return false;

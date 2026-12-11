@@ -8,6 +8,20 @@ enum AppSnackbarType { info, success, error }
 class AppSnackbar {
   AppSnackbar._();
 
+  /// How long a snackbar with an action (UNDO, View card) stays up.
+  static const Duration actionDuration = Duration(seconds: 8);
+
+  /// Backstop delay for a change held behind an UNDO snackbar. The change is
+  /// normally committed by the snackbar's `onDismissed` the moment it closes;
+  /// this timer only matters if it never does. With TalkBack the snackbar stays
+  /// until dismissed, so the backstop is long.
+  static Duration undoCommitDelay(BuildContext context) =>
+      MediaQuery.accessibleNavigationOf(context)
+          ? const Duration(minutes: 10)
+          : actionDuration + const Duration(seconds: 2);
+
+  /// [onDismissed] runs when a snackbar with an action closes without the
+  /// action being used (timeout, swipe, Dismiss, or replaced by another).
   static void show(
     BuildContext context, {
     required String message,
@@ -15,24 +29,38 @@ class AppSnackbar {
     Duration duration = const Duration(seconds: 3),
     String? actionLabel,
     VoidCallback? onAction,
+    VoidCallback? onDismissed,
   }) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
+    final hasAction = actionLabel != null && onAction != null;
+    // Screen-reader users need time to find the action: keep it up until
+    // they act or dismiss it.
+    final persist = hasAction && MediaQuery.accessibleNavigationOf(context);
+    var actionTaken = false;
+    final controller = messenger.showSnackBar(
       create(
         context,
         message: message,
         type: type,
         duration: duration,
         actionLabel: actionLabel,
+        persist: persist,
         onAction: onAction != null
             ? () {
+                actionTaken = true;
                 messenger.hideCurrentSnackBar();
                 onAction();
               }
             : null,
+        onClose: persist ? messenger.hideCurrentSnackBar : null,
       ),
     );
+    if (onDismissed != null) {
+      controller.closed.then((_) {
+        if (!actionTaken) onDismissed();
+      });
+    }
   }
 
   static void showWithAction(
@@ -40,8 +68,9 @@ class AppSnackbar {
     required String message,
     required String actionLabel,
     required VoidCallback onAction,
+    VoidCallback? onDismissed,
     AppSnackbarType type = AppSnackbarType.info,
-    Duration duration = const Duration(seconds: 4),
+    Duration duration = actionDuration,
   }) {
     show(
       context,
@@ -50,6 +79,7 @@ class AppSnackbar {
       duration: duration,
       actionLabel: actionLabel,
       onAction: onAction,
+      onDismissed: onDismissed,
     );
   }
 
@@ -111,8 +141,11 @@ class AppSnackbar {
     Duration duration = const Duration(seconds: 3),
     String? actionLabel,
     VoidCallback? onAction,
+    bool persist = false,
+    VoidCallback? onClose,
   }) {
     final isLight = AppColors.isLight(context);
+    final hasAction = actionLabel != null && onAction != null;
 
     final (Color accentColor, IconData icon) = switch (type) {
       AppSnackbarType.info => (context.primary, Icons.info_outline_rounded),
@@ -133,11 +166,20 @@ class AppSnackbar {
         vertical: AppSpacing.sm,
       ),
       duration: duration,
+      persist: persist,
       content: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
+        // With an action the 48 dp button sets the height, so trim padding.
+        padding: hasAction
+            ? const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xxs,
+                AppSpacing.xxs,
+                AppSpacing.xxs,
+              )
+            : const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
         decoration: BoxDecoration(
           color: isLight ? AppColors.lightSurface : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(12),
@@ -178,26 +220,35 @@ class AppSnackbar {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (actionLabel != null && onAction != null) ...[
-              AppSpacing.gapW8,
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onAction,
-                child: Padding(
+            if (hasAction) ...[
+              AppSpacing.gapW4,
+              // A real button: 48 dp target and a button role for TalkBack.
+              TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: context.primary,
+                  minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xxs,
+                    horizontal: AppSpacing.sm,
                   ),
-                  child: Text(
-                    actionLabel,
-                    style: AppTextStyles.smBold.copyWith(
-                      color: context.primary,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: AppTextStyles.smBold.copyWith(letterSpacing: 0.8),
                 ),
+                child: Text(actionLabel),
               ),
             ],
+            if (onClose != null)
+              IconButton(
+                tooltip: 'Dismiss',
+                onPressed: onClose,
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 20,
+                  color: isLight
+                      ? AppColors.lightTextSecondary
+                      : AppColors.textSecondary,
+                ),
+              ),
           ],
         ),
       ),

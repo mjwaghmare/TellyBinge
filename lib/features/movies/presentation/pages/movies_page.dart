@@ -827,6 +827,7 @@ class MoviesPageState extends State<MoviesPage> {
               final staged = movieCubit.stageRemoveMovie(
                 uid: uid,
                 movieId: movieId,
+                delay: AppSnackbar.undoCommitDelay(context),
               );
               if (staged) {
                 AppSnackbar.showWithAction(
@@ -837,6 +838,7 @@ class MoviesPageState extends State<MoviesPage> {
                     AppHaptics.lightImpact();
                     movieCubit.cancelPendingMovieRemoval(movieId);
                   },
+                  onDismissed: () => movieCubit.commitPendingMovieRemoval(movieId),
                 );
               }
             }

@@ -413,6 +413,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 final staged = cubit.stageStopWatchingShow(
                   uid: uid,
                   showId: widget.mediaId,
+                  delay: AppSnackbar.undoCommitDelay(context),
                 );
                 if (staged) {
                   AppSnackbar.showWithAction(
@@ -423,6 +424,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                       AppHaptics.lightImpact();
                       cubit.cancelPendingStopWatching(widget.mediaId);
                     },
+                    onDismissed: () => cubit.commitPendingStopWatching(widget.mediaId),
                   );
                 } else {
                   unawaited(
@@ -1661,6 +1663,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                     final staged = movieCubit.stageRemoveMovie(
                       uid: uid,
                       movieId: widget.mediaId,
+                      delay: AppSnackbar.undoCommitDelay(context),
                     );
                     if (staged) {
                       AppSnackbar.showWithAction(
@@ -1671,6 +1674,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                           AppHaptics.lightImpact();
                           movieCubit.cancelPendingMovieRemoval(widget.mediaId);
                         },
+                        onDismissed: () => movieCubit.commitPendingMovieRemoval(widget.mediaId),
                       );
                     }
                   } else {

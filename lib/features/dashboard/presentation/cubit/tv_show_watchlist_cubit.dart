@@ -365,6 +365,15 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
     }
   }
 
+  /// Commits a staged stop right away, used when its UNDO snackbar closes.
+  /// No-op if nothing is pending for [showId].
+  void commitPendingStopWatching(int showId) {
+    final pending = _pendingShowStops[showId];
+    if (pending == null || pending.isCommitting) return;
+    pending.timer.cancel();
+    pending.commitFuture = _commitStopWatchingShow(pending);
+  }
+
   bool cancelPendingStopWatching(int showId) {
     final pending = _pendingShowStops[showId];
     if (pending == null || pending.isCommitting) return false;

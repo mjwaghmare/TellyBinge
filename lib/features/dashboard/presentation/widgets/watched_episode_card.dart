@@ -48,9 +48,11 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
         AppHaptics.lightImpact();
         historyCubit.cancelPendingUnwatch(item.id);
       },
+      onDismissed: () => historyCubit.commitPendingUnwatch(item.id),
     );
     historyCubit.stageUnwatch(
       item,
+      delay: AppSnackbar.undoCommitDelay(context),
       commit: () => watchlistCubit.toggleEpisodeWatched(
         uid: uid,
         showId: item.showId,

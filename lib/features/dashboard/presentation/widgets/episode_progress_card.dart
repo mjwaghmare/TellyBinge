@@ -231,6 +231,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
       final staged = cubit.stageStopWatchingShow(
         uid: authState.user.uid,
         showId: showId,
+        delay: AppSnackbar.undoCommitDelay(context),
       );
       if (staged) {
         if (mounted) {
@@ -242,6 +243,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
               AppHaptics.lightImpact();
               cubit.cancelPendingStopWatching(showId);
             },
+            onDismissed: () => cubit.commitPendingStopWatching(showId),
           );
         }
       } else {

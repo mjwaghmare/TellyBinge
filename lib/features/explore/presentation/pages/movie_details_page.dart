@@ -339,6 +339,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
               final staged = movieCubit.stageRemoveMovie(
                 uid: uid,
                 movieId: widget.movieId,
+                delay: AppSnackbar.undoCommitDelay(context),
               );
               if (staged) {
                 final movieTitle = (widget.title?.isNotEmpty ?? false)
@@ -352,6 +353,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                     AppHaptics.lightImpact();
                     movieCubit.cancelPendingMovieRemoval(widget.movieId);
                   },
+                  onDismissed: () => movieCubit.commitPendingMovieRemoval(widget.movieId),
                 );
               }
             },

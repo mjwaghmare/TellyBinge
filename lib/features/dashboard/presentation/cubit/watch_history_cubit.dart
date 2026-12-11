@@ -142,6 +142,15 @@ class WatchHistoryCubit extends Cubit<WatchHistoryState> {
     return true;
   }
 
+  /// Commits a staged un-watch right away, used when its UNDO snackbar
+  /// closes. No-op if nothing is pending for [id].
+  void commitPendingUnwatch(String id) {
+    final pending = _pendingUnwatches[id];
+    if (pending == null) return;
+    pending.timer.cancel();
+    unawaited(_commitUnwatch(id, pending));
+  }
+
   Future<void> _commitUnwatch(String id, _PendingUnwatch pending) async {
     if (_pendingUnwatches[id] != pending) return;
     _pendingUnwatches.remove(id);
