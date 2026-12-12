@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:popverse/features/profile/presentation/widgets/achievement_badge.dart';
 import 'package:popverse/features/profile/domain/models/achievement.dart';
 import 'package:popverse/features/profile/presentation/widgets/achievement_detail_bottom_sheet.dart';
 
@@ -10,7 +11,6 @@ void main() {
     description: 'Log an item between 1:00 AM and 4:30 AM',
     category: AchievementCategory.habits,
     icon: Icons.nightlight_rounded,
-    assetPath: 'assets/awards/night_owl.jpg',
     currentValue: 0,
     targetValue: 1,
     isUnlocked: false,
@@ -22,7 +22,6 @@ void main() {
     description: 'Log your very first Movie or TV Episode',
     category: AchievementCategory.volume,
     icon: Icons.rocket_launch_rounded,
-    assetPath: 'assets/awards/first_step.jpg',
     currentValue: 1,
     targetValue: 1,
     isUnlocked: true,
@@ -34,7 +33,6 @@ void main() {
     description: 'Watch movies to earn higher tiers',
     category: AchievementCategory.volume,
     icon: Icons.movie_creation_rounded,
-    assetPath: 'assets/awards/movie_buff.jpg',
     tier: AchievementTier.silver,
     currentValue: 100,
     targetValue: 250,
@@ -53,7 +51,6 @@ void main() {
     description: 'Watch movies to earn higher tiers',
     category: AchievementCategory.volume,
     icon: Icons.movie_creation_rounded,
-    assetPath: 'assets/awards/movie_buff.jpg',
     tier: AchievementTier.diamond,
     currentValue: 500,
     targetValue: 500,
@@ -154,23 +151,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
 
-    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(AchievementBadge), findsOneWidget);
 
     final settledTransforms = tester.widgetList<Transform>(
-      find.ancestor(of: find.byType(Image), matching: find.byType(Transform)),
+      find.ancestor(of: find.byType(AchievementBadge), matching: find.byType(Transform)),
     ).toList();
     // Index 1 corresponds to Transform.scale wrapping the emblem
     final settledScale = settledTransforms[1].transform.storage[0];
     expect(settledScale, equals(1.0));
 
     // Tap on badge to trigger interactive spin
-    await tester.tap(find.byType(Image));
+    await tester.tap(find.byType(AchievementBadge));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
 
     // Inspect the badge's Transform scale during in-progress replay and verify it differs from settled value
     final inProgressTransforms = tester.widgetList<Transform>(
-      find.ancestor(of: find.byType(Image), matching: find.byType(Transform)),
+      find.ancestor(of: find.byType(AchievementBadge), matching: find.byType(Transform)),
     ).toList();
     final inProgressScale = inProgressTransforms[1].transform.storage[0];
     expect(inProgressScale, isNot(equals(settledScale)));
@@ -178,7 +175,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final finalTransforms = tester.widgetList<Transform>(
-      find.ancestor(of: find.byType(Image), matching: find.byType(Transform)),
+      find.ancestor(of: find.byType(AchievementBadge), matching: find.byType(Transform)),
     ).toList();
     expect(finalTransforms[1].transform.storage[0], equals(1.0));
   });
@@ -191,7 +188,6 @@ void main() {
       description: 'Test threshold ordering',
       category: AchievementCategory.volume,
       icon: Icons.star,
-      assetPath: 'assets/awards/first_step.jpg',
       tier: AchievementTier.gold,
       currentValue: 150,
       targetValue: 250,

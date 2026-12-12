@@ -1,3 +1,4 @@
+import 'achievement_badge.dart';
 import 'dart:math' as math;
 import 'dart:ui' show FontFeature, lerpDouble;
 import 'package:flutter/material.dart';
@@ -1097,7 +1098,7 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
                               ),
                             ),
 
-                            // Front face (badge artwork)
+                            // Front face (flat badge)
                             Opacity(
                               opacity: isFront ? 1.0 : 0.0,
                               child: _buildFrontFace(context, size, isLight),
@@ -1182,41 +1183,7 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
   }
 
   Widget _buildFrontFace(BuildContext context, double size, bool isLight) {
-    final achievement = widget.achievement;
-    final tierColors = widget.tierColors;
-
-    final imageContent = Image.asset(
-      achievement.assetPath,
-      width: size,
-      height: size,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => Container(
-        width: size,
-        height: size,
-        color: isLight
-            ? AppColors.lightSurfaceElevated
-            : AppColors.surface,
-        child: Icon(
-          achievement.icon,
-          size: size * 0.4,
-          color: tierColors.first,
-        ),
-      ),
-    );
-
-    if (achievement.isUnlocked) {
-      return imageContent;
-    }
-
-    return ColorFiltered(
-      colorFilter: const ColorFilter.matrix(<double>[
-        0.2126, 0.7152, 0.0722, 0, 0,
-        0.2126, 0.7152, 0.0722, 0, 0,
-        0.2126, 0.7152, 0.0722, 0, 0,
-        0,      0,      0,      0.4, 0,
-      ]),
-      child: imageContent,
-    );
+    return AchievementBadge(achievement: widget.achievement, size: size);
   }
 
   Widget _buildBackFace(
