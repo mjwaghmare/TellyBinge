@@ -7,10 +7,10 @@ import 'app_colors.dart';
 /// | Tone        | Hue   | Used for                                              |
 /// |-------------|-------|-------------------------------------------------------|
 /// | `airing`    | blue  | Returning / new / upcoming / in-production shows,     |
-/// |             |       | upcoming movies — new content is still coming.        |
-/// | `complete`  | green | Watched, Finished, Up to Date — nothing left to watch.|
-/// | `inactive`  | grey  | Ended, Haven't Started, unknown — neutral, no action. |
-/// | `paused`    | amber | Stopped watching — the user's choice, not an error.   |
+/// |             |       | upcoming movies â€” new content is still coming.        |
+/// | `complete`  | green | Watched, Finished, Up to Date â€” nothing left to watch.|
+/// | `inactive`  | grey  | Ended, Haven't Started, unknown â€” neutral, no action. |
+/// | `paused`    | amber | Stopped watching â€” the user's choice, not an error.   |
 /// | `cancelled` | red   | Cancelled shows only. Never for user states.          |
 ///
 /// Don't pick a hue for a status directly; map the status to a tone and read
@@ -28,6 +28,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
     required this.airingContainer,
     required this.complete,
     required this.completeContainer,
+    required this.completeFill,
     required this.inactive,
     required this.inactiveContainer,
     required this.paused,
@@ -40,6 +41,11 @@ class StatusColors extends ThemeExtension<StatusColors> {
   final Color airingContainer;
   final Color complete;
   final Color completeContainer;
+
+  /// Solid fill for completion controls (watched check, finished progress,
+  /// swipe-to-watch background). Always carries white ([AppColors.textOnPrimary])
+  /// on top: 5.0:1. Same green family as [complete].
+  final Color completeFill;
   final Color inactive;
   final Color inactiveContainer;
   final Color paused;
@@ -47,11 +53,15 @@ class StatusColors extends ThemeExtension<StatusColors> {
   final Color cancelled;
   final Color cancelledContainer;
 
+  /// The one completion green for solid fills, in both themes.
+  static const Color completeFillGreen = Color(0xFF15803D);
+
   static const StatusColors dark = StatusColors(
     airing: AppColors.skyBlue,
     airingContainer: Color(0x332196F3),
-    complete: AppColors.success,
-    completeContainer: Color(0x334CAF50),
+    complete: Color(0xFF4ADE80),
+    completeContainer: Color(0x3322C55E),
+    completeFill: completeFillGreen,
     inactive: AppColors.textSecondary,
     inactiveContainer: Color(0xBF242424),
     paused: Color(0xFFFBBF24),
@@ -65,6 +75,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
     airingContainer: AppColors.lightAiringContainer,
     complete: AppColors.lightOnSuccessContainer,
     completeContainer: AppColors.lightSuccessContainer,
+    completeFill: completeFillGreen,
     inactive: AppColors.lightOnEndedContainer,
     inactiveContainer: AppColors.lightEndedContainer,
     paused: Color(0xFF92400E),
@@ -95,6 +106,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
     Color? airingContainer,
     Color? complete,
     Color? completeContainer,
+    Color? completeFill,
     Color? inactive,
     Color? inactiveContainer,
     Color? paused,
@@ -107,6 +119,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
       airingContainer: airingContainer ?? this.airingContainer,
       complete: complete ?? this.complete,
       completeContainer: completeContainer ?? this.completeContainer,
+      completeFill: completeFill ?? this.completeFill,
       inactive: inactive ?? this.inactive,
       inactiveContainer: inactiveContainer ?? this.inactiveContainer,
       paused: paused ?? this.paused,
@@ -125,6 +138,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
       airingContainer: l(airingContainer, other.airingContainer),
       complete: l(complete, other.complete),
       completeContainer: l(completeContainer, other.completeContainer),
+      completeFill: l(completeFill, other.completeFill),
       inactive: l(inactive, other.inactive),
       inactiveContainer: l(inactiveContainer, other.inactiveContainer),
       paused: l(paused, other.paused),

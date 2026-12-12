@@ -10,6 +10,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/action_circle_button.dart';
@@ -1972,7 +1973,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: allReleasedWatched
-                                          ? AppColors.brandGreen
+                                          ? context.statusColors.completeFill
                                           : context.adaptiveColor(
                                               light: AppColors.borderLight,
                                               dark: AppColors.borderDark,
@@ -2060,7 +2061,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       child: Container(
                                         height: 4,
                                         color: allWatched
-                                            ? AppColors.success
+                                            ? context.statusColors.completeFill
                                             : context.primary,
                                       ),
                                     );
@@ -2426,9 +2427,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                               children: [
                                 Icon(
                                   Icons.remove_red_eye_outlined,
-                                  color: context.isLight
-                                      ? AppColors.brandGreen
-                                      : AppColors.success,
+                                  color: context.statusColors.complete,
                                   size: 11,
                                 ),
                                 AppSpacing.gapW4,
@@ -2437,9 +2436,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       ? _formatDate(watchedAtStr)
                                       : 'Watched',
                                   style: AppTextStyles.xsBold.copyWith(
-                                    color: context.isLight
-                                        ? AppColors.brandGreen
-                                        : AppColors.success,
+                                    color: context.statusColors.complete,
                                   ),
                                 ),
                               ],

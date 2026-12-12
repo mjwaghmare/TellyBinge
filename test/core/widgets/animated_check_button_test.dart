@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:popverse/core/theme/app_colors.dart';
+import 'package:popverse/core/theme/status_colors.dart';
 import 'package:popverse/core/widgets/animated_check_button.dart';
 
 void main() {
@@ -72,7 +72,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('active state renders success color and checkmark', (tester) async {
+    testWidgets('active state renders completion green and checkmark', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(
           isWatched: true,
@@ -84,7 +84,7 @@ void main() {
 
       final container = tester.widget<AnimatedContainer>(containerFinder);
       final decoration = container.decoration as BoxDecoration;
-      expect(decoration.color, AppColors.success);
+      expect(decoration.color, StatusColors.completeFillGreen);
     });
 
     testWidgets('reverts optimistic state on next frame if parent does not confirm loading or watched', (tester) async {
@@ -109,7 +109,7 @@ void main() {
       final container = tester.widget<AnimatedContainer>(containerFinder);
       final decoration = container.decoration as BoxDecoration;
       // Should have reverted to inactive background
-      expect(decoration.color != AppColors.success, isTrue);
+      expect(decoration.color != StatusColors.completeFillGreen, isTrue);
     });
 
     testWidgets('restores checkmark when unwatch loading finishes without isWatched changing', (tester) async {
@@ -141,7 +141,7 @@ void main() {
       final containerFinder = find.byType(AnimatedContainer);
       final container = tester.widget<AnimatedContainer>(containerFinder);
       final decoration = container.decoration as BoxDecoration;
-      expect(decoration.color, AppColors.success);
+      expect(decoration.color, StatusColors.completeFillGreen);
     });
   });
 }

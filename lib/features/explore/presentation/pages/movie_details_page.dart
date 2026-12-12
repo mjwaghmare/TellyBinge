@@ -10,6 +10,7 @@ import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/action_circle_button.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
@@ -306,7 +307,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             icon: isWatched
                 ? Icons.visibility_off_outlined
                 : Icons.check_circle_outline_rounded,
-            iconColor: isWatched ? AppColors.ended : AppColors.brandGreen,
+            iconColor: isWatched
+            ? AppColors.ended
+            : context.statusColors.complete,
             onTap: () async {
               unawaited(AppHaptics.mediumImpact());
               final markWatched = !isWatched;
@@ -1104,22 +1107,17 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                 },
                                                 activeIcon: Icons.check,
                                                 inactiveIcon: Icons.check,
-                                                activeIconColor:
-                                                    AppColors.success,
+                                                activeIconColor: context
+                                                    .statusColors
+                                                    .complete,
                                                 inactiveIconColor:
                                                     context.isLight
                                                     ? AppColors
                                                           .lightTextSecondary
                                                     : AppColors.textPrimary,
-                                                activeBgColor: context.isLight
-                                                    ? AppColors.success
-                                                          .withValues(
-                                                            alpha: 0.12,
-                                                          )
-                                                    : AppColors.success
-                                                          .withValues(
-                                                            alpha: 0.2,
-                                                          ),
+                                                activeBgColor: context
+                                                    .statusColors
+                                                    .completeContainer,
                                                 inactiveBgColor: context.isLight
                                                     ? AppColors.borderLight
                                                           .withValues(
@@ -1141,7 +1139,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                           children: [
                                             Icon(
                                               Icons.remove_red_eye_outlined,
-                                              color: AppColors.success,
+                                              color:
+                                                  context.statusColors.complete,
                                               size: 14,
                                             ),
                                             AppSpacing.gapW4,
@@ -1151,7 +1150,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                   : 'Watched',
                                               style: AppTextStyles.xsBold
                                                   .copyWith(
-                                                    color: AppColors.success,
+                                                    color: context
+                                                        .statusColors
+                                                        .complete,
                                                   ),
                                             ),
                                           ],

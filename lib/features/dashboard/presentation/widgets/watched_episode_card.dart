@@ -230,7 +230,6 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
             padding: const EdgeInsets.only(right: AppSpacing.md),
             child: AnimatedCheckButton(
               isWatched: true,
-              activeColor: AppColors.brandGreen,
               size: 40.0,
               onTap: _handleUnwatch,
             ),

@@ -8,6 +8,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/animated_check_button.dart';
@@ -894,7 +895,7 @@ class MoviesPageState extends State<MoviesPage> {
             secondaryBackground: Container(
               margin: AppSpacing.cardMargin,
               decoration: BoxDecoration(
-                color: AppColors.success,
+                color: context.statusColors.completeFill,
                 borderRadius: BorderRadius.circular(6.0),
               ),
               alignment: Alignment.centerRight,

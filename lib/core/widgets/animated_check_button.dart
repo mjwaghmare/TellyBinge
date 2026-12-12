@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/app_haptics.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
+import '../theme/status_colors.dart';
 
 /// A rich, interactive circular check button featuring scale bounce, smooth
 /// color morphing, haptic feedback sequencing, and a lightweight micro-particle
@@ -245,7 +246,8 @@ class _AnimatedCheckButtonState extends State<AnimatedCheckButton>
     final isReduced = AppMotion.isReducedMotion(context);
     final effectiveWatched = widget.isWatched || _isOptimisticWatched;
     final showSpinner = widget.isLoading && !_isOptimisticWatched;
-    final effectiveActiveColor = widget.activeColor ?? AppColors.success;
+    final effectiveActiveColor =
+        widget.activeColor ?? context.statusColors.completeFill;
 
     final inactiveBg = isLight ? Colors.transparent : AppColors.surface;
     final inactiveBorder = isLight

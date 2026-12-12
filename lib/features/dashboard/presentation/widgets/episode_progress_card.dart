@@ -8,6 +8,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
@@ -368,7 +369,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
         secondaryBackground: Container(
           margin: AppSpacing.cardMargin,
           decoration: BoxDecoration(
-            color: AppColors.success,
+            color: context.statusColors.completeFill,
             borderRadius: BorderRadius.circular(6.0),
           ),
           alignment: Alignment.centerRight,
@@ -426,8 +427,8 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
               ? Center(
                   child: CircularProgressIndicator.adaptive(
                     strokeWidth: 3,
-                    valueColor: const AlwaysStoppedAnimation(
-                      AppColors.brandGreen,
+                    valueColor: AlwaysStoppedAnimation(
+                      context.statusColors.complete,
                     ),
                   ),
                 )

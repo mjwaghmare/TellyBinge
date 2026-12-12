@@ -107,20 +107,21 @@ class AppColors {
   static const Color heatmapEmptyLight = Color(0xFFEBEDF0);
   static const Color heatmapEmptyDark = Color(0xFF161B22);
 
-  // Green scale: Light mode (soft pastel to rich deep forest green)
+  // Activity ramps use the same green family as the completion accent
+  // (StatusColors.complete / completeFill), so "green = watched" holds
+  // everywhere. Adjacent steps are at least ~1.5:1 apart in luminance.
   static const List<Color> heatmapGreenScaleLight = [
-    Color(0xFF9BE9A8), // Level 1: Soft pastel green
-    Color(0xFF40C463), // Level 2: Fresh vibrant green
-    Color(0xFF219653), // Level 3: Rich medium green
-    Color(0xFF14532D), // Level 4: Deep forest green
+    Color(0xFFBBF7D0), // Level 1
+    Color(0xFF4ADE80), // Level 2
+    Color(0xFF16A34A), // Level 3
+    Color(0xFF166534), // Level 4 (= light `complete`)
   ];
 
-  // Green scale: Dark mode (deep muted to bright glowing green)
   static const List<Color> heatmapGreenScaleDark = [
-    Color(0xFF0E4429), // Level 1: Deep muted green
-    Color(0xFF006D32), // Level 2: Dark green
-    Color(0xFF26A641), // Level 3: Medium green
-    Color(0xFF39D353), // Level 4: Glowing neon green
+    Color(0xFF14532D), // Level 1
+    Color(0xFF15803D), // Level 2 (= completeFill)
+    Color(0xFF22C55E), // Level 3
+    Color(0xFF86EFAC), // Level 4
   ];
 
   // Monochrome scale: Light mode (soft zinc to deep ink)

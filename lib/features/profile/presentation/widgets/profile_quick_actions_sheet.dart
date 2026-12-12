@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/status_colors.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -72,7 +73,9 @@ Future<void> showProfileQuickActions(
         icon: isWatched
             ? Icons.visibility_off_rounded
             : Icons.check_circle_outline_rounded,
-        iconColor: isWatched ? AppColors.ended : AppColors.brandGreen,
+        iconColor: isWatched
+            ? AppColors.ended
+            : context.statusColors.complete,
         onTap: () {
           if (uid == null) return;
           AppHaptics.mediumImpact();
@@ -150,7 +153,7 @@ Future<void> showProfileQuickActions(
               ? 'Log all released episodes (${item.watchedCount}/${item.totalEpisodes})'
               : 'Log all released episodes as watched',
           icon: Icons.done_all_rounded,
-          iconColor: AppColors.brandGreen,
+          iconColor: context.statusColors.complete,
           onTap: () async {
             if (uid == null) return;
             final confirmed = await AppConfirmSheet.show(

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/status_colors.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -146,7 +147,9 @@ Future<void> showExploreQuickActions(
         icon: isWatched
             ? Icons.visibility_off_rounded
             : Icons.check_circle_outline_rounded,
-        iconColor: isWatched ? AppColors.ended : AppColors.brandGreen,
+        iconColor: isWatched
+            ? AppColors.ended
+            : context.statusColors.complete,
         onTap: () {
           if (uid == null) {
             requireAuth();
@@ -289,7 +292,7 @@ Future<void> showExploreQuickActions(
         label: 'Mark All as Watched',
         subtitle: 'Log all released episodes as watched',
         icon: Icons.done_all_rounded,
-        iconColor: AppColors.brandGreen,
+        iconColor: context.statusColors.complete,
         onTap: () async {
           if (uid == null) {
             requireAuth();
