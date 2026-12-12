@@ -27,6 +27,8 @@ import '../../../../core/utils/tmdb_artwork.dart';
 import '../../../../core/widgets/collapsing_header_snap.dart';
 import '../../../../core/widgets/media_hero_image.dart';
 import '../../../../core/widgets/polaroid_share_modal.dart';
+import '../../../../core/utils/date_formats.dart';
+import '../../../../core/widgets/section_header.dart';
 import '../cubit/movie_details_cubit.dart';
 import '../cubit/movie_details_state.dart';
 import '../../../person/presentation/widgets/person_details_bottom_sheet.dart';
@@ -183,26 +185,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
 
   String _formatDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return 'TBA';
-    try {
-      final date = DateTime.parse(dateStr);
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } catch (_) {
-      return dateStr;
-    }
+    return DateFormats.fullOf(dateStr, fallback: dateStr);
   }
 
   String _formatGenres(List<dynamic>? genres) {
@@ -1180,12 +1163,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                   AppSpacing.gapH16,
 
                                   // Movie Info Section
-                                  Text(
-                                    'MOVIE INFO',
-                                    style: AppTextStyles.posterHeader.copyWith(
-                                      color: context.textPrimary,
-                                    ),
-                                  ),
+                                  const SectionTitle('Movie info'),
                                   AppSpacing.gapH8,
                                   // Rating row
                                   Row(
@@ -1368,11 +1346,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
 
                                   // Cast Section
                                   if (cast.isNotEmpty) ...[
-                                    Text(
-                                      'CAST & CREW',
-                                      style: AppTextStyles.posterHeader
-                                          .copyWith(color: context.textPrimary),
-                                    ),
+                                    const SectionTitle('Cast & crew'),
                                     const SizedBox(height: AppSpacing.md),
                                     Skeletonizer(
                                       enabled: isCastLoading,
@@ -1430,13 +1404,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                       thickness: 0.5,
                                     ),
                                     const SizedBox(height: AppSpacing.lg),
-                                    Text(
-                                      collectionSectionTitle,
-                                      style: AppTextStyles.lg.copyWith(
-                                        color: context.textPrimary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
+                                    SectionTitle(collectionSectionTitle, maxLines: 2),
                                     const SizedBox(height: AppSpacing.md),
                                     SizedBox(
                                       height:
@@ -1488,11 +1456,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                       thickness: 0.5,
                                     ),
                                     const SizedBox(height: AppSpacing.lg),
-                                    Text(
-                                      'MORE LIKE THIS',
-                                      style: AppTextStyles.posterHeader
-                                          .copyWith(color: context.textPrimary),
-                                    ),
+                                    const SectionTitle('More like this'),
                                     const SizedBox(height: AppSpacing.md),
                                     SizedBox(
                                       height:

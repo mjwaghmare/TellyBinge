@@ -5,8 +5,8 @@ import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/date_formats.dart';
 import '../../domain/models/achievement.dart';
 
 /// A bottom sheet that shows detailed information about a single or stacked set of achievements.
@@ -589,7 +589,7 @@ class _AchievementCardContent extends StatelessWidget {
                         ),
                         AppSpacing.gapW4,
                         Text(
-                          'Unlocked ${DateFormat.yMMMd().format(achievement.unlockedAt!)}',
+                          'Unlocked ${DateFormats.full(achievement.unlockedAt!)}',
                           style: AppTextStyles.xs.copyWith(
                             color: isLight
                                 ? AppColors.lightTextTertiary

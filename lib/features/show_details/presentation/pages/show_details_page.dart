@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -39,6 +38,8 @@ import '../../../person/presentation/widgets/person_details_bottom_sheet.dart';
 import '../../../custom_lists/domain/models/custom_list_item_model.dart';
 import '../../../custom_lists/presentation/widgets/add_to_list_bottom_sheet.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/utils/date_formats.dart';
+import '../../../../core/widgets/section_header.dart';
 
 class ShowDetailsPage extends StatelessWidget {
   final int mediaId;
@@ -322,26 +323,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
   String _formatDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return 'TBA';
-    try {
-      final date = DateTime.parse(dateStr);
-      final months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } catch (_) {
-      return dateStr;
-    }
+    return DateFormats.fullOf(dateStr, fallback: dateStr);
   }
 
   String _formatVoteCount(int count) {
@@ -1062,7 +1044,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               AppSpacing.gapH24
             else
               Row(children: [Expanded(child: _buildTrackButton(details))]),
-            Text('Show info', style: AppTextStyles.mdBold),
+            const SectionTitle('Show info'),
             AppSpacing.gapH4,
             Text(
               '${_getYear(details['first_air_date'] ?? details['release_date'])} • ${_getGenresString(details['genres'])}',
@@ -1221,12 +1203,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             if (combinedCredits.isNotEmpty) ...[
               const Divider(height: 1, thickness: 0.5),
               AppSpacing.gapH24,
-              Text(
-                'CAST & CREW',
-                style: AppTextStyles.posterHeader.copyWith(
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ),
-              ),
+              const SectionTitle('Cast & crew'),
               AppSpacing.gapH16,
               Skeletonizer(
                 enabled: isCastLoading || isLoading,
@@ -1263,12 +1240,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 (details['similar']['results'] as List).isNotEmpty) ...[
               const Divider(height: 1, thickness: 0.5),
               AppSpacing.gapH24,
-              Text(
-                'MORE LIKE THIS',
-                style: AppTextStyles.posterHeader.copyWith(
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ),
-              ),
+              const SectionTitle('More like this'),
               AppSpacing.gapH16,
               BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
                 builder: (context, watchState) {
@@ -2256,7 +2228,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             if (!isReleased) {
               daysUntilRelease = targetDate.difference(today).inDays;
             }
-            airDate = DateFormat('dd-MMM-yyyy').format(date);
+            airDate = DateFormats.full(date);
           } catch (e) {
             // fallback to original string
           }

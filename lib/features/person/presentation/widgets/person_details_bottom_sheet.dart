@@ -14,6 +14,7 @@ import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/person_details_cubit.dart';
 import '../cubit/person_details_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/section_header.dart';
 
 /// A bottom sheet that displays actor/crew profile information, biography,
 /// and their complete filmography (movies & TV shows) with direct navigation.
@@ -380,12 +381,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'KNOWN FOR',
-              style: AppTextStyles.posterHeader.copyWith(
-                color: context.textPrimary,
-              ),
-            ),
+            const SectionTitle('Known for'),
             if (!isLoading && totalCount > 0)
               Text(
                 '$totalCount CREDITS',

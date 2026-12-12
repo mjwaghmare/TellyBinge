@@ -7,6 +7,7 @@ import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/date_formats.dart';
 import 'explore_poster_card.dart';
 import 'explore_quick_actions_sheet.dart';
 
@@ -64,21 +65,7 @@ class ExploreBackdropCard extends StatelessWidget {
       if (diff == 0) return 'Premieres today';
       if (diff == 1) return 'Releases tomorrow';
       if (diff > 1 && diff <= 60) return 'In $diff days';
-      const monthsFull = [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December',
-      ];
-      return '${monthsFull[dt.month - 1]} ${dt.day}, ${dt.year}';
+      return DateFormats.full(dt);
     } catch (_) {
       return dateStr;
     }

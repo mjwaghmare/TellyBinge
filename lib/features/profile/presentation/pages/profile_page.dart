@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -24,6 +23,7 @@ import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/rolling_digit_text.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../../core/utils/date_formats.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../custom_lists/domain/models/custom_list_model.dart';
@@ -2175,7 +2175,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                             ),
                       AppSpacing.gapW8,
                       Text(
-                        DateFormat('MMMM yyyy').format(currentMonth),
+                        DateFormats.monthTitle(currentMonth),
                         style: AppTextStyles.xsBold.copyWith(
                           color: Theme.of(context).textTheme.bodyLarge?.color,
                           letterSpacing: 0.5,
@@ -2351,7 +2351,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
                         return Tooltip(
                           message:
-                              '$count ${count == 1 ? itemText : itemsText} watched on ${DateFormat('MMM d, yyyy').format(date)}',
+                              '$count ${count == 1 ? itemText : itemsText} watched on ${DateFormats.full(date)}',
                           triggerMode: TooltipTriggerMode.tap,
                           child: Listener(
                             onPointerDown: (_) {

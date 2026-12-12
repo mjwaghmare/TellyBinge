@@ -7,6 +7,7 @@ import '../services/deep_link_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import 'section_header.dart';
 import 'app_snackbar.dart';
 
 enum WatchProviderCategory {
@@ -229,12 +230,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  'WHERE TO WATCH',
-                  style: AppTextStyles.posterHeader.copyWith(
-                    color: context.textPrimary,
-                  ),
-                ),
+                const SectionTitle('Where to watch'),
                 AppSpacing.gapW8,
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

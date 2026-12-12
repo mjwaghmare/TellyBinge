@@ -23,6 +23,8 @@ import '../cubit/movie_watchlist_state.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/utils/date_formats.dart';
+import '../../../../core/widgets/section_header.dart';
 
 class MoviesPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -142,22 +144,7 @@ class MoviesPageState extends State<MoviesPage> {
     if (dateStr == null || dateStr.isEmpty) return '';
     return _formattedDateCache.putIfAbsent(dateStr, () {
       final date = _parseDateCached(dateStr);
-      if (date == null) return dateStr;
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[date.month - 1]} ${date.day}, ${date.year}';
+      return date == null ? dateStr : DateFormats.full(date);
     });
   }
 
@@ -667,28 +654,7 @@ class MoviesPageState extends State<MoviesPage> {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xxs,
-              ),
-              decoration: BoxDecoration(
-                color: context.adaptiveColor(
-                  light: AppColors.lightSurfaceElevated,
-                  dark: AppColors.surfaceLight,
-                ),
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-              child: Text(
-                title,
-                style: AppTextStyles.xsBold.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
+            child: GroupLabel(title),
           ),
         ),
       ),
@@ -698,32 +664,7 @@ class MoviesPageState extends State<MoviesPage> {
   Widget _buildCenteredHeaderRow(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Center(child: _buildSectionHeader(title)),
-    );
-  }
-
-  Widget _buildSectionHeader(String title) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: context.adaptiveColor(
-          light: AppColors.lightSurfaceElevated,
-          dark: AppColors.surfaceLight,
-        ),
-        borderRadius: BorderRadius.circular(20.0),
-      ),
-      child: Text(
-        title,
-        style: AppTextStyles.xsBold.copyWith(
-          color: Theme.of(
-            context,
-          ).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-          letterSpacing: 1.0,
-        ),
-      ),
+      child: Center(child: GroupLabel(title)),
     );
   }
 
@@ -1668,11 +1609,6 @@ class MoviesPageState extends State<MoviesPage> {
     );
   }
 
-  static const _fullMonthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-
   String _movieGridSemanticLabel(String title, String? releaseDate) {
     final relDate = DateTime.tryParse(releaseDate ?? '');
     if (relDate == null) return title;
@@ -1683,7 +1619,7 @@ class MoviesPageState extends State<MoviesPage> {
     if (days == 0) return '$title, releases today';
     if (days == 1) return '$title, releases tomorrow';
     if (days > 1) return '$title, releases in $days days';
-    return '$title, released ${relDate.day} ${_fullMonthNames[relDate.month - 1]} ${relDate.year}';
+    return '$title, released ${DateFormats.spoken(relDate)}';
   }
 
   Widget _buildBlueClapperboardPlaceholder() {

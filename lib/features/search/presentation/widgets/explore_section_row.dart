@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/section_header.dart';
 import 'explore_backdrop_card.dart';
 import 'explore_poster_card.dart';
 
@@ -28,46 +28,14 @@ class ExploreSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SectionHeader(
+      title: title,
+      onSeeAll: onSeeAll,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.lg,
         AppSpacing.xs,
         AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.posterHeader.copyWith(
-                fontSize: 24,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
-            ),
-          ),
-          if (onSeeAll != null)
-            TextButton(
-              onPressed: () {
-                AppHaptics.lightImpact();
-                onSeeAll!();
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: context.primary,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                visualDensity: VisualDensity.compact,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('See All', style: AppTextStyles.smBold),
-                  const Icon(Icons.chevron_right_rounded, size: 18),
-                ],
-              ),
-            ),
-        ],
       ),
     );
   }

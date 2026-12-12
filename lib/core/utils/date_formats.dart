@@ -1,0 +1,42 @@
+import 'package:intl/intl.dart';
+
+/// The app's only date formats. Day-first, short month, no all-caps, no
+/// leading zeros, so a date reads the same on every screen:
+///
+/// | Helper        | Example          | Use for                                  |
+/// |---------------|------------------|------------------------------------------|
+/// | [full]        | `19 Jul 2026`    | Any specific date (release, air, watched)|
+/// | [dayMonth]    | `19 Jul`         | Space-tight spots where the year is obvious |
+/// | [monthYear]   | `Jul 2026`       | Poster captions, month-level precision   |
+/// | [monthTitle]  | `July 2026`      | Calendar / month headings                |
+/// | [spoken]      | `19 July 2026`   | Screen-reader labels (no abbreviations)  |
+///
+/// Strings from the API (`2026-07-19`) go through the `*Of` variants, which
+/// return [fallback] when the string is missing or not a date.
+abstract final class DateFormats {
+  static final DateFormat _full = DateFormat('d MMM yyyy');
+  static final DateFormat _dayMonth = DateFormat('d MMM');
+  static final DateFormat _monthYear = DateFormat('MMM yyyy');
+  static final DateFormat _monthTitle = DateFormat('MMMM yyyy');
+  static final DateFormat _spoken = DateFormat('d MMMM yyyy');
+
+  static String full(DateTime date) => _full.format(date);
+  static String dayMonth(DateTime date) => _dayMonth.format(date);
+  static String monthYear(DateTime date) => _monthYear.format(date);
+  static String monthTitle(DateTime date) => _monthTitle.format(date);
+  static String spoken(DateTime date) => _spoken.format(date);
+
+  /// Parses an API date string; null when missing or invalid.
+  static DateTime? parse(String? value) =>
+      (value == null || value.isEmpty) ? null : DateTime.tryParse(value);
+
+  static String fullOf(String? value, {String fallback = ''}) {
+    final d = parse(value);
+    return d == null ? fallback : full(d);
+  }
+
+  static String monthYearOf(String? value, {String fallback = ''}) {
+    final d = parse(value);
+    return d == null ? fallback : monthYear(d);
+  }
+}

@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../../core/utils/date_formats.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/tv_status_cubit.dart';
@@ -36,28 +37,13 @@ class ExplorePosterCard extends StatelessWidget {
 
   static String _formatDateCached(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '';
-    return _formattedDateCache.putIfAbsent(dateStr, () {
-      try {
-        final dt = DateTime.parse(dateStr);
-        const months = [
-          'JAN',
-          'FEB',
-          'MAR',
-          'APR',
-          'MAY',
-          'JUN',
-          'JUL',
-          'AUG',
-          'SEP',
-          'OCT',
-          'NOV',
-          'DEC',
-        ];
-        return '${months[dt.month - 1]}, ${dt.year}';
-      } catch (_) {
-        return dateStr.length >= 4 ? dateStr.substring(0, 4) : '';
-      }
-    });
+    return _formattedDateCache.putIfAbsent(
+      dateStr,
+      () => DateFormats.monthYearOf(
+        dateStr,
+        fallback: dateStr.length >= 4 ? dateStr.substring(0, 4) : '',
+      ),
+    );
   }
 
   @override

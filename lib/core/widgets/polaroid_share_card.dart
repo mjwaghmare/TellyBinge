@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 import '../services/app_haptics.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:intl/intl.dart';
 
 import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/date_formats.dart';
 
 /// A pure presentation widget that renders a physical-looking, crisp gallery-white
 /// Polaroid photograph floating on a colored blurred cinematic canvas.
@@ -317,7 +317,7 @@ class PolaroidShareCard extends StatelessWidget {
   Widget _buildPolaroidChin() {
     final hasDate = showDate && watchedDate != null;
     final formattedDate = hasDate
-        ? DateFormat('MMM d').format(watchedDate!)
+        ? DateFormats.dayMonth(watchedDate!)
         : null;
 
     // Convert 0-10 rating to 0-5 stars

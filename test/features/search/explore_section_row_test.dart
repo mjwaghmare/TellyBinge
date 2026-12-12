@@ -31,7 +31,7 @@ void main() {
         const Offset(-200, 0),
       );
       expect(find.text('Title 6'), findsNothing);
-      expect(find.text('See All'), findsOneWidget);
+      expect(find.text('See all'), findsOneWidget);
     });
 
     testWidgets('each row keeps its own horizontal scroll offset', (
@@ -74,7 +74,7 @@ void main() {
           onSeeAll: () {},
         ),
       );
-      expect(find.text('See All'), findsNothing);
+      expect(find.text('See all'), findsNothing);
 
       var tapped = false;
       await pump(
@@ -86,7 +86,7 @@ void main() {
           onSeeAll: () => tapped = true,
         ),
       );
-      await tester.tap(find.text('See All'));
+      await tester.tap(find.text('See all'));
       expect(tapped, isTrue);
     });
 
@@ -101,7 +101,7 @@ void main() {
           onSeeAll: () {},
         ),
       );
-      expect(find.text('See All'), findsNothing);
+      expect(find.text('See all'), findsNothing);
     });
 
     testWidgets('shows a spinner while topping up', (tester) async {
@@ -154,7 +154,7 @@ void main() {
       expect(find.bySemanticsLabel('Rank 2, Title 2'), findsOneWidget);
       // Poster only: no title line under the poster.
       expect(find.text('Title 1'), findsNothing);
-      expect(find.text('See All'), findsNothing);
+      expect(find.text('See all'), findsNothing);
       semantics.dispose();
     });
 
@@ -218,9 +218,9 @@ void main() {
         const Offset(-200, 0),
       );
       expect(find.text('Title 6'), findsNothing);
-      expect(find.text('See All'), findsOneWidget);
+      expect(find.text('See all'), findsOneWidget);
 
-      await tester.tap(find.text('See All'));
+      await tester.tap(find.text('See all'));
       expect(tapped, isTrue);
     });
 

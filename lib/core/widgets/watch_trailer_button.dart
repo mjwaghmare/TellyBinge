@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
@@ -9,6 +8,7 @@ import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
 import 'app_bottom_sheet.dart';
 import 'app_snackbar.dart';
+import '../utils/date_formats.dart';
 
 class WatchTrailerButton extends StatelessWidget {
   final Map<String, dynamic> trailer;
@@ -23,7 +23,7 @@ class WatchTrailerButton extends StatelessWidget {
   String _formatDate(String dateStr) {
     try {
       final date = DateTime.parse(dateStr);
-      return DateFormat('MMM d, yyyy').format(date);
+      return DateFormats.full(date);
     } catch (e) {
       return '';
     }

@@ -27,6 +27,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
+import '../../../../core/widgets/section_header.dart';
 
 class DashboardPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -699,28 +700,7 @@ class DashboardPageState extends State<DashboardPage> {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xxs,
-              ),
-              decoration: BoxDecoration(
-                color: context.adaptiveColor(
-                  light: AppColors.lightSurfaceElevated,
-                  dark: AppColors.surfaceLight,
-                ),
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-              child: Text(
-                title,
-                style: AppTextStyles.xsBold.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
+            child: GroupLabel(title),
           ),
         ),
       ),
@@ -730,30 +710,7 @@ class DashboardPageState extends State<DashboardPage> {
   Widget _buildCenteredHeaderRow(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xxs,
-          ),
-          decoration: BoxDecoration(
-            color: context.adaptiveColor(
-              light: AppColors.lightSurfaceElevated,
-              dark: AppColors.surfaceLight,
-            ),
-            borderRadius: BorderRadius.circular(20.0),
-          ),
-          child: Text(
-            title,
-            style: AppTextStyles.xsBold.copyWith(
-              color: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-              letterSpacing: 1.0,
-            ),
-          ),
-        ),
-      ),
+      child: Center(child: GroupLabel(title)),
     );
   }
 
