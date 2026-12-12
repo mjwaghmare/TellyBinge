@@ -273,37 +273,52 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Submit Button
-                SizedBox(
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      foregroundColor: AppColors.textOnPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: _isLoading
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator.adaptive(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                AppColors.textOnPrimary,
-                              ),
-                            ),
-                          )
-                        : Text(
-                            isEditing ? 'Save Changes' : 'Create List',
-                            style: AppTextStyles.smBold.copyWith(
-                              color: AppColors.textOnPrimary,
-                              letterSpacing: 0.5,
-                            ),
+                // Disabled until a name is entered. The disabled state uses a
+                // neutral fill + secondary-text label so it reads as inactive
+                // (never primary-colored with a low-contrast label). While
+                // saving, the primary fill is kept behind the spinner.
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _nameController,
+                  builder: (context, value, _) {
+                    final hasName = value.text.trim().isNotEmpty;
+                    final onPrimary = context.onPrimary;
+                    return SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: (_isLoading || !hasName) ? null : _submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryColor,
+                          foregroundColor: onPrimary,
+                          disabledBackgroundColor:
+                              _isLoading ? primaryColor : borderColor,
+                          disabledForegroundColor:
+                              _isLoading ? onPrimary : context.textSecondary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                  ),
+                          elevation: 0,
+                        ),
+                        child: _isLoading
+                            ? SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator.adaptive(
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      AlwaysStoppedAnimation<Color>(onPrimary),
+                                ),
+                              )
+                            // No explicit color: inherits the button's
+                            // enabled/disabled foreground.
+                            : Text(
+                                isEditing ? 'Save Changes' : 'Create List',
+                                style: AppTextStyles.smBold.copyWith(
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
