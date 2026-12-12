@@ -480,7 +480,7 @@ class PolaroidShareCard extends StatelessWidget {
             ),
           ),
           AppSpacing.gapW4,
-          // PopVerse Popcorn App Icon to the right of text (transparent background)
+          // PopVerse logo tile (gold tub, rounded square) to the right of the text
           Image.asset(
             AppAssets.splashLogo,
             width: 14,
