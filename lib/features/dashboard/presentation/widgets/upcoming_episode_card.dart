@@ -4,6 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/date_formats.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../models/enriched_show.dart';
 import 'episode_card_layout.dart';
@@ -13,55 +14,49 @@ class UpcomingEpisodeCard extends StatelessWidget {
 
   const UpcomingEpisodeCard({super.key, required this.enrichedShow});
 
-  Widget _buildRightSide(BuildContext context) {
+  /// Same right-hand element on every card: days until it airs.
+  Widget _buildCountdown(BuildContext context) {
     final daysLeft = enrichedShow.upcomingDaysLeft;
-    final networkName = enrichedShow.upcomingNetworkName;
-
-    if (daysLeft != null && daysLeft >= 7) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    if (daysLeft == null || daysLeft < 0) return const SizedBox.shrink();
+    final unit = daysLeft == 1 ? 'DAY' : 'DAYS';
+    return Semantics(
+      label: daysLeft == 1 ? 'Airs in 1 day' : 'Airs in $daysLeft days',
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             '$daysLeft',
             style: AppTextStyles.xl.copyWith(
-              color: Theme.of(context).textTheme.bodyLarge?.color,
+              color: context.textPrimary,
               height: 1.0,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            daysLeft == 1 ? 'DAY' : 'DAYS',
+            unit,
             style: AppTextStyles.xs.copyWith(
-              color: context.adaptiveColor(
-                light: AppColors.lightTextTertiary,
-                dark: AppColors.textTertiary,
-              ),
+              color: context.textSecondary,
               fontSize: 10.0,
               letterSpacing: 1.0,
             ),
           ),
         ],
-      );
-    } else if (networkName != null && networkName.isNotEmpty) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          AppSpacing.gapH12,
-          Text(
-            networkName,
-            style: AppTextStyles.xs.copyWith(
-              color: context.adaptiveColor(
-                light: AppColors.lightTextTertiary,
-                dark: AppColors.textTertiary,
-              ),
-              fontSize: 11.0,
-            ),
-          ),
-        ],
-      );
-    }
-    return const SizedBox.shrink();
+      ),
+    );
+  }
+
+  /// "Fri 26 Dec · Apple TV". TMDB gives air dates without a time, so no
+  /// time is shown rather than a guessed one.
+  String? _scheduleLine() {
+    final date = enrichedShow.upcomingAirDate;
+    final network = enrichedShow.upcomingNetworkName;
+    final parts = [
+      if (date != null) DateFormats.weekdayDayMonth(date),
+      if (network != null && network.isNotEmpty) network,
+    ];
+    return parts.isEmpty ? null : parts.join('  ·  ');
   }
 
   @override
@@ -110,7 +105,8 @@ class UpcomingEpisodeCard extends StatelessWidget {
           // "airs soon", which the countdown already says.
           badgeLabel: show.upcomingIsPremiere ? 'Premiere' : null,
           isDummy: isDummy,
-          trailing: _buildRightSide(context),
+          scheduleLine: isDummy ? null : _scheduleLine(),
+          trailing: _buildCountdown(context),
         ),
       ),
     );

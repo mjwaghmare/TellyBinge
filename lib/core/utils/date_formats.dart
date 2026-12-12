@@ -10,6 +10,8 @@ import 'package:intl/intl.dart';
 /// | [monthYear]   | `Jul 2026`       | Poster captions, month-level precision   |
 /// | [monthTitle]  | `July 2026`      | Calendar / month headings                |
 /// | [spoken]      | `19 July 2026`   | Screen-reader labels (no abbreviations)  |
+/// | [weekdayDayMonth] | `Sun 19 Jul` | Upcoming air dates                       |
+/// | [weekdayTitle] | `Sunday, 19 Jul` | Day group headings                      |
 ///
 /// Strings from the API (`2026-07-19`) go through the `*Of` variants, which
 /// return [fallback] when the string is missing or not a date.
@@ -19,6 +21,14 @@ abstract final class DateFormats {
   static final DateFormat _monthYear = DateFormat('MMM yyyy');
   static final DateFormat _monthTitle = DateFormat('MMMM yyyy');
   static final DateFormat _spoken = DateFormat('d MMMM yyyy');
+  static final DateFormat _weekdayDayMonth = DateFormat('EEE d MMM');
+  static final DateFormat _weekdayTitle = DateFormat('EEEE, d MMM');
+
+  /// `Fri 12 Dec`: upcoming air dates within the next months.
+  static String weekdayDayMonth(DateTime date) => _weekdayDayMonth.format(date);
+
+  /// `Friday, 12 Dec`: day group headings (e.g. Upcoming).
+  static String weekdayTitle(DateTime date) => _weekdayTitle.format(date);
 
   static String full(DateTime date) => _full.format(date);
   static String dayMonth(DateTime date) => _dayMonth.format(date);

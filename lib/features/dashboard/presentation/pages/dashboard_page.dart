@@ -27,6 +27,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
+import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -638,17 +639,24 @@ class DashboardPageState extends State<DashboardPage> {
       slivers.add(SliverMainAxisGroup(slivers: groupSlivers));
     }
 
-    addGroup('TOMORROW', groupedShows['TOMORROW']!);
+    // Day headers carry the date, not just the weekday ("Friday, 19 Dec").
+    addGroup(
+      'Tomorrow · ${DateFormats.weekdayDayMonth(today.add(const Duration(days: 1)))}',
+      groupedShows['TOMORROW']!,
+    );
 
     for (int i = 2; i < 7; i++) {
       final targetDate = today.add(Duration(days: i));
       final weekdayName = weekdays[targetDate.weekday - 1];
       if (weekdayGroups.containsKey(weekdayName)) {
-        addGroup(weekdayName, weekdayGroups[weekdayName]!);
+        addGroup(
+          DateFormats.weekdayTitle(targetDate),
+          weekdayGroups[weekdayName]!,
+        );
       }
     }
 
-    addGroup('LATER', laterShows);
+    addGroup('Later', laterShows);
 
     if (slivers.isEmpty) {
       return AppEmptyState(
@@ -900,6 +908,19 @@ class DashboardPageState extends State<DashboardPage> {
                           style: AppTextStyles.smBold.copyWith(
                             color: AppColors.textOnPrimary,
                             letterSpacing: 0.5,
+                            shadows: const [
+                              Shadow(
+                                offset: Offset(0, 1),
+                                blurRadius: 4.0,
+                                color: Colors.black54,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          DateFormats.weekdayDayMonth(targetDate),
+                          style: AppTextStyles.xsBold.copyWith(
+                            color: AppColors.textOnPrimary,
                             shadows: const [
                               Shadow(
                                 offset: Offset(0, 1),

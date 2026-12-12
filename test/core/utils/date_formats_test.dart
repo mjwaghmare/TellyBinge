@@ -20,4 +20,9 @@ void main() {
     expect(DateFormats.fullOf('soon', fallback: 'soon'), 'soon');
   });
 
+  test('upcoming dates carry the weekday', () {
+    final fri = DateTime(2026, 12, 18);
+    expect(DateFormats.weekdayDayMonth(fri), 'Fri 18 Dec');
+    expect(DateFormats.weekdayTitle(fri), 'Friday, 18 Dec');
+  });
 }

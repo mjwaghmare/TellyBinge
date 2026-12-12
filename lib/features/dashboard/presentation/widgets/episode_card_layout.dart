@@ -22,6 +22,7 @@ class EpisodeCardLayout extends StatelessWidget {
     required this.episodeCode,
     required this.episodeTitle,
     this.extraCount,
+    this.scheduleLine,
     this.badgeLabel,
     this.trailing,
     this.isDummy = false,
@@ -37,6 +38,9 @@ class EpisodeCardLayout extends StatelessWidget {
 
   /// e.g. "+3" more episodes to catch up on, shown after the code.
   final String? extraCount;
+
+  /// When it airs, e.g. "Fri 12 Dec · Apple TV" (Upcoming cards).
+  final String? scheduleLine;
 
   /// The single badge (e.g. "Premiere", "New"); null for none.
   final String? badgeLabel;
@@ -123,6 +127,30 @@ class EpisodeCardLayout extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.xs.copyWith(color: secondary),
                       ),
+                      if (scheduleLine != null && scheduleLine!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.event_outlined,
+                              size: 13,
+                              color: secondary,
+                            ),
+                            AppSpacing.gapW4,
+                            Expanded(
+                              child: Text(
+                                scheduleLine!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.xs.copyWith(
+                                  color: context.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       if (badgeLabel != null && !isDummy) ...[
                         AppSpacing.gapH8,
                         StatusBadge(
