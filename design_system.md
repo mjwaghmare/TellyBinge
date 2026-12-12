@@ -23,16 +23,32 @@ widgets are strictly prohibited.
 | `AppColors.lightPrimaryContainer` | `#E4E4E7` | Soft Neutral | Light mode active chip, tab, and progress track fills |
 | `AppColors.lightOnPrimaryContainer` | `#18181B` | Zinc Ink | Text/icons on `lightPrimaryContainer` |
 
-### Accent & Status Tokens
-| Token Name | Dark / Default Hex | Light Tonal Container / Text | Usage |
+### Status Colors (`StatusColors` ThemeExtension)
+Show lifecycle and watch progress take their colors from
+[`StatusColors`](lib/core/theme/status_colors.dart), read with
+`context.statusColors`. Map a status to a `StatusTone`; never pick a hue for a
+status directly. Each hue has **one** meaning:
+
+| Tone | Hue | Foreground (dark / light) | Means |
 | :--- | :--- | :--- | :--- |
-| `AppColors.brandGreen` | `#6B8E23` | `#DCFCE7` / `#15803D` | TV Time green watch progress badges & checkmarks |
-| `AppColors.accentBlue` | `#1E88E5` | `#DBEAFE` / `#1D4ED8` | Placeholder media icons & secondary action accents |
-| `AppColors.watched` | `#F4F4F5` | `#E4E4E7` / `#18181B` | Watch progress bar fill & completed watch pills |
-| `AppColors.airing` | `#2196F3` | `#DBEAFE` / `#1D4ED8` | Airing status tags for TV shows |
-| `AppColors.ended` | `#757575` | `#F3F4F6` / `#4B5563` | Neutral status tag for ended shows |
-| `AppColors.error` | `#E53935` | `#FEE2E2` / `#B91C1C` | Destructive buttons, error alerts, removing items |
-| `AppColors.success` | `#4CAF50` | `#DCFCE7` / `#15803D` | Positive confirmations & watched badges |
+| `airing` | Blue | `#64B5F6` / `#1D4ED8` | Returning, new, upcoming, in production; upcoming movies |
+| `complete` | Green | `#4ADE80` / `#166534` | Watched, finished, up to date |
+| `inactive` | Grey | `#A1A1AA` / `#4B5563` | Ended, haven't started, unknown |
+| `paused` | Amber | `#FBBF24` / `#92400E` | Stopped watching (a choice, not an error) |
+| `cancelled` | Red | `#FF6B6B` / `#B91C1C` | Cancelled shows only |
+
+Each tone also has a tinted `…Container` background. Completion controls use
+`completeFill` **`#15803D`** in both themes, always with white on top (5.0:1):
+check buttons, the finished-season progress bar, swipe-to-watch backgrounds.
+The activity calendar ramp is in the same green family.
+
+### Other Accent Tokens
+| Token Name | Hex | Usage |
+| :--- | :--- | :--- |
+| `AppColors.accentBlue` | `#1E88E5` | Placeholder media icons & secondary action accents |
+| `AppColors.error` | `#E53935` | Destructive buttons, error alerts, removing items (not statuses) |
+| `AppColors.success` | `#4CAF50` | System "it worked" confirmations (snackbars, sync). Not for watched state: use `complete` |
+| `AppColors.brandGreen` | `#6B8E23` | Decorative gradients only. Not for watched state or checkmarks |
 
 ### 3-Tier Surface Hierarchy (Dark & Light)
 | Token Name | Dark Hex | Light Hex | Tier / Usage |
@@ -47,8 +63,9 @@ widgets are strictly prohibited.
 | :--- | :--- | :--- | :--- |
 | `AppColors.textPrimary` | `#F4F4F5` | `#1F2937` | Primary body text and headers (92% off-white anti-halation in Dark) |
 | `AppColors.textSecondary` | `#A1A1AA` | `#6B7280` | Subtitles, metadata, secondary text (balanced zinc neutral in Dark) |
-| `AppColors.textTertiary` | `#71717A` | `#64748B` | Inactive icons, subtle text, placeholder hints |
-| `AppColors.textOnPrimary` | `#FFFFFF` | `#FFFFFF` | Text rendered on top of `AppColors.primary` |
+| `AppColors.textTertiary` | `#8E8E93` | `#4B5563` | Inactive icons, subtle text, placeholder hints |
+| `context.onPrimary` | `#0D0D0D` | `#FFFFFF` | Text and icons on a `context.primary` fill. Dark-mode primary is near-white, so never hardcode white here |
+| `AppColors.textOnPrimary` | `#FFFFFF` | `#FFFFFF` | White, for saturated fills only (e.g. `completeFill`, `error`) |
 
 ---
 
@@ -77,7 +94,7 @@ All UI typography uses **Plus Jakarta Sans** exclusively, relying on weight, siz
 | Style Token | Font Family | Style / Weight | Usage |
 | :--- | :--- | :--- | :--- |
 | `AppTextStyles.posterTitle` | **Plus Jakarta Sans** | ExtraBold (28pt) | Large landing headlines & rank numbers |
-| `AppTextStyles.posterHeader` | **Plus Jakarta Sans** | Bold (18pt) | Movie, show & explore section headers |
+| `AppTextStyles.posterHeader` | **Plus Jakarta Sans** | Bold (18pt) | Base for section headings. Use `SectionTitle` (20pt) rather than styling it by hand |
 | `AppTextStyles.posterStat` | **Plus Jakarta Sans** | Bold (22pt) | Live countdown digits & profile stat numbers |
 | `AppTextStyles.editorialTagline`| **Plus Jakarta Sans** | Medium Italic (14pt) | Movie / TV show official taglines |
 | `AppTextStyles.editorialQuote` | **Plus Jakarta Sans** | Medium Italic (16pt) | Critic reviews and spotlight quotes |
@@ -85,6 +102,33 @@ All UI typography uses **Plus Jakarta Sans** exclusively, relying on weight, siz
 
 ### Tabular Figures (`FontFeature.tabularFigures()`)
 For live countdown timers, ratings, and stats counters, always apply `.withTabularFigures()` or `fontFeatures: const [FontFeature.tabularFigures()]` to ensure fixed-width digits and prevent UI jitter as numerical values update.
+
+### Headings
+Two levels, from [`section_header.dart`](lib/core/widgets/section_header.dart).
+Both are announced as headings by screen readers.
+
+| Widget | Look | Use for |
+| :--- | :--- | :--- |
+| `SectionHeader` / `SectionTitle` | 20pt bold, sentence case, primary text | Page sections: Explore rows (with "See all"), "Cast & crew", "More like this", "Where to watch", "Known for" |
+| `GroupLabel` | Small centred pill, upper case, secondary text | Groups inside a list: Shows / Movies "Watch next", "Tomorrow", weekdays |
+
+Write section titles in sentence case ("More like this", not "MORE LIKE THIS").
+Profile's collapsible groups (dot + count + chevron) are a separate pattern.
+
+### Dates
+Format every date with [`DateFormats`](lib/core/utils/date_formats.dart).
+Dates are day-first, use a short month, never use all caps, and have no leading zeros.
+
+| Helper | Example | Use for |
+| :--- | :--- | :--- |
+| `full` / `fullOf` | `1 Dec 2017` | Any specific date (release, air, watched) |
+| `dayMonth` | `1 Dec` | Tight spots where the year is obvious |
+| `monthYear` / `monthYearOf` | `Dec 2017` | Poster captions |
+| `monthTitle` | `December 2017` | Calendar / month headings |
+| `spoken` | `1 December 2017` | Screen-reader labels |
+
+Don't build date strings from month-name lists or new `DateFormat(...)`
+patterns in widgets.
 
 ---
 
@@ -124,15 +168,35 @@ tokens in [`lib/core/theme/app_spacing.dart`](lib/core/theme/app_spacing.dart).
 - **Background**: Uses `Theme.of(context).cardColor` or `AppColors.surfaceDarkAlt` in modals.
 
 ### Buttons & Interactive Targets
-- **Elevated Button**: Primary brand action button with `AppColors.primary`
-  background, `AppColors.textOnPrimary` text, `smBold` label, **48pt minimum
+- **Elevated Button**: Primary brand action button with `context.primary`
+  background, `context.onPrimary` text, `smBold` label, **48pt minimum
   height** (`minimumSize: Size.fromHeight(48)`), **12pt border radius**,
-  `elevation: 0`.
+  `elevation: 0`. Don't hardcode the label color in the `Text` style, so the
+  button's own enabled and disabled colors apply.
+- **Disabled Button**: must look disabled. Use a neutral fill (`borderLight` /
+  `borderDark`) with a `context.textSecondary` label
+  (`disabledBackgroundColor` / `disabledForegroundColor`). While an action is
+  in progress, keep the primary fill behind the spinner.
 - **Secondary Button** (Cancel next to a primary action): `OutlinedButton` with
   a `lightBackground` / `surface` fill and a `borderLight` / `borderDark`
   outline, same height and radius as the primary button.
 - **Destructive Button**: `AppColors.error` background with `textOnPrimary` text.
 - **Touch Target Minimum**: Every interactive element (icon buttons, text buttons, cards) must maintain a minimum **48x48dp** touch target.
+
+### Status & Watchlist Controls
+- **Status chips**: `StatusBadge(label, tone)` from
+  [`status_badge.dart`](lib/core/widgets/status_badge.dart). The default
+  `tonal` variant is for app surfaces. Pass `onDarkBackdrop: true` on hero
+  images. Use `variant: StatusBadgeVariant.overlay` (dark scrim, coloured dot,
+  white text) for badges drawn on poster art.
+- **Watched checks**: `AnimatedCheckButton` defaults to `completeFill`. Don't
+  pass a custom green.
+- **Track / Add to Watchlist**: once a title is added, the button becomes
+  `InWatchlistButton` ("In watchlist ✓", or "In watchlist · Paused") instead of
+  disappearing. Tapping it opens the title's actions sheet. It never removes
+  the title directly.
+- **Favorite (heart)**: favoriting an untracked title adds it to the
+  watchlist as well, instead of showing an error.
 
 ### Bottom Sheets & Modals
 - **Chrome**: 12pt top corners, `surfaceElevated` / `lightSurfaceElevated`
@@ -165,3 +229,7 @@ tokens in [`lib/core/theme/app_spacing.dart`](lib/core/theme/app_spacing.dart).
    `SizedBox(height: 17)` or `EdgeInsets.all(19)`. Use `AppSpacing` tokens.
 3. **Dark Mode First**: Support both Dark and Light mode dynamically via `Theme.of(context)`.
 4. **Accessibility**: Ensure touch targets are >= 48x48dp and contrast complies with WCAG AA.
+5. **One Meaning Per Color**: Status hues come only from `StatusColors` (see
+   §1). Red never marks a user's own choice (e.g. stopped/paused).
+6. **Shared Formats**: Dates go through `DateFormats` and section headings
+   through `SectionHeader` / `SectionTitle`. Don't hand-roll either.
