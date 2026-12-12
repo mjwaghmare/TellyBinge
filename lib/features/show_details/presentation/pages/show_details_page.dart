@@ -40,6 +40,7 @@ import '../../../custom_lists/presentation/widgets/add_to_list_bottom_sheet.dart
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/in_watchlist_button.dart';
 
 class ShowDetailsPage extends StatelessWidget {
   final int mediaId;
@@ -971,23 +972,45 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                             isActive: isFavorite,
                             inactiveLabel: 'Add to favorites',
                             activeLabel: 'Favorite, remove from favorites',
-                            onTap: () {
-                              AppHaptics.mediumImpact();
+                            onTap: () async {
+                              if (isLoading) return;
+                              unawaited(AppHaptics.mediumImpact());
+                              final cubit =
+                                  context.read<TvShowWatchlistCubit>();
                               if (isAdded) {
-                                context
-                                    .read<TvShowWatchlistCubit>()
-                                    .toggleFavorite(
-                                      uid: uid,
-                                      showId: widget.mediaId,
-                                      isFavorite: !isFavorite,
-                                    );
-                              } else {
-                                AppSnackbar.showInfo(
-                                  context,
-                                  widget.mediaType == 'movie'
-                                      ? 'Add movie to watchlist first'
-                                      : 'Track show first',
+                                unawaited(
+                                  cubit
+                                      .toggleFavorite(
+                                        uid: uid,
+                                        showId: widget.mediaId,
+                                        isFavorite: !isFavorite,
+                                      )
+                                      .catchError((_) {}),
                                 );
+                                return;
+                              }
+                              // Favoriting an untracked show tracks it too
+                              // (same as movies), instead of a dead-end error.
+                              try {
+                                await _addShowToWatchlist(uid, details);
+                                await cubit.toggleFavorite(
+                                  uid: uid,
+                                  showId: widget.mediaId,
+                                  isFavorite: true,
+                                );
+                                if (context.mounted) {
+                                  AppSnackbar.showSuccess(
+                                    context,
+                                    'Added "$title" to your shows and favorites',
+                                  );
+                                }
+                              } catch (_) {
+                                if (context.mounted) {
+                                  AppSnackbar.showError(
+                                    context,
+                                    'Couldn\'t add "$title". Try again.',
+                                  );
+                                }
                               }
                             },
                             activeIcon: Icons.favorite,
@@ -1678,41 +1701,36 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
             builder: (context, watchState) {
               bool isTracked = false;
+              bool isStopped = false;
               if (watchState is TvShowWatchlistSuccess) {
-                isTracked = watchState.shows.any(
-                  (s) => s['id'] == widget.mediaId,
-                );
+                for (final s in watchState.shows) {
+                  if (s['id'] == widget.mediaId) {
+                    isTracked = true;
+                    isStopped = s['status'] == 'STOPPED';
+                    break;
+                  }
+                }
               }
 
               return _trackButtonUI(
                 isTracked: isTracked,
+                trackedLabel: isStopped ? 'In watchlist · Paused' : 'In watchlist',
                 onPressed: () {
                   if (isTracked) {
-                    final showTitle =
-                        (details['name'] as String?) ??
-                        (widget.title.isNotEmpty ? widget.title : 'this show');
-                    unawaited(
-                      _confirmAndRemoveShow(uid: uid, showTitle: showTitle),
+                    _showMoreActions(
+                      context: context,
+                      uid: uid,
+                      isTracked: true,
+                      isStopped: isStopped,
+                      title: (details['name'] as String?) ?? widget.title,
+                      posterPath: details['poster_path'] as String?,
+                      backdropPath: details['backdrop_path'] as String?,
+                      firstAirDate: details['first_air_date'] as String?,
+                      rating: (details['vote_average'] as num?)?.toDouble(),
                     );
                   } else {
-                    context.read<TvShowWatchlistCubit>().addShow(
-                      uid: uid,
-                      showId: widget.mediaId,
-                      name: details['name'] ?? widget.title,
-                      posterPath: details['poster_path'],
-                      backdropPath: details['backdrop_path'],
-                      firstAirDate: details['first_air_date'],
-                      voteAverage: (details['vote_average'] ?? 0).toDouble(),
-                      originCountry:
-                          details['origin_country'] ??
-                          (details['production_countries'] as List<dynamic>?)
-                              ?.map(
-                                (c) => (c as Map<String, dynamic>)['iso_3166_1']
-                                    ?.toString(),
-                              )
-                              .whereType<String>()
-                              .toList(),
-                      originalLanguage: details['original_language'],
+                    unawaited(
+                      _addShowToWatchlist(uid, details).catchError((_) {}),
                     );
                     Future.delayed(const Duration(milliseconds: 300), () {
                       if (context.mounted) {
@@ -1729,11 +1747,43 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     );
   }
 
+  /// Adds this show to the user's watchlist. Shared by the Track button and
+  /// the heart (favoriting an untracked show tracks it first).
+  Future<void> _addShowToWatchlist(String uid, Map<String, dynamic> details) {
+    return context.read<TvShowWatchlistCubit>().addShow(
+      uid: uid,
+      showId: widget.mediaId,
+      name: details['name'] ?? widget.title,
+      posterPath: details['poster_path'],
+      backdropPath: details['backdrop_path'],
+      firstAirDate: details['first_air_date'],
+      voteAverage: (details['vote_average'] ?? 0).toDouble(),
+      originCountry:
+          details['origin_country'] ??
+          (details['production_countries'] as List<dynamic>?)
+              ?.map(
+                (c) => (c as Map<String, dynamic>)['iso_3166_1']?.toString(),
+              )
+              .whereType<String>()
+              .toList(),
+      originalLanguage: details['original_language'],
+    );
+  }
+
   Widget _trackButtonUI({
     required bool isTracked,
     required VoidCallback onPressed,
+    String trackedLabel = 'In watchlist',
   }) {
-    if (isTracked) return AppSpacing.gapH24;
+    if (isTracked) {
+      return Padding(
+        padding: const EdgeInsets.only(
+          top: AppSpacing.md,
+          bottom: AppSpacing.xl,
+        ),
+        child: InWatchlistButton(label: trackedLabel, onPressed: onPressed),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xl),

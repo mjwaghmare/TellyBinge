@@ -29,6 +29,7 @@ import '../../../../core/widgets/media_hero_image.dart';
 import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/in_watchlist_button.dart';
 import '../cubit/movie_details_cubit.dart';
 import '../cubit/movie_details_state.dart';
 import '../../../person/presentation/widgets/person_details_bottom_sheet.dart';
@@ -581,7 +582,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               bottomNavigationBar: AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
-                height: (isLoading || isAdded) ? 0.0 : totalContainerHeight,
+                // Stays once added, switching to the "In watchlist" state
+                // instead of vanishing (audit #18).
+                height: isLoading ? 0.0 : totalContainerHeight,
                 curve: Curves.easeInOut,
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(),
@@ -592,7 +595,27 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                       top: verticalMargin,
                       bottom: verticalMargin + bottomPadding,
                     ),
-                    child: ElevatedButton(
+                    child: isAdded && uid != null
+                        ? InWatchlistButton(
+                            onPressed: () => _showMoreActions(
+                              context: context,
+                              uid: uid,
+                              isAdded: true,
+                              isWatched: isWatched,
+                              released: released,
+                              title: title,
+                              posterPath:
+                                  movie['poster_path'] as String? ??
+                                  widget.posterPath,
+                              backdropPath:
+                                  movie['backdrop_path'] as String? ??
+                                  widget.backdropPath,
+                              releaseDate: movie['release_date'] as String?,
+                              rating: voteAverage,
+                              hasLoadedDetails: state is MovieDetailsSuccess,
+                            ),
+                          )
+                        : ElevatedButton(
                       onPressed: () {
                         if (uid != null) {
                           AppHaptics.mediumImpact();
