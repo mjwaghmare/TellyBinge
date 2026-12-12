@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:popverse/core/theme/status_colors.dart';
 import 'package:popverse/features/show_details/presentation/widgets/tv_status_badge.dart';
 
 void main() {
@@ -110,6 +111,52 @@ void main() {
         ),
         TvShowStatusType.returning,
       );
+    });
+  });
+
+  group('TvStatusBadge tones (one meaning per hue)', () {
+    test('returning, new and upcoming share the airing tone', () {
+      for (final t in [
+        TvShowStatusType.returning,
+        TvShowStatusType.newSeries,
+        TvShowStatusType.upcoming,
+      ]) {
+        expect(TvStatusBadge.toneFor(t), StatusTone.airing);
+      }
+    });
+
+    test('ended is neutral, never red; only cancelled is red', () {
+      expect(TvStatusBadge.toneFor(TvShowStatusType.ended), StatusTone.inactive);
+      expect(
+        TvStatusBadge.toneFor(TvShowStatusType.unknown),
+        StatusTone.inactive,
+      );
+      expect(
+        TvStatusBadge.toneFor(TvShowStatusType.cancelled),
+        StatusTone.cancelled,
+      );
+    });
+
+    test('no lifecycle status uses the complete (watched) green', () {
+      for (final t in TvShowStatusType.values) {
+        expect(TvStatusBadge.toneFor(t), isNot(StatusTone.complete));
+      }
+    });
+
+    testWidgets('ended badge uses the inactive color from the theme', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: const [StatusColors.light]),
+          home: const Scaffold(
+            body: TvStatusBadge(status: 'Ended', isHero: false),
+          ),
+        ),
+      );
+
+      final text = tester.widget<Text>(find.text('ENDED'));
+      expect(text.style?.color, StatusColors.light.inactive);
     });
   });
 

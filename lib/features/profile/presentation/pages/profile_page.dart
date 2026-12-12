@@ -17,11 +17,13 @@ import '../../../../core/services/widget_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/status_colors.dart';
 import '../../../../core/utils/username_helper.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/rolling_digit_text.dart';
+import '../../../../core/widgets/status_badge.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../custom_lists/domain/models/custom_list_model.dart';
@@ -1614,7 +1616,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         children.add(
           _buildSectionHeader(
             label: 'Upcoming',
-            dotColor: AppColors.airing,
+            dotColor: context.statusColors.airing,
             count: upcoming.length,
             isExpanded: isExpanded,
             onTap: () {
@@ -1639,7 +1641,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         children.add(
           _buildSectionHeader(
             label: 'Watched',
-            dotColor: AppColors.success,
+            dotColor: context.statusColors.complete,
             count: watched.length,
             isExpanded: isExpanded,
             onTap: () {
@@ -1668,18 +1670,20 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     );
   }
 
+  /// Section dots use the shared status tones (see [StatusTone]):
+  /// caught up / finished = complete green, stopped = paused amber (a choice,
+  /// not an error), not started = neutral grey.
   Color _categoryDotColor(String category) {
+    final status = context.statusColors;
     switch (category) {
-      case 'WATCH_NEXT':
-        return context.primary;
       case 'HAVENT_STARTED':
-        return AppColors.textTertiary;
+        return status.inactive;
       case 'UP_TO_DATE':
-        return AppColors.success;
-      case 'STOPPED':
-        return AppColors.error;
       case 'FINISHED':
-        return AppColors.airing;
+        return status.complete;
+      case 'STOPPED':
+        return status.paused;
+      case 'WATCH_NEXT':
       default:
         return context.primary;
     }
@@ -1930,19 +1934,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
               Positioned(
                 top: 6,
                 right: 6,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(4.0),
-                  ),
-                  child: Text(
-                    'STOPPED',
-                    style: AppTextStyles.xsBold.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
+                child: const StatusBadge(
+                  label: 'Stopped',
+                  tone: StatusTone.paused,
+                  variant: StatusBadgeVariant.overlay,
                 ),
               ),
           ],

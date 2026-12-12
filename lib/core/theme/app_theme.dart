@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_motion.dart';
 import 'app_text_styles.dart';
+import 'status_colors.dart';
 
 class AppTheme {
   AppTheme._();
@@ -20,6 +21,7 @@ class AppTheme {
       brightness: Brightness.dark,
       fontFamily: AppTextStyles.fontFamily,
       primaryColor: AppColors.primary,
+      extensions: const [StatusColors.dark],
       scaffoldBackgroundColor: scaffoldBg,
       cardColor: cardBg,
       dividerColor: dividerBg,
@@ -183,6 +185,7 @@ class AppTheme {
       brightness: Brightness.light,
       fontFamily: AppTextStyles.fontFamily,
       primaryColor: AppColors.lightPrimary,
+      extensions: const [StatusColors.light],
       scaffoldBackgroundColor: scaffoldBg,
       cardColor: cardBg,
       dividerColor: dividerBg,

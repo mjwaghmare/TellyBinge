@@ -7,6 +7,8 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/status_colors.dart';
+import '../../../../core/widgets/status_badge.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/tv_status_cubit.dart';
@@ -277,30 +279,20 @@ class _TvStatusPillState extends State<TvStatusPill> {
           // Kept positioned so the Stack's children stay uniformly positioned.
           return const Positioned(top: 6, right: 6, child: SizedBox.shrink());
         }
-        final (String text, Color color) = switch (label) {
-          TvStatusLabel.ended => ('ENDED', AppColors.error),
-          TvStatusLabel.cancelled => ('CANCELLED', AppColors.error),
-          TvStatusLabel.upcoming => ('UPCOMING', AppColors.airing),
+        // Same tones as the details-page badge: ended is neutral grey,
+        // only cancelled is red.
+        final (String text, StatusTone tone) = switch (label) {
+          TvStatusLabel.ended => ('Ended', StatusTone.inactive),
+          TvStatusLabel.cancelled => ('Cancelled', StatusTone.cancelled),
+          TvStatusLabel.upcoming => ('Upcoming', StatusTone.airing),
         };
         return Positioned(
           top: 6,
           right: 6,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: AppSpacing.xxs,
-            ),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(4.0),
-            ),
-            child: Text(
-              text,
-              style: AppTextStyles.xsBold.copyWith(
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-                letterSpacing: 0.5,
-              ),
-            ),
+          child: StatusBadge(
+            label: text,
+            tone: tone,
+            variant: StatusBadgeVariant.overlay,
           ),
         );
       },

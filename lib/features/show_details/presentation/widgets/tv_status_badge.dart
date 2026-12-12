@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/status_colors.dart';
+import '../../../../core/widgets/status_badge.dart';
 
 /// Semantic classification for TV show lifecycle states.
 enum TvShowStatusType {
@@ -100,6 +99,18 @@ class TvStatusBadge extends StatelessWidget {
     }
   }
 
+  /// Lifecycle → shared status tone (see [StatusTone]). Returning and new
+  /// series are still airing, so they share the airing blue; ended is
+  /// neutral; only cancelled is red.
+  static StatusTone toneFor(TvShowStatusType type) => switch (type) {
+        TvShowStatusType.returning ||
+        TvShowStatusType.newSeries ||
+        TvShowStatusType.upcoming =>
+          StatusTone.airing,
+        TvShowStatusType.ended || TvShowStatusType.unknown => StatusTone.inactive,
+        TvShowStatusType.cancelled => StatusTone.cancelled,
+      };
+
   @override
   Widget build(BuildContext context) {
     final trimmed = status.trim();
@@ -110,121 +121,10 @@ class TvStatusBadge extends StatelessWidget {
       numberOfSeasons: numberOfSeasons,
       firstAirDate: firstAirDate,
     );
-    final label = getLabel(trimmed, statusType);
-    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
-
-    final Color backgroundColor;
-    final Color borderColor;
-    final Color textColor;
-    final Color dotColor;
-
-    if (isHero || isDarkTheme) {
-      // High-contrast tokens for dark backgrounds / hero backdrop overlays
-      switch (statusType) {
-        case TvShowStatusType.returning:
-          backgroundColor = AppColors.success.withValues(alpha: 0.20);
-          borderColor = AppColors.success.withValues(alpha: 0.45);
-          textColor = AppColors.success;
-          dotColor = AppColors.success;
-          break;
-        case TvShowStatusType.newSeries:
-        case TvShowStatusType.upcoming:
-          backgroundColor = AppColors.airing.withValues(alpha: 0.20);
-          borderColor = AppColors.airing.withValues(alpha: 0.45);
-          textColor = AppColors.skyBlue;
-          dotColor = AppColors.airing;
-          break;
-        case TvShowStatusType.ended:
-          backgroundColor = AppColors.surfaceElevated.withValues(alpha: 0.75);
-          borderColor = AppColors.borderDark;
-          textColor = AppColors.textPrimary;
-          dotColor = AppColors.textSecondary;
-          break;
-        case TvShowStatusType.cancelled:
-          backgroundColor = AppColors.error.withValues(alpha: 0.20);
-          borderColor = AppColors.error.withValues(alpha: 0.45);
-          textColor = AppColors.errorSoft;
-          dotColor = AppColors.error;
-          break;
-        case TvShowStatusType.unknown:
-          backgroundColor = AppColors.surfaceElevated.withValues(alpha: 0.75);
-          borderColor = AppColors.borderDark;
-          textColor = AppColors.textPrimary;
-          dotColor = AppColors.textSecondary;
-          break;
-      }
-    } else {
-      // Light mode tonal container styling for standard content surfaces
-      switch (statusType) {
-        case TvShowStatusType.returning:
-          backgroundColor = AppColors.lightSuccessContainer;
-          borderColor =
-              AppColors.lightOnSuccessContainer.withValues(alpha: 0.25);
-          textColor = AppColors.lightOnSuccessContainer;
-          dotColor = AppColors.lightOnSuccessContainer;
-          break;
-        case TvShowStatusType.newSeries:
-        case TvShowStatusType.upcoming:
-          backgroundColor = AppColors.lightAiringContainer;
-          borderColor = AppColors.lightOnAiringContainer.withValues(alpha: 0.25);
-          textColor = AppColors.lightOnAiringContainer;
-          dotColor = AppColors.lightOnAiringContainer;
-          break;
-        case TvShowStatusType.ended:
-          backgroundColor = AppColors.lightEndedContainer;
-          borderColor = AppColors.lightOnEndedContainer.withValues(alpha: 0.25);
-          textColor = AppColors.lightOnEndedContainer;
-          dotColor = AppColors.lightOnEndedContainer;
-          break;
-        case TvShowStatusType.cancelled:
-          backgroundColor = AppColors.lightErrorContainer;
-          borderColor = AppColors.lightOnErrorContainer.withValues(alpha: 0.25);
-          textColor = AppColors.lightOnErrorContainer;
-          dotColor = AppColors.lightOnErrorContainer;
-          break;
-        case TvShowStatusType.unknown:
-          backgroundColor = AppColors.lightEndedContainer;
-          borderColor = AppColors.lightOnEndedContainer.withValues(alpha: 0.25);
-          textColor = AppColors.lightOnEndedContainer;
-          dotColor = AppColors.lightOnEndedContainer;
-          break;
-      }
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(6.0),
-        border: Border.all(color: borderColor, width: 1.0),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 6.0,
-            height: 6.0,
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-            ),
-          ),
-          AppSpacing.gapW4,
-          Text(
-            label,
-            style: AppTextStyles.xsBold.copyWith(
-              fontSize: 10.5,
-              color: textColor,
-              letterSpacing: 0.6,
-              height: 1.1,
-            ),
-          ),
-        ],
-      ),
+    return StatusBadge(
+      label: getLabel(trimmed, statusType),
+      tone: toneFor(statusType),
+      onDarkBackdrop: isHero,
     );
   }
 }
