@@ -168,11 +168,7 @@ class _SettingsPageState extends State<SettingsPage> {
             children: [
               BlocBuilder<ThemeCubit, ThemeState>(
                 builder: (context, themeState) {
-                  final themeText = switch (themeState.themeMode) {
-                    ThemeMode.system => 'System',
-                    ThemeMode.dark => 'Dark',
-                    ThemeMode.light => 'Light',
-                  };
+                  final themeText = themeModeLabel(themeState.themeMode);
 
                   return _SettingsTile(
                     icon: Icons.palette_outlined,
