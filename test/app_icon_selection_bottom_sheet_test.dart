@@ -65,7 +65,7 @@ void main() {
       current: AppIconOption.defaultIcon,
       shouldSucceed: true,
     );
-    final cubit = AppIconCubit(service: service, isProUser: true);
+    final cubit = AppIconCubit(service: service);
 
     await tester.pumpWidget(buildTestApp(cubit: cubit));
     await tester.tap(find.text('Open App Icon Sheet'));
@@ -92,7 +92,7 @@ void main() {
       current: AppIconOption.defaultIcon,
       shouldSucceed: true,
     );
-    final cubit = AppIconCubit(service: service, isProUser: true);
+    final cubit = AppIconCubit(service: service);
 
     await tester.pumpWidget(buildTestApp(cubit: cubit));
     await tester.tap(find.text('Open App Icon Sheet'));
@@ -115,7 +115,7 @@ void main() {
       current: AppIconOption.defaultIcon,
       shouldSucceed: false,
     );
-    final cubit = AppIconCubit(service: service, isProUser: true);
+    final cubit = AppIconCubit(service: service);
 
     await tester.pumpWidget(buildTestApp(cubit: cubit));
     await tester.tap(find.text('Open App Icon Sheet'));
@@ -138,7 +138,7 @@ void main() {
 
   testWidgets('tapping close button dismisses the sheet', (tester) async {
     final service = FakeAppIconService();
-    final cubit = AppIconCubit(service: service, isProUser: true);
+    final cubit = AppIconCubit(service: service);
 
     await tester.pumpWidget(buildTestApp(cubit: cubit));
     await tester.tap(find.text('Open App Icon Sheet'));

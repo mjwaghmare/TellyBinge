@@ -4,7 +4,6 @@ import 'package:popverse/core/constants/app_storage_keys.dart';
 import 'package:popverse/core/models/app_icon_option.dart';
 import 'package:popverse/core/services/app_icon_service.dart';
 import 'package:popverse/features/profile/presentation/cubit/app_icon_cubit.dart';
-import 'package:popverse/features/profile/presentation/cubit/app_icon_state.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,30 +13,9 @@ void main() {
       expect(AppIconOption.values.length, 12);
     });
 
-    test('has exactly 4 free and 8 premium variants', () {
-      final freeIcons = AppIconOption.values.where((o) => !o.isPremium).toList();
-      final premiumIcons = AppIconOption.values.where((o) => o.isPremium).toList();
-
-      expect(freeIcons.length, 4);
-      expect(premiumIcons.length, 8);
-
-      expect(freeIcons.map((i) => i.id).toSet(), {
-        'default',
-        'midnight',
-        'silver_screen',
-        'minimal',
-      });
-
-      expect(premiumIcons.map((i) => i.id).toSet(), {
-        'cinema_gold',
-        'neon',
-        'purple_portal',
-        'retro_film',
-        'pop_art',
-        'rainbow',
-        'crimson',
-        'cosmic',
-      });
+    test('icon ids are unique', () {
+      final ids = AppIconOption.values.map((o) => o.id).toList();
+      expect(ids.toSet().length, ids.length);
     });
 
     test('resolves fromId properly with fallback to default and legacy aliases', () {
@@ -122,22 +100,15 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    test('defaults to isProUser = false', () {
-      const state = AppIconState();
-      expect(state.isProUser, isFalse);
-    });
-
-    test('blocks non-pro users from selecting premium icons', () async {
-      final cubit = AppIconCubit(isProUser: false);
-      final result = await cubit.selectIcon(AppIconOption.cinemaGold);
-
-      expect(result, isFalse);
-      expect(cubit.state.errorMessage, contains('reserved for Popverse Pro users'));
+    test('any icon can be selected: no Pro gate', () async {
+      final cubit = AppIconCubit();
+      await cubit.selectIcon(AppIconOption.cinemaGold);
+      expect(cubit.state.errorMessage ?? '', isNot(contains('Pro')));
       await cubit.close();
     });
 
     test('rejects new selection while isApplying is true', () async {
-      final cubit = AppIconCubit(isProUser: true);
+      final cubit = AppIconCubit();
       cubit.emit(cubit.state.copyWith(isApplying: true));
 
       final result = await cubit.selectIcon(AppIconOption.minimal);

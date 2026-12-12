@@ -13,7 +13,7 @@ import '../cubit/app_icon_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 
 /// Modal bottom sheet for selecting the application launcher icon.
-/// Displays a 3x4 grid of 12 icon variants (4 free, 8 premium) with live selection.
+/// Displays a 3x4 grid of 12 icon variants, all available to every user.
 class AppIconSelectionBottomSheet extends StatelessWidget {
   const AppIconSelectionBottomSheet({super.key});
 
@@ -28,7 +28,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => BlocProvider(
-        create: (_) => AppIconCubit(isProUser: true),
+        create: (_) => AppIconCubit(),
         child: const AppIconSelectionBottomSheet(),
       ),
     );
@@ -331,36 +331,6 @@ class _AppIconTile extends StatelessWidget {
                   ),
                 ),
               ),
-
-              // Premium Crown Badge
-              if (option.isPremium)
-                Positioned(
-                  top: -2,
-                  right: -2,
-                  child: Container(
-                    padding: AppSpacing.allXXS,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.gold.withValues(alpha: 0.8),
-                        width: 1.2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.gold.withValues(alpha: 0.35),
-                          blurRadius: 6,
-                          spreadRadius: 0.5,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.star_rounded,
-                      size: 13,
-                      color: AppColors.gold,
-                    ),
-                  ),
-                ),
 
               // Selected Checkmark Badge (Bottom Right)
               if (isSelected)

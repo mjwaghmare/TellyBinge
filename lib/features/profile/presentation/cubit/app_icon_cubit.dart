@@ -6,11 +6,10 @@ import 'app_icon_state.dart';
 class AppIconCubit extends Cubit<AppIconState> {
   final AppIconService _service;
 
-  AppIconCubit({
-    AppIconService? service,
-    bool isProUser = false,
-  })  : _service = service ?? AppIconService(),
-        super(AppIconState(isProUser: isProUser)) {
+  // Every icon is free to all users: there is no Pro tier or purchase flow.
+  AppIconCubit({AppIconService? service})
+      : _service = service ?? AppIconService(),
+        super(const AppIconState()) {
     _initialize();
   }
 
@@ -30,14 +29,6 @@ class AppIconCubit extends Cubit<AppIconState> {
   Future<bool> selectIcon(AppIconOption option) async {
     if (state.isApplying) return false;
     if (option == state.currentIcon) return true;
-
-    // Enforce entitlement check for premium icons
-    if (option.isPremium && !state.isProUser) {
-      emit(state.copyWith(
-        errorMessage: 'This icon is reserved for Popverse Pro users.',
-      ));
-      return false;
-    }
 
     emit(state.copyWith(isApplying: true, errorMessage: null));
 
