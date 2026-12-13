@@ -20,6 +20,9 @@ class Achievement extends Equatable {
   final bool isUnlocked;
   final DateTime? unlockedAt;
 
+  /// Asset path to the badge image in assets/awards/.
+  final String assetPath;
+
   /// For multi-tier badges, maps each tier to its required threshold.
   final Map<AchievementTier, int>? tierTargets;
 
@@ -34,6 +37,7 @@ class Achievement extends Equatable {
     required this.targetValue,
     this.isUnlocked = false,
     this.unlockedAt,
+    required this.assetPath,
     this.tierTargets,
   });
 
@@ -84,6 +88,7 @@ class Achievement extends Equatable {
       targetValue: targetValue,
       isUnlocked: isUnlocked ?? this.isUnlocked,
       unlockedAt: unlockedAt ?? this.unlockedAt,
+      assetPath: assetPath,
       tierTargets: tierTargets ?? this.tierTargets,
     );
   }

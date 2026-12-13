@@ -139,6 +139,7 @@ class AchievementsCubit extends Cubit<AchievementsState> {
                   targetValue: 1,
                   isUnlocked: true,
                   unlockedAt: now,
+                  assetPath: '',
                 ));
               }
             }

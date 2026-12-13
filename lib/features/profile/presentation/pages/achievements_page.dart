@@ -10,7 +10,6 @@ import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../domain/models/achievement.dart';
-import '../widgets/achievement_badge.dart';
 import '../cubit/achievements_cubit.dart';
 import '../cubit/achievements_state.dart';
 import '../widgets/achievement_detail_bottom_sheet.dart';
@@ -345,7 +344,57 @@ class _AchievementGridTile extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          AchievementBadge(achievement: achievement, size: size),
+          ClipOval(
+            child: ColorFiltered(
+              colorFilter: achievement.isUnlocked
+                  ? const ColorFilter.mode(
+                      Colors.transparent,
+                      BlendMode.multiply,
+                    )
+                  : const ColorFilter.matrix(<double>[
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0.2126,
+                      0.7152,
+                      0.0722,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0.35,
+                      0,
+                    ]),
+              child: Image.asset(
+                achievement.assetPath,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  width: size,
+                  height: size,
+                  color: isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated,
+                  child: Icon(
+                    achievement.icon,
+                    size: size * 0.4,
+                    color: achievement.isUnlocked
+                        ? context.primary
+                        : (isLight
+                              ? AppColors.lightTextTertiary
+                              : AppColors.textTertiary),
+                  ),
+                ),
+              ),
+            ),
+          ),
           if (!achievement.isUnlocked)
             Container(
               width: (size * 0.3).clamp(18.0, 26.0),
