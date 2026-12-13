@@ -40,6 +40,7 @@ import '../../../custom_lists/presentation/widgets/add_to_list_bottom_sheet.dart
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/cast_card.dart';
 import '../../../../core/widgets/in_watchlist_button.dart';
 
 class ShowDetailsPage extends StatelessWidget {
@@ -1231,7 +1232,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               Skeletonizer(
                 enabled: isCastLoading || isLoading,
                 child: SizedBox(
-                  height: 180,
+                  height: CastCard.rowHeight(context),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: combinedCredits.length,
@@ -1247,7 +1248,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                         personId: (member['id'] as num?)?.toInt() ?? 0,
                         imageUrl: _getImageUrl(profilePath, size: 'w185'),
                         realName: memberName,
-                        characterName: character.toUpperCase(),
+                        characterName: character,
                         profilePath: profilePath,
                         isCrew: isCrew,
                       );
@@ -2774,7 +2775,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     String? profilePath,
     bool isCrew = false,
   }) {
-    return GestureDetector(
+    return CastCard(
+      imageUrl: imageUrl,
+      name: realName,
+      role: characterName,
+      isCrew: isCrew,
       onTap: personId > 0
           ? () => PersonDetailsBottomSheet.show(
               context,
@@ -2783,107 +2788,6 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               initialProfilePath: profilePath,
             )
           : null,
-      child: Container(
-        width: 120,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: context.adaptiveColor(
-            light: AppColors.lightSurfaceElevated,
-            dark: AppColors.surface,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            // Actor photo
-            if (imageUrl.isNotEmpty)
-              CachedNetworkImage(
-                imageUrl: imageUrl,
-                width: 120,
-                height: 180,
-                fit: BoxFit.cover,
-                memCacheWidth: 360,
-                errorWidget: (context, url, error) => Container(
-                  color: context.adaptiveColor(
-                    light: AppColors.lightSurfaceElevated,
-                    dark: AppColors.surfaceElevated,
-                  ),
-                  child: Center(
-                    child: Icon(
-                      Icons.person,
-                      color: context.textTertiary,
-                      size: 40,
-                    ),
-                  ),
-                ),
-              )
-            else
-              Container(
-                width: 120,
-                height: 180,
-                color: context.adaptiveColor(
-                  light: AppColors.lightSurfaceElevated,
-                  dark: AppColors.surfaceElevated,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.person,
-                    color: context.textTertiary,
-                    size: 40,
-                  ),
-                ),
-              ),
-            // Gradient for text readability
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 70,
-              child: Container(
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(8),
-                    bottomRight: Radius.circular(8),
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black87],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 8,
-              left: 8,
-              right: 8,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    realName,
-                    style: AppTextStyles.smBold.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  AppSpacing.gapH4,
-                  Text(
-                    characterName,
-                    style: AppTextStyles.xs.copyWith(
-                      color: isCrew ? context.primary : AppColors.textSecondary,
-                      fontWeight: isCrew ? FontWeight.w600 : FontWeight.normal,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

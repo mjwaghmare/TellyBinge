@@ -29,6 +29,7 @@ import '../../../../core/widgets/media_hero_image.dart';
 import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/cast_card.dart';
 import '../../../../core/widgets/in_watchlist_button.dart';
 import '../cubit/movie_details_cubit.dart';
 import '../cubit/movie_details_state.dart';
@@ -1374,7 +1375,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                     Skeletonizer(
                                       enabled: isCastLoading,
                                       child: SizedBox(
-                                        height: 180,
+                                        height: CastCard.rowHeight(context),
                                         child: ListView.separated(
                                           scrollDirection: Axis.horizontal,
                                           itemCount: cast.length,
@@ -1406,8 +1407,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                 size: 'w185',
                                               ),
                                               realName: actorName,
-                                              characterName: character
-                                                  .toUpperCase(),
+                                              characterName: character,
                                               profilePath: profilePath,
                                               isCrew: isCrew,
                                             );
@@ -1598,7 +1598,11 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
     String? profilePath,
     bool isCrew = false,
   }) {
-    return GestureDetector(
+    return CastCard(
+      imageUrl: imageUrl,
+      name: realName,
+      role: characterName,
+      isCrew: isCrew,
       onTap: personId > 0
           ? () => PersonDetailsBottomSheet.show(
               context,
@@ -1607,115 +1611,6 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
               initialProfilePath: profilePath,
             )
           : null,
-      child: Container(
-        width: 120,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: context.adaptiveColor(
-            light: AppColors.lightSurfaceElevated,
-            dark: AppColors.surface,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            // Actor photo
-            if (imageUrl.isNotEmpty)
-              CachedNetworkImage(
-                imageUrl: imageUrl,
-                width: 120,
-                height: 180,
-                fit: BoxFit.cover,
-                memCacheWidth: 360,
-                errorWidget: (context, url, error) => Container(
-                  color: context.adaptiveColor(
-                    light: AppColors.lightSurfaceElevated,
-                    dark: AppColors.surfaceElevated,
-                  ),
-                  child: Center(
-                    child: Icon(
-                      Icons.person,
-                      color: context.adaptiveColor(
-                        light: AppColors.lightTextTertiary,
-                        dark: AppColors.textTertiary,
-                      ),
-                      size: 40,
-                    ),
-                  ),
-                ),
-              )
-            else
-              Container(
-                width: 120,
-                height: 180,
-                color: context.adaptiveColor(
-                  light: AppColors.lightSurfaceElevated,
-                  dark: AppColors.surfaceElevated,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.person,
-                    color: context.adaptiveColor(
-                      light: AppColors.lightTextTertiary,
-                      dark: AppColors.textTertiary,
-                    ),
-                    size: 40,
-                  ),
-                ),
-              ),
-            // Gradient for text readability
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 70,
-              child: Container(
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(8),
-                    bottomRight: Radius.circular(8),
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black87],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 8,
-              left: 8,
-              right: 8,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    realName,
-                    style: AppTextStyles.xsBold.copyWith(
-                      color: AppColors.textOnPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    characterName,
-                    style: AppTextStyles.xs.copyWith(
-                      color: isCrew
-                          ? context.primary
-                          : AppColors.textSecondary,
-                      fontWeight: isCrew ? FontWeight.w600 : FontWeight.normal,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
