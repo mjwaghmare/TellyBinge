@@ -72,9 +72,13 @@ void main() {
     await tester.pump();
     expect(tester.widget<ElevatedButton>(deleteButton()).onPressed, isNull);
 
+    await tester.showKeyboard(find.byType(TextField));
+    expect(tester.testTextInput.isVisible, isTrue);
     await tester.enterText(find.byType(TextField), ' delete ');
     await tester.pump();
     expect(tester.widget<ElevatedButton>(deleteButton()).onPressed, isNotNull);
+    // The keyboard closes once the word is complete.
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 
   testWidgets('shows each step live, then the deleted state, then closes', (tester) async {

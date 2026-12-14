@@ -106,7 +106,16 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() => setState(() {}));
+    var wasTyped = false;
+    _controller.addListener(() {
+      final typed = _typedConfirmWord;
+      // Close the keyboard the moment the word is complete, so the Delete
+      // button is in view. Only on that change: tapping the field again to
+      // edit keeps the keyboard up.
+      if (typed && !wasTyped) FocusManager.instance.primaryFocus?.unfocus();
+      wasTyped = typed;
+      setState(() {});
+    });
   }
 
   @override
