@@ -181,6 +181,9 @@ class AppUpdateService {
 
     if (_isDialogShowing || _isChecking) return;
     _isChecking = true;
+    // Only the caller that opened a dialog may clear the flag, so a manual
+    // check's dialog isn't marked closed while it is still up.
+    var ownsDialog = false;
 
     try {
       final packageInfo = await PackageInfo.fromPlatform();
@@ -219,13 +222,11 @@ class AppUpdateService {
         return;
       }
 
+      // A manual check may have opened its dialog while this one was
+      // fetching: one update dialog at a time.
+      if (_isDialogShowing || !targetContext.mounted) return;
       _isDialogShowing = true;
-
-      if (!targetContext.mounted) {
-        _isDialogShowing = false;
-        _isChecking = false;
-        return;
-      }
+      ownsDialog = true;
 
       await AppUpdateDialog.show(
         targetContext,
@@ -244,7 +245,7 @@ class AppUpdateService {
     } catch (e) {
       debugPrint('AppUpdateService: Error in checkAndShowUpdate: $e');
     } finally {
-      _isDialogShowing = false;
+      if (ownsDialog) _isDialogShowing = false;
       _isChecking = false;
     }
   }
@@ -299,7 +300,9 @@ class AppUpdateService {
       }
 
       // Show the dialog from the info already fetched (no second read, and not
-      // blocked by an automatic check that happens to be running).
+      // blocked by an automatic check that is still fetching). If the
+      // automatic check already opened its dialog, that one is the answer.
+      if (_isDialogShowing) return ManualUpdateCheckOutcome.busy;
       manualCheckInProgress.value = false;
       _isDialogShowing = true;
       try {
