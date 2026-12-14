@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/network/tmdb_client.dart';
+import '../../domain/known_for_ranking.dart';
 import 'person_details_state.dart';
 
 class PersonDetailsCubit extends Cubit<PersonDetailsState> {
@@ -38,7 +39,13 @@ class PersonDetailsCubit extends Cubit<PersonDetailsState> {
           final mediaType = item['media_type'] as String? ?? 'movie';
           if (id != null) {
             final key = '${mediaType}_$id';
-            deduplicated[key] = Map<String, dynamic>.from(item);
+            final credit = Map<String, dynamic>.from(item);
+            final existing = deduplicated[key];
+            // A title listed twice keeps the bigger role, so a guest
+            // spot never hides a real part in the same show.
+            deduplicated[key] = existing == null
+                ? credit
+                : KnownForRanking.stronger(existing, credit);
           }
         }
       }
@@ -60,21 +67,8 @@ class PersonDetailsCubit extends Cubit<PersonDetailsState> {
         }
       }
 
-      final allWorks = deduplicated.values.toList();
-
-      // Sort by popularity and vote prominence descending
-      allWorks.sort((a, b) {
-        final popA = (a['popularity'] as num?)?.toDouble() ?? 0.0;
-        final popB = (b['popularity'] as num?)?.toDouble() ?? 0.0;
-        final votesA = (a['vote_count'] as num?)?.toInt() ?? 0;
-        final votesB = (b['vote_count'] as num?)?.toInt() ?? 0;
-
-        // Weight works with a meaningful vote count higher than unreleased/fringe entries
-        final scoreA = votesA > 15 ? popA : popA * 0.2;
-        final scoreB = votesB > 15 ? popB : popB * 0.2;
-
-        return scoreB.compareTo(scoreA);
-      });
+      // Signature roles first; guest appearances and cameos last.
+      final allWorks = KnownForRanking.rank(deduplicated.values.toList());
 
       emit(
         PersonDetailsSuccess(
