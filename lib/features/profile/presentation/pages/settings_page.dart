@@ -492,11 +492,30 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () => _launchSupportEmail(context),
               ),
               _buildDivider(),
-              _SettingsTile(
-                icon: Icons.system_update_rounded,
-                title: 'Check for Updates',
-                subtitle: 'Check for latest features and enhancements',
-                onTap: () => AppUpdateService.instance.checkForUpdatesManual(context),
+              ValueListenableBuilder<bool>(
+                valueListenable: AppUpdateService.instance.manualCheckInProgress,
+                builder: (context, checking, _) => _SettingsTile(
+                  icon: Icons.system_update_rounded,
+                  title: 'Check for Updates',
+                  subtitle: checking
+                      ? 'Checking…'
+                      : 'Check for latest features and enhancements',
+                  trailing: checking
+                      ? Semantics(
+                          label: 'Checking for updates',
+                          child: SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: context.primary,
+                            ),
+                          ),
+                        )
+                      : null,
+                  onTap: checking
+                      ? null
+                      : () => AppUpdateService.instance.checkForUpdatesManual(context),
+                ),
               ),
               // Hidden for now until app is published on stores; flip to true when ready
               if (_isAppRatingEnabled) ...[

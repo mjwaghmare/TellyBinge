@@ -13,6 +13,33 @@ import '../models/app_version_info.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/app_update_dialog.dart';
 
+/// Outcome of reading the remote version document.
+enum VersionFetchStatus {
+  /// Version info was read.
+  found,
+
+  /// The read succeeded but no version document is configured.
+  notConfigured,
+
+  /// The read failed (offline, timeout, permission, bad data).
+  failed,
+}
+
+class VersionFetchResult {
+  final VersionFetchStatus status;
+  final AppVersionInfo? info;
+
+  const VersionFetchResult._(this.status, [this.info]);
+  const VersionFetchResult.found(AppVersionInfo info)
+    : this._(VersionFetchStatus.found, info);
+  const VersionFetchResult.notConfigured()
+    : this._(VersionFetchStatus.notConfigured);
+  const VersionFetchResult.failed() : this._(VersionFetchStatus.failed);
+}
+
+/// What a manual "Check for Updates" tap ended in.
+enum ManualUpdateCheckOutcome { busy, failed, upToDate, updateShown }
+
 class AppUpdateService {
   AppUpdateService._();
   static final AppUpdateService instance = AppUpdateService._();
@@ -26,50 +53,56 @@ class AppUpdateService {
   bool _isDialogShowing = false;
   bool _isChecking = false;
 
-  /// Fetches remote version metadata from Firestore.
+  /// Fetches remote version metadata from Firestore, telling a failed read
+  /// apart from "nothing configured".
   /// First checks `app_config/version_info`, and falls back to `system_configs/version`.
-  Future<AppVersionInfo?> fetchVersionInfo({
+  Future<VersionFetchResult> fetchVersionResult({
     FirebaseFirestore? firestore,
     Duration timeout = const Duration(seconds: 5),
   }) async {
-    final db = firestore ?? FirebaseFirestore.instance;
     try {
-      final docRef = db.collection(FirestoreCollections.appConfig).doc('version_info');
-      DocumentSnapshot<Map<String, dynamic>> snapshot;
-      try {
-        // Try normal get (served from cache first if fresh)
-        snapshot = await docRef.get().timeout(timeout);
-      } catch (_) {
-        snapshot = await docRef
-            .get(const GetOptions(source: Source.server))
-            .timeout(const Duration(seconds: 4));
+      final db = firestore ?? FirebaseFirestore.instance;
+      Future<DocumentSnapshot<Map<String, dynamic>>> read(
+        DocumentReference<Map<String, dynamic>> ref,
+      ) async {
+        try {
+          // Normal get (served from cache first if fresh).
+          return await ref.get().timeout(timeout);
+        } catch (_) {
+          return await ref
+              .get(const GetOptions(source: Source.server))
+              .timeout(const Duration(seconds: 4));
+        }
       }
 
-      if (snapshot.exists && snapshot.data() != null) {
-        return AppVersionInfo.fromMap(snapshot.data()!);
+      final primary = await read(
+        db.collection(FirestoreCollections.appConfig).doc('version_info'),
+      );
+      if (primary.exists && primary.data() != null) {
+        return VersionFetchResult.found(AppVersionInfo.fromMap(primary.data()!));
       }
 
       // Fallback collection if app_config is empty
-      final fallbackRef = db.collection(FirestoreCollections.systemConfigs).doc('version');
-      DocumentSnapshot<Map<String, dynamic>> fallbackSnapshot;
-      try {
-        fallbackSnapshot = await fallbackRef.get().timeout(timeout);
-      } catch (_) {
-        fallbackSnapshot = await fallbackRef
-            .get(const GetOptions(source: Source.server))
-            .timeout(const Duration(seconds: 4));
+      final fallback = await read(
+        db.collection(FirestoreCollections.systemConfigs).doc('version'),
+      );
+      if (fallback.exists && fallback.data() != null) {
+        return VersionFetchResult.found(AppVersionInfo.fromMap(fallback.data()!));
       }
-
-      if (fallbackSnapshot.exists && fallbackSnapshot.data() != null) {
-        return AppVersionInfo.fromMap(fallbackSnapshot.data()!);
-      }
-
-      return null;
+      return const VersionFetchResult.notConfigured();
     } catch (e) {
       debugPrint('AppUpdateService: Failed to fetch version info: $e');
-      return null;
+      return const VersionFetchResult.failed();
     }
   }
+
+  /// Version info, or null when it is not configured or could not be read.
+  /// Used by the silent automatic check, where both cases mean "do nothing".
+  Future<AppVersionInfo?> fetchVersionInfo({
+    FirebaseFirestore? firestore,
+    Duration timeout = const Duration(seconds: 5),
+  }) async =>
+      (await fetchVersionResult(firestore: firestore, timeout: timeout)).info;
 
   /// Checks if an optional update is currently snoozed for the given [latestVersion].
   Future<bool> isUpdateSnoozed(
@@ -216,41 +249,90 @@ class AppUpdateService {
     }
   }
 
+  /// True while a manual check runs; Settings shows a spinner on the row.
+  final ValueNotifier<bool> manualCheckInProgress = ValueNotifier(false);
+
   /// Triggered manually from Settings -> Check for Updates.
-  Future<void> checkForUpdatesManual(BuildContext context) async {
+  ///
+  /// Always ends in visible feedback: the update dialog, "You're on the latest
+  /// version", or "Couldn't check" with Retry. Taps while a check is running
+  /// are ignored. [fetch] and [installedVersion] are injectable for tests.
+  Future<ManualUpdateCheckOutcome> checkForUpdatesManual(
+    BuildContext context, {
+    Future<VersionFetchResult> Function()? fetch,
+    Future<PackageInfo> Function()? packageInfo,
+    SharedPreferences? prefs,
+  }) async {
+    if (manualCheckInProgress.value || _isDialogShowing) {
+      return ManualUpdateCheckOutcome.busy;
+    }
+    manualCheckInProgress.value = true;
     try {
-      final packageInfo = await PackageInfo.fromPlatform();
-      final installedVersion = packageInfo.version;
+      final info = await (packageInfo ?? PackageInfo.fromPlatform)();
+      final installedVersion = info.version;
+      final result = await (fetch ?? fetchVersionResult)();
+      if (!context.mounted) return ManualUpdateCheckOutcome.failed;
 
-      final versionInfo = await fetchVersionInfo();
-      if (!context.mounted) return;
+      if (result.status == VersionFetchStatus.failed) {
+        AppSnackbar.showError(
+          context,
+          "Couldn't check for updates. Check your connection and try again.",
+          duration: AppSnackbar.actionDuration,
+          actionLabel: 'Retry',
+          onAction: () {
+            if (context.mounted) checkForUpdatesManual(context, fetch: fetch, packageInfo: packageInfo, prefs: prefs);
+          },
+        );
+        return ManualUpdateCheckOutcome.failed;
+      }
 
-      if (versionInfo == null || !versionInfo.isUpdateEnabled) {
+      final versionInfo = result.info;
+      final updateType = versionInfo == null
+          ? AppUpdateType.none
+          : versionInfo.getUpdateType(installedVersion);
+      if (updateType == AppUpdateType.none) {
         AppSnackbar.showInfo(
           context,
-          'PopVerse is up to date (v$installedVersion)',
+          "You're on the latest version (v$installedVersion)",
         );
-        return;
+        return ManualUpdateCheckOutcome.upToDate;
       }
 
-      final updateType = versionInfo.getUpdateType(installedVersion);
-      if (updateType == AppUpdateType.none) {
-        AppSnackbar.showSuccess(
+      // Show the dialog from the info already fetched (no second read, and not
+      // blocked by an automatic check that happens to be running).
+      manualCheckInProgress.value = false;
+      _isDialogShowing = true;
+      try {
+        final isForceUpdate = updateType == AppUpdateType.force;
+        await AppUpdateDialog.show(
           context,
-          'PopVerse is up to date (v$installedVersion)',
+          versionInfo: versionInfo!,
+          installedVersion: installedVersion,
+          isForceUpdate: isForceUpdate,
+          onUpdate: () async {
+            await openStore(versionInfo, info.packageName);
+          },
+          onLater: isForceUpdate
+              ? null
+              : () async {
+                  await snoozeUpdate(versionInfo.latestVersion, prefs: prefs);
+                },
         );
-        return;
+      } finally {
+        _isDialogShowing = false;
       }
-
-      await checkAndShowUpdate(context, bypassSnooze: true);
+      return ManualUpdateCheckOutcome.updateShown;
     } catch (e) {
       debugPrint('AppUpdateService: Manual update check failed: $e');
       if (context.mounted) {
         AppSnackbar.showError(
           context,
-          'Could not check for updates. Please try again.',
+          "Couldn't check for updates. Check your connection and try again.",
         );
       }
+      return ManualUpdateCheckOutcome.failed;
+    } finally {
+      manualCheckInProgress.value = false;
     }
   }
 
