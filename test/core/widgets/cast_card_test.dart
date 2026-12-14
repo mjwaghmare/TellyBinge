@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popverse/core/theme/app_theme.dart';
 import 'package:popverse/core/widgets/cast_card.dart';
@@ -50,6 +51,17 @@ void main() {
     expect(find.bySemanticsLabel('Bryan Cranston, Walter White'), findsOneWidget);
     await tester.tap(find.text('Bryan Cranston'));
     expect(taps, 1);
+
+    // A screen reader's double-tap reaches the same callback.
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Bryan Cranston, Walter White'),
+    );
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    tester.binding.pipelineOwner.semanticsOwner!.performAction(
+      node.id,
+      SemanticsAction.tap,
+    );
+    expect(taps, 2);
   });
 
   testWidgets('row grows with 2x system font instead of overflowing', (tester) async {

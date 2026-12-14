@@ -64,6 +64,9 @@ class CastCard extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: role.isEmpty ? name : '$name, $role',
+      // excludeSemantics drops the detector's own tap action, so expose it
+      // here for screen readers.
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
