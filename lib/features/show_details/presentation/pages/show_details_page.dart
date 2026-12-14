@@ -1504,15 +1504,16 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       );
     }
 
+    // A sliver, so an open season builds only the episodes on screen: a
+    // daily soap's season can run to hundreds of episodes.
     Widget buildEpisodesSection() {
-      return Padding(
+      return SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppSpacing.gapH24,
+        sliver: SliverMainAxisGroup(
+          slivers: [
+            const SliverToBoxAdapter(child: AppSpacing.gapH24),
             _buildSeasonsAccordion(displayedSeasons, seasonsData, details),
-            AppSpacing.gapH48,
+            const SliverToBoxAdapter(child: AppSpacing.gapH48),
           ],
         ),
       );
@@ -1573,11 +1574,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               children: [
                 _OverlapInjectedTab(
                   storageKey: 'about_tab',
-                  child: buildAboutSection(),
+                  sliver: SliverToBoxAdapter(child: buildAboutSection()),
                 ),
                 _OverlapInjectedTab(
                   storageKey: 'episodes_tab',
-                  child: buildEpisodesSection(),
+                  sliver: buildEpisodesSection(),
                 ),
               ],
             ),
@@ -1814,9 +1815,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
     return PageStorage(
       bucket: PageStorageBucket(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: List.generate(seasons.length, (index) {
+      child: SliverMainAxisGroup(
+        slivers: List.generate(seasons.length, (index) {
           final season = seasons[index];
           final int seasonNumber =
               (season['season_number'] as num?)?.toInt() ?? 1;
@@ -1824,11 +1824,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           final int epCount = (season['episode_count'] as num?)?.toInt() ?? 0;
 
           // Skip specials season entirely (season_number 0 is always Specials in TMDB)
-          if (seasonNumber == 0) return const SizedBox.shrink();
+          if (seasonNumber == 0) return const SliverToBoxAdapter();
           final hasLoadedEpisodes =
               seasonsData[seasonNumber]?.isNotEmpty ?? false;
           if (epCount == 0 && !hasLoadedEpisodes) {
-            return const SizedBox.shrink();
+            return const SliverToBoxAdapter();
           }
 
           return BlocBuilder<AuthCubit, AuthState>(
@@ -1886,8 +1886,44 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                     () => ExpansibleController(),
                   );
 
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  final bool isExpanded =
+                      _expandedSeasons[seasonNumber] ?? false;
+                  final Widget progressBar = Stack(
+                    children: [
+                      Container(
+                        height: 4,
+                        width: double.infinity,
+                        color: context.primary.withValues(alpha: 0.2),
+                      ),
+                      TweenAnimationBuilder<double>(
+                        duration: const Duration(milliseconds: 800),
+                        curve: Curves.easeOutCubic,
+                        tween: Tween<double>(
+                          begin: 0.0,
+                          end: watchedCount / epCount,
+                        ),
+                        builder: (context, value, child) {
+                          return FractionallySizedBox(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: value,
+                            child: Container(
+                              height: 4,
+                              color: allWatched
+                                  ? context.statusColors.completeFill
+                                  : context.primary,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+
+                  // The tile stays the first sliver whether the season is
+                  // open or closed, so its state survives the toggle.
+                  final header = Container(
+                    margin: isExpanded
+                        ? EdgeInsets.zero
+                        : const EdgeInsets.only(bottom: AppSpacing.sm),
                     decoration: BoxDecoration(
                       color: (_expandedSeasons[seasonNumber] ?? false)
                           ? Colors.transparent
@@ -2049,52 +2085,47 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                   );
                             }
                           },
-                          children: [
-                            _buildEpisodesList(
-                              seasonNumber,
-                              seasonsData[seasonNumber],
-                            ),
-                          ],
+                          // The episodes are a lazy sliver below the tile.
+                          children: const [],
                         ),
 
                         // Progress bar pinned to absolute bottom
-                        if (epCount > 0)
+                        if (!isExpanded && epCount > 0)
                           Positioned(
                             bottom: 0,
                             left: 0,
                             right: 0,
-                            child: Stack(
-                              children: [
-                                Container(
-                                  height: 4,
-                                  width: double.infinity,
-                                  color: context.primary.withValues(alpha: 0.2),
-                                ),
-                                TweenAnimationBuilder<double>(
-                                  duration: const Duration(milliseconds: 800),
-                                  curve: Curves.easeOutCubic,
-                                  tween: Tween<double>(
-                                    begin: 0.0,
-                                    end: watchedCount / epCount,
-                                  ),
-                                  builder: (context, value, child) {
-                                    return FractionallySizedBox(
-                                      alignment: Alignment.centerLeft,
-                                      widthFactor: value,
-                                      child: Container(
-                                        height: 4,
-                                        color: allWatched
-                                            ? context.statusColors.completeFill
-                                            : context.primary,
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
+                            child: progressBar,
                           ),
                       ],
                     ),
+                  );
+
+                  return SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(child: header),
+                      if (isExpanded) ...[
+                        _buildEpisodesList(
+                          seasonNumber,
+                          seasonsData[seasonNumber],
+                        ),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: epCount > 0
+                                ? ClipRRect(
+                                    borderRadius: const BorderRadius.vertical(
+                                      bottom: Radius.circular(8),
+                                    ),
+                                    child: progressBar,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ],
                   );
                 },
               );
@@ -2229,15 +2260,17 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
   Widget _buildEpisodesList(int seasonNumber, List<dynamic>? episodes) {
     if (episodes == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator.adaptive(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(context.primary),
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator.adaptive(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(context.primary),
+              ),
             ),
           ),
         ),
@@ -2245,20 +2278,19 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     }
 
     if (episodes.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Text(
-          'No episodes listed for this season.',
-          style: AppTextStyles.sm.copyWith(color: context.textTertiary),
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Text(
+            'No episodes listed for this season.',
+            style: AppTextStyles.sm.copyWith(color: context.textTertiary),
+          ),
         ),
       );
     }
 
-    return ListView.builder(
+    return SliverList.builder(
       key: ValueKey('episodes_list_$seasonNumber'),
-      padding: EdgeInsets.zero,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
       itemCount: episodes.length,
       itemBuilder: (context, index) {
         final ep = episodes[index];
@@ -2796,9 +2828,9 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 /// header's overlap so its content never scrolls under the tab bar.
 class _OverlapInjectedTab extends StatelessWidget {
   final String storageKey;
-  final Widget child;
+  final Widget sliver;
 
-  const _OverlapInjectedTab({required this.storageKey, required this.child});
+  const _OverlapInjectedTab({required this.storageKey, required this.sliver});
 
   @override
   Widget build(BuildContext context) {
@@ -2809,7 +2841,7 @@ class _OverlapInjectedTab extends StatelessWidget {
         SliverOverlapInjector(
           handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
         ),
-        SliverToBoxAdapter(child: child),
+        sliver,
       ],
     );
   }

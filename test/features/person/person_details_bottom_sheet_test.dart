@@ -141,4 +141,56 @@ void main() {
     expect(find.text('Cillian Murphy'), findsNothing);
     expect(find.text('Open Sheet'), findsOneWidget);
   });
+
+  testWidgets('builds only the credits on screen for a long filmography', (
+    tester,
+  ) async {
+    const creditCount = 240;
+    final fakeClient = FakeTmdbClient(
+      onGetPersonDetails: (id) => {
+        ...samplePersonData,
+        'combined_credits': {
+          'cast': [
+            for (var i = 0; i < creditCount; i++)
+              {
+                'id': 5000 + i,
+                'media_type': 'movie',
+                'title': 'Credit $i',
+                'character': 'Role $i',
+                'vote_count': 10000 - i,
+                'popularity': 50.0,
+                'vote_average': 7.0,
+                'release_date': '2010-01-01',
+                'order': 0,
+              },
+          ],
+          'crew': [],
+        },
+      },
+    );
+
+    await tester.pumpWidget(buildTestApp(tmdbClient: fakeClient));
+    await tester.tap(find.text('Open Sheet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('All ($creditCount)'), findsOneWidget);
+    expect(find.text('Credit 0'), findsOneWidget);
+    // A lazy grid builds a few screens' worth, never the whole list.
+    final built = find.textContaining(RegExp(r'^Credit \d+$'));
+    expect(built.evaluate().length, lessThan(60));
+
+    // The last credit is still reachable by scrolling.
+    await tester.scrollUntilVisible(
+      find.text('Credit ${creditCount - 1}'),
+      600,
+      maxScrolls: 200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Credit ${creditCount - 1}'), findsOneWidget);
+  });
 }

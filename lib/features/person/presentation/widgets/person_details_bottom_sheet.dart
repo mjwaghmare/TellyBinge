@@ -136,28 +136,45 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
 
                     return Skeletonizer(
                       enabled: isLoading,
-                      child: ListView(
+                      // Slivers, so only the credits on screen are built:
+                      // a long filmography no longer builds (and downloads
+                      // the poster of) every card when the sheet opens.
+                      child: CustomScrollView(
                         controller: scrollController,
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.md,
-                          AppSpacing.xs,
-                          AppSpacing.md,
-                          AppSpacing.xl,
-                        ),
-                        children: [
-                          _buildHeader(context, person),
-                          _buildBiographySection(context, person),
-                          AppSpacing.gapH20,
-                          _buildWorksHeader(
-                            context,
-                            activeFilter: activeFilter,
-                            totalCount: totalCount,
-                            movieCount: movieCount,
-                            tvCount: tvCount,
-                            isLoading: isLoading,
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              AppSpacing.xs,
+                              AppSpacing.md,
+                              0,
+                            ),
+                            sliver: SliverList.list(
+                              children: [
+                                _buildHeader(context, person),
+                                _buildBiographySection(context, person),
+                                AppSpacing.gapH20,
+                                _buildWorksHeader(
+                                  context,
+                                  activeFilter: activeFilter,
+                                  totalCount: totalCount,
+                                  movieCount: movieCount,
+                                  tvCount: tvCount,
+                                  isLoading: isLoading,
+                                ),
+                                AppSpacing.gapH16,
+                              ],
+                            ),
                           ),
-                          AppSpacing.gapH16,
-                          _buildWorksGrid(context, works, isLoading),
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              0,
+                              AppSpacing.md,
+                              AppSpacing.xl,
+                            ),
+                            sliver: _buildWorksGrid(context, works, isLoading),
+                          ),
                         ],
                       ),
                     );
@@ -492,30 +509,30 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
     bool isLoading,
   ) {
     if (works.isEmpty && !isLoading) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-        child: Center(
-          child: Column(
-            children: [
-              Icon(
-                Icons.movie_filter_outlined,
-                size: 40,
-                color: context.textTertiary,
-              ),
-              AppSpacing.gapH8,
-              Text(
-                'No credits found in this category.',
-                style: AppTextStyles.sm.copyWith(color: context.textSecondary),
-              ),
-            ],
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: Center(
+            child: Column(
+              children: [
+                Icon(
+                  Icons.movie_filter_outlined,
+                  size: 40,
+                  color: context.textTertiary,
+                ),
+                AppSpacing.gapH8,
+                Text(
+                  'No credits found in this category.',
+                  style: AppTextStyles.sm.copyWith(color: context.textSecondary),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
-    return GridView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
+    return SliverGrid.builder(
       itemCount: works.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
