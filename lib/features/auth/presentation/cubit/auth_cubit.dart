@@ -3,12 +3,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../domain/models/account_deletion.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthRepository authRepository;
   StreamSubscription? _userSubscription;
+
+  /// True while an account is being deleted: the sign-out that deleting the
+  /// account causes is held back until [completeAccountDeletion], so the
+  /// deletion sheet can finish showing its result.
+  bool _deletingAccount = false;
 
   AuthCubit({required this.authRepository}) : super(AuthInitial()) {
     _monitorAuthState();
@@ -33,6 +39,7 @@ class AuthCubit extends Cubit<AuthState> {
             }
           }
         } else {
+          if (_deletingAccount) return;
           emit(Unauthenticated());
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             unawaited(NotificationService().cancelReinstallReminders());
@@ -92,20 +99,39 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> deleteAccount() async {
+  /// Deletes the account and everything stored for it, reporting each step
+  /// to [onProgress]. The state stays as it is: call
+  /// [completeAccountDeletion] once the result has been shown.
+  ///
+  /// Throws [AccountDeletionCancelled] or [AccountDeletionFailed]; any other
+  /// error is turned into [AccountDeletionFailed].
+  Future<void> deleteAccount({
+    AccountDeletionProgressCallback? onProgress,
+  }) async {
+    _deletingAccount = true;
     try {
-      await authRepository.deleteAccount();
-      try {
-        await NotificationService().clearForSignOut();
-      } catch (_) {}
-      emit(Unauthenticated());
+      await authRepository.deleteAccount(onProgress: onProgress);
+    } on AccountDeletionCancelled {
+      _deletingAccount = false;
+      rethrow;
+    } on AccountDeletionFailed {
+      _deletingAccount = false;
+      rethrow;
     } catch (e) {
-      if (e.toString().contains('Account deletion cancelled.')) {
-        // User cancelled re-authentication; remain in current state
-        return;
-      }
-      emit(AuthError(Failure.fromException(e)));
+      _deletingAccount = false;
+      throw AccountDeletionFailed(cause: e);
     }
+  }
+
+  /// Signs the app out after [deleteAccount] succeeded.
+  Future<void> completeAccountDeletion() async {
+    _deletingAccount = false;
+    // The watchlist streams are gone, so nothing would cancel what is
+    // already scheduled for this account.
+    try {
+      await NotificationService().clearForSignOut();
+    } catch (_) {}
+    emit(Unauthenticated());
   }
 
   @override

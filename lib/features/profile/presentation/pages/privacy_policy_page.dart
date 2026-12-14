@@ -214,7 +214,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             content:
                 'We retain your personal data only as long as your account remains active. You maintain full ownership and control of your data:\n\n'
                 '• Export Your Data: You can export your watchlist and watch history to CSV format at any time using the in-app export feature.\n\n'
-                '• Account Deletion: You can permanently delete your account and all associated Firestore records (watch history, lists, ratings) directly from the Settings page or by contacting ${AppConstants.supportEmail}. Deletion is irrevocable and permanently purges your data.',
+                '• Account Deletion: You can permanently delete your account and all associated records (library, watch history, lists, achievements, and your feedback posts, comments and votes) directly from the Settings page or by contacting ${AppConstants.supportEmail}. Images attached to feedback posts are stored with our image host and are removed on request to the same address. Deletion is irrevocable and permanently purges your data.',
             surfaceColor: surfaceColor,
             borderColor: borderColor,
             primaryTextColor: primaryTextColor,

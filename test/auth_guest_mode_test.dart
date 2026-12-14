@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:popverse/features/auth/domain/models/account_deletion.dart';
 import 'package:popverse/features/auth/domain/models/user_model.dart';
 import 'package:popverse/features/auth/domain/repositories/auth_repository.dart';
 import 'package:popverse/features/auth/presentation/cubit/auth_cubit.dart';
@@ -21,7 +22,7 @@ class MockAuthRepository implements AuthRepository {
   Future<void> signOut() async {}
 
   @override
-  Future<void> deleteAccount() async {}
+  Future<void> deleteAccount({AccountDeletionProgressCallback? onProgress}) async {}
 }
 
 void main() {

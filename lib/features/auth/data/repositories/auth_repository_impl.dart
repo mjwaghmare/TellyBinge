@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../core/constants/firestore_collections.dart';
+import '../../domain/models/account_deletion.dart';
 import '../../domain/models/user_model.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -104,78 +108,348 @@ class AuthRepositoryImpl implements AuthRepository {
     await user.reauthenticateWithCredential(credential);
   }
 
+  /// Firebase refuses to delete an account whose last sign-in is older than
+  /// about five minutes. Confirming who the user is before anything is
+  /// erased means backing out leaves everything as it was.
+  static const Duration _recentSignInWindow = Duration(minutes: 3);
+
+  /// Documents deleted per batch (Firestore allows 500 writes per batch).
+  static const int _deleteBatchSize = 300;
+
+  /// Feedback comment queries run this many at a time.
+  static const int _commentQueryConcurrency = 10;
+
+  static const GetOptions _fromServer = GetOptions(source: Source.server);
+
+  /// Longest any single server call may take. Firestore writes never fail
+  /// when the connection drops; they wait for it, so without this a lost
+  /// connection would leave the deletion spinning forever.
+  static const Duration _callTimeout = Duration(seconds: 25);
+
+  /// Extra time given to a sign-in deletion that missed [_callTimeout]
+  /// before its outcome is treated as unknown.
+  static const Duration _signInSettleTimeout = Duration(seconds: 60);
+
+  static Future<T> _timed<T>(Future<T> call, String what) {
+    debugPrint('[AccountDeletion] $what');
+    return call.timeout(_callTimeout);
+  }
+
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({
+    AccountDeletionProgressCallback? onProgress,
+  }) async {
     final firebaseUser = _firebaseAuth.currentUser;
     if (firebaseUser == null) return;
     final uid = firebaseUser.uid;
 
-    // Snapshot the profile before deletion so we can restore it exactly if
-    // Auth deletion fails (avoids regenerating from User fields which would
-    // lose user-customized data).
-    final profileRef = _firestore
-        .collection(FirestoreCollections.users)
-        .doc(uid);
-    final profileSnapshot = await profileRef.get();
-    final profileData = profileSnapshot.data();
+    void report(AccountDeletionStep step, {int done = 0, int? total}) =>
+        onProgress?.call(AccountDeletionProgress(step, done: done, total: total));
 
-    // Restore helper: writes the original profile back, or falls back to
-    // _syncUserToFirestore if no profile existed before deletion.
-    Future<void> restoreProfile() async {
-      try {
-        if (profileData != null) {
-          await profileRef.set(profileData);
-        } else {
-          await _syncUserToFirestore(firebaseUser);
-        }
-      } catch (_) {}
+    report(AccountDeletionStep.verify);
+    final lastSignIn = firebaseUser.metadata.lastSignInTime;
+    if (lastSignIn == null ||
+        DateTime.now().difference(lastSignIn) > _recentSignInWindow) {
+      debugPrint('[AccountDeletion] confirming identity first');
+      await _confirmIdentity(firebaseUser);
     }
 
-    // Delete Firestore profile while still authenticated as owner (required by
-    // security rules), then delete the Firebase Auth user.
-    await profileRef.delete();
+    final userRef = _firestore.collection(FirestoreCollections.users).doc(uid);
+    final run = _DeletionRun();
+    Map<String, dynamic>? profileData;
 
     try {
-      await firebaseUser.delete();
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
-        try {
-          await _reauthenticateWithGoogle(firebaseUser);
-        } catch (reauthErr) {
-          // Re-auth failed or cancelled — restore the profile so the user is
-          // not left with an Auth account but no profile document.
-          await restoreProfile();
-          if (_isGoogleSignInCanceled(reauthErr)) {
-            throw Exception('Account deletion cancelled.');
-          }
-          throw Exception('Account deletion failed: $reauthErr');
-        }
+      // Kept so the profile can be put back if the account itself can't be
+      // deleted at the end: the app needs it to keep working.
+      profileData = (await _timed(
+        userRef.get(_fromServer),
+        'reading profile',
+      )).data();
 
-        // Credentials are now fresh — retry Auth deletion.
-        try {
-          await firebaseUser.delete();
-        } on FirebaseAuthException catch (deleteErr) {
-          // Auth deletion failed after re-auth — restore the profile.
-          await restoreProfile();
-          throw Exception(
-            'Account deletion failed: ${deleteErr.message ?? deleteErr.code}',
-          );
-        }
-      } else {
-        // Non-recoverable Auth error — restore the profile.
-        await restoreProfile();
-        throw Exception('Account deletion failed: ${e.message ?? e.code}');
+      await _eraseCommunity(
+        uid,
+        run,
+        (done, total) =>
+            report(AccountDeletionStep.community, done: done, total: total),
+      );
+
+      const steps = <AccountDeletionStep, List<String>>{
+        AccountDeletionStep.library: [
+          FirestoreCollections.shows,
+          FirestoreCollections.movies,
+          _legacyWatchlist,
+        ],
+        AccountDeletionStep.history: [FirestoreCollections.history],
+        AccountDeletionStep.lists: [FirestoreCollections.customLists],
+        AccountDeletionStep.achievements: [FirestoreCollections.achievements],
+      };
+      for (final entry in steps.entries) {
+        await _deleteCollections(
+          userRef,
+          entry.value,
+          run,
+          (done, total) => report(entry.key, done: done, total: total),
+        );
       }
+
+      report(AccountDeletionStep.account, total: 1);
+      // Marked before sending: a write that times out still reaches the
+      // server once the connection is back.
+      run.dataRemoved = true;
+      run.profileDeleteSent = true;
+      await _timed(userRef.delete(), 'deleting profile');
+      await _deleteAuthUser(firebaseUser);
+      debugPrint('[AccountDeletion] account deleted');
+      report(AccountDeletionStep.account, done: 1, total: 1);
     } catch (e) {
-      // Unexpected error — restore the profile.
-      await restoreProfile();
-      throw Exception('Account deletion failed: $e');
+      // The account is still there: give it its profile back so the app
+      // keeps working, and say whether anything is already gone. Skipped
+      // when the sign-in deletion may still go through: a profile restored
+      // then would outlive the account. Firestore applies writes in order,
+      // so this lands after a profile delete that is still queued.
+      if (run.profileDeleteSent && e is! _SignInDeletionUnresolved) {
+        try {
+          final data = profileData;
+          if (data != null) {
+            await _timed(userRef.set(data), 'restoring profile');
+          } else {
+            await _syncUserToFirestore(firebaseUser).timeout(_callTimeout);
+          }
+        } catch (_) {}
+      }
+      if (e is AccountDeletionFailed) {
+        throw AccountDeletionFailed(
+          reason: e.reason,
+          dataRemoved: run.dataRemoved,
+          cause: e.cause,
+        );
+      }
+      if (e is _SignInDeletionUnresolved) {
+        debugPrint('[AccountDeletion] sign-in deletion unresolved');
+        throw AccountDeletionFailed(
+          reason: AccountDeletionFailure.network,
+          dataRemoved: true,
+          cause: e,
+        );
+      }
+      debugPrint('[AccountDeletion] stopped: $e');
+      throw AccountDeletionFailed(
+        reason: _failureReason(e),
+        dataRemoved: run.dataRemoved,
+        cause: e,
+      );
     }
 
-    // Clear Google Sign-In local session
+    // Clear the Google Sign-In session on this device. The account is
+    // already gone, so this must never hold up the result.
+    unawaited(
+      _googleSignIn.signOut().then((_) {}, onError: (Object _) {}),
+    );
+  }
+
+  /// Old builds kept the watchlist here; the rules still allow it.
+  static const String _legacyWatchlist = 'watchlist';
+
+  Future<void> _confirmIdentity(User user) async {
     try {
-      await _googleSignIn.signOut();
-    } catch (_) {}
+      await _reauthenticateWithGoogle(user);
+    } catch (e) {
+      if (_isGoogleSignInCanceled(e)) throw const AccountDeletionCancelled();
+      throw AccountDeletionFailed(reason: _failureReason(e), cause: e);
+    }
+  }
+
+  Future<void> _deleteAuthUser(User user) async {
+    try {
+      await _deleteSignIn(user);
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'requires-recent-login') rethrow;
+      // Only reached if the deletion outlasted the recent sign-in window.
+      debugPrint('[AccountDeletion] sign-in too old, confirming again');
+      try {
+        await _reauthenticateWithGoogle(user);
+      } catch (reauthError) {
+        throw AccountDeletionFailed(
+          reason: _failureReason(reauthError),
+          cause: reauthError,
+        );
+      }
+      await _deleteSignIn(user);
+    }
+  }
+
+  /// Deletes the sign-in account. A timeout doesn't stop the request, so on
+  /// a slow answer this keeps waiting for the real result: a late success
+  /// completes the deletion, a real failure is rethrown. If there is still
+  /// no answer, the outcome is unknown and [_SignInDeletionUnresolved] is
+  /// thrown, so the profile isn't restored over an account that may be gone.
+  Future<void> _deleteSignIn(User user) async {
+    final deletion = user.delete();
+    try {
+      await _timed(deletion, 'deleting sign-in');
+    } on TimeoutException {
+      debugPrint('[AccountDeletion] sign-in deletion slow, still waiting');
+      try {
+        await deletion.timeout(_signInSettleTimeout);
+      } on TimeoutException {
+        deletion.ignore();
+        if (_firebaseAuth.currentUser == null) return;
+        throw const _SignInDeletionUnresolved();
+      }
+    }
+  }
+
+  AccountDeletionFailure _failureReason(Object e) {
+    if (e is TimeoutException) return AccountDeletionFailure.network;
+    if (e is FirebaseAuthException) {
+      if (e.code == 'user-mismatch') return AccountDeletionFailure.wrongAccount;
+      if (e.code == 'network-request-failed') {
+        return AccountDeletionFailure.network;
+      }
+    } else if (e is FirebaseException) {
+      if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
+        return AccountDeletionFailure.network;
+      }
+    }
+    return AccountDeletionFailure.unknown;
+  }
+
+  /// Removes the user's comments, upvotes and posts from the feedback board,
+  /// keeping comment and vote counts right on other people's posts.
+  ///
+  /// Comments are found post by post: a collection-group query would need a
+  /// rule this project doesn't have. Media attached to posts lives on
+  /// Cloudinary, which can only delete it with a server-side secret.
+  Future<void> _eraseCommunity(
+    String uid,
+    _DeletionRun run,
+    void Function(int done, int? total) report,
+  ) async {
+    report(0, null);
+    final feedbacks = _firestore.collection(FirestoreCollections.feedbacks);
+    final posts =
+        (await _timed(feedbacks.get(_fromServer), 'reading feedback')).docs;
+
+    final ownPosts = <DocumentReference<Map<String, dynamic>>>[];
+    final votedPosts = <DocumentReference<Map<String, dynamic>>>[];
+    final commentCounts = <String, int>{};
+    for (final post in posts) {
+      final data = post.data();
+      commentCounts[post.id] = (data['commentCount'] as num?)?.toInt() ?? 0;
+      if (data['userId'] == uid) {
+        ownPosts.add(post.reference);
+      } else if ((data['upvotedUserIds'] as List?)?.contains(uid) ?? false) {
+        votedPosts.add(post.reference);
+      }
+    }
+
+    final comments = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (var i = 0; i < posts.length; i += _commentQueryConcurrency) {
+      final chunk = posts.skip(i).take(_commentQueryConcurrency);
+      final results = await Future.wait(
+        chunk.map(
+          (post) => post.reference
+              .collection(FirestoreCollections.comments)
+              .where('userId', isEqualTo: uid)
+              .get(_fromServer)
+              .timeout(_callTimeout),
+        ),
+      );
+      for (final result in results) {
+        comments.addAll(result.docs);
+      }
+    }
+
+    final ownIds = ownPosts.map((ref) => ref.id).toSet();
+    final total = comments.length + votedPosts.length + ownPosts.length;
+    var done = 0;
+    report(done, total);
+
+    for (final comment in comments) {
+      final post = comment.reference.parent.parent!;
+      final remaining = commentCounts[post.id] ?? 0;
+      run.dataRemoved = true;
+      if (ownIds.contains(post.id) || remaining <= 0) {
+        // Own posts go below anyway; a count already at 0 can't go lower.
+        await _timed(comment.reference.delete(), 'deleting comment');
+      } else {
+        try {
+          final batch = _firestore.batch()
+            ..delete(comment.reference)
+            ..update(post, {'commentCount': FieldValue.increment(-1)});
+          await _timed(batch.commit(), 'deleting comment');
+          commentCounts[post.id] = remaining - 1;
+        } on FirebaseException catch (e) {
+          if (e.code != 'permission-denied') rethrow;
+          await _timed(comment.reference.delete(), 'deleting comment');
+        }
+      }
+      report(++done, total);
+    }
+
+    for (final post in votedPosts) {
+      run.dataRemoved = true;
+      await _timed(
+        post.update({
+          'votes': FieldValue.increment(-1),
+          'upvotedUserIds': FieldValue.arrayRemove([uid]),
+        }),
+        'removing vote',
+      );
+      report(++done, total);
+    }
+
+    for (final post in ownPosts) {
+      run.dataRemoved = true;
+      await _timed(post.delete(), 'deleting post');
+      report(++done, total);
+    }
+  }
+
+  /// Deletes every document in the user's [names] subcollections, in
+  /// batches. Firestore doesn't remove subcollections with their parent.
+  Future<void> _deleteCollections(
+    DocumentReference<Map<String, dynamic>> userRef,
+    List<String> names,
+    _DeletionRun run,
+    void Function(int done, int? total) report,
+  ) async {
+    // Show this step as started while its documents are being counted.
+    report(0, null);
+    final collections = names.map(userRef.collection).toList();
+    final counts = await Future.wait(
+      collections.map(
+        (c) async =>
+            (await _timed(c.count().get(), 'counting ${c.id}')).count ?? 0,
+      ),
+    );
+    var total = counts.fold<int>(0, (a, b) => a + b);
+    var done = 0;
+    report(done, total);
+
+    for (final collection in collections) {
+      while (true) {
+        final page = await _timed(
+          collection.limit(_deleteBatchSize).get(_fromServer),
+          'reading ${collection.id}',
+        );
+        if (page.docs.isEmpty) break;
+        final batch = _firestore.batch();
+        for (final doc in page.docs) {
+          batch.delete(doc.reference);
+        }
+        run.dataRemoved = true;
+        await _timed(
+          batch.commit(),
+          'deleting ${page.docs.length} from ${collection.id}',
+        );
+        done += page.docs.length;
+        // Something written since counting: keep the bar honest.
+        if (done > total) total = done;
+        report(done, total);
+        if (page.docs.length < _deleteBatchSize) break;
+      }
+    }
   }
 
   Future<UserModel?> _getUserFromFirestore(String uid, [User? firebaseUser]) async {
@@ -295,4 +569,19 @@ class AuthRepositoryImpl implements AuthRepository {
       return updatedUser;
     }
   }
+}
+
+/// What an account deletion has sent so far. Set before each write goes
+/// out, since a write that times out can still be applied later.
+class _DeletionRun {
+  bool dataRemoved = false;
+  bool profileDeleteSent = false;
+}
+
+/// The sign-in deletion never answered, so it may or may not have happened.
+class _SignInDeletionUnresolved implements Exception {
+  const _SignInDeletionUnresolved();
+
+  @override
+  String toString() => 'Sign-in deletion did not answer.';
 }

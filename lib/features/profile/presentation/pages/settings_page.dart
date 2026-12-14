@@ -19,7 +19,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/cubit/theme_cubit.dart';
 // import '../../../../core/utils/username_helper.dart';
-import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
@@ -36,6 +35,7 @@ import 'terms_and_conditions_page.dart';
 import 'privacy_policy_page.dart';
 import '../../../feedback/presentation/pages/feedback_board_page.dart';
 import '../widgets/app_icon_selection_bottom_sheet.dart';
+import '../widgets/delete_account_sheet.dart';
 import '../widgets/mw_studio_footer.dart';
 import '../widgets/preferred_genres_bottom_sheet.dart';
 import '../widgets/theme_selection_bottom_sheet.dart';
@@ -731,20 +731,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _showDeleteAccountSheet(BuildContext context) {
-    AppHaptics.mediumImpact();
-    AppConfirmSheet.show(
-      context,
-      icon: Icons.delete_forever_rounded,
-      title: 'Delete Account?',
-      message:
-          'Are you sure you want to permanently delete your account? This action cannot be undone and all your data will be erased.',
-    ).then((confirmed) {
-      if (!confirmed || !context.mounted) return;
-      if (Navigator.of(context).canPop()) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
-      context.read<AuthCubit>().deleteAccount();
-    });
+    DeleteAccountSheet.show(context);
   }
 
   void _showTmdbAttributionSheet(BuildContext context) {

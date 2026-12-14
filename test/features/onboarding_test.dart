@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:popverse/core/constants/app_constants.dart';
 import 'package:popverse/core/constants/app_storage_keys.dart';
 import 'package:popverse/core/network/tmdb_client.dart';
+import 'package:popverse/features/auth/domain/models/account_deletion.dart';
 import 'package:popverse/features/auth/domain/models/user_model.dart';
 import 'package:popverse/features/auth/domain/repositories/auth_repository.dart';
 import 'package:popverse/features/auth/presentation/cubit/auth_cubit.dart';
@@ -32,7 +33,7 @@ class _FakeAuthRepository implements AuthRepository {
   Future<void> signOut() async {}
 
   @override
-  Future<void> deleteAccount() async {}
+  Future<void> deleteAccount({AccountDeletionProgressCallback? onProgress}) async {}
 }
 
 void main() {
