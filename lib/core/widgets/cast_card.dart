@@ -14,6 +14,18 @@ class CastCard extends StatelessWidget {
   static const double photoHeight = 110;
   static const double _gap = 6;
 
+  // Each text line is exactly this tall (font size x line height x text
+  // scale), whatever text style the card inherits or font a name falls back
+  // to, so [rowHeight] always matches the card.
+  static const double _fontSize = 12;
+  static const double _lineHeight = 1.4;
+  static const StrutStyle _strut = StrutStyle(
+    fontFamily: AppTextStyles.fontFamily,
+    fontSize: _fontSize,
+    height: _lineHeight,
+    forceStrutHeight: true,
+  );
+
   final String imageUrl;
   final String name;
   final String role;
@@ -31,23 +43,8 @@ class CastCard extends StatelessWidget {
 
   /// Photo + gap + one line of name + one line of role, at the current text scale.
   static double rowHeight(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    // Text inherits the ambient style (e.g. the theme's line height), so measure with it.
-    final base = DefaultTextStyle.of(context).style;
-    double line(TextStyle s) {
-      final p = TextPainter(
-        text: TextSpan(text: 'Ag', style: base.merge(s)),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final h = p.height;
-      p.dispose();
-      return h;
-    }
-
-    return (photoHeight + _gap + line(AppTextStyles.xsBold) + line(AppTextStyles.xs))
-        .ceilToDouble();
+    final line = MediaQuery.textScalerOf(context).scale(_fontSize) * _lineHeight;
+    return (photoHeight + _gap + 2 * line).ceilToDouble();
   }
 
   @override
@@ -99,15 +96,21 @@ class CastCard extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.xsBold.copyWith(color: context.textPrimary),
+                strutStyle: _strut,
+                style: AppTextStyles.xsBold.copyWith(
+                  color: context.textPrimary,
+                  height: _lineHeight,
+                ),
               ),
               Text(
                 role,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                strutStyle: _strut,
                 style: AppTextStyles.xs.copyWith(
                   color: isCrew ? context.primary : context.textSecondary,
                   fontWeight: isCrew ? FontWeight.w600 : null,
+                  height: _lineHeight,
                 ),
               ),
             ],

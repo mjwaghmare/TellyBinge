@@ -68,4 +68,42 @@ void main() {
     await pump(tester, textScale: 2.0);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'row measured above the Scaffold, as the detail pages do, still fits',
+    (tester) async {
+      Widget card(String name, String role) =>
+          CastCard(imageUrl: '', name: name, role: role);
+      for (final scale in [1.0, 1.3, 2.0]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme(),
+            home: MediaQuery(
+              data: MediaQueryData(
+                size: const Size(360, 780),
+                textScaler: TextScaler.linear(scale),
+              ),
+              // The pages size the row from a context outside the Scaffold,
+              // whose inherited text style differs from the card's.
+              child: Builder(
+                builder: (outer) => Scaffold(
+                  body: SizedBox(
+                    height: CastCard.rowHeight(outer),
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        card('Bryan Cranston', 'Walter White'),
+                        card('अमिताभ बच्चन', 'स्वयं'),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull, reason: 'text scale $scale');
+      }
+    },
+  );
 }
