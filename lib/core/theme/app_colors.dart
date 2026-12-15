@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'app_palette.dart';
+
+export 'app_palette.dart';
+
 class AppColors {
   AppColors._();
 
@@ -188,19 +192,13 @@ extension BuildContextColorX on BuildContext {
   Color adaptiveColor({required Color light, required Color dark}) =>
       isLight ? light : dark;
 
-  Color get primary => isLight ? AppColors.lightPrimary : AppColors.primary;
-  Color get onPrimary =>
-      isLight ? AppColors.textOnPrimary : AppColors.darkBackground;
-  Color get primaryContainer => isLight
-      ? AppColors.lightPrimaryContainer
-      : AppColors.primary.withValues(alpha: 0.15);
-  Color get onPrimaryContainer =>
-      isLight ? AppColors.lightOnPrimaryContainer : AppColors.primaryLight;
+  // Shortcuts to the most used AppPalette roles.
+  Color get primary => palette.primary;
+  Color get onPrimary => palette.onPrimary;
+  Color get primaryContainer => palette.primaryContainer;
+  Color get onPrimaryContainer => palette.onPrimaryContainer;
 
-  Color get textPrimary =>
-      isLight ? AppColors.lightTextPrimary : AppColors.textPrimary;
-  Color get textSecondary =>
-      isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
-  Color get textTertiary =>
-      isLight ? AppColors.lightTextTertiary : AppColors.textTertiary;
+  Color get textPrimary => palette.textPrimary;
+  Color get textSecondary => palette.textSecondary;
+  Color get textTertiary => palette.textTertiary;
 }
