@@ -776,10 +776,7 @@ class DashboardPageState extends State<DashboardPage> {
                     fit: BoxFit.cover,
                     memCacheWidth: 360,
                     placeholder: (context, url) => Container(
-                      color: context.adaptiveColor(
-                        light: AppColors.lightSurfaceElevated,
-                        dark: AppColors.surfaceLight,
-                      ),
+                      color: context.palette.surfaceElevated,
                       child: Center(
                         child: SizedBox(
                           width: 20,
@@ -794,30 +791,18 @@ class DashboardPageState extends State<DashboardPage> {
                       ),
                     ),
                     errorWidget: (context, url, error) => Container(
-                      color: context.adaptiveColor(
-                        light: AppColors.lightSurfaceElevated,
-                        dark: AppColors.surfaceLight,
-                      ),
+                      color: context.palette.surfaceElevated,
                       child: Icon(
                         Icons.tv_outlined,
-                        color: context.adaptiveColor(
-                          light: AppColors.lightTextTertiary,
-                          dark: AppColors.textTertiary,
-                        ),
+                        color: context.textTertiary,
                       ),
                     ),
                   )
                 : Container(
-                    color: context.adaptiveColor(
-                      light: AppColors.lightSurfaceElevated,
-                      dark: AppColors.surfaceLight,
-                    ),
+                    color: context.palette.surfaceElevated,
                     child: Icon(
                       Icons.tv_outlined,
-                      color: context.adaptiveColor(
-                        light: AppColors.lightTextTertiary,
-                        dark: AppColors.textTertiary,
-                      ),
+                      color: context.textTertiary,
                     ),
                   ),
             if (showProgress && totalEpisodes > 0) ...[

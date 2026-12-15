@@ -342,9 +342,7 @@ class _AnimatedCheckButtonState extends State<AnimatedCheckButton>
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 effectiveWatched
                                     ? AppColors.textOnPrimary
-                                    : (isLight
-                                        ? AppColors.lightPrimary
-                                        : AppColors.primary),
+                                    : (context.primary),
                               ),
                             ),
                           )

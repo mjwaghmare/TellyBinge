@@ -50,10 +50,7 @@ class CastCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
-      color: context.adaptiveColor(
-        light: AppColors.lightSurfaceElevated,
-        dark: AppColors.surfaceElevated,
-      ),
+      color: context.palette.surfaceElevated,
       alignment: Alignment.center,
       child: Icon(Icons.person, color: context.textTertiary, size: 36),
     );

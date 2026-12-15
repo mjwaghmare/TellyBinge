@@ -156,18 +156,12 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? context.primary
-                    : context.adaptiveColor(
-                        light: AppColors.lightSurfaceElevated,
-                        dark: AppColors.surfaceElevated,
-                      ),
+                    : context.palette.surfaceElevated,
                 borderRadius: BorderRadius.circular(AppSpacing.xl),
                 border: Border.all(
                   color: isSelected
                       ? context.primary
-                      : context.adaptiveColor(
-                          light: AppColors.borderLight,
-                          dark: AppColors.borderDark,
-                        ),
+                      : context.palette.border,
                 ),
               ),
               child: Text(
@@ -178,10 +172,7 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
                 style: AppTextStyles.xsBold.copyWith(
                   color: isSelected
                       ? context.onPrimary
-                      : context.adaptiveColor(
-                          light: AppColors.lightTextPrimary,
-                          dark: AppColors.textPrimary,
-                        ),
+                      : context.textPrimary,
                 ),
               ),
             ),
@@ -232,10 +223,7 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: context.adaptiveColor(
-                          light: AppColors.lightTextTertiary,
-                          dark: AppColors.textTertiary,
-                        ),
+                        color: context.textTertiary,
                         width: 1.5,
                       ),
                     ),
@@ -270,10 +258,7 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
                 },
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(
-                    color: context.adaptiveColor(
-                      light: AppColors.borderLight,
-                      dark: AppColors.borderDark,
-                    ),
+                    color: context.palette.border,
                   ),
                   shape: shape,
                   padding: padding,

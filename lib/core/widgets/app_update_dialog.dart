@@ -57,13 +57,9 @@ class AppUpdateDialog extends StatelessWidget {
     final isLight = AppColors.isLight(context);
 
     final cardBg = isLight ? AppColors.lightSurface : AppColors.surfaceElevated;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
-    final primaryText = isLight
-        ? AppColors.lightTextPrimary
-        : AppColors.textPrimary;
-    final secondaryText = isLight
-        ? AppColors.lightTextSecondary
-        : AppColors.textSecondary;
+    final borderColor = context.palette.border;
+    final primaryText = context.textPrimary;
+    final secondaryText = context.textSecondary;
 
     const titleText = AppConstants.updateAvailableTitle;
 

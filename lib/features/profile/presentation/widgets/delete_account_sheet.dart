@@ -223,7 +223,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
 
   Widget _buildConfirm(BuildContext context) {
     final isLight = context.isLight;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
+    final borderColor = context.palette.border;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -510,7 +510,7 @@ class _ButtonRow extends StatelessWidget {
                   ? AppColors.lightBackground
                   : AppColors.surface,
               side: BorderSide(
-                color: isLight ? AppColors.borderLight : AppColors.borderDark,
+                color: context.palette.border,
               ),
               shape: shape,
             ),
@@ -560,7 +560,7 @@ class _ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduced = context.isReducedMotion;
     final color = done ? AppColors.success : AppColors.error;
-    final track = context.isLight ? AppColors.borderLight : AppColors.borderDark;
+    final track = context.palette.border;
 
     return Semantics(
       label: 'Deletion progress',

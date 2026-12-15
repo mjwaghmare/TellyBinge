@@ -904,18 +904,14 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                     Text(
                                       'Tap any card to view Watch Activity',
                                       style: AppTextStyles.xsBold.copyWith(
-                                        color: Theme.of(context).brightness == Brightness.light
-                                            ? AppColors.lightPrimary
-                                            : AppColors.primaryLight,
+                                        color: context.palette.accentText,
                                       ),
                                     ),
                                     AppSpacing.gapW4,
                                     Icon(
                                       Icons.info_outline_rounded,
                                       size: 13,
-                                      color: Theme.of(context).brightness == Brightness.light
-                                          ? AppColors.lightPrimary
-                                          : AppColors.primaryLight,
+                                      color: context.palette.accentText,
                                     ),
                                   ],
                                 ),
@@ -946,12 +942,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                           delegate: _SliverAppBarDelegate(
                             TabBar(
                               controller: _tabController,
-                              labelColor: Theme.of(context).brightness == Brightness.light
-                                  ? AppColors.lightTextPrimary
-                                  : AppColors.textPrimary,
-                              unselectedLabelColor: Theme.of(context).brightness == Brightness.light
-                                  ? AppColors.lightTextSecondary
-                                  : AppColors.textSecondary,
+                              labelColor: context.textPrimary,
+                              unselectedLabelColor: context.textSecondary,
                               labelStyle: AppTextStyles.smBold.copyWith(letterSpacing: 0.5, fontWeight: FontWeight.w800),
                               unselectedLabelStyle: AppTextStyles.smBold.copyWith(
                                 letterSpacing: 0.5,
@@ -960,9 +952,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                               indicatorColor: context.primary,
                               indicatorWeight: 3.0,
                               indicatorSize: TabBarIndicatorSize.tab,
-                              dividerColor: Theme.of(context).brightness == Brightness.light
-                                  ? AppColors.borderLight
-                                  : AppColors.borderDark,
+                              dividerColor: context.palette.border,
                               tabs: const [
                                 Tab(text: 'SHOWS'),
                                 Tab(text: 'MOVIES'),
@@ -1225,7 +1215,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
   Widget _buildProfileTag(ProfileTag tag) {
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final accentColor = isLight ? AppColors.lightPrimary : AppColors.primaryLight;
+    final accentColor = context.palette.accentText;
 
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.xxs),
@@ -1388,9 +1378,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
               Text(
                 label,
                 style: AppTextStyles.smBold.copyWith(
-                  color: Theme.of(context).brightness == Brightness.light
-                      ? AppColors.lightTextPrimary
-                      : AppColors.textPrimary,
+                  color: context.textPrimary,
                   letterSpacing: 0.2,
                 ),
               ),
@@ -1768,9 +1756,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       child: Center(
                         child: Icon(
                           Icons.movie_outlined,
-                          color: Theme.of(context).brightness == Brightness.light
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary,
+                          color: context.textTertiary,
                         ),
                       ),
                     ),
@@ -1782,9 +1768,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                     child: Center(
                       child: Icon(
                         Icons.movie_outlined,
-                        color: Theme.of(context).brightness == Brightness.light
-                            ? AppColors.lightTextTertiary
-                            : AppColors.textTertiary,
+                        color: context.textTertiary,
                       ),
                     ),
                   ),
@@ -2183,8 +2167,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   }
 
   Widget _buildCustomListsTab() {
-    final isLight = context.isLight;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
+    final borderColor = context.palette.border;
     final primaryColor = context.primary;
     final authState = context.watch<AuthCubit>().state;
     final uid = authState is Authenticated ? authState.user.uid : null;
@@ -2229,7 +2212,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
-                  color: isLight ? AppColors.lightSurface : AppColors.surface,
+                  color: context.palette.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: borderColor),
                 ),
@@ -2277,9 +2260,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   }
 
   Widget _buildCustomListSection(BuildContext context, CustomListModel list, String? uid) {
-    final isLight = context.isLight;
     final primaryColor = context.primary;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
+    final borderColor = context.palette.border;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2356,7 +2338,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           Container(
             height: 80,
             decoration: BoxDecoration(
-              color: isLight ? AppColors.lightSurface : AppColors.surface,
+              color: context.palette.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: borderColor),
             ),
@@ -2427,7 +2409,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                         fit: BoxFit.cover,
                                         memCacheWidth: 300,
                                         errorWidget: (c, u, e) => Container(
-                                          color: isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated,
+                                          color: context.palette.surfaceElevated,
                                           child: Icon(
                                             item.isMovie ? Icons.movie_outlined : Icons.tv_outlined,
                                             color: context.textTertiary,
@@ -2435,7 +2417,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                         ),
                                       )
                                     : Container(
-                                        color: isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated,
+                                        color: context.palette.surfaceElevated,
                                         child: Icon(
                                           item.isMovie ? Icons.movie_outlined : Icons.tv_outlined,
                                           color: context.textTertiary,

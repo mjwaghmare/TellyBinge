@@ -238,7 +238,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+              color: context.textPrimary,
               size: 20,
             ),
             onPressed: () => Navigator.pop(context),
@@ -246,7 +246,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           title: Text(
             'Feedback & Requests',
             style: AppTextStyles.lg.copyWith(
-              color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+              color: context.textPrimary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -278,7 +278,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+            color: context.textPrimary,
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -286,7 +286,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
         title: Text(
           'Feedback & Requests',
           style: AppTextStyles.lg.copyWith(
-            color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+            color: context.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -336,14 +336,10 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                     ),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isLight
-                            ? AppColors.lightSurface
-                            : AppColors.surface,
+                        color: context.palette.surface,
                         borderRadius: BorderRadius.circular(14.0),
                         border: Border.all(
-                          color: isLight
-                              ? AppColors.borderLight
-                              : AppColors.borderDark,
+                          color: context.palette.border,
                           width: 1.0,
                         ),
                       ),
@@ -355,32 +351,24 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                           });
                         },
                         style: AppTextStyles.sm.copyWith(
-                          color: isLight
-                              ? AppColors.lightTextPrimary
-                              : AppColors.textPrimary,
+                          color: context.textPrimary,
                           fontSize: 14.5,
                         ),
                         decoration: InputDecoration(
                           hintText: 'Search feedback or ideas...',
                           hintStyle: AppTextStyles.sm.copyWith(
-                            color: isLight
-                                ? AppColors.lightTextTertiary
-                                : AppColors.textTertiary,
+                            color: context.textTertiary,
                           ),
                           prefixIcon: Icon(
                             Icons.search_rounded,
-                            color: isLight
-                                ? AppColors.lightTextTertiary
-                                : AppColors.textTertiary,
+                            color: context.textTertiary,
                             size: 20,
                           ),
                           suffixIcon: _searchQuery.isNotEmpty
                               ? IconButton(
                                   icon: Icon(
                                     Icons.clear_rounded,
-                                    color: isLight
-                                        ? AppColors.lightTextTertiary
-                                        : AppColors.textTertiary,
+                                    color: context.textTertiary,
                                     size: 18,
                                   ),
                                   onPressed: () {

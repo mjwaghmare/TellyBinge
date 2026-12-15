@@ -12,12 +12,11 @@ class PrivacyPolicyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final backgroundColor = isLight ? AppColors.lightBackground : AppColors.background;
-    final surfaceColor = isLight ? AppColors.lightSurface : AppColors.surface;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
-    final primaryTextColor = isLight ? AppColors.lightTextPrimary : AppColors.textPrimary;
-    final secondaryTextColor = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
+    final backgroundColor = context.palette.background;
+    final surfaceColor = context.palette.surface;
+    final borderColor = context.palette.border;
+    final primaryTextColor = context.textPrimary;
+    final secondaryTextColor = context.textSecondary;
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -127,7 +126,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                       Text(
                         '• We DO NOT sell, rent, or monetize your personal data.\n• We DO NOT track you across third-party websites or apps.\n• Your watchlists, history, and library items belong entirely to you.',
                         style: AppTextStyles.xs.copyWith(
-                          color: isLight ? AppColors.lightTextSecondary : AppColors.textSecondary,
+                          color: context.textSecondary,
                           height: 1.45,
                         ),
                       ),

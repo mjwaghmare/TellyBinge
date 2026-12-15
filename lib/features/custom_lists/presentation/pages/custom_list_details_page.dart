@@ -207,7 +207,6 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
     final authState = context.watch<AuthCubit>().state;
     final uid = authState is Authenticated ? authState.user.uid : null;
 
@@ -453,16 +452,12 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                               memCacheWidth: 360,
                                               placeholder: (context, url) =>
                                                   Container(
-                                                color: isLight
-                                                    ? AppColors.lightSurfaceElevated
-                                                    : AppColors.surfaceElevated,
+                                                color: context.palette.surfaceElevated,
                                               ),
                                               errorWidget:
                                                   (context, url, error) =>
                                                       Container(
-                                                color: isLight
-                                                    ? AppColors.lightSurfaceElevated
-                                                    : AppColors.surfaceElevated,
+                                                color: context.palette.surfaceElevated,
                                                 child: Icon(
                                                   item.isMovie
                                                       ? Icons.movie_outlined
@@ -472,9 +467,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                               ),
                                             )
                                           : Container(
-                                              color: isLight
-                                                  ? AppColors.lightSurfaceElevated
-                                                  : AppColors.surfaceElevated,
+                                              color: context.palette.surfaceElevated,
                                               child: Icon(
                                                 item.isMovie
                                                     ? Icons.movie_outlined

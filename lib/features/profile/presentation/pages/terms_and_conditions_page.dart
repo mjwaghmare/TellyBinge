@@ -12,12 +12,11 @@ class TermsAndConditionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final backgroundColor = isLight ? AppColors.lightBackground : AppColors.background;
-    final surfaceColor = isLight ? AppColors.lightSurface : AppColors.surface;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
-    final primaryTextColor = isLight ? AppColors.lightTextPrimary : AppColors.textPrimary;
-    final secondaryTextColor = isLight ? AppColors.lightTextSecondary : AppColors.textSecondary;
+    final backgroundColor = context.palette.background;
+    final surfaceColor = context.palette.surface;
+    final borderColor = context.palette.border;
+    final primaryTextColor = context.textPrimary;
+    final secondaryTextColor = context.textSecondary;
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -127,7 +126,7 @@ class TermsAndConditionsPage extends StatelessWidget {
                       Text(
                         'PopVerse is an entertainment discovery and tracking utility. PopVerse DOES NOT host, stream, upload, or broadcast any movies, TV episodes, or unauthorized videos. Any trailers or video clips are embedded via official third-party APIs (e.g., YouTube) in compliance with their terms.',
                         style: AppTextStyles.xs.copyWith(
-                          color: isLight ? AppColors.lightTextSecondary : AppColors.textSecondary,
+                          color: context.textSecondary,
                           height: 1.45,
                         ),
                       ),

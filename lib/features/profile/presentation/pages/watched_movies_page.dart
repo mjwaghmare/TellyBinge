@@ -85,10 +85,7 @@ class WatchedMoviesPage extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.0),
                     child: Container(
-                      color: context.adaptiveColor(
-                        light: AppColors.lightSurfaceElevated,
-                        dark: AppColors.surfaceLight,
-                      ),
+                      color: context.palette.surfaceElevated,
                       width: double.infinity,
                       child: movie.imageUrl.isNotEmpty
                           ? CachedNetworkImage(
@@ -99,10 +96,7 @@ class WatchedMoviesPage extends StatelessWidget {
                                 child: Icon(
                                   Icons.movie_creation_outlined,
                                   size: 32,
-                                  color: context.adaptiveColor(
-                                    light: AppColors.lightTextTertiary,
-                                    dark: AppColors.textTertiary,
-                                  ),
+                                  color: context.textTertiary,
                                 ),
                               ),
                             )
@@ -110,10 +104,7 @@ class WatchedMoviesPage extends StatelessWidget {
                               child: Icon(
                                 Icons.movie_creation_outlined,
                                 size: 32,
-                                color: context.adaptiveColor(
-                                  light: AppColors.lightTextTertiary,
-                                  dark: AppColors.textTertiary,
-                                ),
+                                color: context.textTertiary,
                               ),
                             ),
                     ),

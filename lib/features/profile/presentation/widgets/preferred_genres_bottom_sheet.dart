@@ -140,9 +140,7 @@ class _PreferredGenresBottomSheetState
         maxHeight: screenHeight * 0.90,
       ),
       decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.surfaceElevated
-            : AppColors.lightSurfaceElevated,
+        color: context.palette.surfaceElevated,
         borderRadius: AppBottomSheet.borderRadius,
       ),
       padding: const EdgeInsets.only(
@@ -168,7 +166,7 @@ class _PreferredGenresBottomSheetState
               Text(
                 AppConstants.preferredGenresTitle,
                 style: AppTextStyles.lg.copyWith(
-                  color: isDark ? AppColors.textPrimary : AppColors.lightTextPrimary,
+                  color: context.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
@@ -179,9 +177,7 @@ class _PreferredGenresBottomSheetState
               Text(
                 subtitle,
                 style: AppTextStyles.xs.copyWith(
-                  color: isDark
-                      ? AppColors.textSecondary
-                      : AppColors.lightTextSecondary,
+                  color: context.textSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),

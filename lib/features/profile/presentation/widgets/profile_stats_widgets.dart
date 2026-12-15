@@ -44,7 +44,7 @@ class ProfileStatColumn extends StatelessWidget {
     final Color effectiveAccentDark = accentColor ?? AppColors.lightPrimary;
     final countStyle = AppTextStyles.posterStat.withTabularFigures().copyWith(
       fontSize: 22.0,
-      color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+      color: context.textPrimary,
     );
     final parsedCount = int.tryParse(count);
 
@@ -104,7 +104,7 @@ class ProfileStatColumn extends StatelessWidget {
                 style: AppTextStyles.xsMedium.copyWith(
                   fontSize: 11.5,
                   letterSpacing: -0.2,
-                  color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
                 maxLines: 1,
               ),
@@ -119,7 +119,7 @@ class ProfileStatColumn extends StatelessWidget {
                   style: AppTextStyles.xsMedium.copyWith(
                     fontSize: 11.5,
                     letterSpacing: -0.2,
-                    color: isLight ? AppColors.lightTextSecondary : AppColors.textSecondary,
+                    color: context.textSecondary,
                   ),
                   maxLines: 1,
                 ),
@@ -142,9 +142,7 @@ class ProfileStatDivider extends StatelessWidget {
       height: 40,
       width: 1,
       margin: const EdgeInsets.symmetric(horizontal: 2),
-      color: Theme.of(context).brightness == Brightness.light
-          ? AppColors.borderLight
-          : AppColors.borderDark,
+      color: context.palette.border,
     );
   }
 }
@@ -246,7 +244,7 @@ class HeatmapMonthPage extends StatelessWidget {
                       final double cellLuminance = cellColor.computeLuminance();
                       final Color dayTextColor = cellLuminance < 0.45
                           ? AppColors.textOnPrimary
-                          : (isLight ? AppColors.lightTextPrimary : AppColors.textPrimary);
+                          : (context.textPrimary);
 
                       final itemText = isMovies ? 'movie' : 'episode';
                       final itemsText = isMovies ? 'movies' : 'episodes';

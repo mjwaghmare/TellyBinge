@@ -54,10 +54,7 @@ class EpisodeCardLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final secondary = context.textSecondary;
     final placeholder = Container(
-      color: context.adaptiveColor(
-        light: AppColors.lightSurfaceElevated,
-        dark: AppColors.surfaceLight,
-      ),
+      color: context.palette.surfaceElevated,
       alignment: Alignment.center,
       child: Icon(Icons.tv, color: context.textTertiary),
     );

@@ -133,16 +133,12 @@ class ExploreLanguageFilterButton extends StatelessWidget {
                     ? (isLight
                           ? AppColors.lightPrimaryContainer
                           : AppColors.primaryDark.withValues(alpha: 0.35))
-                    : (isLight
-                          ? AppColors.lightSurfaceElevated
-                          : AppColors.surfaceElevated),
+                    : (context.palette.surfaceElevated),
                 borderRadius: BorderRadius.circular(12.0),
                 border: Border.all(
                   color: isFiltered
-                      ? (isLight ? AppColors.lightPrimary : AppColors.primary)
-                      : (isLight
-                            ? AppColors.borderLight
-                            : AppColors.borderDark),
+                      ? (context.primary)
+                      : (context.palette.border),
                   width: isFiltered ? 1.5 : 1.0,
                 ),
               ),
@@ -155,9 +151,7 @@ class ExploreLanguageFilterButton extends StatelessWidget {
                     Text(
                       selected.code.toUpperCase(),
                       style: AppTextStyles.xsBold.copyWith(
-                        color: isLight
-                            ? AppColors.lightPrimary
-                            : AppColors.primaryLight,
+                        color: context.palette.accentText,
                       ),
                     ),
                     AppSpacing.gapW4,
@@ -173,25 +167,19 @@ class ExploreLanguageFilterButton extends StatelessWidget {
                     Icon(
                       Icons.translate_rounded,
                       size: 16,
-                      color: isLight
-                          ? AppColors.lightTextSecondary
-                          : AppColors.textSecondary,
+                      color: context.textSecondary,
                     ),
                     AppSpacing.gapW4,
                     Text(
                       'All',
                       style: AppTextStyles.xsBold.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextSecondary
-                            : AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                     Icon(
                       Icons.arrow_drop_down_rounded,
                       size: 18,
-                      color: isLight
-                          ? AppColors.lightTextTertiary
-                          : AppColors.textTertiary,
+                      color: context.textTertiary,
                     ),
                   ],
                 ],

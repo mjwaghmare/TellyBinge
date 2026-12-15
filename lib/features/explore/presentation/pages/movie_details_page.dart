@@ -1711,10 +1711,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                             memCacheWidth: 342,
                             placeholder: (context, url) => Container(
                               color:
-                                  Theme.of(context).brightness ==
-                                      Brightness.light
-                                  ? AppColors.lightSurfaceElevated
-                                  : AppColors.surfaceLight,
+                                  context.palette.surfaceElevated,
                               child: const Center(
                                 child: CircularProgressIndicator.adaptive(
                                   strokeWidth: 2,
@@ -1723,31 +1720,20 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                             ),
                             errorWidget: (context, url, error) => Container(
                               color:
-                                  Theme.of(context).brightness ==
-                                      Brightness.light
-                                  ? AppColors.lightSurfaceElevated
-                                  : AppColors.surfaceLight,
+                                  context.palette.surfaceElevated,
                               child: Icon(
                                 Icons.broken_image,
-                                color: context.adaptiveColor(
-                                  light: AppColors.lightTextTertiary,
-                                  dark: AppColors.textTertiary,
-                                ),
+                                color: context.textTertiary,
                                 size: 30,
                               ),
                             ),
                           )
                         : Container(
                             color:
-                                Theme.of(context).brightness == Brightness.light
-                                ? AppColors.lightSurfaceElevated
-                                : AppColors.surfaceLight,
+                                context.palette.surfaceElevated,
                             child: Icon(
                               Icons.movie,
-                              color: context.adaptiveColor(
-                                light: AppColors.lightTextTertiary,
-                                dark: AppColors.textTertiary,
-                              ),
+                              color: context.textTertiary,
                               size: 30,
                             ),
                           ),

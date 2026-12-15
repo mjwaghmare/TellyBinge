@@ -123,16 +123,9 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLight = context.isLight;
-    final Color iconColor = isLight
-        ? AppColors.lightPrimary
-        : AppColors.primaryLight;
-    final Color labelColor = isLight
-        ? AppColors.lightTextSecondary
-        : AppColors.textSecondary;
-    final Color tertiaryColor = isLight
-        ? AppColors.lightTextTertiary
-        : AppColors.textTertiary;
+    final Color iconColor = context.palette.accentText;
+    final Color labelColor = context.textSecondary;
+    final Color tertiaryColor = context.textTertiary;
     final versionStr = widget.appVersion ?? AppConstants.defaultAppVersion;
 
     return Stack(

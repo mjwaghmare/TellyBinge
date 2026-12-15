@@ -521,9 +521,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ? IconButton(
                 icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: isLight
-                      ? AppColors.lightTextPrimary
-                      : AppColors.textPrimary,
+                  color: context.textPrimary,
                   size: 20,
                 ),
                 onPressed: () => Navigator.pop(context),
@@ -532,7 +530,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         title: Text(
           'Notifications',
           style: AppTextStyles.xl.copyWith(
-            color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+            color: context.textPrimary,
             fontSize: 26,
             fontWeight: FontWeight.bold,
             letterSpacing: -0.5,

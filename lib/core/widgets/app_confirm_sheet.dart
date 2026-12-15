@@ -110,7 +110,7 @@ class _AppConfirmSheetState extends State<AppConfirmSheet> {
   @override
   Widget build(BuildContext context) {
     final isLight = context.isLight;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
+    final borderColor = context.palette.border;
     final accentColor =
         widget.isDestructive ? AppColors.error : context.primary;
 

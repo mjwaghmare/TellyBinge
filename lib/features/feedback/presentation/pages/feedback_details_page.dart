@@ -307,9 +307,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
       final updated = await showModalBottomSheet<String>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: isLight
-            ? AppColors.lightSurfaceElevated
-            : AppColors.surfaceElevated,
+        backgroundColor: context.palette.surfaceElevated,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
         ),
@@ -334,9 +332,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                       decoration: BoxDecoration(
-                        color: isLight
-                            ? AppColors.borderLight
-                            : AppColors.borderDark,
+                        color: context.palette.border,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -347,16 +343,12 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       Text(
                         'Edit Comment',
                         style: AppTextStyles.mdBold.copyWith(
-                          color: isLight
-                              ? AppColors.lightTextPrimary
-                              : AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close_rounded, size: 20),
-                        color: isLight
-                            ? AppColors.lightTextTertiary
-                            : AppColors.textTertiary,
+                        color: context.textTertiary,
                         onPressed: () => Navigator.pop(sheetCtx),
                       ),
                     ],
@@ -369,9 +361,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           : AppColors.surface,
                       borderRadius: BorderRadius.circular(12.0),
                       border: Border.all(
-                        color: isLight
-                            ? AppColors.borderLight
-                            : AppColors.borderDark,
+                        color: context.palette.border,
                       ),
                     ),
                     child: TextField(
@@ -380,16 +370,12 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       maxLength: 500,
                       autofocus: true,
                       style: AppTextStyles.sm.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextPrimary
-                            : AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Edit your comment...',
                         hintStyle: AppTextStyles.sm.copyWith(
-                          color: isLight
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary,
+                          color: context.textTertiary,
                         ),
                         filled: false,
                         fillColor: Colors.transparent,
@@ -712,7 +698,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+            color: context.textPrimary,
             size: 20,
           ),
           onPressed: () => Navigator.pop(context, _item),
@@ -720,7 +706,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
         title: Text(
           'Feedback Details',
           style: AppTextStyles.lg.copyWith(
-            color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+            color: context.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -733,9 +719,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                 tooltip: 'More options',
                 icon: Icon(
                   Icons.more_horiz,
-                  color: isLight
-                      ? AppColors.lightTextPrimary
-                      : AppColors.textPrimary,
+                  color: context.textPrimary,
                   size: 22,
                 ),
                 onPressed: _isStatusPending
@@ -760,12 +744,10 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                 Container(
                   decoration: BoxDecoration(
                     color:
-                        isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated,
+                        context.palette.surfaceElevated,
                     borderRadius: BorderRadius.circular(16.0),
                     border: Border.all(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                       width: 1.0,
                     ),
                   ),
@@ -819,9 +801,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                 Text(
                                   _item.title,
                                   style: AppTextStyles.mdBold.copyWith(
-                                    color: isLight
-                                        ? AppColors.lightTextPrimary
-                                        : AppColors.textPrimary,
+                                    color: context.textPrimary,
                                     fontSize: 16.5,
                                     fontWeight: FontWeight.w700,
                                     height: 1.25,
@@ -833,9 +813,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                 Text(
                                   _item.description,
                                   style: AppTextStyles.sm.copyWith(
-                                    color: isLight
-                                        ? AppColors.lightTextSecondary
-                                        : AppColors.textSecondary,
+                                    color: context.textSecondary,
                                     height: 1.45,
                                     fontSize: 13.5,
                                   ),
@@ -864,9 +842,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       Divider(
                         height: 1,
                         thickness: 0.6,
-                        color: isLight
-                            ? AppColors.borderLight
-                            : AppColors.borderDark,
+                        color: context.palette.border,
                       ),
                       const SizedBox(height: 10.0),
 
@@ -899,9 +875,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           Text(
                             _item.userName,
                             style: AppTextStyles.xsMedium.copyWith(
-                              color: isLight
-                                  ? AppColors.lightTextPrimary
-                                  : AppColors.textPrimary,
+                              color: context.textPrimary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -914,22 +888,16 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                               vertical: 3.0,
                             ),
                             decoration: BoxDecoration(
-                              color: isLight
-                                  ? AppColors.lightSurfaceElevated
-                                  : AppColors.surfaceLight,
+                              color: context.palette.surfaceElevated,
                               borderRadius: BorderRadius.circular(10.0),
                               border: Border.all(
-                                color: isLight
-                                    ? AppColors.borderLight
-                                    : AppColors.borderDark,
+                                color: context.palette.border,
                               ),
                             ),
                             child: Text(
                               _item.appVersion,
                               style: AppTextStyles.xs.copyWith(
-                                color: isLight
-                                    ? AppColors.lightTextSecondary
-                                    : AppColors.textSecondary,
+                                color: context.textSecondary,
                                 fontSize: 11.0,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -941,9 +909,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           Text(
                             _item.timeAgo,
                             style: AppTextStyles.xs.copyWith(
-                              color: isLight
-                                  ? AppColors.lightTextTertiary
-                                  : AppColors.textTertiary,
+                              color: context.textTertiary,
                               fontSize: 11.5,
                             ),
                           ),
@@ -999,9 +965,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             Text(
                               'PopVerse Team',
                               style: AppTextStyles.xs.copyWith(
-                                color: isLight
-                                    ? AppColors.lightTextSecondary
-                                    : AppColors.textSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                           ],
@@ -1010,9 +974,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                         Text(
                           _item.officialResponse!,
                           style: AppTextStyles.sm.copyWith(
-                            color: isLight
-                                ? AppColors.lightTextPrimary
-                                : AppColors.textPrimary,
+                            color: context.textPrimary,
                             height: 1.4,
                           ),
                         ),
@@ -1028,9 +990,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                     Text(
                       'Discussion',
                       style: AppTextStyles.mdBold.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextPrimary
-                            : AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 6.0),
@@ -1040,23 +1000,17 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                         vertical: 2.5,
                       ),
                       decoration: BoxDecoration(
-                        color: isLight
-                            ? AppColors.lightSurfaceElevated
-                            : AppColors.surfaceElevated,
+                        color: context.palette.surfaceElevated,
                         borderRadius: BorderRadius.circular(10.0),
                         border: Border.all(
-                          color: isLight
-                              ? AppColors.borderLight
-                              : AppColors.borderDark,
+                          color: context.palette.border,
                           width: 0.8,
                         ),
                       ),
                       child: Text(
                         '${_item.commentCount > 0 ? _item.commentCount : _comments.length}',
                         style: AppTextStyles.xsMedium.copyWith(
-                          color: isLight
-                              ? AppColors.lightTextSecondary
-                              : AppColors.textSecondary,
+                          color: context.textSecondary,
                         ),
                       ),
                     ),
@@ -1099,9 +1053,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           Text(
                             'No comments yet',
                             style: AppTextStyles.smBold.copyWith(
-                              color: isLight
-                                  ? AppColors.lightTextPrimary
-                                  : AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xxs),
@@ -1109,9 +1061,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             'Be the first to share your thoughts or join the discussion.',
                             textAlign: TextAlign.center,
                             style: AppTextStyles.xs.copyWith(
-                              color: isLight
-                                  ? AppColors.lightTextTertiary
-                                  : AppColors.textTertiary,
+                              color: context.textTertiary,
                             ),
                           ),
                         ],
@@ -1154,12 +1104,10 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                   : 6.0,
             ),
             decoration: BoxDecoration(
-              color: isLight ? AppColors.lightSurface : AppColors.surface,
+              color: context.palette.surface,
               border: Border(
                 top: BorderSide(
-                  color: isLight
-                      ? AppColors.borderLight
-                      : AppColors.borderDark,
+                  color: context.palette.border,
                   width: 0.8,
                 ),
               ),
@@ -1191,9 +1139,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12.0),
                             border: Border.all(
-                              color: isLight
-                                  ? AppColors.borderLight
-                                  : AppColors.borderDark,
+                              color: context.palette.border,
                               width: 1.5,
                             ),
                             boxShadow: [
@@ -1223,14 +1169,10 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             child: Container(
                               padding: const EdgeInsets.all(3.5),
                               decoration: BoxDecoration(
-                                color: isLight
-                                    ? AppColors.lightSurfaceElevated
-                                    : AppColors.surfaceElevated,
+                                color: context.palette.surfaceElevated,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: isLight
-                                      ? AppColors.borderLight
-                                      : AppColors.borderDark,
+                                  color: context.palette.border,
                                   width: 1.0,
                                 ),
                                 boxShadow: [
@@ -1243,9 +1185,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                               child: Icon(
                                 Icons.close_rounded,
                                 size: 13,
-                                color: isLight
-                                    ? AppColors.lightTextPrimary
-                                    : AppColors.textPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
                           ),
@@ -1262,9 +1202,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isLight
-                              ? AppColors.lightSurfaceElevated
-                              : AppColors.surfaceElevated,
+                          color: context.palette.surfaceElevated,
                           borderRadius: BorderRadius.circular(14.0),
                         ),
                         child: ValueListenableBuilder<TextEditingValue>(
@@ -1282,16 +1220,12 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                   textCapitalization: TextCapitalization.sentences,
                                   keyboardType: TextInputType.multiline,
                                   style: AppTextStyles.sm.copyWith(
-                                    color: isLight
-                                        ? AppColors.lightTextPrimary
-                                        : AppColors.textPrimary,
+                                    color: context.textPrimary,
                                   ),
                                   decoration: InputDecoration(
                                     hintText: 'Add a comment...',
                                     hintStyle: AppTextStyles.sm.copyWith(
-                                      color: isLight
-                                          ? AppColors.lightTextTertiary
-                                          : AppColors.textTertiary,
+                                      color: context.textTertiary,
                                     ),
                                     filled: false,
                                     fillColor: Colors.transparent,
@@ -1328,9 +1262,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                         child: Icon(
                                           Icons.cancel_rounded,
                                           size: 17.0,
-                                          color: isLight
-                                              ? AppColors.lightTextTertiary
-                                              : AppColors.textTertiary,
+                                          color: context.textTertiary,
                                         ),
                                       ),
                                     ),
@@ -1359,9 +1291,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       icon: Icon(
                         Icons.image_outlined,
                         size: 24,
-                        color: isLight
-                            ? AppColors.lightTextPrimary
-                            : AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
 

@@ -67,9 +67,7 @@ class ExplorePosterGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tertiary = Theme.of(context).brightness == Brightness.light
-        ? AppColors.lightTextTertiary
-        : AppColors.textTertiary;
+    final tertiary = context.textTertiary;
 
     if (items.isEmpty) {
       if (hasLoadMoreError && onRetry != null) {

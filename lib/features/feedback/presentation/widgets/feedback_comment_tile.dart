@@ -173,7 +173,7 @@ class FeedbackCommentTile extends StatelessWidget {
           AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: isLight ? AppColors.lightSurface : AppColors.surface,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(12.0),
           border: Border.all(
             color: isLight
@@ -209,9 +209,7 @@ class FeedbackCommentTile extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.smBold.copyWith(
-                                  color: isLight
-                                      ? AppColors.lightTextPrimary
-                                      : AppColors.textPrimary,
+                                  color: context.textPrimary,
                                   fontSize: 14.5,
                                 ),
                               ),
@@ -239,9 +237,7 @@ class FeedbackCommentTile extends StatelessWidget {
                                 child: Text(
                                   'Author',
                                   style: AppTextStyles.xsMedium.copyWith(
-                                    color: isLight
-                                        ? AppColors.lightPrimary
-                                        : AppColors.primaryLight,
+                                    color: context.palette.accentText,
                                     fontSize: 10.0,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -253,9 +249,7 @@ class FeedbackCommentTile extends StatelessWidget {
                             Text(
                               '•',
                               style: AppTextStyles.xs.copyWith(
-                                color: isLight
-                                    ? AppColors.lightTextTertiary
-                                    : AppColors.textTertiary,
+                                color: context.textTertiary,
                               ),
                             ),
                             AppSpacing.gapW4,
@@ -264,9 +258,7 @@ class FeedbackCommentTile extends StatelessWidget {
                             Text(
                               formattedTime,
                               style: AppTextStyles.xs.copyWith(
-                                color: isLight
-                                    ? AppColors.lightTextTertiary
-                                    : AppColors.textTertiary,
+                                color: context.textTertiary,
                                 fontSize: 11.5,
                               ),
                             ),
@@ -283,9 +275,7 @@ class FeedbackCommentTile extends StatelessWidget {
                           child: Icon(
                             Icons.more_horiz_rounded,
                             size: 18.0,
-                            color: isLight
-                                ? AppColors.lightTextTertiary
-                                : AppColors.textTertiary,
+                            color: context.textTertiary,
                           ),
                         ),
                       ),
@@ -299,9 +289,7 @@ class FeedbackCommentTile extends StatelessWidget {
                     Text(
                       commentText,
                       style: AppTextStyles.sm.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextSecondary
-                            : AppColors.textSecondary,
+                        color: context.textSecondary,
                         height: 1.45,
                         fontSize: 13.5,
                       ),

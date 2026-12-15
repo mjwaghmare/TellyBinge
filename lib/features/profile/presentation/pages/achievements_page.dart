@@ -43,7 +43,6 @@ class _AchievementsViewState extends State<_AchievementsView> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
 
     return MultiBlocListener(
       listeners: [
@@ -65,9 +64,7 @@ class _AchievementsViewState extends State<_AchievementsView> {
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: isLight
-                  ? AppColors.lightTextPrimary
-                  : AppColors.textPrimary,
+              color: context.textPrimary,
               size: 20,
             ),
             onPressed: () => Navigator.pop(context),
@@ -75,9 +72,7 @@ class _AchievementsViewState extends State<_AchievementsView> {
           title: Text(
             'Achievements',
             style: AppTextStyles.xl.copyWith(
-              color: isLight
-                  ? AppColors.lightTextPrimary
-                  : AppColors.textPrimary,
+              color: context.textPrimary,
               fontSize: 26,
               fontWeight: FontWeight.bold,
               letterSpacing: -0.5,
@@ -250,7 +245,7 @@ class _FilterChip extends StatelessWidget {
             border: Border.all(
               color: isSelected
                   ? context.primary
-                  : (isLight ? AppColors.borderLight : AppColors.borderDark),
+                  : (context.palette.border),
               width: 1,
             ),
           ),
@@ -261,9 +256,7 @@ class _FilterChip extends StatelessWidget {
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               color: isSelected
                   ? context.onPrimary
-                  : (isLight
-                        ? AppColors.lightTextSecondary
-                        : AppColors.textSecondary),
+                  : (context.textSecondary),
             ),
           ),
         ),
@@ -319,12 +312,8 @@ class _AchievementGridTile extends StatelessWidget {
                   style: AppTextStyles.xsMedium.copyWith(
                     fontWeight: FontWeight.w600,
                     color: achievement.isUnlocked
-                        ? (isLight
-                              ? AppColors.lightTextPrimary
-                              : AppColors.textPrimary)
-                        : (isLight
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary),
+                        ? (context.textPrimary)
+                        : (context.textTertiary),
                     fontSize: 12,
                     height: 1.2,
                   ),

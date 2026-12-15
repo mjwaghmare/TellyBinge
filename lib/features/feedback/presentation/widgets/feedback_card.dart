@@ -28,12 +28,10 @@ class FeedbackCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       decoration: BoxDecoration(
-        color: isLight ? AppColors.lightSurface : AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(16.0),
         border: Border.all(
-          color: isLight
-              ? AppColors.borderLight
-              : AppColors.borderDark,
+          color: context.palette.border,
           width: 1.0,
         ),
       ),
@@ -94,9 +92,7 @@ class FeedbackCard extends StatelessWidget {
                           Text(
                             item.title,
                             style: AppTextStyles.mdBold.copyWith(
-                              color: isLight
-                                  ? AppColors.lightTextPrimary
-                                  : AppColors.textPrimary,
+                              color: context.textPrimary,
                               fontSize: 16.0,
                               fontWeight: FontWeight.w700,
                               height: 1.25,
@@ -110,9 +106,7 @@ class FeedbackCard extends StatelessWidget {
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.sm.copyWith(
-                              color: isLight
-                                  ? AppColors.lightTextSecondary
-                                  : AppColors.textSecondary,
+                              color: context.textSecondary,
                               height: 1.35,
                               fontSize: 13.0,
                             ),
@@ -141,9 +135,7 @@ class FeedbackCard extends StatelessWidget {
                 Divider(
                   height: 1,
                   thickness: 0.6,
-                  color: isLight
-                      ? AppColors.borderLight
-                      : AppColors.borderDark,
+                  color: context.palette.border,
                 ),
                 const SizedBox(height: 10.0),
 
@@ -176,9 +168,7 @@ class FeedbackCard extends StatelessWidget {
                     Text(
                       item.userName,
                       style: AppTextStyles.xsMedium.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextPrimary
-                            : AppColors.textPrimary,
+                        color: context.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -191,22 +181,16 @@ class FeedbackCard extends StatelessWidget {
                         vertical: AppSpacing.xxs,
                       ),
                       decoration: BoxDecoration(
-                        color: isLight
-                            ? AppColors.lightSurfaceElevated
-                            : AppColors.surfaceLight,
+                        color: context.palette.surfaceElevated,
                         borderRadius: BorderRadius.circular(10.0),
                         border: Border.all(
-                          color: isLight
-                              ? AppColors.borderLight
-                              : AppColors.borderDark,
+                          color: context.palette.border,
                         ),
                       ),
                       child: Text(
                         item.appVersion,
                         style: AppTextStyles.xs.copyWith(
-                          color: isLight
-                              ? AppColors.lightTextSecondary
-                              : AppColors.textSecondary,
+                          color: context.textSecondary,
                           fontSize: 11.0,
                           fontWeight: FontWeight.w500,
                         ),
@@ -219,17 +203,13 @@ class FeedbackCard extends StatelessWidget {
                       Icon(
                         Icons.chat_bubble_outline_rounded,
                         size: 12.0,
-                        color: isLight
-                            ? AppColors.lightTextTertiary
-                            : AppColors.textTertiary,
+                        color: context.textTertiary,
                       ),
                       const SizedBox(width: 3.5),
                       Text(
                         '${item.commentCount}',
                         style: AppTextStyles.xs.copyWith(
-                          color: isLight
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary,
+                          color: context.textTertiary,
                           fontSize: 11.0,
                           fontWeight: FontWeight.w500,
                         ),
@@ -241,9 +221,7 @@ class FeedbackCard extends StatelessWidget {
                     Text(
                       item.timeAgo,
                       style: AppTextStyles.xs.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextTertiary
-                            : AppColors.textTertiary,
+                        color: context.textTertiary,
                         fontSize: 11.5,
                       ),
                     ),

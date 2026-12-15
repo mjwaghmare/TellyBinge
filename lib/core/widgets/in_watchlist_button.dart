@@ -31,10 +31,7 @@ class InWatchlistButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: context.textPrimary,
           side: BorderSide(
-            color: context.adaptiveColor(
-              light: AppColors.borderLight,
-              dark: AppColors.borderDark,
-            ),
+            color: context.palette.border,
           ),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           minimumSize: const Size.fromHeight(48),

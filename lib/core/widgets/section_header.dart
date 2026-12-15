@@ -101,10 +101,7 @@ class GroupLabel extends StatelessWidget {
           vertical: AppSpacing.xxs,
         ),
         decoration: BoxDecoration(
-          color: context.adaptiveColor(
-            light: AppColors.lightSurfaceElevated,
-            dark: AppColors.surfaceLight,
-          ),
+          color: context.palette.surfaceElevated,
           borderRadius: BorderRadius.circular(20.0),
         ),
         child: Text(

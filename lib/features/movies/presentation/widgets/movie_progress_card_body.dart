@@ -50,10 +50,7 @@ class MovieProgressCardBody extends StatelessWidget {
     return Container(
       width: posterWidth,
       height: height,
-      color: context.adaptiveColor(
-        light: AppColors.lightSurfaceElevated,
-        dark: AppColors.surfaceLight,
-      ),
+      color: context.palette.surfaceElevated,
       child: loading
           ? Center(
               child: SizedBox(
@@ -68,10 +65,7 @@ class MovieProgressCardBody extends StatelessWidget {
           : Skeleton.ignore(
               child: Icon(
                 Icons.movie_outlined,
-                color: context.adaptiveColor(
-                  light: AppColors.lightTextTertiary,
-                  dark: AppColors.textTertiary,
-                ),
+                color: context.textTertiary,
               ),
             ),
     );

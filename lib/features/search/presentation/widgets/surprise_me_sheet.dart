@@ -385,10 +385,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
       heightFactor: 0.92,
       child: Container(
         decoration: BoxDecoration(
-          color: context.adaptiveColor(
-            light: AppColors.lightSurface,
-            dark: AppColors.surface,
-          ),
+          color: context.palette.surface,
           borderRadius: AppBottomSheet.borderRadius,
         ),
         child: Column(
@@ -423,10 +420,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                     tooltip: 'Close',
                     icon: Icon(
                       Icons.close,
-                      color: context.adaptiveColor(
-                        light: AppColors.lightTextPrimary,
-                        dark: AppColors.textPrimary,
-                      ),
+                      color: context.textPrimary,
                     ),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -438,10 +432,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
               controller: _tabController,
               indicatorColor: context.primary,
               labelColor: context.primary,
-              unselectedLabelColor: context.adaptiveColor(
-                light: AppColors.lightTextSecondary,
-                dark: AppColors.textSecondary,
-              ),
+              unselectedLabelColor: context.textSecondary,
               tabs: const [
                 Tab(text: 'SHOWS'),
                 Tab(text: 'MOVIES'),
@@ -519,10 +510,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
             Text(
               error,
               style: AppTextStyles.sm.copyWith(
-                color: context.adaptiveColor(
-                  light: AppColors.lightTextSecondary,
-                  dark: AppColors.textSecondary,
-                ),
+                color: context.textSecondary,
               ),
             ),
             AppSpacing.gapH16,
@@ -633,9 +621,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                 child: Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.lightSurfaceElevated
-                        : AppColors.surfaceElevated,
+                    color: context.palette.surfaceElevated,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -649,24 +635,18 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                           memCacheWidth: 342,
                           placeholder: (context, url) => Container(
                             color:
-                                Theme.of(context).brightness == Brightness.light
-                                ? AppColors.lightSurfaceElevated
-                                : AppColors.surfaceElevated,
+                                context.palette.surfaceElevated,
                           ),
                           errorWidget: (context, url, error) => Icon(
                             Icons.broken_image,
                             color:
-                                Theme.of(context).brightness == Brightness.light
-                                ? AppColors.lightTextTertiary
-                                : AppColors.textTertiary,
+                                context.textTertiary,
                           ),
                         )
                       : Icon(
                           Icons.movie,
                           color:
-                              Theme.of(context).brightness == Brightness.light
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary,
+                              context.textTertiary,
                           size: 40,
                         ),
                 ),
@@ -793,9 +773,7 @@ class _PremiumPulseGridState extends State<_PremiumPulseGrid>
                 opacity: opacity,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.lightSurfaceElevated
-                        : AppColors.surfaceElevated, // Sleek metallic grey
+                    color: context.palette.surfaceElevated, // Sleek metallic grey
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),

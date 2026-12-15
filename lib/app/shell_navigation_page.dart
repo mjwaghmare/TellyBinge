@@ -289,9 +289,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
                   isLight ? Brightness.dark : Brightness.light,
               statusBarBrightness:
                   isLight ? Brightness.light : Brightness.dark,
-              systemNavigationBarColor: isLight
-                  ? AppColors.lightBackground
-                  : AppColors.darkBackground,
+              systemNavigationBarColor: context.palette.background,
               systemNavigationBarIconBrightness:
                   isLight ? Brightness.dark : Brightness.light,
             ),
@@ -349,7 +347,7 @@ class _CustomGlowBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = context.isLight;
-    final selectedColor = isLight ? AppColors.lightPrimary : AppColors.primary;
+    final selectedColor = context.primary;
     final unselectedColor = isLight
         ? AppColors.lightTextTertiary
         : context.textTertiary;

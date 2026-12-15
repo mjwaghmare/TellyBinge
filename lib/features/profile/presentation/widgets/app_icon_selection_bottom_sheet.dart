@@ -67,9 +67,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
         return Container(
           constraints: BoxConstraints(maxHeight: maxHeight),
           decoration: BoxDecoration(
-            color: isDark
-                ? AppColors.surfaceElevated
-                : AppColors.lightSurfaceElevated,
+            color: context.palette.surfaceElevated,
             borderRadius: AppBottomSheet.borderRadius,
           ),
           child: SafeArea(
@@ -103,18 +101,14 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                               'Application Icon',
                               style: AppTextStyles.lg.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? AppColors.textPrimary
-                                    : AppColors.lightTextPrimary,
+                                color: context.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Choose your preferred Popverse home icon',
                               style: AppTextStyles.sm.copyWith(
-                                color: isDark
-                                    ? AppColors.textSecondary
-                                    : AppColors.lightTextSecondary,
+                                color: context.textSecondary,
                               ),
                             ),
                           ],
@@ -137,9 +131,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                       IconButton(
                         icon: Icon(
                           Icons.close_rounded,
-                          color: isDark
-                              ? AppColors.textSecondary
-                              : AppColors.lightTextSecondary,
+                          color: context.textSecondary,
                           size: 22,
                         ),
                         tooltip: 'Close',
@@ -198,7 +190,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                             : AppColors.lightSurfaceElevated,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                          color: context.palette.border,
                           width: 1,
                         ),
                       ),
@@ -208,7 +200,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                           Icon(
                             Icons.info_outline_rounded,
                             size: 16,
-                            color: isDark ? AppColors.textTertiary : AppColors.lightTextTertiary,
+                            color: context.textTertiary,
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           Expanded(
@@ -217,7 +209,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                                   ? 'iOS will display a brief system confirmation when switching.'
                                   : 'The launcher updates your home screen icon instantly.',
                               style: AppTextStyles.xs.copyWith(
-                                color: isDark ? AppColors.textTertiary : AppColors.lightTextTertiary,
+                                color: context.textTertiary,
                               ),
                             ),
                           ),

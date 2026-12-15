@@ -228,7 +228,7 @@ class AppActionSheet extends StatelessWidget {
               : fgColor.withValues(alpha: 0.18));
     } else {
       // Default smart brand container
-      fgColor = isLight ? AppColors.lightPrimary : AppColors.primaryLight;
+      fgColor = context.palette.accentText;
       bgColor = action.iconBackgroundColor ??
           (isLight
               ? AppColors.lightPrimaryContainer

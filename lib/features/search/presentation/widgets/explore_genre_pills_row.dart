@@ -21,7 +21,6 @@ class ExploreGenrePillsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
 
     return SizedBox(
       height: 44.0,
@@ -40,19 +39,15 @@ class ExploreGenrePillsRow extends StatelessWidget {
 
           final backgroundColor = isSelected
               ? context.primary
-              : (isLight
-                    ? AppColors.lightSurfaceElevated
-                    : AppColors.surfaceElevated);
+              : (context.palette.surfaceElevated);
 
           final borderColor = isSelected
               ? context.primary
-              : (isLight ? AppColors.borderLight : AppColors.borderDark);
+              : (context.palette.border);
 
           final textColor = isSelected
               ? context.onPrimary
-              : (isLight
-                    ? AppColors.lightTextSecondary
-                    : AppColors.textSecondary);
+              : (context.textSecondary);
 
           return Material(
             color: Colors.transparent,

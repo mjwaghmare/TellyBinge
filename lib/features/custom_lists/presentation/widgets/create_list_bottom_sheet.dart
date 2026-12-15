@@ -119,8 +119,8 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
   Widget build(BuildContext context) {
     final isLight = context.isLight;
     final surfaceColor =
-        isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
+        context.palette.surfaceElevated;
+    final borderColor = context.palette.border;
     final primaryColor = context.primary;
 
     return Padding(
@@ -156,9 +156,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

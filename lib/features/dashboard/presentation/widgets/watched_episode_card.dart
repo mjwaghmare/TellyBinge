@@ -101,36 +101,21 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                         fit: BoxFit.cover,
                         memCacheWidth: 300,
                         placeholder: (context, url) => Container(
-                          color: context.adaptiveColor(
-                            light: AppColors.lightSurfaceElevated,
-                            dark: AppColors.surfaceLight,
-                          ),
+                          color: context.palette.surfaceElevated,
                         ),
                         errorWidget: (context, url, error) => Container(
-                          color: context.adaptiveColor(
-                            light: AppColors.lightSurfaceElevated,
-                            dark: AppColors.surfaceLight,
-                          ),
+                          color: context.palette.surfaceElevated,
                           child: Icon(
                             Icons.tv,
-                            color: context.adaptiveColor(
-                              light: AppColors.lightTextTertiary,
-                              dark: AppColors.textTertiary,
-                            ),
+                            color: context.textTertiary,
                           ),
                         ),
                       )
                     : Container(
-                        color: context.adaptiveColor(
-                          light: AppColors.lightSurfaceElevated,
-                          dark: AppColors.surfaceLight,
-                        ),
+                        color: context.palette.surfaceElevated,
                         child: Icon(
                           Icons.tv,
-                          color: context.adaptiveColor(
-                            light: AppColors.lightTextTertiary,
-                            dark: AppColors.textTertiary,
-                          ),
+                          color: context.textTertiary,
                         ),
                       ),
               ),
@@ -159,9 +144,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                     ),
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
+                        color: context.palette.border,
                         width: 1.0,
                       ),
                       borderRadius: BorderRadius.circular(16.0),
@@ -176,10 +159,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.xsBold.copyWith(
                               color:
-                                  Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? AppColors.textPrimary
-                                  : AppColors.lightTextPrimary,
+                                  context.textPrimary,
                               fontSize: 9.0,
                               letterSpacing: 1.0,
                             ),
@@ -189,9 +169,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                         Icon(
                           Icons.chevron_right,
                           size: 14,
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? AppColors.textSecondary
-                              : AppColors.lightTextSecondary,
+                          color: context.textSecondary,
                         ),
                       ],
                     ),
@@ -212,9 +190,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                   Text(
                     episodeTitle.isNotEmpty ? episodeTitle : 'TBA',
                     style: AppTextStyles.xs.copyWith(
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? AppColors.textSecondary
-                          : AppColors.lightTextSecondary,
+                      color: context.textSecondary,
                       fontSize: 11.0,
                     ),
                     maxLines: 1,

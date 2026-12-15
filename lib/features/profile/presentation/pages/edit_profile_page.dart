@@ -129,10 +129,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   Text(
                     'Display name',
                     style: AppTextStyles.sm.copyWith(
-                      color: context.adaptiveColor(
-                        light: AppColors.lightTextSecondary,
-                        dark: AppColors.textSecondary,
-                      ),
+                      color: context.textSecondary,
                     ),
                   ),
                   TextField(
@@ -207,10 +204,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 Text(
                   label,
                   style: AppTextStyles.sm.copyWith(
-                    color: context.adaptiveColor(
-                      light: AppColors.lightTextSecondary,
-                      dark: AppColors.textSecondary,
-                    ),
+                    color: context.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 4),

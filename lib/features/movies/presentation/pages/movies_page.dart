@@ -1029,9 +1029,7 @@ class MoviesPageState extends State<MoviesPage> {
                       placeholder: (context, url) => Container(
                         width: 130,
                         height: 96.0,
-                        color: Theme.of(context).brightness == Brightness.light
-                            ? AppColors.lightSurfaceElevated
-                            : AppColors.surfaceLight,
+                        color: context.palette.surfaceElevated,
                         child: Center(
                           child: SizedBox(
                             width: 20,
@@ -1194,10 +1192,7 @@ class MoviesPageState extends State<MoviesPage> {
                         child: Icon(
                           Icons.check,
                           size: 20,
-                          color: context.adaptiveColor(
-                            light: AppColors.lightTextTertiary,
-                            dark: AppColors.textTertiary,
-                          ),
+                          color: context.textTertiary,
                         ),
                       ),
                     ),
@@ -1257,10 +1252,7 @@ class MoviesPageState extends State<MoviesPage> {
                     fit: BoxFit.cover,
                     memCacheWidth: 360,
                     placeholder: (context, url) => Container(
-                      color: context.adaptiveColor(
-                        light: AppColors.lightSurfaceElevated,
-                        dark: AppColors.surfaceLight,
-                      ),
+                      color: context.palette.surfaceElevated,
                       child: Center(
                         child: SizedBox(
                           width: 20,
@@ -1275,30 +1267,18 @@ class MoviesPageState extends State<MoviesPage> {
                       ),
                     ),
                     errorWidget: (context, url, error) => Container(
-                      color: context.adaptiveColor(
-                        light: AppColors.lightSurfaceElevated,
-                        dark: AppColors.surfaceLight,
-                      ),
+                      color: context.palette.surfaceElevated,
                       child: Icon(
                         Icons.movie_outlined,
-                        color: context.adaptiveColor(
-                          light: AppColors.lightTextTertiary,
-                          dark: AppColors.textTertiary,
-                        ),
+                        color: context.textTertiary,
                       ),
                     ),
                   )
                 : Container(
-                    color: context.adaptiveColor(
-                      light: AppColors.lightSurfaceElevated,
-                      dark: AppColors.surfaceLight,
-                    ),
+                    color: context.palette.surfaceElevated,
                     child: Icon(
                       Icons.movie_creation_outlined,
-                      color: context.adaptiveColor(
-                        light: AppColors.lightTextTertiary,
-                        dark: AppColors.textTertiary,
-                      ),
+                      color: context.textTertiary,
                     ),
                   ),
             if (item['releaseDate'] != null) ...[

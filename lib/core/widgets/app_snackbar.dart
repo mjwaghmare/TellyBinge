@@ -184,7 +184,7 @@ class AppSnackbar {
           color: isLight ? AppColors.lightSurface : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isLight ? AppColors.borderLight : AppColors.borderDark,
+            color: context.palette.border,
             width: 1,
           ),
           boxShadow: [
@@ -212,9 +212,7 @@ class AppSnackbar {
               child: Text(
                 message,
                 style: AppTextStyles.smMedium.copyWith(
-                  color: isLight
-                      ? AppColors.lightTextPrimary
-                      : AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -244,9 +242,7 @@ class AppSnackbar {
                 icon: Icon(
                   Icons.close_rounded,
                   size: 20,
-                  color: isLight
-                      ? AppColors.lightTextSecondary
-                      : AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
           ],

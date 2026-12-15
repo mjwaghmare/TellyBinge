@@ -57,7 +57,6 @@ class ExplorePosterCard extends StatelessWidget {
     final String mediaType = item['media_type'] ?? defaultType;
     final String? dateStr = item['release_date'] ?? item['first_air_date'];
     final String formattedDate = _formatDateCached(dateStr);
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final secondaryColor =
         Theme.of(context).textTheme.bodyMedium?.color ??
         AppColors.textSecondary;
@@ -65,7 +64,7 @@ class ExplorePosterCard extends StatelessWidget {
       child: Icon(
         Icons.movie_creation_outlined,
         size: 32,
-        color: isLight ? AppColors.lightTextTertiary : AppColors.textTertiary,
+        color: context.textTertiary,
       ),
     );
 
@@ -75,9 +74,7 @@ class ExplorePosterCard extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Container(
-            color: isLight
-                ? AppColors.lightSurfaceElevated
-                : AppColors.surfaceLight,
+            color: context.palette.surfaceElevated,
             width: double.infinity,
             height: double.infinity,
             child: posterPath != null && posterPath.isNotEmpty

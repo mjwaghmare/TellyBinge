@@ -18,9 +18,7 @@ class AppBottomSheet {
   static const ShapeBorder shape =
       RoundedRectangleBorder(borderRadius: borderRadius);
 
-  static Color backgroundColor(BuildContext context) => context.isLight
-      ? AppColors.lightSurfaceElevated
-      : AppColors.surfaceElevated;
+  static Color backgroundColor(BuildContext context) => context.palette.surfaceElevated;
 
   static Future<T?> show<T>(
     BuildContext context, {
@@ -88,7 +86,7 @@ class AppSheetHandle extends StatelessWidget {
         width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: context.isLight ? AppColors.borderLight : AppColors.borderDark,
+          color: context.palette.border,
           borderRadius: BorderRadius.circular(2),
         ),
       ),

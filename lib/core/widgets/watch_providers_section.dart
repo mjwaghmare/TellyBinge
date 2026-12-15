@@ -214,8 +214,8 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
     final currentProviders = categoryMap[activeCategory] ?? const [];
 
     final isLight = context.isLight;
-    final cardBorderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
-    final cardBgColor = isLight ? AppColors.lightSurface : AppColors.surface;
+    final cardBorderColor = context.palette.border;
+    final cardBgColor = context.palette.surface;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,9 +235,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: isLight
-                        ? AppColors.lightSurfaceElevated
-                        : AppColors.surfaceElevated,
+                    color: context.palette.surfaceElevated,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: cardBorderColor,
@@ -280,13 +278,11 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                     : Colors.transparent;
 
                 final chipBorder = isSelected
-                    ? (isLight ? AppColors.lightPrimary : AppColors.primary)
+                    ? (context.primary)
                     : cardBorderColor;
 
                 final chipTextColor = isSelected
-                    ? (isLight
-                        ? AppColors.lightOnPrimaryContainer
-                        : AppColors.primaryLight)
+                    ? (context.onPrimaryContainer)
                     : context.textSecondary;
 
                 return Padding(

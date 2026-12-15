@@ -27,7 +27,6 @@ class AppErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = AppColors.isLight(context);
 
     final errorTitle =
         title ??
@@ -55,9 +54,7 @@ class AppErrorView extends StatelessWidget {
             Text(
               errorTitle,
               style: AppTextStyles.lg.copyWith(
-                color: isLight
-                    ? AppColors.lightTextPrimary
-                    : AppColors.textPrimary,
+                color: context.textPrimary,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.5,
               ),
@@ -67,9 +64,7 @@ class AppErrorView extends StatelessWidget {
             Text(
               failure.message,
               style: AppTextStyles.md.copyWith(
-                color: isLight
-                    ? AppColors.lightTextSecondary
-                    : AppColors.textSecondary,
+                color: context.textSecondary,
                 height: 1.4,
               ),
               textAlign: TextAlign.center,

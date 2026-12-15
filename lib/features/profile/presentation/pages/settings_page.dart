@@ -142,7 +142,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ? IconButton(
                 icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+                  color: context.textPrimary,
                   size: 20,
                 ),
                 onPressed: () => Navigator.pop(context),
@@ -151,7 +151,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: Text(
           'Settings',
           style: AppTextStyles.xl.copyWith(
-            color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+            color: context.textPrimary,
             fontSize: 26,
             fontWeight: FontWeight.bold,
             letterSpacing: -0.5,
@@ -205,7 +205,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(7),
                         border: Border.all(
-                          color: isLight ? AppColors.borderLight : AppColors.borderDark,
+                          color: context.palette.border,
                           width: 1,
                         ),
                       ),
@@ -647,12 +647,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildSectionCard({required List<Widget> children}) {
-    final isLight = context.isLight;
     return Container(
       decoration: BoxDecoration(
-        color: isLight ? AppColors.lightSurface : AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(color: isLight ? AppColors.borderLight : AppColors.borderDark, width: 1.0),
+        border: Border.all(color: context.palette.border, width: 1.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: children),
@@ -660,13 +659,12 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildDivider() {
-    final isLight = context.isLight;
     return Divider(
       height: 1,
       thickness: 0.6,
       indent: 64,
       endIndent: 16,
-      color: isLight ? AppColors.borderLight : AppColors.borderDark,
+      color: context.palette.border,
     );
   }
 
@@ -736,7 +734,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _showTmdbAttributionSheet(BuildContext context) {
     AppHaptics.lightImpact();
-    final isLight = context.isLight;
 
     AppBottomSheet.show(
       context,
@@ -761,7 +758,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   'The Movie Database (TMDb)',
                   style: AppTextStyles.lg.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -769,7 +766,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   'This product uses the TMDB API but is not endorsed or certified by TMDB. All movie, TV show, episode, and cast metadata and imagery are provided courtesy of TMDB.',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.sm.copyWith(
-                    color: isLight ? AppColors.lightTextSecondary : AppColors.textSecondary,
+                    color: context.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -868,7 +865,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   'No Mail App Found',
                   style: AppTextStyles.lg.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+                    color: context.textPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -876,7 +873,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   'We could not open an email app on this device. You can copy our support email address to contact us directly:',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.sm.copyWith(
-                    color: isLight ? AppColors.lightTextSecondary : AppColors.textSecondary,
+                    color: context.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -892,7 +889,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         : AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isLight ? AppColors.borderLight : AppColors.borderDark,
+                      color: context.palette.border,
                     ),
                   ),
                   child: Row(
@@ -908,9 +905,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Text(
                           AppConstants.supportEmail,
                           style: AppTextStyles.smBold.copyWith(
-                            color: isLight
-                                ? AppColors.lightTextPrimary
-                                : AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -958,9 +953,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     child: Text(
                       'Cancel',
                       style: AppTextStyles.smMedium.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextSecondary
-                            : AppColors.textSecondary,
+                        color: context.textSecondary,
                       ),
                     ),
                   ),
@@ -1064,7 +1057,7 @@ class _SettingsTile extends StatelessWidget {
                       style: AppTextStyles.smMedium.copyWith(
                         fontSize: 15.0,
                         fontWeight: FontWeight.w600,
-                        color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+                        color: context.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2.0),

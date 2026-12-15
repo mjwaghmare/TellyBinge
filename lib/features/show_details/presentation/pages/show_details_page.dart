@@ -1948,10 +1948,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                     decoration: BoxDecoration(
                       color: (_expandedSeasons[seasonNumber] ?? false)
                           ? Colors.transparent
-                          : context.adaptiveColor(
-                              light: AppColors.lightSurface,
-                              dark: AppColors.surface,
-                            ),
+                          : context.palette.surface,
                       borderRadius: BorderRadius.circular(8),
                       border:
                           context.isLight &&
@@ -2054,21 +2051,14 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       shape: BoxShape.circle,
                                       color: allReleasedWatched
                                           ? context.statusColors.completeFill
-                                          : context.adaptiveColor(
-                                              light: AppColors.borderLight,
-                                              dark: AppColors.borderDark,
-                                            ),
+                                          : context.palette.border,
                                     ),
                                     child: Icon(
                                       Icons.check,
                                       size: 20,
                                       color: allReleasedWatched
                                           ? AppColors.textOnPrimary
-                                          : context.adaptiveColor(
-                                              light:
-                                                  AppColors.lightTextSecondary,
-                                              dark: AppColors.textSecondary,
-                                            ),
+                                          : context.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -2389,20 +2379,14 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                 Container(
                   width: 90,
                   height: 90,
-                  color: context.adaptiveColor(
-                    light: AppColors.lightSurfaceElevated,
-                    dark: AppColors.surfaceLight,
-                  ),
+                  color: context.palette.surfaceElevated,
                   child: stillPath != null && stillPath.isNotEmpty
                       ? CachedNetworkImage(
                           imageUrl: _getImageUrl(stillPath, size: 'w300'),
                           fit: BoxFit.cover,
                           memCacheWidth: 300,
                           placeholder: (context, url) => Container(
-                            color: context.adaptiveColor(
-                              light: AppColors.lightSurfaceElevated,
-                              dark: AppColors.surfaceLight,
-                            ),
+                            color: context.palette.surfaceElevated,
                           ),
                           errorWidget: (context, url, error) => Center(
                             child: Icon(

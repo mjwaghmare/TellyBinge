@@ -91,7 +91,7 @@ class AchievementDetailBottomSheet extends StatelessWidget {
         color: isLight ? AppColors.lightSurface : AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isLight ? AppColors.borderLight : AppColors.borderDark,
+          color: context.palette.border,
           width: 1,
         ),
         boxShadow: [
@@ -307,9 +307,7 @@ class _AchievementStackBottomSheetState
                       color: card2Color,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: isLight
-                            ? AppColors.borderLight
-                            : AppColors.borderDark,
+                        color: context.palette.border,
                         width: 1,
                       ),
                     ),
@@ -336,9 +334,7 @@ class _AchievementStackBottomSheetState
                     color: card2CurrentColor,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                       width: 1,
                     ),
                     boxShadow: [
@@ -373,9 +369,7 @@ class _AchievementStackBottomSheetState
                     color: card1CurrentColor,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                       width: 1,
                     ),
                     boxShadow: [
@@ -414,9 +408,7 @@ class _AchievementStackBottomSheetState
                       color: topCardColor,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: isLight
-                            ? AppColors.borderLight
-                            : AppColors.borderDark,
+                        color: context.palette.border,
                         width: 1,
                       ),
                       boxShadow: [
@@ -531,9 +523,7 @@ class _AchievementCardContent extends StatelessWidget {
                 Text(
                   achievement.title,
                   style: AppTextStyles.lg.copyWith(
-                    color: isLight
-                        ? AppColors.lightTextPrimary
-                        : AppColors.textPrimary,
+                    color: context.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
                   ),
@@ -551,9 +541,7 @@ class _AchievementCardContent extends StatelessWidget {
                     achievement.description,
                     textAlign: TextAlign.center,
                     style: AppTextStyles.sm.copyWith(
-                      color: isLight
-                          ? AppColors.lightTextSecondary
-                          : AppColors.textSecondary,
+                      color: context.textSecondary,
                       fontSize: 13,
                       height: 1.35,
                     ),
@@ -591,9 +579,7 @@ class _AchievementCardContent extends StatelessWidget {
                         Text(
                           'Unlocked ${DateFormats.full(achievement.unlockedAt!)}',
                           style: AppTextStyles.xs.copyWith(
-                            color: isLight
-                                ? AppColors.lightTextTertiary
-                                : AppColors.textTertiary,
+                            color: context.textTertiary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -640,12 +626,8 @@ class _TierMilestoneStepper extends StatelessWidget {
                     height: 2.5,
                     decoration: BoxDecoration(
                       color: currentVal >= entries[i + 1].value
-                          ? (isLight
-                              ? AppColors.lightPrimary
-                              : AppColors.primaryLight)
-                          : (isLight
-                              ? AppColors.borderLight
-                              : AppColors.borderDark),
+                          ? (context.palette.accentText)
+                          : (context.palette.border),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -777,7 +759,6 @@ class _TierNextProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
 
     if (achievement.isMaxTier) {
       return Container(
@@ -836,16 +817,14 @@ class _TierNextProgress extends StatelessWidget {
               Text(
                 'Next: $nextTierTitle ($current / $nextTarget)',
                 style: AppTextStyles.xsMedium.copyWith(
-                  color: isLight
-                      ? AppColors.lightTextSecondary
-                      : AppColors.textSecondary,
+                  color: context.textSecondary,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               Text(
                 '$remaining remaining',
                 style: AppTextStyles.xsMedium.copyWith(
-                  color: isLight ? AppColors.lightPrimary : AppColors.primaryLight,
+                  color: context.palette.accentText,
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -858,9 +837,7 @@ class _TierNextProgress extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: isLight
-                  ? AppColors.borderLight
-                  : AppColors.borderDark,
+              backgroundColor: context.palette.border,
               valueColor: AlwaysStoppedAnimation<Color>(
                 context.primary,
               ),
@@ -880,7 +857,6 @@ class _AchievementProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
     final current = achievement.currentValue;
     final target = achievement.targetValue;
     final remaining = (target - current).clamp(0, target);
@@ -896,16 +872,14 @@ class _AchievementProgress extends StatelessWidget {
               Text(
                 '$current / $target completed',
                 style: AppTextStyles.xsMedium.copyWith(
-                  color: isLight
-                      ? AppColors.lightTextSecondary
-                      : AppColors.textSecondary,
+                  color: context.textSecondary,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               Text(
                 '$remaining remaining',
                 style: AppTextStyles.xsMedium.copyWith(
-                  color: isLight ? AppColors.lightPrimary : AppColors.primaryLight,
+                  color: context.palette.accentText,
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -918,9 +892,7 @@ class _AchievementProgress extends StatelessWidget {
             child: LinearProgressIndicator(
               value: achievement.progress,
               minHeight: 6,
-              backgroundColor: isLight
-                  ? AppColors.borderLight
-                  : AppColors.borderDark,
+              backgroundColor: context.palette.border,
               valueColor: AlwaysStoppedAnimation<Color>(
                 context.primary,
               ),

@@ -375,7 +375,6 @@ class _SearchPageState extends State<SearchPage>
     TextEditingController controller, {
     required bool isTv,
   }) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
     return Padding(
       padding: const EdgeInsets.only(
         left: AppSpacing.md,
@@ -392,9 +391,7 @@ class _SearchPageState extends State<SearchPage>
                 controller: controller,
                 onChanged: _searchCubitFor(isTv).onSearchTextChanged,
                 style: AppTextStyles.smMedium.copyWith(
-                  color: isLight
-                      ? AppColors.lightTextPrimary
-                      : AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
                 cursorColor: context.primary,
                 textAlignVertical: TextAlignVertical.center,
@@ -402,14 +399,10 @@ class _SearchPageState extends State<SearchPage>
                   isDense: true,
                   hintText: isTv ? 'Search shows...' : 'Search movies...',
                   hintStyle: AppTextStyles.sm.copyWith(
-                    color: isLight
-                        ? AppColors.lightTextTertiary
-                        : AppColors.textTertiary,
+                    color: context.textTertiary,
                   ),
                   filled: true,
-                  fillColor: isLight
-                      ? AppColors.lightSurfaceElevated
-                      : AppColors.surfaceElevated,
+                  fillColor: context.palette.surfaceElevated,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
                     vertical: 10.0,
@@ -419,9 +412,7 @@ class _SearchPageState extends State<SearchPage>
                     child: Icon(
                       Icons.search_rounded,
                       size: 20,
-                      color: isLight
-                          ? AppColors.lightTextTertiary
-                          : AppColors.textTertiary,
+                      color: context.textTertiary,
                     ),
                   ),
                   prefixIconConstraints: const BoxConstraints(
@@ -436,9 +427,7 @@ class _SearchPageState extends State<SearchPage>
                         icon: Icon(
                           Icons.cancel_rounded,
                           size: 18,
-                          color: isLight
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary,
+                          color: context.textTertiary,
                         ),
                         splashRadius: 18,
                         onPressed: () {
@@ -452,18 +441,14 @@ class _SearchPageState extends State<SearchPage>
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12.0),
                     borderSide: BorderSide(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                       width: 1.0,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12.0),
                     borderSide: BorderSide(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                       width: 1.0,
                     ),
                   ),
@@ -843,7 +828,6 @@ class _ExploreGenreNudgeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -855,10 +839,10 @@ class _ExploreGenreNudgeBanner extends StatelessWidget {
           AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: isLight ? AppColors.lightSurface : AppColors.surface,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isLight ? AppColors.borderLight : AppColors.borderDark,
+            color: context.palette.border,
           ),
         ),
         child: Row(

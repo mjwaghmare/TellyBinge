@@ -85,7 +85,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
             color: AppBottomSheet.backgroundColor(context),
             borderRadius: AppBottomSheet.borderRadius,
             border: Border.all(
-              color: isLight ? AppColors.borderLight : AppColors.borderDark,
+              color: context.palette.border,
               width: 1,
             ),
             boxShadow: [
@@ -301,10 +301,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                 child: Text(
                   department.toUpperCase(),
                   style: AppTextStyles.xsBold.copyWith(
-                    color: context.adaptiveColor(
-                      light: AppColors.lightOnPrimaryContainer,
-                      dark: AppColors.primaryLight,
-                    ),
+                    color: context.onPrimaryContainer,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -370,10 +367,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                 });
               },
               style: TextButton.styleFrom(
-                foregroundColor: context.adaptiveColor(
-                  light: AppColors.lightPrimary,
-                  dark: AppColors.primaryLight,
-                ),
+                foregroundColor: context.palette.accentText,
                 minimumSize: const Size(48, 48),
                 padding: EdgeInsets.zero,
                 alignment: Alignment.centerLeft,
@@ -486,7 +480,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                 ? (isLight
                     ? AppColors.lightPrimary.withValues(alpha: 0.3)
                     : AppColors.primary.withValues(alpha: 0.6))
-                : (isLight ? AppColors.borderLight : AppColors.borderDark),
+                : (context.palette.border),
             width: 1,
           ),
         ),
@@ -495,9 +489,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
             label,
             style: AppTextStyles.xsBold.copyWith(
               color: isActive
-                  ? (isLight
-                      ? AppColors.lightOnPrimaryContainer
-                      : AppColors.primaryLight)
+                  ? (context.onPrimaryContainer)
                   : context.textSecondary,
             ),
           ),

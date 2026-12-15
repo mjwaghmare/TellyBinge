@@ -139,14 +139,10 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = isDark ? AppColors.surface : AppColors.lightSurface;
-    final textColor = isDark
-        ? AppColors.textPrimary
-        : AppColors.lightTextPrimary;
-    final textSecColor = isDark
-        ? AppColors.textSecondary
-        : AppColors.lightTextSecondary;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
+    final surfaceColor = context.palette.surface;
+    final textColor = context.textPrimary;
+    final textSecColor = context.textSecondary;
+    final borderColor = context.palette.border;
 
     final scrimGradient = LinearGradient(
       begin: Alignment.topCenter,
@@ -168,7 +164,7 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
     );
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.background : AppColors.lightBackground,
+      backgroundColor: context.palette.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -485,16 +481,9 @@ class AuthRequiredBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = isDark
-        ? AppColors.surfaceElevated
-        : AppColors.lightSurfaceElevated;
-    final textColor = isDark
-        ? AppColors.textPrimary
-        : AppColors.lightTextPrimary;
-    final textSecColor = isDark
-        ? AppColors.textSecondary
-        : AppColors.lightTextSecondary;
+    final surfaceColor = context.palette.surfaceElevated;
+    final textColor = context.textPrimary;
+    final textSecColor = context.textSecondary;
 
     return Container(
       decoration: BoxDecoration(

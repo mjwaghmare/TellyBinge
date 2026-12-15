@@ -197,12 +197,12 @@ class _PillBanner extends StatelessWidget {
     final isReduced = AppMotion.isReducedMotion(context);
     final isSynced = state.justSynced;
     final textStyle = AppTextStyles.xsBold.copyWith(
-      color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+      color: context.textPrimary,
       letterSpacing: 0.3,
     );
     final iconColor = isSynced
         ? (isLight ? AppColors.lightOnSuccessContainer : AppColors.success)
-        : (isLight ? AppColors.lightPrimary : AppColors.primary);
+        : (context.primary);
 
     return Padding(
       padding: EdgeInsets.only(top: top),
@@ -236,9 +236,7 @@ class _PillBanner extends StatelessWidget {
                         ? (isLight
                             ? AppColors.lightSuccessContainer
                             : AppColors.success.withValues(alpha: 0.3))
-                        : (isLight
-                            ? AppColors.borderLight
-                            : AppColors.borderDark),
+                        : (context.palette.border),
                     width: 1,
                   ),
                   boxShadow: isLight

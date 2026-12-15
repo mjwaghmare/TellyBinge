@@ -175,8 +175,8 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
   Widget build(BuildContext context) {
     final isLight = context.isLight;
     final surfaceColor =
-        isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated;
-    final borderColor = isLight ? AppColors.borderLight : AppColors.borderDark;
+        context.palette.surfaceElevated;
+    final borderColor = context.palette.border;
     final primaryColor = context.primary;
 
     final authState = context.read<AuthCubit>().state;
@@ -210,9 +210,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isLight
-                      ? AppColors.borderLight
-                      : AppColors.borderDark,
+                  color: context.palette.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -290,9 +288,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                 color: Colors.transparent,
                 child: Ink(
                   decoration: BoxDecoration(
-                    color: isLight
-                        ? AppColors.lightSurface
-                        : AppColors.surface,
+                    color: context.palette.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: borderColor),
                   ),
@@ -442,9 +438,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                                       ? AppColors.lightPrimaryContainer
                                           .withValues(alpha: 0.35)
                                       : primaryColor.withValues(alpha: 0.12))
-                                  : (isLight
-                                      ? AppColors.lightSurface
-                                      : AppColors.surface),
+                                  : (context.palette.surface),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: isAdded

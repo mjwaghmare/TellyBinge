@@ -268,7 +268,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                     height: 4,
                     margin: const EdgeInsets.only(top: 4.0, bottom: 12.0),
                     decoration: BoxDecoration(
-                      color: isLight ? AppColors.borderLight : AppColors.borderDark,
+                      color: context.palette.border,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -310,9 +310,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                   'Submit your feedback',
                   style: AppTextStyles.xl.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: isLight
-                        ? AppColors.lightTextPrimary
-                        : AppColors.textPrimary,
+                    color: context.textPrimary,
                     fontSize: 22.0,
                   ),
                 ),
@@ -320,9 +318,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                 Text(
                   'Choose a category below to submit your feedback.',
                   style: AppTextStyles.sm.copyWith(
-                    color: isLight
-                        ? AppColors.lightTextSecondary
-                        : AppColors.textSecondary,
+                    color: context.textSecondary,
                     fontSize: 13.0,
                   ),
                 ),
@@ -400,9 +396,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                         : AppColors.surface,
                     borderRadius: BorderRadius.circular(12.0),
                     border: Border.all(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                     ),
                   ),
                   child: TextField(
@@ -417,17 +411,13 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                         }) => null,
                     onChanged: (_) => setState(() {}),
                     style: AppTextStyles.sm.copyWith(
-                      color: isLight
-                          ? AppColors.lightTextPrimary
-                          : AppColors.textPrimary,
+                      color: context.textPrimary,
                       fontSize: 14.5,
                     ),
                     decoration: InputDecoration(
                       hintText: _getTitlePlaceholder(),
                       hintStyle: AppTextStyles.sm.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextTertiary
-                            : AppColors.textTertiary,
+                        color: context.textTertiary,
                         fontSize: 13.5,
                       ),
                       filled: false,
@@ -461,9 +451,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                         : AppColors.surface,
                     borderRadius: BorderRadius.circular(12.0),
                     border: Border.all(
-                      color: isLight
-                          ? AppColors.borderLight
-                          : AppColors.borderDark,
+                      color: context.palette.border,
                     ),
                   ),
                   child: TextField(
@@ -479,17 +467,13 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                         }) => null,
                     onChanged: (_) => setState(() {}),
                     style: AppTextStyles.sm.copyWith(
-                      color: isLight
-                          ? AppColors.lightTextPrimary
-                          : AppColors.textPrimary,
+                      color: context.textPrimary,
                       height: 1.4,
                     ),
                     decoration: InputDecoration(
                       hintText: _getMessagePlaceholder(),
                       hintStyle: AppTextStyles.sm.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextTertiary
-                            : AppColors.textTertiary,
+                        color: context.textTertiary,
                         height: 1.35,
                       ),
                       filled: false,
@@ -515,9 +499,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                       Text(
                         'Media',
                         style: AppTextStyles.smBold.copyWith(
-                          color: isLight
-                              ? AppColors.lightTextPrimary
-                              : AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
                       GestureDetector(
@@ -526,9 +508,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                           '+ Add (Max 5)',
                           style: AppTextStyles.smBold.copyWith(
                             color: _attachedMedia.length >= 5
-                                ? (isLight
-                                    ? AppColors.lightTextTertiary
-                                    : AppColors.textTertiary)
+                                ? (context.textTertiary)
                                 : context.primary,
                           ),
                         ),
@@ -567,13 +547,9 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                                   width: 80.0,
                                   height: 80.0,
                                   decoration: BoxDecoration(
-                                    color: isLight
-                                        ? AppColors.lightSurfaceElevated
-                                        : AppColors.surfaceElevated,
+                                    color: context.palette.surfaceElevated,
                                     border: Border.all(
-                                      color: isLight
-                                          ? AppColors.borderLight
-                                          : AppColors.borderDark,
+                                      color: context.palette.border,
                                     ),
                                   ),
                                   child: kIsWeb
@@ -704,9 +680,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
               style: AppTextStyles.smMedium.copyWith(
                 color: isSelected
                     ? context.onPrimary
-                    : (context.isLight
-                          ? AppColors.lightTextTertiary
-                          : AppColors.textTertiary),
+                    : (context.textTertiary),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 fontSize: 13.5,
               ),

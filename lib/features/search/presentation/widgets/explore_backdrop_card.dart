@@ -81,7 +81,6 @@ class ExploreBackdropCard extends StatelessWidget {
     final String? dateStr = item['release_date'] ?? item['first_air_date'];
     final dateBadge = _parseDateBadge(dateStr);
     final subtitle = _formatSubtitle(dateStr);
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final isSkeleton = Skeletonizer.maybeOf(context)?.enabled == true;
 
     final imagePath = (backdropPath != null && backdropPath.isNotEmpty)
@@ -89,14 +88,12 @@ class ExploreBackdropCard extends StatelessWidget {
         : posterPath;
 
     final placeholder = Container(
-      color: isLight
-          ? AppColors.lightSurfaceElevated
-          : AppColors.surfaceLight,
+      color: context.palette.surfaceElevated,
       alignment: Alignment.center,
       child: Icon(
         Icons.movie_creation_outlined,
         size: 36,
-        color: isLight ? AppColors.lightTextTertiary : AppColors.textTertiary,
+        color: context.textTertiary,
       ),
     );
 
@@ -121,12 +118,10 @@ class ExploreBackdropCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12.0),
         child: Container(
           decoration: BoxDecoration(
-            color: isLight
-                ? AppColors.lightSurfaceElevated
-                : AppColors.surfaceLight,
+            color: context.palette.surfaceElevated,
             borderRadius: BorderRadius.circular(12.0),
             border: Border.all(
-              color: isLight ? AppColors.borderLight : AppColors.borderDark,
+              color: context.palette.border,
               width: 1.0,
             ),
           ),
