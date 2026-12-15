@@ -580,6 +580,10 @@ class _AuthGateState extends State<AuthGate> {
             ));
           }
         } else if (state is Unauthenticated || state is AuthGuest) {
+          // A shortcut tapped on a cold launch waits for sign-in to resolve.
+          if (state is Unauthenticated) {
+            QuickActionsService.instance.consumePendingAction();
+          }
           context.read<MovieWatchlistCubit>().clearWatchlist();
           context.read<TvShowWatchlistCubit>().clearWatchlist();
           context.read<CustomListsCubit>().clearLists();

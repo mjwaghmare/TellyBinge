@@ -10,6 +10,21 @@ import '../../features/auth/presentation/cubit/auth_state.dart';
 import '../../features/auth/presentation/widgets/auth_required_view.dart';
 import '../../features/feedback/presentation/pages/feedback_board_page.dart';
 
+/// What a queued shortcut should do on this attempt.
+enum PendingShortcutStep {
+  /// Run it now.
+  run,
+
+  /// Keep it queued: the shell is on its way, or sign-in is still resolving.
+  wait,
+
+  /// Nobody is signed in: open guest mode and keep it queued for the shell.
+  startGuest,
+
+  /// Nothing will show the shell for it; forget it.
+  drop,
+}
+
 /// Service managing Home Screen Quick Actions (iOS 3D/Haptic Touch & Android App Shortcuts).
 class QuickActionsService {
   QuickActionsService._();
@@ -36,41 +51,61 @@ class QuickActionsService {
     });
   }
 
-  /// Synchronizes quick actions based on the user's authentication state.
+  /// The shortcuts for a signed-in user, or for everyone else.
   ///
-  /// - Default / Unauthenticated: Search
-  /// - Authenticated: Search, Surprise Me, Feedback
+  /// Search and Surprise Me only show public titles, so guests get them too;
+  /// Feedback needs an account.
+  @visibleForTesting
+  static List<ShortcutItem> shortcutsFor({required bool isAuthenticated}) => [
+    const ShortcutItem(
+      type: actionSearch,
+      localizedTitle: 'Search',
+      icon: 'ic_shortcut_search',
+    ),
+    const ShortcutItem(
+      type: actionSurpriseMe,
+      localizedTitle: 'Surprise Me',
+      icon: 'ic_shortcut_surprise',
+    ),
+    if (isAuthenticated)
+      const ShortcutItem(
+        type: actionFeedback,
+        localizedTitle: 'Feedback',
+        icon: 'ic_shortcut_feedback',
+      ),
+  ];
+
+  /// What a queued shortcut should do now. Search and Surprise Me need the
+  /// shell; on a cold launch it may not be built yet.
+  @visibleForTesting
+  static PendingShortcutStep nextStep({
+    required String action,
+    required bool shellReady,
+    required bool hasUser,
+    required AuthState authState,
+  }) {
+    final needsShell = action == actionSearch || action == actionSurpriseMe;
+    if (!needsShell || shellReady) return PendingShortcutStep.run;
+    // Signed in, or already entering guest mode: the shell is on its way.
+    if (hasUser || authState is AuthGuest || authState is AuthLoginLoading) {
+      return PendingShortcutStep.wait;
+    }
+    if (authState is Unauthenticated) return PendingShortcutStep.startGuest;
+    // Sign-in is still resolving; AuthGate retries once it settles.
+    if (authState is AuthInitial || authState is AuthLoading) {
+      return PendingShortcutStep.wait;
+    }
+    return PendingShortcutStep.drop;
+  }
+
+  /// Synchronizes quick actions based on the user's authentication state.
   Future<void> syncShortcuts({required bool isAuthenticated}) async {
     if (_lastAuthenticatedState == isAuthenticated) return;
 
     try {
-      if (isAuthenticated) {
-        await _quickActions.setShortcutItems(<ShortcutItem>[
-          const ShortcutItem(
-            type: actionSearch,
-            localizedTitle: 'Search',
-            icon: 'ic_shortcut_search',
-          ),
-          const ShortcutItem(
-            type: actionSurpriseMe,
-            localizedTitle: 'Surprise Me',
-            icon: 'ic_shortcut_surprise',
-          ),
-          const ShortcutItem(
-            type: actionFeedback,
-            localizedTitle: 'Feedback',
-            icon: 'ic_shortcut_feedback',
-          ),
-        ]);
-      } else {
-        await _quickActions.setShortcutItems(<ShortcutItem>[
-          const ShortcutItem(
-            type: actionSearch,
-            localizedTitle: 'Search',
-            icon: 'ic_shortcut_search',
-          ),
-        ]);
-      }
+      await _quickActions.setShortcutItems(
+        shortcutsFor(isAuthenticated: isAuthenticated),
+      );
       _lastAuthenticatedState = isAuthenticated;
     } catch (e) {
       debugPrint('QuickActionsService: Failed to set shortcut items: $e');
@@ -106,11 +141,29 @@ class QuickActionsService {
     final isShellReady = ShellNavigationController.isReady;
     final hasActiveUser = FirebaseAuth.instance.currentUser != null;
 
-    // If the action requires ShellNavigationPage (Search, Surprise Me) and an authenticated
-    // user is still transitioning through AuthGate/SplashScreen, retain the action until the
-    // shell mounts and calls consumePendingAction().
-    if (!isShellReady && hasActiveUser && (action == actionSearch || action == actionSurpriseMe)) {
-      return;
+    // Search and Surprise Me need ShellNavigationPage. A kept action runs
+    // when the shell mounts (or, while sign-in resolves, when AuthGate
+    // retries) via consumePendingAction().
+    final authCubit = context != null && context.mounted
+        ? context.read<AuthCubit>()
+        : null;
+    if (authCubit == null) return;
+    switch (nextStep(
+      action: action,
+      shellReady: isShellReady,
+      hasUser: hasActiveUser,
+      authState: authCubit.state,
+    )) {
+      case PendingShortcutStep.wait:
+        return;
+      case PendingShortcutStep.startGuest:
+        authCubit.continueAsGuest();
+        return;
+      case PendingShortcutStep.drop:
+        _pendingAction = null;
+        return;
+      case PendingShortcutStep.run:
+        break;
     }
 
     _pendingAction = null;

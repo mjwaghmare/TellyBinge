@@ -168,19 +168,9 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
     }
   }
 
+  // Open to guests too: it only shows public titles. Signed in, it also
+  // hides what is already on your lists.
   void _showSurpriseMeSheet() {
-    final authState = context.read<AuthCubit>().state;
-    if (authState is! Authenticated) {
-      AuthRequiredBottomSheet.show(
-        context,
-        title: 'Sign in for Surprise Me',
-        subtitle:
-            'Sign in to roll the dice and get personalized random movie and TV show recommendations.',
-        icon: Icons.casino_rounded,
-      );
-      return;
-    }
-
     AppHaptics.heavyImpact();
     showModalBottomSheet(
       context: context,
