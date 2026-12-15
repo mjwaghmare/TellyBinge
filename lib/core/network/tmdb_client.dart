@@ -420,7 +420,8 @@ class TmdbClient {
       );
       if (expiredData != null) return expiredData;
       debugPrint('Error fetching person details for $personId: $e');
-      return {};
+      // Nothing cached: let the caller tell offline from not found.
+      rethrow;
     }
   }
 

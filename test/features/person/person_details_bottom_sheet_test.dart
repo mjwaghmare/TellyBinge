@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popverse/core/network/tmdb_client.dart';
 import 'package:popverse/core/theme/app_theme.dart';
+import 'package:popverse/core/widgets/app_error_view.dart';
 import 'package:popverse/features/person/presentation/widgets/person_details_bottom_sheet.dart';
 
 class FakeTmdbClient extends TmdbClient {
@@ -192,5 +195,52 @@ void main() {
           .first,
     );
     expect(find.text('Credit ${creditCount - 1}'), findsOneWidget);
+  });
+
+  testWidgets('offline shows the shared error view and retries', (
+    tester,
+  ) async {
+    var calls = 0;
+    final fakeClient = FakeTmdbClient(
+      onGetPersonDetails: (id) {
+        calls++;
+        if (calls == 1) throw const SocketException('Failed host lookup');
+        return samplePersonData;
+      },
+    );
+
+    await tester.pumpWidget(buildTestApp(tmdbClient: fakeClient));
+    await tester.tap(find.text('Open Sheet'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppErrorView), findsOneWidget);
+    expect(find.text('You seem to be offline'), findsOneWidget);
+    expect(find.textContaining('SocketException'), findsNothing);
+
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(calls, 2);
+    expect(find.byType(AppErrorView), findsNothing);
+    expect(find.text('Oppenheimer'), findsOneWidget);
+  });
+
+  testWidgets('a parsing bug shows friendly copy, not the exception', (
+    tester,
+  ) async {
+    final fakeClient = FakeTmdbClient(
+      onGetPersonDetails: (id) => {'id': 1, 'combined_credits': 'oops'},
+    );
+
+    await tester.pumpWidget(buildTestApp(tmdbClient: fakeClient));
+    await tester.tap(find.text('Open Sheet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Couldn't load this"), findsOneWidget);
+    expect(
+      find.text('Something went wrong loading this person. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('subtype'), findsNothing);
   });
 }

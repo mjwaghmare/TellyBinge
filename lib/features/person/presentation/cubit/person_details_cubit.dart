@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../domain/known_for_ranking.dart';
 import 'person_details_state.dart';
@@ -6,6 +8,14 @@ import 'person_details_state.dart';
 class PersonDetailsCubit extends Cubit<PersonDetailsState> {
   final TmdbClient tmdbClient;
   int _currentRequestId = 0;
+
+  static const notFound = ServerFailure(
+    "We couldn't find this person.",
+    code: '404',
+  );
+  static const unexpected = UnexpectedFailure(
+    'Something went wrong loading this person. Please try again.',
+  );
 
   PersonDetailsCubit({required this.tmdbClient})
       : super(const PersonDetailsInitial());
@@ -19,7 +29,7 @@ class PersonDetailsCubit extends Cubit<PersonDetailsState> {
       if (isClosed || requestId != _currentRequestId) return;
 
       if (personData.isEmpty || personData['id'] == null) {
-        emit(const PersonDetailsError('Unable to load actor details.'));
+        emit(const PersonDetailsError(notFound));
         return;
       }
 
@@ -78,10 +88,24 @@ class PersonDetailsCubit extends Cubit<PersonDetailsState> {
           selectedFilter: 'all',
         ),
       );
-    } catch (e) {
+    } catch (e, stack) {
       if (isClosed || requestId != _currentRequestId) return;
-      emit(PersonDetailsError('Error loading person details: $e'));
+      debugPrint('[PersonDetails] person $personId failed: $e\n$stack');
+      emit(PersonDetailsError(failureFor(e)));
     }
+  }
+
+  /// Keeps offline and rate-limit messages, and never shows raw exception
+  /// text (a parsing bug would read "type 'String' is not a subtype...").
+  @visibleForTesting
+  static Failure failureFor(Object error) {
+    final failure = Failure.fromException(error);
+    if (failure is NetworkFailure) return failure;
+    if (failure is ServerFailure) {
+      if (failure.code == '404') return notFound;
+      if (failure.code == '429') return failure;
+    }
+    return unexpected;
   }
 
   void setFilter(String filter) {

@@ -1,5 +1,9 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:popverse/core/errors/failures.dart';
 import 'package:popverse/core/network/tmdb_client.dart';
 import 'package:popverse/features/person/presentation/cubit/person_details_cubit.dart';
 import 'package:popverse/features/person/presentation/cubit/person_details_state.dart';
@@ -164,9 +168,63 @@ void main() {
 
       expect(cubit.state, isA<PersonDetailsError>());
       final state = cubit.state as PersonDetailsError;
-      expect(state.message, contains('Unable to load actor details'));
+      expect(state.failure, PersonDetailsCubit.notFound);
 
       await cubit.close();
+    });
+
+    test('offline reports a network failure', () async {
+      final cubit = PersonDetailsCubit(
+        tmdbClient: FakeTmdbClient(
+          onGetPersonDetails: (id) =>
+              throw const SocketException('Failed host lookup'),
+        ),
+      );
+
+      await cubit.loadPersonDetails(1);
+
+      final state = cubit.state as PersonDetailsError;
+      expect(state.failure, isA<NetworkFailure>());
+      await cubit.close();
+    });
+
+    test('a parsing bug shows friendly copy, never the exception', () async {
+      final cubit = PersonDetailsCubit(
+        tmdbClient: FakeTmdbClient(
+          onGetPersonDetails: (id) => {'id': 1, 'combined_credits': 'oops'},
+        ),
+      );
+
+      await cubit.loadPersonDetails(1);
+
+      final state = cubit.state as PersonDetailsError;
+      expect(state.failure, PersonDetailsCubit.unexpected);
+      expect(state.failure.message, isNot(contains('subtype')));
+      await cubit.close();
+    });
+
+    test('failureFor keeps 404 and 429, hides other errors', () {
+      DioException http(int code) => DioException(
+        requestOptions: RequestOptions(path: '/person/1'),
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: RequestOptions(path: '/person/1'),
+          statusCode: code,
+        ),
+      );
+      expect(
+        PersonDetailsCubit.failureFor(http(404)),
+        PersonDetailsCubit.notFound,
+      );
+      expect(PersonDetailsCubit.failureFor(http(429)).code, '429');
+      expect(
+        PersonDetailsCubit.failureFor(http(500)),
+        PersonDetailsCubit.unexpected,
+      );
+      expect(
+        PersonDetailsCubit.failureFor(StateError('boom')),
+        PersonDetailsCubit.unexpected,
+      );
     });
 
     test(

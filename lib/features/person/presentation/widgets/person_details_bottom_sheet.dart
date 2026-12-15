@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -14,6 +15,7 @@ import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/person_details_cubit.dart';
 import '../cubit/person_details_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/section_header.dart';
 
 /// A bottom sheet that displays actor/crew profile information, biography,
@@ -109,7 +111,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                 child: BlocBuilder<PersonDetailsCubit, PersonDetailsState>(
                   builder: (context, state) {
                     if (state is PersonDetailsError) {
-                      return _buildErrorView(context, state.message);
+                      return _buildErrorView(context, state.failure);
                     }
 
                     final bool isLoading =
@@ -764,41 +766,11 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
     );
   }
 
-  Widget _buildErrorView(BuildContext context, String message) {
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 48,
-              color: AppColors.error,
-            ),
-            AppSpacing.gapH16,
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.sm.copyWith(color: context.textSecondary),
-            ),
-            AppSpacing.gapH16,
-            ElevatedButton.icon(
-              onPressed: () => context
-                  .read<PersonDetailsCubit>()
-                  .loadPersonDetails(widget.personId),
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Try Again'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.primary,
-                foregroundColor: context.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget _buildErrorView(BuildContext context, Failure failure) {
+    return AppErrorView(
+      failure: failure,
+      onRetry: () => context.read<PersonDetailsCubit>().loadPersonDetails(
+        widget.personId,
       ),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/errors/failures.dart';
+
 @immutable
 sealed class PersonDetailsState {
   const PersonDetailsState();
@@ -78,15 +80,16 @@ class PersonDetailsSuccess extends PersonDetailsState {
 }
 
 class PersonDetailsError extends PersonDetailsState {
-  final String message;
+  /// What went wrong, in words fit to show the user.
+  final Failure failure;
 
-  const PersonDetailsError(this.message);
+  const PersonDetailsError(this.failure);
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is PersonDetailsError && other.message == message;
+      other is PersonDetailsError && other.failure == failure;
 
   @override
-  int get hashCode => message.hashCode;
+  int get hashCode => failure.hashCode;
 }
