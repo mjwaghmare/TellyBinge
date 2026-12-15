@@ -258,7 +258,7 @@ class _PreferredGenresBottomSheetState
           Text(
             genre,
             style: AppTextStyles.xsBold.copyWith(
-              color: isDark ? AppColors.textPrimary : AppColors.lightTextPrimary,
+              color: context.textPrimary,
             ),
           ),
           AppSpacing.gapW4,
@@ -276,7 +276,7 @@ class _PreferredGenresBottomSheetState
               child: Icon(
                 Icons.close_rounded,
                 size: 14.0,
-                color: isDark ? AppColors.textPrimary : AppColors.lightTextPrimary,
+                color: context.textPrimary,
               ),
             ),
           ),

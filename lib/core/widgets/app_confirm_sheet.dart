@@ -109,7 +109,6 @@ class _AppConfirmSheetState extends State<AppConfirmSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
     final borderColor = context.palette.border;
     final accentColor =
         widget.isDestructive ? AppColors.error : context.primary;
@@ -161,9 +160,7 @@ class _AppConfirmSheetState extends State<AppConfirmSheet> {
                       onPressed: _isPending ? null : _handleCancel,
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
-                        backgroundColor: isLight
-                            ? AppColors.lightBackground
-                            : AppColors.surface,
+                        backgroundColor: context.palette.surfaceInset,
                         side: BorderSide(color: borderColor),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.0),

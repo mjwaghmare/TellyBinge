@@ -251,10 +251,10 @@ class _AppIconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ringColor = isDark ? AppColors.primary : AppColors.lightPrimary;
-    final activeText = isDark ? AppColors.primaryLight : AppColors.lightPrimary;
-    final regularText = isDark ? AppColors.textPrimary : AppColors.lightTextPrimary;
-    final subtitleText = isDark ? AppColors.textTertiary : AppColors.lightTextTertiary;
+    final ringColor = context.primary;
+    final activeText = context.palette.accentText;
+    final regularText = context.textPrimary;
+    final subtitleText = context.textTertiary;
 
     return GestureDetector(
       onTap: onTap,
@@ -299,7 +299,7 @@ class _AppIconTile extends StatelessWidget {
                           option.previewAsset,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Container(
-                            color: isDark ? AppColors.surface : AppColors.lightSurfaceElevated,
+                            color: context.palette.surfaceInset,
                             child: Center(
                               child: Icon(Icons.movie_filter_rounded, size: 28, color: context.primary),
                             ),
@@ -335,7 +335,7 @@ class _AppIconTile extends StatelessWidget {
                       color: ringColor,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isDark ? AppColors.surfaceElevated : AppColors.lightSurface,
+                        color: context.palette.surfaceOverlay,
                         width: 2.0,
                       ),
                       boxShadow: [

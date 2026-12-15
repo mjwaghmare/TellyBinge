@@ -180,7 +180,6 @@ class HeatmapMonthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLight = Theme.of(context).brightness == Brightness.light;
     final List<Color> colorScale = [AppColors.heatmapEmpty(context), ...AppColors.heatmapGreen(context)];
     final offset = leadingSlots(month);
     final slots = totalSlots(month);
@@ -193,7 +192,7 @@ class HeatmapMonthPage extends StatelessWidget {
           child: Text(
             isMovies ? 'MOVIES WATCHED' : 'EPISODES WATCHED',
             style: AppTextStyles.xsBold.copyWith(
-              color: isLight ? AppColors.lightTextSecondary : AppColors.textTertiary,
+              color: context.palette.textMuted,
               letterSpacing: 1.1,
             ),
           ),
@@ -211,7 +210,7 @@ class HeatmapMonthPage extends StatelessWidget {
                       child: Text(
                         day,
                         style: AppTextStyles.xsBold.copyWith(
-                          color: isLight ? AppColors.lightTextSecondary : AppColors.textTertiary,
+                          color: context.palette.textMuted,
                         ),
                       ),
                     ),

@@ -88,7 +88,7 @@ class AchievementDetailBottomSheet extends StatelessWidget {
         bottomMargin,
       ),
       decoration: BoxDecoration(
-        color: isLight ? AppColors.lightSurface : AppColors.surfaceElevated,
+        color: context.palette.surfaceOverlay,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: context.palette.border,
@@ -257,9 +257,7 @@ class _AchievementStackBottomSheetState
     final t = (_dragOffset / 110.0).clamp(0.0, 1.0);
 
     // Color definitions for card layers
-    final topCardColor = isLight
-        ? AppColors.lightSurface
-        : AppColors.surfaceElevated;
+    final topCardColor = context.palette.surfaceOverlay;
     final card1Color = isLight
         ? AppColors.lightSurfaceElevated
         : AppColors.surfaceStackedDark;
@@ -676,14 +674,12 @@ class _TierMilestoneStepper extends StatelessWidget {
         ),
       );
     } else {
-      nodeBg = isLight
-          ? AppColors.lightSurfaceElevated
-          : AppColors.surfaceElevated;
-      nodeBorder = isLight ? AppColors.borderLight : AppColors.borderDark;
+      nodeBg = context.palette.surfaceElevated;
+      nodeBorder = context.palette.border;
       nodeContent = Icon(
         Icons.lock_rounded,
         size: 10,
-        color: isLight ? AppColors.lightTextTertiary : AppColors.textTertiary,
+        color: context.textTertiary,
       );
     }
 
@@ -725,12 +721,10 @@ class _TierMilestoneStepper extends StatelessWidget {
                 ? FontWeight.bold
                 : (isReached ? FontWeight.w600 : FontWeight.normal),
             color: isReached
-                ? (isLight ? AppColors.lightTextPrimary : AppColors.textPrimary)
+                ? (context.textPrimary)
                 : (isNext
                     ? context.primary
-                    : (isLight
-                        ? AppColors.lightTextTertiary
-                        : AppColors.textTertiary)),
+                    : (context.textTertiary)),
           ),
         ),
         Text(
@@ -740,9 +734,7 @@ class _TierMilestoneStepper extends StatelessWidget {
             fontWeight: FontWeight.w500,
             color: isReached
                 ? (isLight ? tierColor : AppColors.primaryLight)
-                : (isLight
-                    ? AppColors.lightTextTertiary
-                    : AppColors.textTertiary),
+                : (context.textTertiary),
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -983,7 +975,6 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
     final size = widget.size;
     final achievement = widget.achievement;
     final tierColors = widget.tierColors;
@@ -1065,14 +1056,13 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
                                 context,
                                 size,
                                 primaryTierColor,
-                                isLight,
                               ),
                             ),
 
                             // Front face (badge artwork)
                             Opacity(
                               opacity: isFront ? 1.0 : 0.0,
-                              child: _buildFrontFace(context, size, isLight),
+                              child: _buildFrontFace(context, size),
                             ),
 
                             // Dynamic 3D lighting shadow based on rotation angle
@@ -1153,7 +1143,7 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
     );
   }
 
-  Widget _buildFrontFace(BuildContext context, double size, bool isLight) {
+  Widget _buildFrontFace(BuildContext context, double size) {
     final achievement = widget.achievement;
     final tierColors = widget.tierColors;
 
@@ -1165,9 +1155,7 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
       errorBuilder: (context, error, stackTrace) => Container(
         width: size,
         height: size,
-        color: isLight
-            ? AppColors.lightSurfaceElevated
-            : AppColors.surface,
+        color: context.palette.surfaceInset,
         child: Icon(
           achievement.icon,
           size: size * 0.4,
@@ -1195,7 +1183,6 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
     BuildContext context,
     double size,
     Color tierColor,
-    bool isLight,
   ) {
     return Transform.flip(
       flipX: true,

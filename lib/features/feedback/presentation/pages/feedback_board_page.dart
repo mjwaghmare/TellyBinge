@@ -226,7 +226,6 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
 
     if (_currentUserId.isEmpty) {
       return Scaffold(
@@ -403,19 +402,17 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                       ),
                       child: Row(
                         children: [
-                          _buildFilterChip('All', isLight),
+                          _buildFilterChip('All'),
                           AppSpacing.gapW8,
-                          _buildFilterChip('Bug', isLight, label: '🪲 Bugs'),
+                          _buildFilterChip('Bug', label: '🪲 Bugs'),
                           AppSpacing.gapW8,
                           _buildFilterChip(
                             'Feature',
-                            isLight,
                             label: '💡 Features',
                           ),
                           AppSpacing.gapW8,
                           _buildFilterChip(
                             'Improvement',
-                            isLight,
                             label: '✨ Improvements',
                           ),
                         ],
@@ -430,7 +427,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                       onRefresh: _handleRefresh,
                       color: context.primary,
                       child: items.isEmpty
-                          ? _buildEmptyState(isLight)
+                          ? _buildEmptyState()
                           : ListView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
                               keyboardDismissBehavior:
@@ -482,7 +479,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
 
   // --- SUB WIDGETS ---
 
-  Widget _buildFilterChip(String filterKey, bool isLight, {String? label}) {
+  Widget _buildFilterChip(String filterKey, {String? label}) {
     final isSelected = _selectedFilter == filterKey;
     final displayLabel = label ?? filterKey;
 
@@ -505,14 +502,12 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           decoration: BoxDecoration(
             color: isSelected
                 ? context.primary
-                : (isLight ? AppColors.lightSurface : AppColors.surface),
+                : (context.palette.surface),
             borderRadius: BorderRadius.circular(20.0),
             border: Border.all(
               color: isSelected
                   ? context.primary
-                  : (isLight
-                        ? AppColors.borderLight
-                        : AppColors.borderDark),
+                  : (context.palette.border),
               width: 1.0,
             ),
           ),
@@ -521,9 +516,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
             style: AppTextStyles.smMedium.copyWith(
               color: isSelected
                   ? context.onPrimary
-                  : (isLight
-                        ? AppColors.lightTextPrimary
-                        : AppColors.textPrimary),
+                  : (context.textPrimary),
               fontSize: 13.0,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
@@ -533,7 +526,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
     );
   }
 
-  Widget _buildEmptyState(bool isLight) {
+  Widget _buildEmptyState() {
     final isFiltering = _selectedFilter != 'All' || _searchQuery.isNotEmpty;
 
     return Center(

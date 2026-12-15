@@ -275,7 +275,6 @@ class _AchievementGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -298,7 +297,7 @@ class _AchievementGridTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Badge circle
-              _buildBadgeCircle(isLight, badgeSize),
+              _buildBadgeCircle(badgeSize),
               const SizedBox(height: spacing),
 
               // Title
@@ -326,7 +325,7 @@ class _AchievementGridTile extends StatelessWidget {
     );
   }
 
-  Widget _buildBadgeCircle(bool isLight, double size) {
+  Widget _buildBadgeCircle(double size) {
     return SizedBox(
       width: size,
       height: size,
@@ -370,15 +369,13 @@ class _AchievementGridTile extends StatelessWidget {
                 errorBuilder: (context, error, stackTrace) => Container(
                   width: size,
                   height: size,
-                  color: isLight ? AppColors.lightSurfaceElevated : AppColors.surfaceElevated,
+                  color: context.palette.surfaceElevated,
                   child: Icon(
                     achievement.icon,
                     size: size * 0.4,
                     color: achievement.isUnlocked
                         ? context.primary
-                        : (isLight
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary),
+                        : (context.textTertiary),
                   ),
                 ),
               ),

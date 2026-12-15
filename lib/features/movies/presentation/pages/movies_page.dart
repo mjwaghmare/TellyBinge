@@ -879,10 +879,7 @@ class MoviesPageState extends State<MoviesPage> {
                 constraints: const BoxConstraints(minHeight: 96.0),
               decoration: BoxDecoration(
                 color: (isMarkingAsWatched || isRemoving)
-                    ? context.adaptiveColor(
-                        light: AppColors.lightSurfaceElevated,
-                        dark: AppColors.surface,
-                      )
+                    ? context.palette.surfaceInset
                     : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(6.0),
               ),

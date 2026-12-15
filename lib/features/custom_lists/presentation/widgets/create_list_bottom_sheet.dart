@@ -117,7 +117,6 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
     final surfaceColor =
         context.palette.surfaceElevated;
     final borderColor = context.palette.border;
@@ -205,9 +204,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                       color: context.textTertiary,
                     ),
                     filled: true,
-                    fillColor: isLight
-                        ? AppColors.lightBackground
-                        : AppColors.surface,
+                    fillColor: context.palette.surfaceInset,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
                       vertical: AppSpacing.sm,
@@ -247,9 +244,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                       color: context.textTertiary,
                     ),
                     filled: true,
-                    fillColor: isLight
-                        ? AppColors.lightBackground
-                        : AppColors.surface,
+                    fillColor: context.palette.surfaceInset,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
                       vertical: AppSpacing.sm,

@@ -402,10 +402,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
             ),
             decoration: BoxDecoration(
             color: _isSwipeMarking
-                ? context.adaptiveColor(
-                    light: AppColors.lightSurfaceElevated,
-                    dark: AppColors.surface,
-                  )
+                ? context.palette.surfaceInset
                 : Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(6.0),
           ),

@@ -61,7 +61,7 @@ class FeedbackCommentTile extends StatelessWidget {
             shape: BoxShape.circle,
             image: DecorationImage(image: imageProvider, fit: BoxFit.cover),
             border: Border.all(
-              color: isLight ? AppColors.borderLight : AppColors.borderDark,
+              color: context.palette.border,
               width: 1.0,
             ),
           ),
@@ -352,9 +352,7 @@ class FeedbackCommentTile extends StatelessWidget {
                   placeholder: (context, url) => Container(
                     width: 120.0,
                     height: 100.0,
-                    color: isLight
-                        ? AppColors.lightSurfaceElevated
-                        : AppColors.surfaceElevated,
+                    color: context.palette.surfaceElevated,
                     child: const Center(
                       child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                     ),
@@ -362,9 +360,7 @@ class FeedbackCommentTile extends StatelessWidget {
                   errorWidget: (context, url, error) => Container(
                     width: 120.0,
                     height: 100.0,
-                    color: isLight
-                        ? AppColors.lightSurfaceElevated
-                        : AppColors.surfaceElevated,
+                    color: context.palette.surfaceElevated,
                     child: const Icon(
                       Icons.broken_image_outlined,
                       size: 24,

@@ -222,7 +222,6 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
   // --- Confirm -------------------------------------------------------------
 
   Widget _buildConfirm(BuildContext context) {
-    final isLight = context.isLight;
     final borderColor = context.palette.border;
 
     return Column(
@@ -262,7 +261,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
             vertical: AppSpacing.sm,
           ),
           decoration: BoxDecoration(
-            color: isLight ? AppColors.lightBackground : AppColors.surface,
+            color: context.palette.surfaceInset,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: borderColor),
           ),
@@ -308,7 +307,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
             ),
             isDense: true,
             filled: true,
-            fillColor: isLight ? AppColors.lightBackground : AppColors.surface,
+            fillColor: context.palette.surfaceInset,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: 14,
@@ -495,7 +494,6 @@ class _ButtonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
     );
@@ -506,9 +504,7 @@ class _ButtonRow extends StatelessWidget {
             onPressed: onCancel,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              backgroundColor: isLight
-                  ? AppColors.lightBackground
-                  : AppColors.surface,
+              backgroundColor: context.palette.surfaceInset,
               side: BorderSide(
                 color: context.palette.border,
               ),

@@ -51,7 +51,7 @@ class FeedbackCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. Upvote Button
-                    _buildUpvoteButton(context, isLight),
+                    _buildUpvoteButton(context),
                     const SizedBox(width: AppSpacing.md),
 
                     // 2. Main content area
@@ -124,7 +124,6 @@ class FeedbackCard extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 60.0),
                     child: FeedbackMediaPreview(
                       media: item.media,
-                      isLight: isLight,
                       size: 54.0,
                       maxCount: 3,
                     ),
@@ -237,22 +236,20 @@ class FeedbackCard extends StatelessWidget {
 
   // --- SUB WIDGETS ---
 
-  Widget _buildUpvoteButton(BuildContext context, bool isLight) {
+  Widget _buildUpvoteButton(BuildContext context) {
     final isUpvoted = item.isUpvoted;
 
     final borderColor = isUpvoted
         ? context.primary
-        : (isLight
-            ? AppColors.borderLight
-            : AppColors.borderDark);
+        : (context.palette.border);
 
     final numberColor = isUpvoted
         ? context.primary
-        : (isLight ? AppColors.lightTextPrimary : AppColors.textPrimary);
+        : (context.textPrimary);
 
     final arrowColor = isUpvoted
         ? context.primary
-        : (isLight ? AppColors.lightTextSecondary : AppColors.textSecondary);
+        : (context.textSecondary);
 
     return Material(
       color: Colors.transparent,

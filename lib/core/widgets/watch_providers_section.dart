@@ -446,9 +446,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                                 fit: BoxFit.cover,
                                 memCacheWidth: 144,
                                 placeholder: (context, url) => Container(
-                                  color: isLight
-                                      ? AppColors.lightSurfaceElevated
-                                      : AppColors.surfaceElevated,
+                                  color: context.palette.surfaceElevated,
                                   child: Center(
                                     child: SizedBox(
                                       width: 16,
@@ -461,9 +459,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                                   ),
                                 ),
                                 errorWidget: (context, url, error) => Container(
-                                  color: isLight
-                                      ? AppColors.lightSurfaceElevated
-                                      : AppColors.surfaceElevated,
+                                  color: context.palette.surfaceElevated,
                                   child: Icon(
                                     Icons.live_tv,
                                     size: 24,
@@ -472,9 +468,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                                 ),
                               )
                             : Container(
-                                color: isLight
-                                    ? AppColors.lightSurfaceElevated
-                                    : AppColors.surfaceElevated,
+                                color: context.palette.surfaceElevated,
                                 child: Icon(
                                   Icons.live_tv,
                                   size: 24,
@@ -489,9 +483,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                       child: Container(
                         padding: const EdgeInsets.all(2.5),
                         decoration: BoxDecoration(
-                          color: isLight
-                              ? AppColors.lightSurfaceElevated
-                              : AppColors.surfaceElevated,
+                          color: context.palette.surfaceElevated,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: cardBorderColor,

@@ -72,9 +72,7 @@ class AppActionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = context.isLight;
-    final sheetColor = isLight
-        ? AppColors.lightSurface
-        : AppColors.surfaceElevated;
+    final sheetColor = context.palette.surfaceOverlay;
     final dividerColor = isLight
         ? AppColors.borderLight
         : Colors.white.withValues(alpha: 0.08);

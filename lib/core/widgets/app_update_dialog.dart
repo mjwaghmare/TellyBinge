@@ -56,7 +56,7 @@ class AppUpdateDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLight = AppColors.isLight(context);
 
-    final cardBg = isLight ? AppColors.lightSurface : AppColors.surfaceElevated;
+    final cardBg = context.palette.surfaceOverlay;
     final borderColor = context.palette.border;
     final primaryText = context.textPrimary;
     final secondaryText = context.textSecondary;

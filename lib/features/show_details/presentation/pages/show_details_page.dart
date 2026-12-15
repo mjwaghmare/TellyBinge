@@ -1360,12 +1360,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                               memCacheWidth: 390,
                                               placeholder: (context, url) =>
                                                   Container(
-                                                    color: context.adaptiveColor(
-                                                      light: AppColors
-                                                          .lightSurfaceElevated,
-                                                      dark: AppColors
-                                                          .surfaceLight,
-                                                    ),
+                                                    color: context.palette.surfaceElevated,
                                                   ),
                                               errorWidget:
                                                   (
@@ -1373,33 +1368,18 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                                     url,
                                                     error,
                                                   ) => Container(
-                                                    color: context.adaptiveColor(
-                                                      light: AppColors
-                                                          .lightSurfaceElevated,
-                                                      dark: AppColors
-                                                          .surfaceLight,
-                                                    ),
+                                                    color: context.palette.surfaceElevated,
                                                     child: Center(
                                                       child: Icon(
                                                         Icons.movie_outlined,
-                                                        color: context
-                                                            .adaptiveColor(
-                                                              light: AppColors
-                                                                  .lightTextTertiary,
-                                                              dark: AppColors
-                                                                  .textTertiary,
-                                                            ),
+                                                        color: context.textTertiary,
                                                         size: 40,
                                                       ),
                                                     ),
                                                   ),
                                             )
                                           : Container(
-                                              color: context.adaptiveColor(
-                                                light: AppColors
-                                                    .lightSurfaceElevated,
-                                                dark: AppColors.surfaceLight,
-                                              ),
+                                              color: context.palette.surfaceElevated,
                                               padding: const EdgeInsets.all(
                                                 AppSpacing.xs,
                                               ),
@@ -1409,24 +1389,14 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                                 children: [
                                                   Icon(
                                                     Icons.movie_outlined,
-                                                    color: context.adaptiveColor(
-                                                      light: AppColors
-                                                          .lightTextTertiary,
-                                                      dark: AppColors
-                                                          .textTertiary,
-                                                    ),
+                                                    color: context.textTertiary,
                                                     size: 40,
                                                   ),
                                                   AppSpacing.gapH8,
                                                   Text(
                                                     item['name'] ?? '',
                                                     style: AppTextStyles.xs.copyWith(
-                                                      color: context.adaptiveColor(
-                                                        light: AppColors
-                                                            .lightTextSecondary,
-                                                        dark: AppColors
-                                                            .textSecondary,
-                                                      ),
+                                                      color: context.textSecondary,
                                                     ),
                                                     maxLines: 2,
                                                     textAlign: TextAlign.center,
@@ -2350,10 +2320,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             bottom: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: context.adaptiveColor(
-              light: AppColors.lightSurface,
-              dark: AppColors.surfaceDarkAlt,
-            ),
+            color: context.palette.surfaceOverlay,
             borderRadius: BorderRadius.circular(8.0),
             border: context.isLight
                 ? Border.all(color: AppColors.borderLight)

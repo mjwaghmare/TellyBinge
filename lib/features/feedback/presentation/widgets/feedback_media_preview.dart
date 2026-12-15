@@ -9,7 +9,6 @@ import 'feedback_media_image.dart';
 
 class FeedbackMediaPreview extends StatelessWidget {
   final List<FeedbackMedia> media;
-  final bool isLight;
   final double size;
   final int maxCount;
   final bool showAll;
@@ -17,7 +16,6 @@ class FeedbackMediaPreview extends StatelessWidget {
   const FeedbackMediaPreview({
     super.key,
     required this.media,
-    required this.isLight,
     this.size = 54.0,
     this.maxCount = 3,
     this.showAll = false,
@@ -95,13 +93,9 @@ class FeedbackMediaPreview extends StatelessWidget {
               // Thumbnail image
               Container(
                 decoration: BoxDecoration(
-                  color: isLight
-                      ? AppColors.lightSurfaceElevated
-                      : AppColors.surfaceLight,
+                  color: context.palette.surfaceElevated,
                   border: Border.all(
-                    color: isLight
-                        ? AppColors.borderLight
-                        : AppColors.borderDark,
+                    color: context.palette.border,
                   ),
                   borderRadius: BorderRadius.circular(10.0),
                 ),

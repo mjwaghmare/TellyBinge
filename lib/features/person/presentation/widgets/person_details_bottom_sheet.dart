@@ -234,10 +234,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
           child: Container(
             width: 76,
             height: 98,
-            color: context.adaptiveColor(
-              light: AppColors.lightSurfaceElevated,
-              dark: AppColors.surface,
-            ),
+            color: context.palette.surfaceInset,
             child: imageUrl.isNotEmpty
                 ? CachedNetworkImage(
                     imageUrl: imageUrl,
@@ -292,10 +289,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                   vertical: AppSpacing.xxs,
                 ),
                 decoration: BoxDecoration(
-                  color: context.adaptiveColor(
-                    light: AppColors.lightPrimaryContainer,
-                    dark: AppColors.primary.withValues(alpha: 0.16),
-                  ),
+                  color: context.primaryContainer,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -471,9 +465,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
               ? (isLight
                   ? AppColors.lightPrimaryContainer
                   : AppColors.primary.withValues(alpha: 0.22))
-              : (isLight
-                  ? AppColors.lightSurfaceElevated
-                  : AppColors.surface),
+              : (context.palette.surfaceInset),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isActive
@@ -609,10 +601,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                 fit: StackFit.expand,
                 children: [
                   Container(
-                    color: context.adaptiveColor(
-                      light: AppColors.lightSurfaceElevated,
-                      dark: AppColors.surface,
-                    ),
+                    color: context.palette.surfaceInset,
                     child: posterUrl.isNotEmpty
                         ? CachedNetworkImage(
                             imageUrl: posterUrl,

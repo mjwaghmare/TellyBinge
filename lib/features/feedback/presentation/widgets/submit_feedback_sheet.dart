@@ -241,7 +241,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -281,9 +280,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                     Text(
                       'Feedback',
                       style: AppTextStyles.smBold.copyWith(
-                        color: isLight
-                            ? AppColors.lightTextSecondary
-                            : AppColors.textTertiary,
+                        color: context.palette.textMuted,
                       ),
                     ),
                     // TextButton gives a 48 dp hit area and a button role;
@@ -328,9 +325,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                 Container(
                   padding: const EdgeInsets.all(4.0),
                   decoration: BoxDecoration(
-                    color: isLight
-                        ? AppColors.lightBackground
-                        : AppColors.surface,
+                    color: context.palette.surfaceInset,
                     borderRadius: BorderRadius.circular(14.0),
                   ),
                   child: Row(
@@ -348,7 +343,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
 
                 // 5. Bug Severity Chips (Only for Bug category)
                 if (_selectedCategory == FeedbackCategory.bug) ...[
-                  _buildInputLabel('Severity', isLight),
+                  _buildInputLabel('Severity'),
                   Row(
                     children: [
                       _buildChoicePill(
@@ -357,7 +352,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                         () {
                           setState(() => _selectedSeverity = 'Minor');
                         },
-                        isLight,
                       ),
                       const SizedBox(width: 8.0),
                       _buildChoicePill(
@@ -366,7 +360,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                         () {
                           setState(() => _selectedSeverity = 'Major');
                         },
-                        isLight,
                       ),
                       const SizedBox(width: 8.0),
                       _buildChoicePill(
@@ -375,7 +368,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                         () {
                           setState(() => _selectedSeverity = 'Crash');
                         },
-                        isLight,
                       ),
                     ],
                   ),
@@ -387,13 +379,10 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                   'Title',
                   _titleController.text.length,
                   80,
-                  isLight,
                 ),
                 Container(
                   decoration: BoxDecoration(
-                    color: isLight
-                        ? AppColors.lightBackground
-                        : AppColors.surface,
+                    color: context.palette.surfaceInset,
                     borderRadius: BorderRadius.circular(12.0),
                     border: Border.all(
                       color: context.palette.border,
@@ -442,13 +431,10 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                   'Description',
                   _messageController.text.length,
                   500,
-                  isLight,
                 ),
                 Container(
                   decoration: BoxDecoration(
-                    color: isLight
-                        ? AppColors.lightBackground
-                        : AppColors.surface,
+                    color: context.palette.surfaceInset,
                     borderRadius: BorderRadius.circular(12.0),
                     border: Border.all(
                       color: context.palette.border,
@@ -695,7 +681,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
     String label,
     bool isSelected,
     VoidCallback onTap,
-    bool isLight,
   ) {
     return GestureDetector(
       onTap: () {
@@ -708,14 +693,12 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
         decoration: BoxDecoration(
           color: isSelected
               ? context.primary
-              : (isLight ? AppColors.lightBackground : AppColors.surface),
+              : (context.palette.surfaceInset),
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
             color: isSelected
                 ? context.primary
-                : (isLight
-                      ? AppColors.borderLight
-                      : AppColors.borderDark),
+                : (context.palette.border),
           ),
         ),
         child: Text(
@@ -723,9 +706,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
           style: AppTextStyles.xsMedium.copyWith(
             color: isSelected
                 ? context.onPrimary
-                : (isLight
-                      ? AppColors.lightTextSecondary
-                      : AppColors.textSecondary),
+                : (context.textSecondary),
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
@@ -736,13 +717,13 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
 
 
 
-  Widget _buildInputLabel(String label, bool isLight) {
+  Widget _buildInputLabel(String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6.0),
       child: Text(
         label,
         style: AppTextStyles.smBold.copyWith(
-          color: isLight ? AppColors.lightTextPrimary : AppColors.textPrimary,
+          color: context.textPrimary,
         ),
       ),
     );
@@ -751,8 +732,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
   Widget _buildFieldHeader(
     String label,
     int currentLength,
-    int maxLength,
-    bool isLight, {
+    int maxLength, {
     String? customSuffix,
   }) {
     return Padding(
@@ -763,17 +743,13 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
           Text(
             label,
             style: AppTextStyles.smBold.copyWith(
-              color: isLight
-                  ? AppColors.lightTextPrimary
-                  : AppColors.textPrimary,
+              color: context.textPrimary,
             ),
           ),
           Text(
             customSuffix ?? '$currentLength/$maxLength',
             style: AppTextStyles.xs.copyWith(
-              color: isLight
-                  ? AppColors.lightTextTertiary
-                  : AppColors.textTertiary,
+              color: context.textTertiary,
               fontWeight: FontWeight.w500,
             ),
           ),

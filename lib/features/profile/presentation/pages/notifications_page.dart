@@ -572,9 +572,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
               onRefresh: () => _fetchReceivedNotifications(isRefresh: true),
               color: context.primary,
               child: _errorMessage != null
-                  ? _buildErrorState(isLight)
+                  ? _buildErrorState()
                   : _notifications.isEmpty
-                  ? _buildEmptyState(isLight)
+                  ? _buildEmptyState()
                   : _buildGroupedListView(_notifications, isLight),
             ),
     );
@@ -609,9 +609,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               child: Text(
                 sectionKey,
                 style: AppTextStyles.xsMedium.copyWith(
-                  color: isLight
-                      ? AppColors.lightTextSecondary
-                      : AppColors.textTertiary,
+                  color: context.palette.textMuted,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -646,7 +644,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: isLight ? AppColors.lightSurface : AppColors.surface,
+              color: context.palette.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: !item.isRead
@@ -684,9 +682,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.smBold.copyWith(
                           fontSize: 14.0,
-                          color: isLight
-                              ? AppColors.lightTextPrimary
-                              : AppColors.textPrimary,
+                          color: context.textPrimary,
                         ),
                       ),
 
@@ -699,9 +695,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.xs.copyWith(
-                            color: isLight
-                                ? AppColors.lightTextSecondary
-                                : AppColors.textSecondary,
+                            color: context.textSecondary,
                             fontSize: 11.5,
                             height: 1.25,
                           ),
@@ -745,36 +739,34 @@ class _NotificationsPageState extends State<NotificationsPage> {
       child: Container(
         width: width,
         height: height,
-        color: isLight ? AppColors.borderLight : AppColors.surfaceElevated,
+        color: context.palette.border,
         child: posterUrl != null
             ? CachedNetworkImage(
                 imageUrl: posterUrl,
                 fit: BoxFit.cover,
                 memCacheWidth: 132,
                 placeholder: (context, url) => Container(
-                  color: isLight
-                      ? AppColors.borderLight
-                      : AppColors.surfaceElevated,
+                  color: context.palette.border,
                 ),
                 errorWidget: (context, url, error) =>
-                    _buildPosterFallback(isMovie, isLight),
+                    _buildPosterFallback(isMovie),
               )
-            : _buildPosterFallback(isMovie, isLight),
+            : _buildPosterFallback(isMovie),
       ),
     );
   }
 
-  Widget _buildPosterFallback(bool isMovie, bool isLight) {
+  Widget _buildPosterFallback(bool isMovie) {
     return Center(
       child: Icon(
         isMovie ? Icons.movie_creation_outlined : Icons.live_tv_rounded,
-        color: isLight ? AppColors.lightTextTertiary : AppColors.textTertiary,
+        color: context.textTertiary,
         size: 20,
       ),
     );
   }
 
-  Widget _buildEmptyState(bool isLight) {
+  Widget _buildEmptyState() {
     var notificationsEnabled = true;
     try {
       notificationsEnabled =
@@ -821,7 +813,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  Widget _buildErrorState(bool isLight) {
+  Widget _buildErrorState() {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
@@ -842,9 +834,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 textAlign: TextAlign.center,
                 style: AppTextStyles.lg.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: isLight
-                      ? AppColors.lightTextPrimary
-                      : AppColors.textPrimary,
+                  color: context.textPrimary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -852,9 +842,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 _errorMessage!,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.xs.copyWith(
-                  color: isLight
-                      ? AppColors.lightTextSecondary
-                      : AppColors.textSecondary,
+                  color: context.textSecondary,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),

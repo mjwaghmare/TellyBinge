@@ -13,10 +13,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.background,
     required this.surface,
     required this.surfaceElevated,
+    required this.surfaceOverlay,
+    required this.surfaceInset,
     required this.border,
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
+    required this.textMuted,
     required this.primary,
     required this.onPrimary,
     required this.primaryContainer,
@@ -33,12 +36,24 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Level 2: sheets, chips and anything raised above a card.
   final Color surfaceElevated;
 
+  /// Floating panels over the page: snackbars, dialogs, sheets' cards.
+  /// White in light mode, raised grey in dark mode.
+  final Color surfaceOverlay;
+
+  /// Filled areas set into a card or sheet: placeholders, input fields.
+  /// Soft grey in light mode, card grey in dark mode.
+  final Color surfaceInset;
+
   /// Dividers and outlines.
   final Color border;
 
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
+
+  /// Small supporting text that must stay readable: secondary in light
+  /// mode, tertiary in dark mode.
+  final Color textMuted;
 
   /// The brand accent (ink in light mode, near-white in dark mode).
   final Color primary;
@@ -53,10 +68,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     background: AppColors.lightBackground,
     surface: AppColors.lightSurface,
     surfaceElevated: AppColors.lightSurfaceElevated,
+    surfaceOverlay: AppColors.lightSurface,
+    surfaceInset: AppColors.lightSurfaceElevated,
     border: AppColors.borderLight,
     textPrimary: AppColors.lightTextPrimary,
     textSecondary: AppColors.lightTextSecondary,
     textTertiary: AppColors.lightTextTertiary,
+    textMuted: AppColors.lightTextSecondary,
     primary: AppColors.lightPrimary,
     onPrimary: AppColors.textOnPrimary,
     primaryContainer: AppColors.lightPrimaryContainer,
@@ -68,10 +86,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     background: AppColors.background,
     surface: AppColors.surface,
     surfaceElevated: AppColors.surfaceElevated,
+    surfaceOverlay: AppColors.surfaceElevated,
+    surfaceInset: AppColors.surface,
     border: AppColors.borderDark,
     textPrimary: AppColors.textPrimary,
     textSecondary: AppColors.textSecondary,
     textTertiary: AppColors.textTertiary,
+    textMuted: AppColors.textTertiary,
     primary: AppColors.primary,
     onPrimary: AppColors.darkBackground,
     primaryContainer: AppColors.primary.withValues(alpha: 0.15),
@@ -84,10 +105,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? background,
     Color? surface,
     Color? surfaceElevated,
+    Color? surfaceOverlay,
+    Color? surfaceInset,
     Color? border,
     Color? textPrimary,
     Color? textSecondary,
     Color? textTertiary,
+    Color? textMuted,
     Color? primary,
     Color? onPrimary,
     Color? primaryContainer,
@@ -98,10 +122,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
       background: background ?? this.background,
       surface: surface ?? this.surface,
       surfaceElevated: surfaceElevated ?? this.surfaceElevated,
+      surfaceOverlay: surfaceOverlay ?? this.surfaceOverlay,
+      surfaceInset: surfaceInset ?? this.surfaceInset,
       border: border ?? this.border,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textTertiary: textTertiary ?? this.textTertiary,
+      textMuted: textMuted ?? this.textMuted,
       primary: primary ?? this.primary,
       onPrimary: onPrimary ?? this.onPrimary,
       primaryContainer: primaryContainer ?? this.primaryContainer,
@@ -118,10 +145,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
       background: l(background, other.background),
       surface: l(surface, other.surface),
       surfaceElevated: l(surfaceElevated, other.surfaceElevated),
+      surfaceOverlay: l(surfaceOverlay, other.surfaceOverlay),
+      surfaceInset: l(surfaceInset, other.surfaceInset),
       border: l(border, other.border),
       textPrimary: l(textPrimary, other.textPrimary),
       textSecondary: l(textSecondary, other.textSecondary),
       textTertiary: l(textTertiary, other.textTertiary),
+      textMuted: l(textMuted, other.textMuted),
       primary: l(primary, other.primary),
       onPrimary: l(onPrimary, other.onPrimary),
       primaryContainer: l(primaryContainer, other.primaryContainer),

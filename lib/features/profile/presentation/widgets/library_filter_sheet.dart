@@ -267,10 +267,7 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
                   'CLEAR',
                   semanticsLabel: 'Clear filters',
                   style: AppTextStyles.smBold.copyWith(
-                    color: context.adaptiveColor(
-                      light: AppColors.lightTextPrimary,
-                      dark: AppColors.textSecondary,
-                    ),
+                    color: context.textSecondary,
                     letterSpacing: 1.2,
                   ),
                 ),

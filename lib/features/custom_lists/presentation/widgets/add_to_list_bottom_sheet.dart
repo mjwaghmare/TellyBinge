@@ -255,9 +255,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: isLight
-                            ? AppColors.lightBackground
-                            : AppColors.surface,
+                        color: context.palette.surfaceInset,
                         shape: BoxShape.circle,
                         border: Border.all(color: borderColor, width: 1),
                       ),

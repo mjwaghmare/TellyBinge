@@ -15,6 +15,9 @@ void main() {
     expect(p.textPrimary, AppColors.lightTextPrimary);
     expect(p.textSecondary, AppColors.lightTextSecondary);
     expect(p.textTertiary, AppColors.lightTextTertiary);
+    expect(p.surfaceOverlay, AppColors.lightSurface);
+    expect(p.surfaceInset, AppColors.lightSurfaceElevated);
+    expect(p.textMuted, AppColors.lightTextSecondary);
     expect(p.primary, AppColors.lightPrimary);
     expect(p.onPrimary, AppColors.textOnPrimary);
     expect(p.primaryContainer, AppColors.lightPrimaryContainer);
@@ -32,6 +35,9 @@ void main() {
     expect(p.textPrimary, AppColors.textPrimary);
     expect(p.textSecondary, AppColors.textSecondary);
     expect(p.textTertiary, AppColors.textTertiary);
+    expect(p.surfaceOverlay, AppColors.surfaceElevated);
+    expect(p.surfaceInset, AppColors.surface);
+    expect(p.textMuted, AppColors.textTertiary);
     expect(p.primary, AppColors.primary);
     expect(p.onPrimary, AppColors.darkBackground);
     expect(p.primaryContainer, AppColors.primary.withValues(alpha: 0.15));

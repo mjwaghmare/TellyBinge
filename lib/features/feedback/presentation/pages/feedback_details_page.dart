@@ -297,7 +297,6 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
   Future<void> _showEditCommentSheet(
     Map<String, dynamic> comment,
   ) async {
-    final isLight = context.isLight;
     final editController = TextEditingController(
       text: comment['text'] as String? ?? '',
     );
@@ -356,9 +355,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                   const SizedBox(height: AppSpacing.xs),
                   Container(
                     decoration: BoxDecoration(
-                      color: isLight
-                          ? AppColors.lightBackground
-                          : AppColors.surface,
+                      color: context.palette.surfaceInset,
                       borderRadius: BorderRadius.circular(12.0),
                       border: Border.all(
                         color: context.palette.border,
@@ -760,7 +757,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // 1. Upvote Button
-                          _buildUpvoteButton(isLight),
+                          _buildUpvoteButton(),
                           const SizedBox(width: AppSpacing.md),
 
                           // 2. Main content area
@@ -831,7 +828,6 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           padding: const EdgeInsets.only(left: 60.0),
                           child: FeedbackMediaPreview(
                             media: _item.media,
-                            isLight: isLight,
                             size: 60.0,
                             showAll: true,
                           ),
@@ -1374,20 +1370,20 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
 
   // --- SUB WIDGETS ---
 
-  Widget _buildUpvoteButton(bool isLight) {
+  Widget _buildUpvoteButton() {
     final isUpvoted = _item.isUpvoted;
 
     final borderColor = isUpvoted
         ? context.primary
-        : (isLight ? AppColors.borderLight : AppColors.borderDark);
+        : (context.palette.border);
 
     final numberColor = isUpvoted
         ? context.primary
-        : (isLight ? AppColors.lightTextPrimary : AppColors.textPrimary);
+        : (context.textPrimary);
 
     final arrowColor = isUpvoted
         ? context.primary
-        : (isLight ? AppColors.lightTextSecondary : AppColors.textSecondary);
+        : (context.textSecondary);
 
     return Material(
       color: Colors.transparent,

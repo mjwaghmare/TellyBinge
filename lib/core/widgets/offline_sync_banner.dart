@@ -227,9 +227,7 @@ class _PillBanner extends StatelessWidget {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: isLight
-                      ? AppColors.lightSurface
-                      : AppColors.surfaceElevated,
+                  color: context.palette.surfaceOverlay,
                   borderRadius: BorderRadius.circular(AppSpacing.xxl),
                   border: Border.all(
                     color: isSynced

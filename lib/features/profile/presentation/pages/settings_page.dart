@@ -128,7 +128,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
     final authState = context.watch<AuthCubit>().state;
     final isAuthenticated = authState is Authenticated;
 
@@ -417,9 +416,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         AppSpacing.gapW4,
                         Icon(
                           Icons.chevron_right_rounded,
-                          color: context.isLight
-                              ? AppColors.lightTextTertiary
-                              : AppColors.textTertiary.withValues(alpha: 0.7),
+                          color: context.textTertiary,
                           size: 20,
                         ),
                       ],
@@ -461,7 +458,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       )
                     : Icon(
                         Icons.check_circle_outline_rounded,
-                        color: isLight ? AppColors.lightTextTertiary : AppColors.textTertiary.withValues(alpha: 0.7),
+                        color: context.textTertiary,
                         size: 20,
                       ),
                 onTap: _cacheSizeBytes != null && _cacheSizeBytes! > 0 && !_isClearingCache
@@ -638,7 +635,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Text(
         title,
         style: AppTextStyles.xsMedium.copyWith(
-          color: color ?? (context.isLight ? AppColors.lightTextSecondary : AppColors.textTertiary),
+          color: color ?? (context.palette.textMuted),
           fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
         ),
@@ -840,7 +837,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _showNoMailAppSheet(BuildContext context) {
     AppHaptics.mediumImpact();
-    final isLight = context.isLight;
 
     AppBottomSheet.show(
       context,
@@ -884,9 +880,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     vertical: AppSpacing.sm,
                   ),
                   decoration: BoxDecoration(
-                    color: isLight
-                        ? AppColors.lightBackground
-                        : AppColors.surface,
+                    color: context.palette.surfaceInset,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: context.palette.border,
@@ -1065,7 +1059,7 @@ class _SettingsTile extends StatelessWidget {
                       subtitle,
                       style: AppTextStyles.xs.copyWith(
                         fontSize: 12.5,
-                        color: isLight ? AppColors.lightTextSecondary : AppColors.textTertiary,
+                        color: context.palette.textMuted,
                         height: 1.25,
                       ),
                     ),
@@ -1076,7 +1070,7 @@ class _SettingsTile extends StatelessWidget {
               trailing ??
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: isLight ? AppColors.lightTextTertiary : AppColors.textTertiary.withValues(alpha: 0.7),
+                    color: context.textTertiary,
                     size: 20,
                   ),
             ],

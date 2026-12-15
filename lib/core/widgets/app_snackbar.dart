@@ -181,7 +181,7 @@ class AppSnackbar {
                 vertical: AppSpacing.sm,
               ),
         decoration: BoxDecoration(
-          color: isLight ? AppColors.lightSurface : AppColors.surfaceElevated,
+          color: context.palette.surfaceOverlay,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: context.palette.border,
