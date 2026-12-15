@@ -11,7 +11,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/animated_check_button.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/polaroid_share_modal.dart';
@@ -20,6 +19,7 @@ import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../cubit/movie_watchlist_cubit.dart';
 import '../cubit/movie_watchlist_state.dart';
+import '../widgets/movie_progress_card_body.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
@@ -886,260 +886,92 @@ class MoviesPageState extends State<MoviesPage> {
                     : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(6.0),
               ),
-              child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.zero,
-                          child: (posterPath != null && posterPath.isNotEmpty)
-                              ? CachedNetworkImage(
-                                  imageUrl: _getImageUrl(posterPath),
-                                  width: 100,
-                                  height: 96.0,
-                                  fit: BoxFit.cover,
-                                  memCacheWidth: 300,
-                                  errorWidget: (context, url, error) =>
-                                      Container(
-                                        width: 100,
-                                        height: 96.0,
-                                        color: context.adaptiveColor(
-                                          light: AppColors.lightSurfaceElevated,
-                                          dark: AppColors.surfaceLight,
-                                        ),
-                                        child: Skeleton.ignore(
-                                          child: Icon(
-                                            Icons.movie_outlined,
-                                            color: context.adaptiveColor(
-                                              light: AppColors.lightTextTertiary,
-                                              dark: AppColors.textTertiary,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  placeholder: (context, url) => Container(
-                                    width: 100,
-                                    height: 96.0,
-                                    color: context.adaptiveColor(
-                                      light: AppColors.lightSurfaceElevated,
-                                      dark: AppColors.surfaceLight,
-                                    ),
-                                    child: Center(
-                                      child: SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child:
-                                            CircularProgressIndicator.adaptive(
-                                              strokeWidth: 2,
-                                              valueColor:
-                                                  AlwaysStoppedAnimation(
-                                                    context.primary,
-                                                  ),
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : Container(
-                                  width: 100,
-                                  height: 96.0,
-                                  color: context.adaptiveColor(
-                                    light: AppColors.lightSurfaceElevated,
-                                    dark: AppColors.surfaceLight,
-                                  ),
-                                  child: Skeleton.ignore(
-                                    child: Icon(
-                                      Icons.movie_outlined,
-                                      color: context.adaptiveColor(
-                                        light: AppColors.lightTextTertiary,
-                                        dark: AppColors.textTertiary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                        ),
-                        AppSpacing.gapW12,
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.md,
-                              AppSpacing.xs,
-                              AppSpacing.xxs,
-                              AppSpacing.xs,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.mdBold.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).textTheme.bodyLarge?.color,
-                                  ),
-                                ),
-                                AppSpacing.gapH4,
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    if (voteAverage > 0.0) ...[
-                                      Icon(
-                                        Icons.star,
-                                        color: context.primary,
-                                        size: 13,
-                                      ),
-                                      AppSpacing.gapW4,
-                                      Text(
-                                        voteAverage.toStringAsFixed(1),
-                                        style: AppTextStyles.xsBold.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).textTheme.bodyMedium?.color,
-                                        ),
-                                      ),
-                                      if (runtime != null && runtime > 0)
-                                        Text(
-                                          ' • ',
-                                          style: AppTextStyles.xs.copyWith(
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.color
-                                                ?.withValues(alpha: 0.6),
-                                          ),
-                                        ),
-                                    ],
-                                    if (runtime != null && runtime > 0)
-                                      Text(
-                                        _formatRuntime(runtime),
-                                        style: AppTextStyles.xs.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).textTheme.bodyMedium?.color,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                if (releaseDate.isNotEmpty) ...[
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    _formatReleaseDate(releaseDate),
-                                    style: AppTextStyles.xs.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.color
-                                          ?.withValues(alpha: 0.6),
-                                    ),
-                                  ),
-                                ],
-                                if (genres.isNotEmpty) ...[
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    genres,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.xs.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.color
-                                          ?.withValues(alpha: 0.6),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          child: AnimatedCheckButton(
-                            isWatched: isWatched,
-                            isLoading: isMarkingAsWatched || isRemoving,
-                            isMovie: true,
-                            size: 36.0,
-                            onTap: () async {
-                              if (uid != null && !isMarkingAsWatched && !isRemoving) {
-                                if (!isWatched) {
-                                  setState(() => isMarkingAsWatched = true);
-                                  await Future.delayed(
-                                    const Duration(milliseconds: 400),
-                                  );
-                                  if (context.mounted) {
-                                    try {
-                                      final rootContext = Navigator.of(
-                                        context,
-                                        rootNavigator: true,
-                                      ).context;
-                                      await context
-                                          .read<MovieWatchlistCubit>()
-                                          .toggleWatched(
-                                            uid: uid,
-                                            movieId: movieId,
-                                            isWatched: true,
-                                          );
-                                      if (context.mounted) {
-                                        _showWatchedMovieCardBanner(
-                                          context,
-                                          rootContext: rootContext,
-                                          movieId: movieId,
-                                          title: title,
-                                          backdropPath: backdropPath,
-                                          posterPath: posterPath,
-                                          voteAverage: voteAverage,
-                                        );
-                                      }
-                                    } catch (_) {
-                                      if (context.mounted) {
-                                        setState(() => isMarkingAsWatched = false);
-                                        AppSnackbar.showError(
-                                          context,
-                                          'Failed to mark "$title" as watched.',
-                                        );
-                                      }
-                                    }
-                                  }
-                                } else {
-                                  setState(() => isRemoving = true);
-                                  await Future.delayed(
-                                    const Duration(milliseconds: 300),
-                                  );
-                                  if (context.mounted) {
-                                    try {
-                                      await context
-                                          .read<MovieWatchlistCubit>()
-                                          .toggleWatched(
-                                            uid: uid,
-                                            movieId: movieId,
-                                            isWatched: false,
-                                          );
-                                      if (context.mounted) {
-                                        AppSnackbar.showInfo(
-                                          context,
-                                          'Moved "$title" back to Watch Next',
-                                        );
-                                      }
-                                    } catch (_) {
-                                      if (context.mounted) {
-                                        setState(() => isRemoving = false);
-                                        AppSnackbar.showError(
-                                          context,
-                                          'Failed to update "$title".',
-                                        );
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+              child: MovieProgressCardBody(
+                title: title,
+                posterUrl: (posterPath != null && posterPath.isNotEmpty)
+                    ? _getImageUrl(posterPath)
+                    : '',
+                voteAverage: voteAverage,
+                runtimeLabel: _formatRuntime(runtime),
+                releaseLabel: _formatReleaseDate(releaseDate),
+                genres: genres,
+                isWatched: isWatched,
+                isLoading: isMarkingAsWatched || isRemoving,
+                onCheckTap: () async {
+                  if (uid != null && !isMarkingAsWatched && !isRemoving) {
+                    if (!isWatched) {
+                      setState(() => isMarkingAsWatched = true);
+                      await Future.delayed(
+                        const Duration(milliseconds: 400),
+                      );
+                      if (context.mounted) {
+                        try {
+                          final rootContext = Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          ).context;
+                          await context
+                              .read<MovieWatchlistCubit>()
+                              .toggleWatched(
+                                uid: uid,
+                                movieId: movieId,
+                                isWatched: true,
+                              );
+                          if (context.mounted) {
+                            _showWatchedMovieCardBanner(
+                              context,
+                              rootContext: rootContext,
+                              movieId: movieId,
+                              title: title,
+                              backdropPath: backdropPath,
+                              posterPath: posterPath,
+                              voteAverage: voteAverage,
+                            );
+                          }
+                        } catch (_) {
+                          if (context.mounted) {
+                            setState(() => isMarkingAsWatched = false);
+                            AppSnackbar.showError(
+                              context,
+                              'Failed to mark "$title" as watched.',
+                            );
+                          }
+                        }
+                      }
+                    } else {
+                      setState(() => isRemoving = true);
+                      await Future.delayed(
+                        const Duration(milliseconds: 300),
+                      );
+                      if (context.mounted) {
+                        try {
+                          await context
+                              .read<MovieWatchlistCubit>()
+                              .toggleWatched(
+                                uid: uid,
+                                movieId: movieId,
+                                isWatched: false,
+                              );
+                          if (context.mounted) {
+                            AppSnackbar.showInfo(
+                              context,
+                              'Moved "$title" back to Watch Next',
+                            );
+                          }
+                        } catch (_) {
+                          if (context.mounted) {
+                            setState(() => isRemoving = false);
+                            AppSnackbar.showError(
+                              context,
+                              'Failed to update "$title".',
+                            );
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+              ),
             ),
           ),
         ),
