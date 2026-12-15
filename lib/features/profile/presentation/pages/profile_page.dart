@@ -43,10 +43,9 @@ import '../cubit/achievements_state.dart';
 import 'achievements_page.dart';
 import '../cubit/profile_heatmap_cubit.dart';
 import '../cubit/profile_heatmap_state.dart';
-import '../widgets/movies_filter_bottom_sheet.dart';
+import '../widgets/library_filter_sheet.dart';
 import '../widgets/profile_expiration_indicator.dart';
 import '../widgets/profile_quick_actions_sheet.dart';
-import '../widgets/shows_filter_bottom_sheet.dart';
 import 'notifications_page.dart';
 import 'settings_page.dart';
 
@@ -108,7 +107,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStateMixin {
-  String _movieSortOption = 'Last Added';
+  String _movieSortOption = 'Last added';
   String _movieProgressOption = 'All';
   String _showSortOption = 'Last added';
   String _showProgressOption = 'All';
@@ -278,7 +277,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       if (_tabController.index != _previousTabIndex) {
         setState(() {
           _previousTabIndex = _tabController.index;
-          _movieSortOption = 'Last Added';
+          _movieSortOption = 'Last added';
           _movieProgressOption = 'All';
           _showSortOption = 'Last added';
           _showProgressOption = 'All';
@@ -317,7 +316,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         });
       } else {
         setState(() {
-          _movieSortOption = 'Last Added';
+          _movieSortOption = 'Last added';
           _movieProgressOption = 'All';
           _showSortOption = 'Last added';
           _showProgressOption = 'All';
@@ -829,7 +828,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                               body: 'Try loosening your sort or progress filter.',
                               onClearFilters: () {
                                 setState(() {
-                                  _movieSortOption = 'Last Added';
+                                  _movieSortOption = 'Last added';
                                   _movieProgressOption = 'All';
                                   _expandedMovieSections.add('Not Watched');
                                 });
@@ -1050,7 +1049,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                             context: context,
                                             isScrollControlled: true,
                                             backgroundColor: Colors.transparent,
-                                            builder: (context) => ShowsFilterBottomSheet(
+                                            builder: (context) => LibraryFilterSheet.shows(
                                               initialSort: _showSortOption,
                                               initialProgress: _showProgressOption,
                                             ),
@@ -1159,7 +1158,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                             context: context,
                                             isScrollControlled: true,
                                             backgroundColor: Colors.transparent,
-                                            builder: (context) => MoviesFilterBottomSheet(
+                                            builder: (context) => LibraryFilterSheet.movies(
                                               initialSort: _movieSortOption,
                                               initialProgress: _movieProgressOption,
                                             ),
@@ -1168,7 +1167,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                             if (!context.mounted) return;
                                             final newProgress = result['progress'] ?? 'All';
                                             setState(() {
-                                              _movieSortOption = result['sort'] ?? 'Last Added';
+                                              _movieSortOption = result['sort'] ?? 'Last added';
                                               _movieProgressOption = newProgress;
                                               _isFilteringMovies = true;
 
