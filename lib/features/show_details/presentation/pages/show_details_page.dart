@@ -13,6 +13,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/no_storage_bucket.dart';
 import '../../../../core/widgets/action_circle_button.dart';
 import '../../../../core/widgets/animated_check_button.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
@@ -1830,8 +1831,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       seasonsData,
     );
 
+    // _expandedSeasons is the only record of which season is open. Without
+    // this, each ExpansionTile would also save its own open state and,
+    // when rebuilt, restore that instead (a collapsed season reopening).
     return PageStorage(
-      bucket: PageStorageBucket(),
+      bucket: NoStorageBucket.instance,
       child: SliverMainAxisGroup(
         slivers: List.generate(seasons.length, (index) {
           final season = seasons[index];

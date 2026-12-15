@@ -53,6 +53,14 @@ class DashboardPageState extends State<DashboardPage> {
       tmdbClient: context.read<TmdbClient>(),
     );
     _watchHistoryCubit = WatchHistoryCubit();
+
+    // Start the history stream once, here rather than in build. The shell
+    // only shows this page while signed in, and signing out disposes it, so
+    // the user can't change underneath it.
+    final authState = context.read<AuthCubit>().state;
+    if (authState is Authenticated) {
+      _watchHistoryCubit.init(authState.user.uid);
+    }
   }
 
   @override
@@ -123,7 +131,6 @@ class DashboardPageState extends State<DashboardPage> {
               );
             }
             final uid = authState.user.uid;
-            _watchHistoryCubit.init(uid);
             return BlocConsumer<TvShowWatchlistCubit, TvShowWatchlistState>(
               listener: (context, state) {
                 if (state is TvShowWatchlistSuccess) {
