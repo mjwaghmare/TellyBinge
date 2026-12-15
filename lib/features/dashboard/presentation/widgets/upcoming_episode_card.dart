@@ -67,11 +67,14 @@ class UpcomingEpisodeCard extends StatelessWidget {
 
     final String rawBackdrop = show.rawShowData['backdropPath']?.toString() ?? '';
     final String rawPoster = show.rawShowData['posterPath']?.toString() ?? '';
-    final imageUrl = rawBackdrop.isNotEmpty
+    // A bundled poster (guest preview) wins over the TMDB paths.
+    final String? posterAsset = show.rawShowData['posterAsset'] as String?;
+    final imageUrl = posterAsset ??
+        (rawBackdrop.isNotEmpty
         ? AppConstants.tmdbImageUrl(rawBackdrop, size: 'w500')
         : (rawPoster.isNotEmpty
             ? AppConstants.tmdbImageUrl(rawPoster, size: 'w500')
-            : '');
+            : ''));
 
     return GestureDetector(
       onTap: () {

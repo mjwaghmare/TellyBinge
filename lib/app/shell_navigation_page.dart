@@ -9,6 +9,7 @@ import '../core/theme/app_motion.dart';
 import '../core/widgets/app_snackbar.dart';
 import '../core/widgets/offline_sync_banner.dart';
 import '../core/sync/sync_status_cubit.dart';
+import 'guest_tab_previews.dart';
 import '../features/auth/presentation/cubit/auth_cubit.dart';
 import '../features/auth/presentation/cubit/auth_state.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
@@ -227,11 +228,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
                     title: 'Track TV Shows',
                     subtitle:
                         'Never miss an episode. Track what you watch, get countdowns, and stay up to date.',
-                    features: const [
-                      'Up Next episode tracker with progress bars',
-                      'Release dates & episode air countdowns',
-                      'Smart notifications for upcoming episodes',
-                    ],
+                    preview: const ShowsGuestPreview(),
                   ),
             isAuthenticated
                 ? MoviesPage(
@@ -249,11 +246,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
                     title: 'Movie Watchlist',
                     subtitle:
                         'Keep track of movies you want to see and manage the ones you have watched.',
-                    features: const [
-                      'Build your custom movie watchlist',
-                      'Release calendar & premiere alerts',
-                      'Mark movies watched and save favorites',
-                    ],
+                    preview: const MoviesGuestPreview(),
                   ),
             SearchPage(
               subTabNotifier: _exploreSubTabNotifier,
@@ -284,11 +277,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
                     title: 'Your Profile & Stats',
                     subtitle:
                         'Sign in to see your watching habits, total watch time, and unlock achievements.',
-                    features: const [
-                      'Total watch time stats for shows & movies',
-                      'Daily watch activity heatmap & history',
-                      'Unlock badges, milestones & streaks',
-                    ],
+                    preview: const ProfileGuestPreview(),
                   ),
           ];
 

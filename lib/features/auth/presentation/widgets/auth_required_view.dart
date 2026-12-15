@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_assets.dart';
@@ -13,12 +15,18 @@ import 'login_poster_wall.dart';
 /// Reusable full-tab prompt displayed when a guest user navigates to a tab
 /// requiring an account (e.g. Shows, Movies, Profile).
 ///
-/// Styled identically to the Login and Onboarding screens with the poster wall
-/// backdrop, scrim gradient, bottom-anchored layout, and smooth staggered entrance animations.
+/// Styled like the Login and Onboarding screens: a backdrop under a scrim
+/// gradient, bottom-anchored copy and a staggered entrance. The backdrop is
+/// [preview] when given (the tab's real UI with sample data, blurred, not
+/// tappable and hidden from screen readers), otherwise the poster wall.
 class AuthRequiredView extends StatefulWidget {
   final String title;
   final String subtitle;
   final List<String> features;
+
+  /// A sample of the tab's own UI, drawn blurred behind the prompt. It
+  /// replaces the poster wall and the [features] card.
+  final Widget? preview;
   final IconData? icon;
   final String? badge;
   final bool showPosterWall;
@@ -29,7 +37,8 @@ class AuthRequiredView extends StatefulWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.features,
+    this.features = const [],
+    this.preview,
     this.icon,
     this.badge,
     this.showPosterWall = true,
@@ -163,7 +172,10 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (widget.showPosterWall) ...[
+          if (widget.preview != null) ...[
+            _BlurredPreview(child: widget.preview!),
+            DecoratedBox(decoration: BoxDecoration(gradient: scrimGradient)),
+          ] else if (widget.showPosterWall) ...[
             const LoginPosterWall(),
             DecoratedBox(decoration: BoxDecoration(gradient: scrimGradient)),
           ],
@@ -225,7 +237,8 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
                                   AppSpacing.gapH20,
 
                                   // Feature Highlights Card
-                                  if (widget.features.isNotEmpty)
+                                  if (widget.features.isNotEmpty &&
+                                      widget.preview == null)
                                     SlideTransition(
                                       position: _cardSlideAnimation,
                                       child: Container(
@@ -324,6 +337,39 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The tab preview behind a guest prompt: blurred enough that the layout
+/// reads but the sample text doesn't, and inert, so taps and screen readers
+/// go straight to the prompt on top.
+class _BlurredPreview extends StatelessWidget {
+  const _BlurredPreview({required this.child});
+
+  final Widget child;
+
+  static const double sigma = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(
+            sigmaX: sigma,
+            sigmaY: sigma,
+            tileMode: TileMode.decal,
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              child: child,
+            ),
+          ),
+        ),
       ),
     );
   }

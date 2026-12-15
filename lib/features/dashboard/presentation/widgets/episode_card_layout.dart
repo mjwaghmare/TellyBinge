@@ -30,6 +30,7 @@ class EpisodeCardLayout extends StatelessWidget {
 
   static const double minHeight = 96.0;
 
+  /// A TMDB image URL, or an `assets/` path for a bundled poster.
   final String imageUrl;
   final double imageWidth;
   final String showTitle;
@@ -75,7 +76,14 @@ class EpisodeCardLayout extends StatelessWidget {
           top: 0,
           bottom: 0,
           width: imageWidth,
-          child: imageUrl.isNotEmpty
+          child: imageUrl.startsWith('assets/')
+              ? Image.asset(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  cacheWidth: (imageWidth * 3).round(),
+                  errorBuilder: (_, _, _) => placeholder,
+                )
+              : imageUrl.isNotEmpty
               ? CachedNetworkImage(
                   imageUrl: imageUrl,
                   fit: BoxFit.cover,
