@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
@@ -323,16 +324,17 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     return genresList.map((g) => g['name']).join(', ');
   }
 
+  /// Whether a show's first air date is today or earlier. No date counts
+  /// as not aired.
+  static bool _hasAired(String? firstAirDate) {
+    final date = DateTime.tryParse(firstAirDate ?? '');
+    if (date == null) return false;
+    return !DateUtils.dateOnly(date).isAfter(DateUtils.dateOnly(DateTime.now()));
+  }
+
   String _formatDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return 'TBA';
     return DateFormats.fullOf(dateStr, fallback: dateStr);
-  }
-
-  String _formatVoteCount(int count) {
-    if (count >= 1000) {
-      return '${(count / 1000).toStringAsFixed(1)}K ratings';
-    }
-    return '$count ratings';
   }
 
   void _showMoreActions({
@@ -1168,25 +1170,41 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               ),
             ],
             AppSpacing.gapH12,
-            Row(
-              children: [
-                Icon(Icons.star, color: context.primary, size: 16),
-                AppSpacing.gapW4,
-                Text(
-                  '${voteAverage.toStringAsFixed(1)} / 10',
-                  style: AppTextStyles.smBold,
-                ),
-                if (voteCount > 0) ...[
+            // A score only once enough people have rated the show.
+            if (RatingFormat.isMeaningful(voteAverage, voteCount))
+              Row(
+                children: [
+                  Icon(Icons.star, color: context.primary, size: 16),
+                  AppSpacing.gapW4,
+                  Text(
+                    '${voteAverage.toStringAsFixed(1)} / 10',
+                    style: AppTextStyles.smBold,
+                  ),
                   AppSpacing.gapW8,
                   Text(
-                    '(${_formatVoteCount(voteCount)})',
+                    '(${RatingFormat.voteCount(voteCount)})',
                     style: AppTextStyles.sm.copyWith(
                       color: context.textTertiary,
                     ),
                   ),
                 ],
-              ],
-            ),
+              )
+            else
+              Row(
+                children: [
+                  Icon(Icons.star_border, color: context.textTertiary, size: 16),
+                  AppSpacing.gapW4,
+                  Text(
+                    RatingFormat.missingLabel(
+                      voteCount,
+                      released: _hasAired(firstAirDate),
+                    ),
+                    style: AppTextStyles.sm.copyWith(
+                      color: context.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
             if (tagline.isNotEmpty) ...[
               AppSpacing.gapH8,
               Text(
@@ -1444,8 +1462,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                           ),
                                         ),
                                       ),
-                                    if (item['vote_average'] != null &&
-                                        (item['vote_average'] as num) > 0)
+                                    if (RatingFormat.isMeaningfulItem(item))
                                       Positioned(
                                         top: 8,
                                         right: isAdded ? 36 : 8,
@@ -2200,7 +2217,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                 ),
                                 maxLines: 2,
                               ),
-                              if (voteCount > 0) ...[
+                              if (RatingFormat.isMeaningful(
+                                voteAverage,
+                                voteCount,
+                                minVotes: RatingFormat.minEpisodeVotes,
+                              )) ...[
                                 AppSpacing.gapH4,
                                 Row(
                                   children: [
@@ -2211,7 +2232,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                     ),
                                     AppSpacing.gapW4,
                                     Text(
-                                      '${voteAverage.toStringAsFixed(1)}/10 ($voteCount)',
+                                      '${voteAverage.toStringAsFixed(1)}/10 (${RatingFormat.voteCount(voteCount)})',
                                       style: AppTextStyles.smMedium.copyWith(
                                         color: context.textTertiary,
                                       ),

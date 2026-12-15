@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -133,7 +134,7 @@ class ExplorePosterCard extends StatelessWidget {
                 // Rating & Release Date row
                 Row(
                   children: [
-                    if (voteAverage >= 1.0) ...[
+                    if (RatingFormat.isMeaningfulItem(item)) ...[
                       Icon(Icons.star, color: context.primary, size: 10.0),
                       AppSpacing.gapW4,
                       Text(

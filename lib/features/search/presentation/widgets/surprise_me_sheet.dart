@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shake/shake.dart';
 
+import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
@@ -590,6 +591,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
         final title = isTv ? item['name'] : item['title'];
         final posterPath = item['poster_path'];
         final voteAverage = (item['vote_average'] as num?)?.toDouble() ?? 0.0;
+        final showRating = RatingFormat.isMeaningfulItem(item);
         final date = isTv ? item['first_air_date'] : item['release_date'];
         final year = (date != null && date.toString().length >= 4)
             ? date.toString().substring(0, 4)
@@ -682,15 +684,17 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
               AppSpacing.gapH4,
               Row(
                 children: [
-                  const Icon(Icons.star, color: AppColors.gold, size: 14),
-                  AppSpacing.gapW4,
-                  Text(
-                    voteAverage.toStringAsFixed(1),
-                    style: AppTextStyles.xsBold.copyWith(
-                      color: Theme.of(context).textTheme.bodyMedium?.color,
+                  if (showRating) ...[
+                    const Icon(Icons.star, color: AppColors.gold, size: 14),
+                    AppSpacing.gapW4,
+                    Text(
+                      voteAverage.toStringAsFixed(1),
+                      style: AppTextStyles.xsBold.copyWith(
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                      ),
                     ),
-                  ),
-                  if (year.isNotEmpty) ...[
+                  ],
+                  if (showRating && year.isNotEmpty) ...[
                     AppSpacing.gapW4,
                     Text(
                       '•',
@@ -700,6 +704,8 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                       ),
                     ),
                     AppSpacing.gapW4,
+                  ],
+                  if (year.isNotEmpty) ...[
                     Text(
                       year,
                       style: AppTextStyles.xs.copyWith(

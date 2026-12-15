@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
@@ -1189,30 +1190,55 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                   // Movie Info Section
                                   const SectionTitle('Movie info'),
                                   AppSpacing.gapH8,
-                                  // Rating row
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.star,
-                                        color: context.primary,
-                                        size: 16,
-                                      ),
-                                      AppSpacing.gapW4,
-                                      Text(
-                                        '${voteAverage.toStringAsFixed(1)} / 10',
-                                        style: AppTextStyles.smBold.copyWith(
-                                          color: context.textPrimary,
+                                  // Rating row: a score only once enough
+                                  // people have rated it.
+                                  if (RatingFormat.isMeaningful(
+                                    voteAverage,
+                                    voteCount,
+                                  ))
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.star,
+                                          color: context.primary,
+                                          size: 16,
                                         ),
-                                      ),
-                                      AppSpacing.gapW8,
-                                      Text(
-                                        '(${_formatVoteCount(voteCount)})',
-                                        style: AppTextStyles.xs.copyWith(
+                                        AppSpacing.gapW4,
+                                        Text(
+                                          '${voteAverage.toStringAsFixed(1)} / 10',
+                                          style: AppTextStyles.smBold.copyWith(
+                                            color: context.textPrimary,
+                                          ),
+                                        ),
+                                        AppSpacing.gapW8,
+                                        Text(
+                                          '(${RatingFormat.voteCount(voteCount)})',
+                                          style: AppTextStyles.xs.copyWith(
+                                            color: context.textTertiary,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  else
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.star_border,
                                           color: context.textTertiary,
+                                          size: 16,
                                         ),
-                                      ),
-                                    ],
-                                  ),
+                                        AppSpacing.gapW4,
+                                        Text(
+                                          RatingFormat.missingLabel(
+                                            voteCount,
+                                            released: released,
+                                          ),
+                                          style: AppTextStyles.xs.copyWith(
+                                            color: context.textTertiary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   if (language.isNotEmpty) ...[
                                     const SizedBox(height: 6),
                                     Row(
@@ -1456,6 +1482,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                             title: data.title,
                                             releaseDate: data.releaseDate,
                                             voteAverage: data.voteAverage,
+                                            voteCount: data.voteCount,
                                             backdropPath: data.backdropPath,
                                             runtime: 0,
                                             genres: '',
@@ -1528,6 +1555,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                             title: recTitle,
                                             releaseDate: recDate,
                                             voteAverage: recVote,
+                                            voteCount:
+                                                (rec['vote_count'] as num?)
+                                                    ?.toInt(),
                                             backdropPath: recBackdrop,
                                             runtime: 0,
                                             genres: '',
@@ -1583,13 +1613,6 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
     );
   }
 
-  String _formatVoteCount(int count) {
-    if (count >= 1000) {
-      return '${(count / 1000).toStringAsFixed(1)}K ratings';
-    }
-    return '$count ratings';
-  }
-
   Widget _buildCastCard({
     required int personId,
     required String imageUrl,
@@ -1633,6 +1656,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
       releaseDate:
           item['release_date'] ?? item['first_air_date'] as String? ?? '',
       voteAverage: (item['vote_average'] as num?)?.toDouble() ?? 0.0,
+      voteCount: (item['vote_count'] as num?)?.toInt(),
     );
   }
 
@@ -1642,6 +1666,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
     required String title,
     required String? releaseDate,
     required double voteAverage,
+    int? voteCount,
     required String? backdropPath,
     required int runtime,
     required String genres,
@@ -1742,7 +1767,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             // Rating & Year Row
             Row(
               children: [
-                if (voteAverage > 0.0) ...[
+                if (RatingFormat.isMeaningful(voteAverage, voteCount)) ...[
                   Icon(Icons.star, color: context.primary, size: 10.0),
                   AppSpacing.gapW4,
                   Text(
@@ -1791,6 +1816,7 @@ class _RecommendationData {
   final String? backdropPath;
   final String? releaseDate;
   final double voteAverage;
+  final int? voteCount;
 
   const _RecommendationData({
     required this.id,
@@ -1799,5 +1825,6 @@ class _RecommendationData {
     this.backdropPath,
     this.releaseDate,
     required this.voteAverage,
+    this.voteCount,
   });
 }

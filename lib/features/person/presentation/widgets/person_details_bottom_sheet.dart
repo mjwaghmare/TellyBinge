@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/network/tmdb_client.dart';
@@ -697,7 +698,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                   ),
 
                   // Rating Pill (if rated)
-                  if (voteAverage > 0)
+                  if (RatingFormat.isMeaningfulItem(work))
                     Positioned(
                       bottom: 4,
                       left: 6,

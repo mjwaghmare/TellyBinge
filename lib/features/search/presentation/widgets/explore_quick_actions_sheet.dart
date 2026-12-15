@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/utils/rating_format.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -47,7 +48,7 @@ Future<void> showExploreQuickActions(
       ? dateStr.substring(0, 4)
       : '';
   final typeLabel = mediaType == 'tv' ? 'TV Series' : 'Movie';
-  final ratingPart = voteAverage >= 1.0
+  final ratingPart = RatingFormat.isMeaningfulItem(item as Map)
       ? '★ ${voteAverage.toStringAsFixed(1)}'
       : '';
   final metaParts = [

@@ -11,6 +11,17 @@ import 'package:popverse/features/search/presentation/widgets/surprise_me_sheet.
 
 import 'fake_explore_tmdb_client.dart';
 
+/// Ten titles, odd ids with a 10.0 from two votes, even ids 7.6 from 800.
+List<dynamic> ratedTitles(String language) => [
+      for (final t in titles(1, 10, language: language))
+        {
+          ...t as Map<String, dynamic>,
+          'title': t['name'],
+          'vote_average': (t['id'] as int).isOdd ? 10.0 : 7.6,
+          'vote_count': (t['id'] as int).isOdd ? 2 : 800,
+        },
+    ];
+
 class FakeSurpriseTmdbClient extends FakeExploreTmdbClient {
   @override
   Future<Map<String, dynamic>> discoverTvShowsWithFiltersPaginated({
@@ -29,7 +40,7 @@ class FakeSurpriseTmdbClient extends FakeExploreTmdbClient {
     bool throwOnError = false,
   }) async {
     return {
-      'results': titles(1, 10, language: language ?? 'en'),
+      'results': ratedTitles(language ?? 'en'),
       'total_pages': 5,
     };
   }
@@ -50,7 +61,7 @@ class FakeSurpriseTmdbClient extends FakeExploreTmdbClient {
     bool throwOnError = false,
   }) async {
     return {
-      'results': titles(1, 10, language: language ?? 'en'),
+      'results': ratedTitles(language ?? 'en'),
       'total_pages': 5,
     };
   }
@@ -71,7 +82,7 @@ class FakeSurpriseTmdbClient extends FakeExploreTmdbClient {
     bool forceRefresh = false,
     bool throwOnError = false,
   }) async {
-    return titles(1, 10, language: language ?? 'en');
+    return ratedTitles(language ?? 'en');
   }
 
   @override
@@ -89,7 +100,7 @@ class FakeSurpriseTmdbClient extends FakeExploreTmdbClient {
     bool forceRefresh = false,
     bool throwOnError = false,
   }) async {
-    return titles(1, 10, language: language ?? 'en');
+    return ratedTitles(language ?? 'en');
   }
 }
 
@@ -225,5 +236,24 @@ void main() {
     // Filter button now reflects Hindi
     expect(find.text('🇮🇳'), findsOneWidget);
     expect(find.text('HI'), findsOneWidget);
+  });
+
+  testWidgets('hides a score from too few votes on the results', (tester) async {
+    await tester.pumpWidget(createSubject());
+    // Each tab waits 300 ms before fetching, then the grid builds.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    final shown = tester
+        .widgetList<Text>(find.textContaining('Title '))
+        .map((t) => int.parse(t.data!.split(' ').last))
+        .toList();
+    expect(shown, isNotEmpty, reason: 'results are shown');
+
+    // Every well-rated title keeps its score; no low-vote 10.0 appears.
+    expect(find.text('10.0'), findsNothing);
+    expect(find.text('7.6'), findsNWidgets(shown.where((id) => id.isEven).length));
+    expect(find.byIcon(Icons.star), findsNWidgets(shown.where((id) => id.isEven).length));
   });
 }
