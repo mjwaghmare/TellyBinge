@@ -101,8 +101,8 @@ class AppConstants {
   static const String onboardingSlide3Badge = 'Surprise Me';
   static const String onboardingSlide3Title = 'Stuck on what to watch?';
   static const String onboardingSlide3Body =
-      'Roll the dice for an instant pick tailored to what you\'re in the '
-      'mood for.';
+      'Roll the dice, or just shake your phone, for a random show or movie '
+      'in the language you like.';
 
   static const String onboardingFindingMatchesTitle = 'Finding Matches';
   static const String onboardingSlide5Badge = 'For You';
