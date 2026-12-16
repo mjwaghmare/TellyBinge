@@ -75,4 +75,115 @@ void main() {
     expect(find.text('Action, Sci-Fi'), findsOneWidget);
     expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
   });
+
+  testWidgets('each day says its date and count', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(host(HeatmapMonthPage(
+      month: DateTime(2026, 12),
+      counts: {DateTime(2026, 12, 5): 3, DateTime(2026, 12, 16): 1},
+      isMovies: false,
+      today: DateTime(2026, 12, 16, 21, 30),
+    )));
+
+    expect(find.bySemanticsLabel('5 December 2026, 3 episodes watched'), findsOneWidget);
+    expect(find.bySemanticsLabel('6 December 2026, no episodes watched'), findsOneWidget);
+    expect(find.bySemanticsLabel('Today, 16 December 2026, 1 episode watched'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('days to come are only a number; today is outlined', (tester) async {
+    await tester.pumpWidget(host(HeatmapMonthPage(
+      month: DateTime(2026, 12),
+      counts: const {},
+      isMovies: true,
+      today: DateTime(2026, 12, 16, 21, 30),
+    )));
+
+    expect(find.text('31'), findsOneWidget);
+    expect(find.byType(Tooltip), findsNWidgets(16));
+    expect(
+      find.ancestor(of: find.text('17'), matching: find.byType(Tooltip)),
+      findsNothing,
+    );
+    final outlined = tester
+        .widgetList<Container>(find.byType(Container))
+        .where((c) => c.foregroundDecoration != null);
+    expect(outlined, hasLength(1));
+    expect(find.descendant(of: find.byWidget(outlined.single), matching: find.text('16')), findsOneWidget);
+  });
+
+  testWidgets('activity shades and their numbers stand out', (tester) async {
+    double ratio(Color a, Color b) {
+      final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+      return x > y ? x / y : y / x;
+    }
+
+    for (final theme in [AppTheme.darkTheme(), AppTheme.lightTheme()]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: HeatmapMonthPage(
+            month: DateTime(2026, 3),
+            counts: {for (int d = 2; d <= 5; d++) DateTime(2026, 3, d): d - 1},
+            isMovies: false,
+            today: DateTime(2026, 12),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      Color? previous;
+      for (int day = 1; day <= 5; day++) {
+        final cell = tester.widget<Container>(
+          find.ancestor(of: find.text('$day'), matching: find.byType(Container)).first,
+        );
+        final color = (cell.decoration! as BoxDecoration).color!;
+        final text = tester.widget<Text>(find.text('$day')).style!.color!;
+        expect(ratio(color, text), greaterThan(4.5), reason: 'number on day $day');
+        if (previous != null) {
+          expect(ratio(color, previous), greaterThan(1.4), reason: 'day $day against the shade before');
+        }
+        previous = color;
+      }
+    }
+  });
+
+  testWidgets('calendar header fits narrow phones and large text', (tester) async {
+    for (final (width, scale) in [(328.0, 1.0), (288.0, 1.0), (328.0, 1.3), (288.0, 2.0)]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.darkTheme(),
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: width,
+                child: HeatmapMonthHeader(month: DateTime(2026, 9), hasPrevious: true, hasNext: true),
+              ),
+            ),
+          ),
+        ),
+      ));
+      expect(tester.takeException(), isNull, reason: '$width wide at $scale');
+    }
+  });
+
+  testWidgets('stat column reads as one sentence', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(host(ProfileStatColumn(
+      icon: const Icon(Icons.tv_rounded),
+      count: '7529',
+      label: 'Episodes watched',
+      timeSpent: '235d 1h 45m',
+      isExpanded: false,
+      onTap: () {},
+    )));
+
+    expect(
+      find.bySemanticsLabel('7529 episodes watched, 235 days 1 hour 45 minutes'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('7'), findsNothing);
+    handle.dispose();
+  });
 }

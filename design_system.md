@@ -281,6 +281,10 @@ The tick is always `Icons.check_rounded`.
    `SizedBox(height: 17)` or `EdgeInsets.all(19)`. Use `AppSpacing` tokens.
 3. **Dark Mode First**: Support both Dark and Light mode dynamically via `Theme.of(context)`.
 4. **Accessibility**: Ensure touch targets are >= 48x48dp and contrast complies with WCAG AA.
+   Put a "•" between facts with [`MetaDot`](lib/core/widgets/meta_dot.dart), or
+   pass `spokenMeta(line)` as the `semanticsLabel` of a joined line, so it isn't
+   read aloud. Never put a second button inside a `ListTile` or `ExpansionTile`:
+   they merge it into the row, and screen readers press it instead of the row.
 5. **One Meaning Per Color**: Status hues come only from `StatusColors` (see
    §1). Red never marks a user's own choice (e.g. stopped/paused).
 6. **Shared Formats**: Dates go through `DateFormats` and section headings

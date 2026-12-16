@@ -114,11 +114,13 @@ class AppColors {
   // Activity ramps use the same green family as the completion accent
   // (StatusColors.complete / completeFill), so "green = watched" holds
   // everywhere. Adjacent steps are at least ~1.5:1 apart in luminance.
+  // In light mode the first step is darker than pastel, or one item watched
+  // would look like an empty day.
   static const List<Color> heatmapGreenScaleLight = [
-    Color(0xFFBBF7D0), // Level 1
-    Color(0xFF4ADE80), // Level 2
-    Color(0xFF16A34A), // Level 3
-    Color(0xFF166534), // Level 4 (= light `complete`)
+    Color(0xFF4ADE80), // Level 1
+    Color(0xFF16A34A), // Level 2
+    Color(0xFF166534), // Level 3 (= light `complete`)
+    Color(0xFF052E16), // Level 4
   ];
 
   static const List<Color> heatmapGreenScaleDark = [

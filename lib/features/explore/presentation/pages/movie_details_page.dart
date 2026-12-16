@@ -41,6 +41,7 @@ import '../../../custom_lists/presentation/widgets/add_to_list_bottom_sheet.dart
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/widgets/meta_dot.dart';
 
 class MovieDetailsPage extends StatelessWidget {
   final int movieId;
@@ -916,8 +917,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                   const EdgeInsets.symmetric(
                                                     horizontal: AppSpacing.xs,
                                                   ),
-                                              child: Text(
-                                                '•',
+                                              child: MetaDot(
                                                 style: AppTextStyles.sm
                                                     .copyWith(
                                                       color:
@@ -1694,8 +1694,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                   RatingLabel(voteAverage),
                   if (year.isNotEmpty) ...[
                     AppSpacing.gapW4,
-                    Text(
-                      '•',
+                    MetaDot(
                       style: AppTextStyles.xs.copyWith(
                         color: context.textTertiary,
                       ),

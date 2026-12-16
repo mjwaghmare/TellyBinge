@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_radius.dart';
+import 'meta_dot.dart';
 
 /// A single row in an [AppActionSheet].
 class AppActionSheetAction {
@@ -131,6 +132,7 @@ class AppActionSheet extends StatelessWidget {
                                       const SizedBox(height: 2),
                                     Text(
                                       subtitle!,
+                                      semanticsLabel: spokenMeta(subtitle!),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTextStyles.xs.copyWith(

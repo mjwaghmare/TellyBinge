@@ -224,7 +224,8 @@ class ProfileGuestPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final month = DateTime(now.year, now.month);
+    // Last month, so no day of the sample is still to come.
+    final month = DateTime(now.year, now.month - 1);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

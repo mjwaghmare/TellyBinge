@@ -21,6 +21,7 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/widgets/meta_dot.dart';
 
 /// A bottom sheet that displays actor/crew profile information, biography,
 /// and their complete filmography (movies & TV shows) with direct navigation.
@@ -308,6 +309,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                 AppSpacing.gapH8,
                 Text(
                   metadataParts.join(' • '),
+                  semanticsLabel: spokenMeta(metadataParts.join(' • ')),
                   style: AppTextStyles.xs.copyWith(
                     color: context.textSecondary,
                   ),

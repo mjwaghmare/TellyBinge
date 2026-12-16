@@ -19,6 +19,7 @@ class ProfileStatColumn extends StatelessWidget {
     required this.timeSpent,
     this.onTap,
     this.isSelected = false,
+    this.isExpanded,
     this.accentColor,
     this.animationTrigger = 0,
   });
@@ -29,11 +30,32 @@ class ProfileStatColumn extends StatelessWidget {
   final String timeSpent;
   final VoidCallback? onTap;
   final bool isSelected;
+
+  /// Whether the calendar this column opens is showing. Null when the column
+  /// opens something else.
+  final bool? isExpanded;
   final Color? accentColor;
 
   /// Bumped on each profile visit to replay the rolling count. 0 shows the
   /// number without animating.
   final int animationTrigger;
+
+  /// The whole column as one sentence: "7529 episodes watched, 235 days
+  /// 6 hours". The rolling digits would be read one by one.
+  String get _spoken {
+    final time = timeSpent.replaceAllMapped(RegExp(r'(\d+)([dhm])\b'), (m) {
+      final unit = switch (m[2]) {
+        'd' => 'day',
+        'h' => 'hour',
+        _ => 'minute',
+      };
+      return '${m[1]} $unit${m[1] == '1' ? '' : 's'}';
+    });
+    return [
+      '$count ${label.toLowerCase()}',
+      if (timeSpent.isNotEmpty && timeSpent != '0m') time,
+    ].join(', ');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +70,7 @@ class ProfileStatColumn extends StatelessWidget {
     );
     final parsedCount = int.tryParse(count);
 
-    return InkWell(
+    final column = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
@@ -127,6 +149,16 @@ class ProfileStatColumn extends StatelessWidget {
         ),
       ),
     );
+
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      expanded: isExpanded,
+      label: _spoken,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: column,
+    );
   }
 }
 
@@ -145,9 +177,100 @@ class ProfileStatDivider extends StatelessWidget {
   }
 }
 
+/// The calendar's title row: "WATCH ACTIVITY", then the month between its two
+/// arrows.
+class HeatmapMonthHeader extends StatelessWidget {
+  const HeatmapMonthHeader({
+    super.key,
+    required this.month,
+    required this.hasPrevious,
+    required this.hasNext,
+    this.onPrevious,
+    this.onNext,
+  });
+
+  final DateTime month;
+
+  /// Whether to draw each arrow. An arrow with no callback is disabled.
+  final bool hasPrevious;
+  final bool hasNext;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    // The month drops to a second line when large text needs the room.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            'WATCH ACTIVITY',
+            style: AppTextStyles.xsBold.copyWith(
+              color: context.isLight
+                  ? AppColors.lightTextPrimary
+                  : AppColors.textPrimary.withValues(alpha: 0.7),
+              letterSpacing: 1.2,
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _arrow(
+                context,
+                visible: hasPrevious,
+                tooltip: 'Previous month',
+                icon: Icons.chevron_left,
+                onPressed: onPrevious,
+              ),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    DateFormats.monthTitle(month),
+                    style: AppTextStyles.xsBold.copyWith(
+                      color: context.textPrimary,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+              _arrow(
+                context,
+                visible: hasNext,
+                tooltip: 'Next month',
+                icon: Icons.chevron_right,
+                onPressed: onNext,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _arrow(
+    BuildContext context, {
+    required bool visible,
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback? onPressed,
+  }) => visible
+      ? IconButton(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          tooltip: tooltip,
+          icon: Icon(icon, color: context.textPrimary, size: 20),
+          onPressed: onPressed,
+        )
+      : const SizedBox.square(dimension: 48);
+}
+
 /// One month of the watch activity heatmap: the "EPISODES / MOVIES
 /// WATCHED" caption, weekday initials and a 7-column grid of day cells
-/// shaded by [counts].
+/// shaded by [counts]. Today is outlined, and days still to come are only a
+/// faint number, so they don't look like days with nothing watched.
 class HeatmapMonthPage extends StatelessWidget {
   const HeatmapMonthPage({
     super.key,
@@ -155,6 +278,7 @@ class HeatmapMonthPage extends StatelessWidget {
     required this.counts,
     required this.isMovies,
     this.loading,
+    this.today,
   });
 
   /// Any day in the month to draw.
@@ -166,6 +290,14 @@ class HeatmapMonthPage extends StatelessWidget {
 
   /// Shown in place of the grid while the month loads.
   final Widget? loading;
+
+  /// The current day; defaults to now. Tests pass a fixed one.
+  final DateTime? today;
+
+  static const _dayPadding = EdgeInsets.only(
+    bottom: AppSpacing.micro,
+    right: AppSpacing.xxs,
+  );
 
   /// Blank leading cells before the 1st (weeks start on Sunday).
   static int leadingSlots(DateTime month) {
@@ -181,6 +313,7 @@ class HeatmapMonthPage extends StatelessWidget {
     final List<Color> colorScale = [AppColors.heatmapEmpty(context), ...AppColors.heatmapGreen(context)];
     final offset = leadingSlots(month);
     final slots = totalSlots(month);
+    final today = DateUtils.dateOnly(this.today ?? DateTime.now());
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -236,28 +369,69 @@ class HeatmapMonthPage extends StatelessWidget {
                       final int day = index - offset + 1;
                       final DateTime date = DateTime(month.year, month.month, day);
                       final int count = counts[date] ?? 0;
-                      final Color cellColor = colorScale[count.clamp(0, 4)];
 
-                      final double cellLuminance = cellColor.computeLuminance();
-                      final Color dayTextColor = cellLuminance < 0.45
-                          ? AppColors.textOnPrimary
-                          : (context.textPrimary);
-
-                      final itemText = isMovies ? 'movie' : 'episode';
-                      final itemsText = isMovies ? 'movies' : 'episodes';
-
-                      return Tooltip(
-                        message: '$count ${count == 1 ? itemText : itemsText} watched on ${DateFormats.full(date)}',
-                        triggerMode: TooltipTriggerMode.tap,
-                        child: Listener(
-                          onPointerDown: (_) {
-                            AppHaptics.lightImpact();
-                          },
+                      if (count == 0 && date.isAfter(today)) {
+                        return ExcludeSemantics(
                           child: Container(
-                            decoration: BoxDecoration(color: cellColor, borderRadius: BorderRadius.circular(AppRadius.xs)),
-                            padding: const EdgeInsets.only(bottom: AppSpacing.micro, right: AppSpacing.xxs),
+                            padding: _dayPadding,
                             alignment: Alignment.bottomRight,
-                            child: Text('$day', style: AppTextStyles.xsBold.copyWith(color: dayTextColor)),
+                            child: Text(
+                              '$day',
+                              style: AppTextStyles.xs.copyWith(
+                                color: context.palette.textMuted,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
+                      final isToday = date == today;
+                      final Color cellColor = colorScale[count.clamp(0, 4)];
+                      // White or near-black, whichever contrasts more.
+                      final Color dayTextColor =
+                          cellColor.computeLuminance() < 0.18
+                          ? AppColors.textOnPrimary
+                          : AppColors.darkBackground;
+
+                      final items = isMovies
+                          ? (count == 1 ? 'movie' : 'movies')
+                          : (count == 1 ? 'episode' : 'episodes');
+                      final spokenCount = count == 0
+                          ? 'no $items watched'
+                          : '$count $items watched';
+
+                      return Semantics(
+                        container: true,
+                        label:
+                            '${isToday ? 'Today, ' : ''}'
+                            '${DateFormats.spoken(date)}, $spokenCount',
+                        excludeSemantics: true,
+                        child: Tooltip(
+                          message: '$count $items watched on ${DateFormats.full(date)}',
+                          triggerMode: TooltipTriggerMode.tap,
+                          child: Listener(
+                            onPointerDown: (_) {
+                              AppHaptics.lightImpact();
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: cellColor,
+                                borderRadius: BorderRadius.circular(AppRadius.xs),
+                              ),
+                              // Drawn over the cell, so it doesn't move the number.
+                              foregroundDecoration: isToday
+                                  ? BoxDecoration(
+                                      border: Border.all(
+                                        color: context.textPrimary,
+                                        width: 1.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(AppRadius.xs),
+                                    )
+                                  : null,
+                              padding: _dayPadding,
+                              alignment: Alignment.bottomRight,
+                              child: Text('$day', style: AppTextStyles.xsBold.copyWith(color: dayTextColor)),
+                            ),
                           ),
                         ),
                       );
@@ -282,7 +456,8 @@ class HeatmapLegend extends StatelessWidget {
       color: context.palette.textMuted,
     );
 
-    return Padding(
+    // Days already say their counts, so the colour key is for sighted users.
+    return ExcludeSemantics(child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
@@ -301,6 +476,6 @@ class HeatmapLegend extends StatelessWidget {
           Text('More', style: labelStyle),
         ],
       ),
-    );
+    ));
   }
 }

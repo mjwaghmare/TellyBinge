@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
 import '../../../../core/utils/rating_format.dart';
+import '../../../../core/widgets/meta_dot.dart';
 
 class WatchedMoviesPage extends StatelessWidget {
   final List<HorizontalItem> watchedMovies;
@@ -125,8 +126,7 @@ class WatchedMoviesPage extends StatelessWidget {
                       RatingLabel(movie.voteAverage),
                       if (_getYear(movie.releaseDate).isNotEmpty) ...[
                         AppSpacing.gapW4,
-                        Text(
-                          '•',
+                        MetaDot(
                           style: AppTextStyles.xxs.copyWith(
                             color:
                                 Theme.of(context).textTheme.bodyMedium?.color ??

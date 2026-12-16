@@ -27,6 +27,7 @@ import 'explore_language_filter_button.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/widgets/meta_dot.dart';
 
 class SurpriseMeSheet extends StatefulWidget {
   final String? initialLanguage;
@@ -677,8 +678,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                   ],
                   if (showRating && year.isNotEmpty) ...[
                     AppSpacing.gapW4,
-                    Text(
-                      '•',
+                    MetaDot(
                       style: AppTextStyles.xs.copyWith(
                         color: Theme.of(context).textTheme.bodyMedium?.color
                             ?.withValues(alpha: 0.5),

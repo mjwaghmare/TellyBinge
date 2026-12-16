@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../domain/models/feedback_item.dart';
 import 'feedback_image_viewer.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/meta_dot.dart';
 
 /// A modern, industry-standard comment tile for the feedback discussion.
 /// Displays user avatar with network caching and initial fallback,
@@ -244,8 +245,7 @@ class FeedbackCommentTile extends StatelessWidget {
                             ],
 
                             AppSpacing.gapW4,
-                            Text(
-                              '•',
+                            MetaDot(
                               style: AppTextStyles.xs.copyWith(
                                 color: context.textTertiary,
                               ),

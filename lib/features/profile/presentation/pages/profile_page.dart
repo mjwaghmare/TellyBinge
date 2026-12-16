@@ -21,7 +21,6 @@ import '../../../../core/utils/username_helper.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
-import '../../../../core/utils/date_formats.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../custom_lists/domain/models/custom_list_model.dart';
@@ -857,6 +856,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       label: 'Episodes watched',
                                       timeSpent: _formatTime(totalShowMinutes),
                                       isSelected: _isHeatmapExpanded && _heatmapPageIndex == 0,
+                                      isExpanded: _isHeatmapExpanded && _heatmapPageIndex == 0,
                                       onTap: () {
                                         _toggleHeatmap(0);
                                       },
@@ -870,6 +870,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       label: 'Movies watched',
                                       timeSpent: _formatTime(totalMinutes),
                                       isSelected: _isHeatmapExpanded && _heatmapPageIndex == 1,
+                                      isExpanded: _isHeatmapExpanded && _heatmapPageIndex == 1,
                                       onTap: () {
                                         _toggleHeatmap(1);
                                       },
@@ -1340,6 +1341,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     required String timeSpent,
     required VoidCallback onTap,
     bool isSelected = false,
+    bool? isExpanded,
     Color? accentColor,
   }) {
     return ProfileStatColumn(
@@ -1349,6 +1351,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       timeSpent: timeSpent,
       onTap: onTap,
       isSelected: isSelected,
+      isExpanded: isExpanded,
       accentColor: accentColor,
       animationTrigger: _profileVisitCount,
     );
@@ -1969,79 +1972,12 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'WATCH ACTIVITY',
-                    style: AppTextStyles.xsBold.copyWith(
-                      color: Theme.of(context).brightness == Brightness.light
-                          ? AppColors.lightTextPrimary
-                          : AppColors.textPrimary.withValues(alpha: 0.7),
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _isSignUpMonthOrPast(currentMonth)
-                          ? const SizedBox(width: 48, height: 48)
-                          : IconButton(
-                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                              tooltip: 'Previous month',
-                              icon: Icon(
-                                Icons.chevron_left,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                                size: 20,
-                              ),
-                              onPressed: isLoading
-                                  ? null
-                                  : () {
-                                      AppHaptics.lightImpact();
-                                      final prevMonth = currentMonth.month == 1
-                                          ? DateTime(currentMonth.year - 1, 12, 1)
-                                          : DateTime(currentMonth.year, currentMonth.month - 1, 1);
-                                      setState(() {
-                                        _heatmapMonth = prevMonth;
-                                      });
-                                      context.read<ProfileHeatmapCubit>().loadMonthActivity(uid, prevMonth);
-                                    },
-                            ),
-                      AppSpacing.gapW8,
-                      Text(
-                        DateFormats.monthTitle(currentMonth),
-                        style: AppTextStyles.xsBold.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      AppSpacing.gapW8,
-                      _isCurrentMonthOrFuture(currentMonth)
-                          ? const SizedBox(width: 48, height: 48)
-                          : IconButton(
-                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                              tooltip: 'Next month',
-                              icon: Icon(
-                                Icons.chevron_right,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                                size: 20,
-                              ),
-                              onPressed: isLoading
-                                  ? null
-                                  : () {
-                                      AppHaptics.lightImpact();
-                                      final nextMonth = currentMonth.month == 12
-                                          ? DateTime(currentMonth.year + 1, 1, 1)
-                                          : DateTime(currentMonth.year, currentMonth.month + 1, 1);
-                                      setState(() {
-                                        _heatmapMonth = nextMonth;
-                                      });
-                                      context.read<ProfileHeatmapCubit>().loadMonthActivity(uid, nextMonth);
-                                    },
-                            ),
-                    ],
-                  ),
-                ],
+              HeatmapMonthHeader(
+                month: currentMonth,
+                hasPrevious: !_isSignUpMonthOrPast(currentMonth),
+                hasNext: !_isCurrentMonthOrFuture(currentMonth),
+                onPrevious: isLoading ? null : () => _showHeatmapMonth(uid, currentMonth, -1),
+                onNext: isLoading ? null : () => _showHeatmapMonth(uid, currentMonth, 1),
               ),
               const SizedBox(height: 12),
               HeatmapMonthPage(
@@ -2057,6 +1993,14 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         );
       },
     );
+  }
+
+  /// Moves the calendar [step] months from [from].
+  void _showHeatmapMonth(String uid, DateTime from, int step) {
+    AppHaptics.lightImpact();
+    final month = DateTime(from.year, from.month + step);
+    setState(() => _heatmapMonth = month);
+    context.read<ProfileHeatmapCubit>().loadMonthActivity(uid, month);
   }
 
   bool _isCurrentMonthOrFuture(DateTime month) {

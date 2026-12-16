@@ -14,7 +14,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/no_storage_bucket.dart';
 import '../../../../core/widgets/action_circle_button.dart';
 import '../../../../core/widgets/animated_check_button.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
@@ -48,6 +47,8 @@ import '../../../../core/widgets/in_watchlist_button.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/widgets/meta_dot.dart';
+import '../widgets/season_header_row.dart';
 
 class ShowDetailsPage extends StatelessWidget {
   final int mediaId;
@@ -137,7 +138,6 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
   late final ScrollController _scrollController;
   final ValueNotifier<bool> _isCollapsed = ValueNotifier<bool>(false);
   final Map<int, bool> _expandedSeasons = {};
-  final Map<int, ExpansibleController> _controllers = {};
   final Set<String> _loadingEpisodeKeys = {};
 
   @override
@@ -167,10 +167,6 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
   @override
   void dispose() {
-    for (final controller in _controllers.values) {
-      controller.dispose();
-    }
-    _controllers.clear();
     _scrollController.dispose();
     _isCollapsed.dispose();
     super.dispose();
@@ -901,28 +897,33 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 6.0),
-                            Text(
-                              widget.mediaType == 'tv'
-                                  ? () {
-                                      final parts = <String>[
-                                        if (numberOfSeasons > 0)
-                                          '$numberOfSeasons season${numberOfSeasons == 1 ? '' : 's'}',
-                                        if (networkName.isNotEmpty) networkName,
-                                      ];
-                                      if (parts.isEmpty) {
-                                        final year = _getYear(
-                                          details['first_air_date'],
-                                        );
-                                        if (year.isNotEmpty) parts.add(year);
-                                      }
-                                      return parts.join(' • ');
-                                    }()
-                                  : _getYear(details['release_date']),
-                              style: AppTextStyles.sm.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            Builder(
+                              builder: (context) {
+                                final parts = <String>[
+                                  if (widget.mediaType == 'tv') ...[
+                                    if (numberOfSeasons > 0)
+                                      '$numberOfSeasons season${numberOfSeasons == 1 ? '' : 's'}',
+                                    if (networkName.isNotEmpty) networkName,
+                                  ] else
+                                    _getYear(details['release_date']),
+                                ];
+                                if (parts.isEmpty) {
+                                  final year = _getYear(
+                                    details['first_air_date'],
+                                  );
+                                  if (year.isNotEmpty) parts.add(year);
+                                }
+                                final line = parts.join(' • ');
+                                return Text(
+                                  line,
+                                  semanticsLabel: spokenMeta(line),
+                                  style: AppTextStyles.sm.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              },
                             ),
                             if (widget.mediaType == 'tv' &&
                                 status.trim().isNotEmpty) ...[
@@ -1063,6 +1064,9 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             AppSpacing.gapH4,
             Text(
               '${_getYear(details['first_air_date'] ?? details['release_date'])} • ${_getGenresString(details['genres'])}',
+              semanticsLabel: spokenMeta(
+                '${_getYear(details['first_air_date'] ?? details['release_date'])} • ${_getGenresString(details['genres'])}',
+              ),
               style: AppTextStyles.sm.copyWith(color: context.textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1728,319 +1732,223 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       seasonsData,
     );
 
-    // _expandedSeasons is the only record of which season is open. Without
-    // this, each ExpansionTile would also save its own open state and,
-    // when rebuilt, restore that instead (a collapsed season reopening).
-    return PageStorage(
-      bucket: NoStorageBucket.instance,
-      child: SliverMainAxisGroup(
-        slivers: List.generate(seasons.length, (index) {
-          final season = seasons[index];
-          final int seasonNumber =
-              (season['season_number'] as num?)?.toInt() ?? 1;
-          final String name = 'Season $seasonNumber';
-          final int epCount = (season['episode_count'] as num?)?.toInt() ?? 0;
+    return SliverMainAxisGroup(
+      slivers: List.generate(seasons.length, (index) {
+        final season = seasons[index];
+        final int seasonNumber =
+            (season['season_number'] as num?)?.toInt() ?? 1;
+        final int epCount = (season['episode_count'] as num?)?.toInt() ?? 0;
 
-          // Skip specials season entirely (season_number 0 is always Specials in TMDB)
-          if (seasonNumber == 0) return const SliverToBoxAdapter();
-          final hasLoadedEpisodes =
-              seasonsData[seasonNumber]?.isNotEmpty ?? false;
-          if (epCount == 0 && !hasLoadedEpisodes) {
-            return const SliverToBoxAdapter();
-          }
+        // Skip specials season entirely (season_number 0 is always Specials in TMDB)
+        if (seasonNumber == 0) return const SliverToBoxAdapter();
+        final hasLoadedEpisodes =
+            seasonsData[seasonNumber]?.isNotEmpty ?? false;
+        if (epCount == 0 && !hasLoadedEpisodes) {
+          return const SliverToBoxAdapter();
+        }
 
-          return BlocBuilder<AuthCubit, AuthState>(
-            builder: (context, authState) {
-              return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
-                builder: (context, watchState) {
-                  int watchedCount = 0;
-                  bool isTracked = false;
-                  List<String> watchedEpisodes = [];
+        return BlocBuilder<AuthCubit, AuthState>(
+          builder: (context, authState) {
+            return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
+              builder: (context, watchState) {
+                int watchedCount = 0;
+                bool isTracked = false;
+                List<String> watchedEpisodes = [];
 
-                  if (watchState is TvShowWatchlistSuccess) {
-                    try {
-                      final showDoc = watchState.shows.firstWhere(
-                        (s) => s['id'] == widget.mediaId,
+                if (watchState is TvShowWatchlistSuccess) {
+                  try {
+                    final showDoc = watchState.shows.firstWhere(
+                      (s) => s['id'] == widget.mediaId,
+                    );
+                    isTracked = true;
+                    if (showDoc['watchedEpisodes'] != null) {
+                      watchedEpisodes = List<String>.from(
+                        showDoc['watchedEpisodes'],
                       );
-                      isTracked = true;
-                      if (showDoc['watchedEpisodes'] != null) {
-                        watchedEpisodes = List<String>.from(
-                          showDoc['watchedEpisodes'],
+                    }
+                  } catch (_) {}
+                }
+
+                for (int i = 1; i <= epCount; i++) {
+                  if (watchedEpisodes.contains('$seasonNumber-$i')) {
+                    watchedCount++;
+                  }
+                }
+
+                final List<String> releasedEpisodesKeys =
+                    _releasedKeysForSeason(
+                      seasonNumber: seasonNumber,
+                      epCount: epCount,
+                      latestSeasonNumber: latestSeasonNumber,
+                      seasonsData: seasonsData,
+                    );
+
+                int watchedReleasedCount = 0;
+                for (String key in releasedEpisodesKeys) {
+                  if (watchedEpisodes.contains(key)) {
+                    watchedReleasedCount++;
+                  }
+                }
+
+                final bool hasAnyReleased = releasedEpisodesKeys.isNotEmpty;
+                final bool allReleasedWatched =
+                    hasAnyReleased &&
+                    (watchedReleasedCount == releasedEpisodesKeys.length);
+                final bool allWatched =
+                    epCount > 0 && watchedCount >= epCount;
+
+                final bool isExpanded =
+                    _expandedSeasons[seasonNumber] ?? false;
+                final Widget progressBar = Stack(
+                  children: [
+                    Container(
+                      height: 4,
+                      width: double.infinity,
+                      color: context.primary.withValues(alpha: 0.2),
+                    ),
+                    TweenAnimationBuilder<double>(
+                      duration: const Duration(milliseconds: 800),
+                      curve: Curves.easeOutCubic,
+                      tween: Tween<double>(
+                        begin: 0.0,
+                        end: watchedCount / epCount,
+                      ),
+                      builder: (context, value, child) {
+                        return FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: value,
+                          child: Container(
+                            height: 4,
+                            color: allWatched
+                                ? context.statusColors.completeFill
+                                : context.primary,
+                          ),
                         );
-                      }
-                    } catch (_) {}
-                  }
+                      },
+                    ),
+                  ],
+                );
 
-                  for (int i = 1; i <= epCount; i++) {
-                    if (watchedEpisodes.contains('$seasonNumber-$i')) {
-                      watchedCount++;
-                    }
-                  }
-
-                  final List<String> releasedEpisodesKeys =
-                      _releasedKeysForSeason(
-                        seasonNumber: seasonNumber,
-                        epCount: epCount,
-                        latestSeasonNumber: latestSeasonNumber,
-                        seasonsData: seasonsData,
-                      );
-
-                  int watchedReleasedCount = 0;
-                  for (String key in releasedEpisodesKeys) {
-                    if (watchedEpisodes.contains(key)) {
-                      watchedReleasedCount++;
-                    }
-                  }
-
-                  final bool hasAnyReleased = releasedEpisodesKeys.isNotEmpty;
-                  final bool allReleasedWatched =
-                      hasAnyReleased &&
-                      (watchedReleasedCount == releasedEpisodesKeys.length);
-                  final bool allWatched =
-                      epCount > 0 && watchedCount >= epCount;
-
-                  final controller = _controllers.putIfAbsent(
-                    seasonNumber,
-                    () => ExpansibleController(),
-                  );
-
-                  final bool isExpanded =
-                      _expandedSeasons[seasonNumber] ?? false;
-                  final Widget progressBar = Stack(
+                final header = Container(
+                  margin: isExpanded
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.only(bottom: AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: isExpanded
+                        ? Colors.transparent
+                        : context.palette.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border:
+                        context.isLight &&
+                            !isExpanded
+                        ? Border.all(color: AppColors.borderLight)
+                        : null,
+                  ),
+                  clipBehavior: Clip.hardEdge,
+                  child: Stack(
                     children: [
-                      Container(
-                        height: 4,
-                        width: double.infinity,
-                        color: context.primary.withValues(alpha: 0.2),
+                      SeasonHeaderRow(
+                        seasonNumber: seasonNumber,
+                        watchedCount: watchedCount,
+                        episodeCount: epCount,
+                        isExpanded: isExpanded,
+                        isComplete: allReleasedWatched,
+                        onToggle: () => _toggleSeason(seasonNumber),
+                        onMarkTap: isTracked && hasAnyReleased
+                            ? () => _toggleSeasonWatched(
+                                authState: authState,
+                                episodeKeys: releasedEpisodesKeys,
+                                allWatched: allReleasedWatched,
+                              )
+                            : null,
                       ),
-                      TweenAnimationBuilder<double>(
-                        duration: const Duration(milliseconds: 800),
-                        curve: Curves.easeOutCubic,
-                        tween: Tween<double>(
-                          begin: 0.0,
-                          end: watchedCount / epCount,
+
+                      // Progress bar pinned to absolute bottom
+                      if (!isExpanded && epCount > 0)
+                        Positioned(
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          child: progressBar,
                         ),
-                        builder: (context, value, child) {
-                          return FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: value,
-                            child: Container(
-                              height: 4,
-                              color: allWatched
-                                  ? context.statusColors.completeFill
-                                  : context.primary,
-                            ),
-                          );
-                        },
-                      ),
                     ],
-                  );
+                  ),
+                );
 
-                  // The tile stays the first sliver whether the season is
-                  // open or closed, so its state survives the toggle.
-                  final header = Container(
-                    margin: isExpanded
-                        ? EdgeInsets.zero
-                        : const EdgeInsets.only(bottom: AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: (_expandedSeasons[seasonNumber] ?? false)
-                          ? Colors.transparent
-                          : context.palette.surface,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      border:
-                          context.isLight &&
-                              !(_expandedSeasons[seasonNumber] ?? false)
-                          ? Border.all(color: AppColors.borderLight)
-                          : null,
-                    ),
-                    clipBehavior: Clip.hardEdge,
-                    child: Stack(
-                      children: [
-                        ExpansionTile(
-                          controller: controller,
-                          initiallyExpanded:
-                              _expandedSeasons[seasonNumber] ?? false,
-                          key: ValueKey<String>(
-                            'season_${widget.mediaId}_$seasonNumber',
+                return SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(child: header),
+                    if (isExpanded) ...[
+                      _buildEpisodesList(
+                        seasonNumber,
+                        seasonsData[seasonNumber],
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.sm,
                           ),
-                          tilePadding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.sm,
-                          ),
-                          childrenPadding: EdgeInsets.zero,
-                          shape: const Border(),
-                          collapsedShape: const Border(),
-                          iconColor: Colors.transparent, // Hide default rotating icon completely
-                          collapsedIconColor: Colors.transparent, // Hide default rotating icon completely
-                          title: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                name,
-                                style: AppTextStyles.mdBold.copyWith(
-                                  color: context.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                (_expandedSeasons[seasonNumber] ?? false)
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                                color: context.textPrimary,
-                                size: 20,
-                              ),
-                            ],
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '$watchedCount/$epCount',
-                                style: AppTextStyles.sm.copyWith(
-                                  color: context.textSecondary,
-                                ),
-                              ),
-                              if (isTracked && hasAnyReleased) ...[
-                                AppSpacing.gapW12,
-                                GestureDetector(
-                                  onTap: () {
-                                    AppHaptics.lightImpact();
-                                    if (authState is! Authenticated) {
-                                      AuthRequiredBottomSheet.show(
-                                        context,
-                                        title: 'Sign in to Track Episodes',
-                                        subtitle: 'Keep track of episodes you have watched and see your progress.',
-                                        icon:
-                                            Icons.check_circle_outline_rounded,
-                                      );
-                                      return;
-                                    }
-                                    if (!isTracked) {
-                                      AppSnackbar.showInfo(
-                                        context,
-                                        'Track show first',
-                                      );
-                                      return;
-                                    }
-
-                                    final uid = authState.user.uid;
-                                    final cubit = context
-                                        .read<TvShowWatchlistCubit>();
-
-                                    if (allReleasedWatched) {
-                                      cubit.unmarkMultipleEpisodesWatched(
-                                        uid: uid,
-                                        showId: widget.mediaId,
-                                        episodeKeys: releasedEpisodesKeys,
-                                      );
-                                    } else {
-                                      cubit.markMultipleEpisodesWatched(
-                                        uid: uid,
-                                        showId: widget.mediaId,
-                                        episodeKeys: releasedEpisodesKeys,
-                                      );
-                                    }
-                                  },
-                                  child: Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: allReleasedWatched
-                                          ? context.statusColors.completeFill
-                                          : context.palette.border,
-                                    ),
-                                    child: Icon(
-                                      Icons.check_rounded,
-                                      size: 20,
-                                      color: allReleasedWatched
-                                          ? AppColors.textOnPrimary
-                                          : context.textSecondary,
-                                    ),
+                          child: epCount > 0
+                              ? ClipRRect(
+                                  borderRadius: const BorderRadius.vertical(
+                                    bottom: Radius.circular(AppRadius.sm),
                                   ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          onExpansionChanged: (expanded) {
-                            setState(() {
-                              _expandedSeasons[seasonNumber] = expanded;
-                              if (expanded) {
-                                for (var entry in _controllers.entries) {
-                                  if (entry.key != seasonNumber) {
-                                    _expandedSeasons[entry.key] = false;
-                                  }
-                                }
-                              }
-                            });
-                            if (expanded) {
-                              // Collapse all other expanded tiles
-                              for (var entry in _controllers.entries) {
-                                if (entry.key != seasonNumber) {
-                                  try {
-                                    if (entry.value.isExpanded) {
-                                      entry.value.collapse();
-                                    }
-                                  } catch (_) {}
-                                }
-                              }
-
-                              context
-                                  .read<ShowDetailsCubit>()
-                                  .loadSeasonEpisodes(
-                                    widget.mediaId,
-                                    seasonNumber,
-                                  );
-                            }
-                          },
-                          // The episodes are a lazy sliver below the tile.
-                          children: const [],
+                                  child: progressBar,
+                                )
+                              : null,
                         ),
-
-                        // Progress bar pinned to absolute bottom
-                        if (!isExpanded && epCount > 0)
-                          Positioned(
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            child: progressBar,
-                          ),
-                      ],
-                    ),
-                  );
-
-                  return SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(child: header),
-                      if (isExpanded) ...[
-                        _buildEpisodesList(
-                          seasonNumber,
-                          seasonsData[seasonNumber],
-                        ),
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppSpacing.sm,
-                            ),
-                            child: epCount > 0
-                                ? ClipRRect(
-                                    borderRadius: const BorderRadius.vertical(
-                                      bottom: Radius.circular(AppRadius.sm),
-                                    ),
-                                    child: progressBar,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ],
+                      ),
                     ],
-                  );
-                },
-              );
-            },
-          );
-        }),
-      ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+      }),
+    );
+  }
+
+  /// Opens a season, closing any other, or closes it.
+  void _toggleSeason(int seasonNumber) {
+    final open = !(_expandedSeasons[seasonNumber] ?? false);
+    setState(() {
+      _expandedSeasons
+        ..clear()
+        ..[seasonNumber] = open;
+    });
+    if (open) {
+      context.read<ShowDetailsCubit>().loadSeasonEpisodes(
+        widget.mediaId,
+        seasonNumber,
+      );
+    }
+  }
+
+  void _toggleSeasonWatched({
+    required AuthState authState,
+    required List<String> episodeKeys,
+    required bool allWatched,
+  }) {
+    AppHaptics.lightImpact();
+    if (authState is! Authenticated) {
+      AuthRequiredBottomSheet.show(
+        context,
+        title: 'Sign in to Track Episodes',
+        subtitle: 'Keep track of episodes you have watched and see your progress.',
+        icon: Icons.check_circle_outline_rounded,
+      );
+      return;
+    }
+
+    final cubit = context.read<TvShowWatchlistCubit>();
+    final mark = allWatched
+        ? cubit.unmarkMultipleEpisodesWatched
+        : cubit.markMultipleEpisodesWatched;
+    mark(
+      uid: authState.user.uid,
+      showId: widget.mediaId,
+      episodeKeys: episodeKeys,
     );
   }
 

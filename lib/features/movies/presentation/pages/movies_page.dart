@@ -28,6 +28,7 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
 import '../../../../core/utils/rating_format.dart';
+import '../../../../core/widgets/meta_dot.dart';
 
 class MoviesPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -1074,8 +1075,8 @@ class MoviesPageState extends State<MoviesPage> {
                         if (RatingFormat.isMeaningful(voteAverage, null)) ...[
                           RatingLabel(voteAverage),
                           if (runtime != null && runtime > 0)
-                            Text(
-                              ' • ',
+                            MetaDot(
+                              spaced: true,
                               style: AppTextStyles.xs.copyWith(
                                 color: Theme.of(context)
                                     .textTheme
