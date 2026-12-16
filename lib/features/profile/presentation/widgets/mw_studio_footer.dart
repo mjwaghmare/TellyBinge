@@ -15,7 +15,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 /// Horizontally centered footer widget displayed at the bottom of the Settings page.
 ///
 /// Features:
-/// 1. "Crafted with 💜 by MWStudio" with interactive tap easter-egg.
+/// 1. the "Crafted with love" line with interactive tap easter-egg.
 /// 2. Outlined social & support icons: YouTube, Instagram, GitHub, and Buy Me a Coffee.
 /// 3. Dynamic App Version & Copyright stamp.
 class MWStudioFooter extends StatefulWidget {
@@ -61,7 +61,7 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
     _lastTapTime = now;
 
     if (_tapCount < 5) {
-      // Crisp tactile feedback on every tap of "Crafted with 💜 by MWStudio"
+      // Crisp tactile feedback on every tap of the "Crafted with love" line
       AppHaptics.lightImpact();
     } else {
       // Celebratory climax on 5th tap: heavy haptic punch, confetti blast & message
@@ -74,7 +74,7 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
         AppSnackbar.show(
           context,
           message:
-              '🎉 You found the creator secret! Crafted with 💜 by ${AppConstants.appCreator}',
+              'You found the creator secret! Crafted with love by ${AppConstants.appCreator}',
           type: AppSnackbarType.info,
           duration: const Duration(seconds: 3),
         );
@@ -178,9 +178,11 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
                           color: labelColor,
                         ),
                       ),
-                      Text(
-                        '💜',
-                        style: AppTextStyles.sm,
+                      Icon(
+                        Icons.favorite_rounded,
+                        size: 16,
+                        color: iconColor,
+                        semanticLabel: 'love',
                       ),
                       Text(
                         ' by ${AppConstants.appCreator}',

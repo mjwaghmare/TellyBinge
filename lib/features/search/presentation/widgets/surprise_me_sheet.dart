@@ -417,13 +417,21 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Surprise Me 🎲',
-                              style: AppTextStyles.xl.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).textTheme.bodyLarge?.color,
-                              ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Surprise Me',
+                                  style: AppTextStyles.xl.copyWith(
+                                    color: context.textPrimary,
+                                  ),
+                                ),
+                                AppSpacing.gapW8,
+                                Icon(
+                                  Icons.casino_outlined,
+                                  size: 24,
+                                  color: context.textPrimary,
+                                ),
+                              ],
                             ),
                           ),
                         ),

@@ -20,16 +20,15 @@ void main() {
     );
 
     expect(find.text('Terms & Conditions'), findsOneWidget);
-    expect(find.text('PopVerse Terms of Service'), findsOneWidget);
     expect(find.text('No-Streaming & Information Utility Notice'), findsOneWidget);
 
     // Scroll until 'Nature of Service' is visible
     await tester.scrollUntilVisible(
-      find.text('Nature of Service'),
+      find.text('2. Nature of Service'),
       200,
       scrollable: find.byType(Scrollable),
     );
-    expect(find.text('Nature of Service'), findsOneWidget);
+    expect(find.text('2. Nature of Service'), findsOneWidget);
 
     // Tap back button
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));

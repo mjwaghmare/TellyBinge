@@ -163,7 +163,7 @@ void main() {
     await tester.pumpWidget(createSubject());
     await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('Surprise Me 🎲'), findsOneWidget);
+    expect(find.text('Surprise Me'), findsOneWidget);
     expect(find.text('All'), findsOneWidget);
     expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
   });
@@ -174,7 +174,7 @@ void main() {
     await tester.pumpWidget(createSubject(initialLanguage: 'ko'));
     await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('Surprise Me 🎲'), findsOneWidget);
+    expect(find.text('Surprise Me'), findsOneWidget);
     expect(find.text('Korean'), findsOneWidget);
   });
 
@@ -201,7 +201,7 @@ void main() {
     await tester.pumpWidget(createSubject(initialLanguage: 'all'));
     await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('Surprise Me 🎲'), findsOneWidget);
+    expect(find.text('Surprise Me'), findsOneWidget);
     expect(find.text('All'), findsOneWidget);
     expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
   });

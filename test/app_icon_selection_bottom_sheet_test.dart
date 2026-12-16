@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Bottom sheet is visible
-    expect(find.text('Application Icon'), findsOneWidget);
+    expect(find.text('App icon'), findsOneWidget);
 
     // Tap on a different icon (e.g. Cinema Gold)
     final cinemaGoldFinder = find.text(AppIconOption.cinemaGold.title);
@@ -81,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The bottom sheet should be closed!
-    expect(find.text('Application Icon'), findsNothing);
+    expect(find.text('App icon'), findsNothing);
     expect(cubit.state.currentIcon, AppIconOption.cinemaGold);
 
     await cubit.close();
@@ -98,14 +98,14 @@ void main() {
     await tester.tap(find.text('Open App Icon Sheet'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Application Icon'), findsOneWidget);
+    expect(find.text('App icon'), findsOneWidget);
 
     // Tap on the default icon (already selected)
     await tester.tap(find.text(AppIconOption.defaultIcon.title));
     await tester.pumpAndSettle();
 
     // Sheet remains open
-    expect(find.text('Application Icon'), findsOneWidget);
+    expect(find.text('App icon'), findsOneWidget);
 
     await cubit.close();
   });
@@ -121,7 +121,7 @@ void main() {
     await tester.tap(find.text('Open App Icon Sheet'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Application Icon'), findsOneWidget);
+    expect(find.text('App icon'), findsOneWidget);
 
     // Tap a new icon, but service returns false
     final cinemaGoldFinder = find.text(AppIconOption.cinemaGold.title);
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sheet remains open, error snackbar is shown
-    expect(find.text('Application Icon'), findsOneWidget);
+    expect(find.text('App icon'), findsOneWidget);
     expect(cubit.state.errorMessage, isNotNull);
 
     await cubit.close();
@@ -144,14 +144,14 @@ void main() {
     await tester.tap(find.text('Open App Icon Sheet'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Application Icon'), findsOneWidget);
+    expect(find.text('App icon'), findsOneWidget);
     final closeButtonFinder = find.byTooltip('Close');
     expect(closeButtonFinder, findsOneWidget);
 
     await tester.tap(closeButtonFinder);
     await tester.pumpAndSettle();
 
-    expect(find.text('Application Icon'), findsNothing);
+    expect(find.text('App icon'), findsNothing);
 
     await cubit.close();
   });

@@ -52,7 +52,7 @@ void main() {
 
     // Verify Eyebrow Badge, Title & dynamic Subtitle
     expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsOneWidget);
-    expect(find.text('Preferred Genres'), findsOneWidget);
+    expect(find.text('Preferred genres'), findsOneWidget);
     expect(
       find.textContaining('selected • Tap to adjust'),
       findsOneWidget,

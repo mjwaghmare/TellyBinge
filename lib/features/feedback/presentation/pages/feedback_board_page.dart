@@ -251,7 +251,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           scrolledUnderElevation: 0,
           leading: const AppBackButton(),
           title: Text(
-            'Feedback & Requests',
+            'Feedback & requests',
             style: AppTextStyles.lg.copyWith(
               color: context.textPrimary,
               fontWeight: FontWeight.bold,
@@ -284,7 +284,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
         scrolledUnderElevation: 0,
         leading: const AppBackButton(),
         title: Text(
-          'Feedback & Requests',
+          'Feedback & requests',
           style: AppTextStyles.lg.copyWith(
             color: context.textPrimary,
             fontWeight: FontWeight.bold,
@@ -416,16 +416,22 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                         children: [
                           _buildFilterChip('All'),
                           AppSpacing.gapW8,
-                          _buildFilterChip('Bug', label: '🪲 Bugs'),
+                          _buildFilterChip(
+                            'Bug',
+                            label: 'Bugs',
+                            icon: Icons.bug_report_outlined,
+                          ),
                           AppSpacing.gapW8,
                           _buildFilterChip(
                             'Feature',
-                            label: '💡 Features',
+                            label: 'Features',
+                            icon: Icons.lightbulb_outline_rounded,
                           ),
                           AppSpacing.gapW8,
                           _buildFilterChip(
                             'Improvement',
-                            label: '✨ Improvements',
+                            label: 'Improvements',
+                            icon: Icons.trending_up_rounded,
                           ),
                         ],
                       ),
@@ -492,9 +498,10 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
 
   // --- SUB WIDGETS ---
 
-  Widget _buildFilterChip(String filterKey, {String? label}) {
+  Widget _buildFilterChip(String filterKey, {String? label, IconData? icon}) {
     final isSelected = _selectedFilter == filterKey;
     final displayLabel = label ?? filterKey;
+    final textColor = isSelected ? context.onPrimary : context.textPrimary;
 
     return Material(
       color: Colors.transparent,
@@ -524,14 +531,21 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
               width: 1.0,
             ),
           ),
-          child: Text(
-            displayLabel,
-            style: AppTextStyles.smMedium.copyWith(
-              color: isSelected
-                  ? context.onPrimary
-                  : (context.textPrimary),
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 18, color: textColor),
+                AppSpacing.gapW4,
+              ],
+              Text(
+                displayLabel,
+                style: AppTextStyles.smMedium.copyWith(
+                  color: textColor,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -130,10 +130,9 @@ class AppTheme {
           tapTargetSize: MaterialTapTargetSize.padded,
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.darkBackground,
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: AppFontSize.md,
-          ),
+          // Names the font too: a bare TextStyle here falls back to the
+          // phone's own font.
+          textStyle: AppTextStyles.smBold,
           padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 24.0),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -145,7 +144,7 @@ class AppTheme {
           minimumSize: const Size(48.0, 48.0),
           tapTargetSize: MaterialTapTargetSize.padded,
           foregroundColor: AppColors.primary,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: AppTextStyles.sm.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -297,10 +296,9 @@ class AppTheme {
           tapTargetSize: MaterialTapTargetSize.padded,
           backgroundColor: AppColors.lightPrimary,
           foregroundColor: AppColors.textOnPrimary,
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: AppFontSize.md,
-          ),
+          // Names the font too: a bare TextStyle here falls back to the
+          // phone's own font.
+          textStyle: AppTextStyles.smBold,
           padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 24.0),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -312,7 +310,7 @@ class AppTheme {
           minimumSize: const Size(48.0, 48.0),
           tapTargetSize: MaterialTapTargetSize.padded,
           foregroundColor: AppColors.lightPrimary,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: AppTextStyles.sm.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

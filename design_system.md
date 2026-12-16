@@ -236,7 +236,16 @@ parallel: `AppRadius.md - 1` inside a 12pt card with a 1pt border.
   messages. Tabs, group labels and small badges are in capitals.
 - **Removing a show** deletes its episode progress. Always go through
   [`confirmAndRemoveShow`](lib/features/dashboard/presentation/widgets/remove_show_confirmation.dart).
+- **Settings rows** get a subtitle only when it adds something the title
+  doesn't say.
+- **Emoji** are fine in messages people send. In the app's own screens, use an
+  `Icon`: older phones lack newer emoji.
 - **Errors** say what failed and what to do next. Never show an exception.
+
+### Legal pages
+The Privacy Policy and the Terms use
+[`LegalPage`](lib/features/profile/presentation/widgets/legal_page.dart): headings
+and text, no cards or badges. Change the effective date when the text changes.
 
 ### Ratings
 Show every TMDB score with [`RatingLabel`](lib/core/widgets/rating_label.dart).

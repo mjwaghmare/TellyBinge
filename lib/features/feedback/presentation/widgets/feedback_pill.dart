@@ -10,7 +10,7 @@ class FeedbackPill extends StatelessWidget {
   final String label;
   final Color backgroundColor;
   final Color textColor;
-  final String? leadingEmoji;
+  final IconData? leadingIcon;
   final bool isLight;
   final FontWeight fontWeight;
   final double fontSize;
@@ -21,7 +21,7 @@ class FeedbackPill extends StatelessWidget {
     required this.label,
     required this.backgroundColor,
     required this.textColor,
-    this.leadingEmoji,
+    this.leadingIcon,
     required this.isLight,
     this.fontWeight = FontWeight.w600,
     this.fontSize = 12.0,
@@ -40,7 +40,7 @@ class FeedbackPill extends StatelessWidget {
     return FeedbackPill(
       key: key,
       label: milestone.label,
-      leadingEmoji: milestone.emoji,
+      leadingIcon: milestone.icon,
       backgroundColor: milestone.backgroundColor(isLight),
       textColor: textColor,
       isLight: isLight,
@@ -144,11 +144,8 @@ class FeedbackPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (leadingEmoji != null) ...[
-            Text(
-              leadingEmoji!,
-              style: AppTextStyles.xxs.copyWith(height: 1.0),
-            ),
+          if (leadingIcon != null) ...[
+            Icon(leadingIcon, size: fontSize + 2, color: textColor),
             AppSpacing.gapW4,
           ],
           Text(

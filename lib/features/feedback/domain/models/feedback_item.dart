@@ -142,7 +142,7 @@ enum FeedbackStatus {
 enum FeedbackVoteMilestone {
   hot(
     minVotes: 5,
-    emoji: '🔥',
+    icon: Icons.local_fire_department_rounded,
     label: 'Hot',
     lightBg: FeedbackColors.milestoneHotLightBg,
     lightText: FeedbackColors.milestoneHotLightText,
@@ -151,7 +151,7 @@ enum FeedbackVoteMilestone {
   ),
   popular(
     minVotes: 10,
-    emoji: '⚡',
+    icon: Icons.bolt_rounded,
     label: 'Popular',
     lightBg: FeedbackColors.milestonePopularLightBg,
     lightText: FeedbackColors.milestonePopularLightText,
@@ -160,7 +160,7 @@ enum FeedbackVoteMilestone {
   ),
   topVoted(
     minVotes: 15,
-    emoji: '🚀',
+    icon: Icons.rocket_launch_rounded,
     label: 'Top Voted',
     lightBg: FeedbackColors.milestoneTopVotedLightBg,
     lightText: FeedbackColors.milestoneTopVotedLightText,
@@ -169,7 +169,7 @@ enum FeedbackVoteMilestone {
   );
 
   final int minVotes;
-  final String emoji;
+  final IconData icon;
   final String label;
   final Color lightBg;
   final Color lightText;
@@ -178,15 +178,13 @@ enum FeedbackVoteMilestone {
 
   const FeedbackVoteMilestone({
     required this.minVotes,
-    required this.emoji,
+    required this.icon,
     required this.label,
     required this.lightBg,
     required this.lightText,
     required this.darkBg,
     required this.darkText,
   });
-
-  String get displayText => '$emoji $label';
 
   Color backgroundColor(bool isLight) => isLight ? lightBg : darkBg;
   Color textColor(bool isLight) => isLight ? lightText : darkText;

@@ -100,7 +100,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Application Icon',
+                              'App icon',
                               style: AppTextStyles.lg.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: context.textPrimary,

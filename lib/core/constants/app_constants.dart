@@ -112,7 +112,7 @@ class AppConstants {
   static const String onboardingSlide5Title = 'What do you love to watch?';
   static const String onboardingSlide5Body =
       'Builds your personalized "For You" feed — change anytime in Settings';
-  static const String preferredGenresTitle = 'Preferred Genres';
+  static const String preferredGenresTitle = 'Preferred genres';
 
   // --- App Update Strings ---
   static const String updateAvailableTitle = 'New Update Available';

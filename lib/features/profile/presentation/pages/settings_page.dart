@@ -31,6 +31,7 @@ import '../cubit/achievements_cubit.dart';
 import '../cubit/achievements_state.dart';
 import '../cubit/settings_cubit.dart';
 import 'achievements_page.dart';
+import 'app_licenses_page.dart';
 import 'terms_and_conditions_page.dart';
 import 'privacy_policy_page.dart';
 import '../../../feedback/presentation/pages/feedback_board_page.dart';
@@ -166,7 +167,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   return _SettingsTile(
                     icon: Icons.palette_outlined,
                     title: 'Theme',
-                    subtitle: 'Choose light, dark or system theme',
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -187,8 +187,7 @@ class _SettingsPageState extends State<SettingsPage> {
               _buildDivider(),
               _SettingsTile(
                 icon: Icons.app_shortcut_rounded,
-                title: 'App Icon',
-                subtitle: 'Personalize your home screen icon',
+                title: 'App icon',
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -245,8 +244,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
                   return _SettingsTile(
                     icon: Icons.movie_filter_outlined,
-                    title: 'Preferred Genres',
-                    subtitle: 'Personalize your "FOR YOU" feed',
+                    title: 'Preferred genres',
+                    subtitle: 'Shapes “For You”',
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -275,7 +274,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 builder: (context, settingsState) {
                   return _SettingsTile(
                     icon: Icons.vibration_rounded,
-                    title: 'Haptic Feedback',
+                    title: 'Haptic feedback',
                     subtitle: 'Vibrate on taps and gestures',
                     trailing: Switch.adaptive(
                       value: settingsState.hapticsEnabled,
@@ -296,8 +295,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 builder: (context, settingsState) {
                   return _SettingsTile(
                     icon: Icons.motion_photos_off_outlined,
-                    title: 'Reduce Motion',
-                    subtitle: 'Reduce motion and micro-animations',
+                    title: 'Reduce motion',
                     trailing: Switch.adaptive(
                       value: settingsState.reducedMotion,
                       activeTrackColor: context.primary,
@@ -324,8 +322,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     children: [
                       _SettingsTile(
                         icon: Icons.notifications_none_rounded,
-                        title: 'Push Notifications',
-                        subtitle: 'Get alerted 1 hour before releases',
+                        title: 'Push notifications',
+                        subtitle: '1 hour before releases',
                         trailing: Switch.adaptive(
                           value: settingsState.notificationsEnabled,
                           activeTrackColor: context.primary,
@@ -340,8 +338,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         _buildDivider(),
                         _SettingsTile(
                           icon: Icons.calendar_today_outlined,
-                          title: '1 Day Before Release',
-                          subtitle: 'Get an extra reminder 24 hours in advance',
+                          title: 'Extra reminder',
+                          subtitle: '1 day before releases',
                           trailing: Switch.adaptive(
                             value: settingsState.notify1DayBefore,
                             activeTrackColor: context.primary,
@@ -392,7 +390,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     iconColor: AppColors.gold,
                     iconBgColor: AppColors.gold.withValues(alpha: 0.14),
                     title: 'Achievements',
-                    subtitle: 'Track your milestones and badges',
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -433,7 +430,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: Icons.storage_rounded,
                 iconColor: AppColors.skyBlue,
                 iconBgColor: AppColors.skyBlue.withValues(alpha: 0.14),
-                title: 'Clear Cache',
+                title: 'Clear cache',
                 subtitle: _isClearingCache
                     ? 'Clearing cache...'
                     : _cacheSizeBytes != null
@@ -468,8 +465,8 @@ class _SettingsPageState extends State<SettingsPage> {
             children: [
               _SettingsTile(
                 icon: Icons.forum_outlined,
-                title: 'Feedback & Requests',
-                subtitle: 'Report bugs, suggest features & upvote ideas',
+                title: 'Feedback & requests',
+                subtitle: 'Report bugs, suggest features and vote on ideas',
                 onTap: () {
                   AppHaptics.lightImpact();
                   Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackBoardPage()));
@@ -478,8 +475,8 @@ class _SettingsPageState extends State<SettingsPage> {
               _buildDivider(),
               _SettingsTile(
                 icon: Icons.headphones_outlined,
-                title: 'Contact Support',
-                subtitle: 'Get help from our support team',
+                title: 'Contact support',
+                subtitle: 'Opens your email app',
                 onTap: () => _launchSupportEmail(context),
               ),
               _buildDivider(),
@@ -487,10 +484,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 valueListenable: AppUpdateService.instance.manualCheckInProgress,
                 builder: (context, checking, _) => _SettingsTile(
                   icon: Icons.system_update_rounded,
-                  title: 'Check for Updates',
-                  subtitle: checking
-                      ? 'Checking…'
-                      : 'Check for latest features and enhancements',
+                  title: 'Check for updates',
                   trailing: checking
                       ? Semantics(
                           label: 'Checking for updates',
@@ -514,9 +508,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 _SettingsTile(
                   icon: Icons.star_outline_rounded,
                   title: 'Rate PopVerse',
-                  subtitle: defaultTargetPlatform == TargetPlatform.iOS
-                      ? 'Enjoying PopVerse? Rate us on the App Store'
-                      : 'Enjoying PopVerse? Rate us on Google Play',
                   trailing: Icon(Icons.open_in_new_rounded, color: context.primary, size: 18),
                   onTap: () => _launchAppRating(context),
                 ),
@@ -531,7 +522,6 @@ class _SettingsPageState extends State<SettingsPage> {
               _SettingsTile(
                 icon: Icons.description_outlined,
                 title: 'Terms & Conditions',
-                subtitle: 'Read our terms and conditions',
                 onTap: () {
                   AppHaptics.lightImpact();
                   Navigator.push(
@@ -546,7 +536,6 @@ class _SettingsPageState extends State<SettingsPage> {
               _SettingsTile(
                 icon: Icons.shield_outlined,
                 title: 'Privacy Policy',
-                subtitle: 'Read our privacy policy',
                 onTap: () {
                   AppHaptics.lightImpact();
                   Navigator.push(
@@ -561,49 +550,38 @@ class _SettingsPageState extends State<SettingsPage> {
               _SettingsTile(
                 customIcon: _buildTmdbBadge(),
                 title: 'TMDB',
-                subtitle: 'Movie & TV information powered by TMDB',
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'View attribution',
-                      style: AppTextStyles.xsMedium.copyWith(color: context.primary, ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
-                  ],
-                ),
+                subtitle: 'Our movie and TV data source',
                 onTap: () => _showTmdbAttributionSheet(context),
               ),
               _buildDivider(),
               _SettingsTile(
                 icon: Icons.code_rounded,
-                title: 'Open Source Licenses',
-                subtitle: 'Third-party licenses and attributions',
+                title: 'Open source licenses',
                 onTap: () {
                   AppHaptics.lightImpact();
-                  showLicensePage(
-                    context: context,
-                    applicationName: AppConstants.appName,
-                    applicationVersion: _packageInfo?.version ?? AppConstants.defaultAppVersion,
-                    applicationLegalese: AppConstants.appLegalese,
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          AppLicensesPage(version: _packageInfo?.version),
+                    ),
                   );
                 },
               ),
             ],
           ),
 
-          // 8. DANGER ZONE SECTION
+          // 7. ACCOUNT SECTION
           if (isAuthenticated) ...[
-            _buildSectionHeader('DANGER ZONE', color: AppColors.error),
+            _buildSectionHeader('ACCOUNT'),
             _buildSectionCard(
               children: [
                 _SettingsTile(
                   icon: Icons.delete_outline_rounded,
                   iconColor: AppColors.error,
                   iconBgColor: AppColors.error.withValues(alpha: 0.12),
-                  title: 'Delete Account',
-                  subtitle: 'Permanently delete your account and data',
+                  title: 'Delete account',
+                  subtitle: 'You can\'t undo this',
                   onTap: () => _showDeleteAccountSheet(context),
                 ),
               ],
@@ -623,13 +601,13 @@ class _SettingsPageState extends State<SettingsPage> {
 
   // --- UI BUILDERS ---
 
-  Widget _buildSectionHeader(String title, {Color? color}) {
+  Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: AppSpacing.xxs, top: AppSpacing.lg, bottom: AppSpacing.xs),
       child: Text(
         title,
         style: AppTextStyles.xsMedium.copyWith(
-          color: color ?? (context.palette.textMuted),
+          color: context.palette.textMuted,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
         ),
@@ -768,8 +746,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
                     label: const Text('Visit TMDB website'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.tmdbLightBlue,
-                      foregroundColor: AppColors.textOnPrimary,
+                      backgroundColor: context.primary,
+                      foregroundColor: context.onPrimary,
                       minimumSize: const Size.fromHeight(48),
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
@@ -924,7 +902,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     label: const Text('Copy email address'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.primary,
-                      foregroundColor: AppColors.textOnPrimary,
+                      foregroundColor: context.onPrimary,
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -993,7 +971,9 @@ class _SettingsTile extends StatelessWidget {
   final Color? iconColor;
   final Color? iconBgColor;
   final String title;
-  final String subtitle;
+
+  /// Only when it adds something the title doesn't say.
+  final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -1002,8 +982,8 @@ class _SettingsTile extends StatelessWidget {
     this.customIcon,
     this.iconColor,
     this.iconBgColor,
-    this.title = '',
-    required this.subtitle,
+    required this.title,
+    this.subtitle,
     this.trailing,
     this.onTap,
   });
@@ -1047,14 +1027,16 @@ class _SettingsTile extends StatelessWidget {
                         color: context.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2.0),
-                    Text(
-                      subtitle,
-                      style: AppTextStyles.xs.copyWith(
-                        color: context.palette.textMuted,
-                        height: 1.25,
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2.0),
+                      Text(
+                        subtitle!,
+                        style: AppTextStyles.xs.copyWith(
+                          color: context.palette.textMuted,
+                          height: 1.25,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

@@ -404,7 +404,7 @@ class _SurpriseMePreviewState extends State<_SurpriseMePreview>
               ),
             ),
             child: Text(
-              'Roll 🎲',
+              'Roll',
               style: AppTextStyles.xsBold.withColor(AppColors.primaryLight),
             ),
           ),
