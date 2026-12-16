@@ -38,17 +38,20 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => DashboardPageState();
 }
 
-class DashboardPageState extends State<DashboardPage> {
+class DashboardPageState extends State<DashboardPage>
+    with WidgetsBindingObserver {
 
   final ScrollController watchlistScrollController = ScrollController();
   final ScrollController upcomingScrollController = ScrollController();
   bool _isGridView = false;
   late WatchlistEnrichmentCubit _enrichmentCubit;
   late WatchHistoryCubit _watchHistoryCubit;
+  DateTime _shownDay = DateUtils.dateOnly(DateTime.now());
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _enrichmentCubit = WatchlistEnrichmentCubit(
       tmdbClient: context.read<TmdbClient>(),
     );
@@ -63,8 +66,18 @@ class DashboardPageState extends State<DashboardPage> {
     }
   }
 
+  /// Both tabs depend on today's date. If the app was left open overnight,
+  /// rebuild so episodes airing today move from Upcoming to Watch Next.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (today != _shownDay) setState(() => _shownDay = today);
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     watchlistScrollController.dispose();
     upcomingScrollController.dispose();
     _enrichmentCubit.close();

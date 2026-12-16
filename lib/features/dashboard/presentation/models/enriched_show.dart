@@ -1,4 +1,7 @@
 class EnrichedShow {
+  /// How long an episode keeps its New/Premiere tag, as in enrichment.
+  static const int _newTagDays = 7;
+
   final Map<String, dynamic> rawShowData;
 
   // Watchlist specific properties
@@ -62,9 +65,6 @@ class EnrichedShow {
       targetEpisode++;
     }
 
-    final derivedCode =
-        'S${targetSeason.toString().padLeft(2, '0')} | E${targetEpisode.toString().padLeft(2, '0')}';
-
     final int totalEpisodes = (data['totalEpisodes'] as num?)?.toInt() ?? 0;
     final String? extraCount = data['extraCount'] as String?;
     final bool isPremiere = data['isPremiere'] as bool? ?? false;
@@ -101,10 +101,34 @@ class EnrichedShow {
 
     final String? storedNextCode = data['nextEpisodeCode'] as String?;
 
+    final String storedCategory = data['category'] as String? ?? '';
+
+    // The saved upcoming episode can reach its air date before TMDB data is
+    // refreshed (offline, or app left open overnight). If nothing older was
+    // waiting, it is now the one to watch.
+    final upcomingParsed = _parseSeasonEpisode(upcomingEpisodeCode);
+    final bool upcomingHasAired = hasUpcoming &&
+        upcomingParsed != null &&
+        upcomingDaysLeft != null &&
+        upcomingDaysLeft <= 0 &&
+        !watchedEpisodes.contains('${upcomingParsed.$1}-${upcomingParsed.$2}');
+    final bool wasWaiting = storedCategory == 'UP_TO_DATE' ||
+        storedCategory == 'FINISHED' ||
+        storedCategory == 'UPCOMING_ONLY';
+    if (upcomingHasAired && wasWaiting) {
+      targetSeason = upcomingParsed.$1;
+      targetEpisode = upcomingParsed.$2;
+    }
+    final bool isNextJustAired = upcomingHasAired &&
+        upcomingParsed.$1 == targetSeason &&
+        upcomingParsed.$2 == targetEpisode;
+
+    final derivedCode =
+        'S${targetSeason.toString().padLeft(2, '0')} | E${targetEpisode.toString().padLeft(2, '0')}';
+
     // Check if the next unwatched episode is actually an unreleased upcoming episode.
     // Compare upcoming episode with targetSeason and targetEpisode so differently padded
     // codes match without being misled by a potentially stale storedNextCode.
-    final upcomingParsed = _parseSeasonEpisode(upcomingEpisodeCode);
     final storedParsed = _parseSeasonEpisode(storedNextCode);
     final bool storedMatchesTarget = storedParsed != null &&
         storedParsed.$1 == targetSeason &&
@@ -129,10 +153,9 @@ class EnrichedShow {
     // If watchedEpisodes is not empty, the user has started watching this show.
     // If all released episodes are watched (next unwatched is upcoming, or stored category is UP_TO_DATE/FINISHED),
     // then the user is UP_TO_DATE or FINISHED.
-    final String storedCategory = data['category'] as String? ?? '';
     String category;
     if (watchedEpisodes.isEmpty) {
-      if (storedCategory == 'UPCOMING_ONLY') {
+      if (storedCategory == 'UPCOMING_ONLY' && !isNextJustAired) {
         category = 'UPCOMING_ONLY';
       } else {
         category = 'HAVENT_STARTED';
@@ -152,7 +175,7 @@ class EnrichedShow {
           isStoredCodeValid &&
           !isNextUpcoming;
 
-      if (hasAiredUnwatched) {
+      if (hasAiredUnwatched || isNextJustAired) {
         category = 'WATCH_NEXT';
       } else if (storedCategory == 'UP_TO_DATE' ||
           storedCategory == 'FINISHED' ||
@@ -172,7 +195,8 @@ class EnrichedShow {
     String episodeCode;
     if (isUpToDate) {
       episodeCode = 'Up to date';
-    } else if (storedNextCode != null &&
+    } else if (!isNextJustAired &&
+        storedNextCode != null &&
         storedNextCode.trim().toUpperCase() == 'TBA') {
       episodeCode = storedNextCode;
     } else {
@@ -209,13 +233,25 @@ class EnrichedShow {
       episodeTitle = '';
     }
 
+    if (isNextJustAired &&
+        episodeTitle.isEmpty &&
+        upcomingEpisodeTitle != 'TBA' &&
+        upcomingEpisodeTitle != 'No upcoming episodes') {
+      episodeTitle = upcomingEpisodeTitle;
+    }
+
+    // Tag from the air date itself: TMDB can be slow to list today's episode
+    // as the last one aired, which is what the stored flags rely on.
+    final bool tagFromAirDate =
+        isNextJustAired && upcomingDaysLeft >= -_newTagDays;
+
     return EnrichedShow(
       rawShowData: data,
       episodeCode: episodeCode,
       episodeTitle: episodeTitle,
       extraCount: extraCount,
-      isPremiere: isPremiere,
-      isNew: isNewEpisode,
+      isPremiere: tagFromAirDate ? targetEpisode == 1 : isPremiere,
+      isNew: tagFromAirDate ? targetEpisode != 1 : isNewEpisode,
       isUpToDate: isUpToDate,
       targetSeason: targetSeason,
       targetEpisode: targetEpisode,

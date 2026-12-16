@@ -305,4 +305,104 @@ void main() {
       expect(endedShow.episodeTitle, "Haven't started");
     });
   });
+
+  // Saved data that TMDB hasn't refreshed yet (offline, or open overnight).
+  group('EnrichedShow on the air date', () {
+    String day(int offset) {
+      final now = DateTime.now();
+      return DateTime(now.year, now.month, now.day + offset)
+          .toIso8601String()
+          .substring(0, 10);
+    }
+
+    Map<String, dynamic> caughtUp({required int airsIn, List<String>? watched}) => {
+          'category': 'UP_TO_DATE',
+          'nextEpisodeCode': 'Up to date',
+          'nextEpisodeTitle': 'Waiting for new episodes',
+          'watchedEpisodes': watched ?? ['1-1', '1-2'],
+          'targetSeason': 1,
+          'targetEpisode': 3,
+          'totalEpisodes': 10,
+          'hasUpcoming': true,
+          'upcomingEpisodeCode': 'S01 | E03',
+          'upcomingEpisodeTitle': 'The Return',
+          'upcomingAirDate': day(airsIn),
+        };
+
+    test('a caught-up show moves to Watch Next tagged New', () {
+      final show = EnrichedShow.fromShowData(caughtUp(airsIn: 0));
+      expect(show.watchlistStatus, 'WATCH_NEXT');
+      expect(show.isUpToDate, isFalse);
+      expect(show.episodeCode, 'S01 | E03');
+      expect(show.episodeTitle, 'The Return');
+      expect(show.isNew, isTrue);
+      expect(show.isPremiere, isFalse);
+    });
+
+    test('it stays up to date the day before', () {
+      final show = EnrichedShow.fromShowData(caughtUp(airsIn: 1));
+      expect(show.watchlistStatus, 'UP_TO_DATE');
+      expect(show.isNew, isFalse);
+    });
+
+    test('it goes back to up to date once the episode is watched', () {
+      final show = EnrichedShow.fromShowData(
+        caughtUp(airsIn: 0, watched: ['1-1', '1-2', '1-3']),
+      );
+      expect(show.watchlistStatus, 'UP_TO_DATE');
+      expect(show.isNew, isFalse);
+    });
+
+    test('an episode missed for over a week stays, without the tag', () {
+      expect(EnrichedShow.fromShowData(caughtUp(airsIn: -7)).isNew, isTrue);
+      final old = EnrichedShow.fromShowData(caughtUp(airsIn: -8));
+      expect(old.watchlistStatus, 'WATCH_NEXT');
+      expect(old.isNew, isFalse);
+    });
+
+    test('a season premiere targets the new season and is tagged Premiere', () {
+      final show = EnrichedShow.fromShowData({
+        ...caughtUp(airsIn: 0),
+        // Season 2 had no episodes listed at the last check.
+        'targetSeason': 0,
+        'targetEpisode': 0,
+        'totalEpisodes': 2,
+        'upcomingEpisodeCode': 'S02 | E01',
+      });
+      expect(show.watchlistStatus, 'WATCH_NEXT');
+      expect((show.targetSeason, show.targetEpisode), (2, 1));
+      expect(show.episodeCode, 'S02 | E01');
+      expect(show.isPremiere, isTrue);
+      expect(show.isNew, isFalse);
+    });
+
+    test("a brand-new show moves to Haven't Started tagged Premiere", () {
+      final show = EnrichedShow.fromShowData({
+        ...caughtUp(airsIn: 0, watched: []),
+        'category': 'UPCOMING_ONLY',
+        'nextEpisodeCode': 'TBA',
+        'nextEpisodeTitle': 'Waiting for premiere',
+        'targetEpisode': 1,
+        'upcomingEpisodeCode': 'S01 | E01',
+      });
+      expect(show.watchlistStatus, 'HAVENT_STARTED');
+      expect(show.episodeCode, 'S01 | E01');
+      expect(show.episodeTitle, 'The Return');
+      expect(show.isPremiere, isTrue);
+    });
+
+    test('a show you are behind on keeps its older episode, untagged', () {
+      final show = EnrichedShow.fromShowData({
+        ...caughtUp(airsIn: 0, watched: ['1-1']),
+        'category': 'WATCH_NEXT',
+        'nextEpisodeCode': 'S01 | E02',
+        'nextEpisodeTitle': 'Older',
+        'targetEpisode': 2,
+      });
+      expect(show.watchlistStatus, 'WATCH_NEXT');
+      expect(show.episodeCode, 'S01 | E02');
+      expect(show.episodeTitle, 'Older');
+      expect(show.isNew, isFalse);
+    });
+  });
 }
