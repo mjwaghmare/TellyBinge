@@ -1745,14 +1745,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                     fit: BoxFit.cover,
                     memCacheWidth: 360,
                     placeholder: (context, url) => Container(
-                      color: Theme.of(context).brightness == Brightness.light
-                          ? AppColors.lightSurfaceElevated
-                          : AppColors.surface,
+                      color: context.palette.surfaceInset,
                     ),
                     errorWidget: (context, url, error) => Container(
-                      color: Theme.of(context).brightness == Brightness.light
-                          ? AppColors.lightSurfaceElevated
-                          : AppColors.surface,
+                      color: context.palette.surfaceInset,
                       child: Center(
                         child: Icon(
                           Icons.movie_outlined,
@@ -1762,9 +1758,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                     ),
                   )
                 : Container(
-                    color: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.lightSurfaceElevated
-                        : AppColors.surface,
+                    color: context.palette.surfaceInset,
                     child: Center(
                       child: Icon(
                         Icons.movie_outlined,

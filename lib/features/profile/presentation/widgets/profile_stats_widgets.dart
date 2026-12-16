@@ -281,9 +281,7 @@ class HeatmapLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = [AppColors.heatmapEmpty(context), ...AppColors.heatmapGreen(context)];
     final labelStyle = AppTextStyles.xsBold.copyWith(
-      color: Theme.of(context).brightness == Brightness.light
-          ? AppColors.lightTextSecondary
-          : AppColors.textTertiary,
+      color: context.palette.textMuted,
     );
 
     return Padding(
