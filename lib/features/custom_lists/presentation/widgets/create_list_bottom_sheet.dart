@@ -9,6 +9,8 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../cubit/custom_lists_cubit.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class CreateListBottomSheet extends StatefulWidget {
   final String? listId;
@@ -130,7 +132,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
         decoration: BoxDecoration(
           color: surfaceColor,
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(20),
+            top: Radius.circular(AppRadius.md),
           ),
           border: Border(
             top: BorderSide(color: borderColor, width: 1),
@@ -156,7 +158,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.palette.border,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                   ),
                 ),
@@ -173,14 +175,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    IconButton(
-                      icon: Icon(
-                        Icons.close,
-                        color: context.textSecondary,
-                        size: 20,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
+                    const AppCloseButton(),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -210,15 +205,15 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                       vertical: AppSpacing.sm,
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: borderColor),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: borderColor),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: primaryColor, width: 1.5),
                     ),
                   ),
@@ -250,15 +245,15 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                       vertical: AppSpacing.sm,
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: borderColor),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: borderColor),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: primaryColor, width: 1.5),
                     ),
                   ),
@@ -287,7 +282,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                           disabledForegroundColor:
                               _isLoading ? onPrimary : context.textSecondary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           elevation: 0,
                         ),

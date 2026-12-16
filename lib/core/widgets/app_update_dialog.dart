@@ -5,6 +5,7 @@ import '../models/app_version_info.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_radius.dart';
 
 class AppUpdateDialog extends StatelessWidget {
   final AppVersionInfo versionInfo;
@@ -80,7 +81,7 @@ class AppUpdateDialog extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: cardBg,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(color: borderColor, width: 1),
             boxShadow: [
               BoxShadow(
@@ -173,7 +174,7 @@ class AppUpdateDialog extends StatelessWidget {
                       foregroundColor: context.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                     ),
                     child: Row(
@@ -209,7 +210,7 @@ class AppUpdateDialog extends StatelessWidget {
                             padding: EdgeInsets.zero,
                             side: BorderSide(color: borderColor, width: 1),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
                             ),
                           ),
                           child: Text(
@@ -234,7 +235,7 @@ class AppUpdateDialog extends StatelessWidget {
                             padding: EdgeInsets.zero,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                           ),
                           child: Text(

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/models/feedback_item.dart';
 import 'feedback_media_preview.dart';
 import 'feedback_pill.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class FeedbackCard extends StatelessWidget {
   final FeedbackItem item;
@@ -29,7 +30,7 @@ class FeedbackCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       decoration: BoxDecoration(
         color: context.palette.surface,
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: context.palette.border,
           width: 1.0,
@@ -40,7 +41,7 @@ class FeedbackCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16.0),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
@@ -93,7 +94,6 @@ class FeedbackCard extends StatelessWidget {
                             item.title,
                             style: AppTextStyles.mdBold.copyWith(
                               color: context.textPrimary,
-                              fontSize: 16.0,
                               fontWeight: FontWeight.w700,
                               height: 1.25,
                             ),
@@ -108,7 +108,6 @@ class FeedbackCard extends StatelessWidget {
                             style: AppTextStyles.sm.copyWith(
                               color: context.textSecondary,
                               height: 1.35,
-                              fontSize: 13.0,
                             ),
                           ),
                         ],
@@ -154,9 +153,8 @@ class FeedbackCard extends StatelessWidget {
                           item.userName.isNotEmpty
                               ? item.userName[0].toUpperCase()
                               : 'U',
-                          style: AppTextStyles.xsBold.copyWith(
+                          style: AppTextStyles.xxsBold.copyWith(
                             color: context.onPrimary,
-                            fontSize: 11,
                           ),
                         ),
                       ),
@@ -181,16 +179,15 @@ class FeedbackCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: context.palette.surfaceElevated,
-                        borderRadius: BorderRadius.circular(10.0),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                         border: Border.all(
                           color: context.palette.border,
                         ),
                       ),
                       child: Text(
                         item.appVersion,
-                        style: AppTextStyles.xs.copyWith(
+                        style: AppTextStyles.xxs.copyWith(
                           color: context.textSecondary,
-                          fontSize: 11.0,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -207,9 +204,8 @@ class FeedbackCard extends StatelessWidget {
                       const SizedBox(width: 3.5),
                       Text(
                         '${item.commentCount}',
-                        style: AppTextStyles.xs.copyWith(
+                        style: AppTextStyles.xxs.copyWith(
                           color: context.textTertiary,
-                          fontSize: 11.0,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -221,7 +217,6 @@ class FeedbackCard extends StatelessWidget {
                       item.timeAgo,
                       style: AppTextStyles.xs.copyWith(
                         color: context.textTertiary,
-                        fontSize: 11.5,
                       ),
                     ),
                   ],
@@ -260,7 +255,7 @@ class FeedbackCard extends StatelessWidget {
                 AppHaptics.mediumImpact();
                 onUpvote?.call();
               },
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: 50.0,
@@ -270,7 +265,7 @@ class FeedbackCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: borderColor,
               width: isUpvoted ? 1.4 : 1.0,

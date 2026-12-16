@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import 'app_nav_buttons.dart';
+import '../theme/app_radius.dart';
 
 enum AppSnackbarType { info, success, error }
 
@@ -182,7 +184,7 @@ class AppSnackbar {
               ),
         decoration: BoxDecoration(
           color: context.palette.surfaceOverlay,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: context.palette.border,
             width: 1,
@@ -236,15 +238,7 @@ class AppSnackbar {
               ),
             ],
             if (onClose != null)
-              IconButton(
-                tooltip: 'Dismiss',
-                onPressed: onClose,
-                icon: Icon(
-                  Icons.close_rounded,
-                  size: 20,
-                  color: context.textSecondary,
-                ),
-              ),
+              AppCloseButton(tooltip: 'Dismiss', onPressed: onClose),
           ],
         ),
       ),

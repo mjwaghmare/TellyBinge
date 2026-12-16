@@ -9,6 +9,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'section_header.dart';
 import 'app_snackbar.dart';
+import '../theme/app_radius.dart';
 
 enum WatchProviderCategory {
   stream('Stream'),
@@ -236,7 +237,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: context.palette.surfaceElevated,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                     border: Border.all(
                       color: cardBorderColor,
                       width: 0.8,
@@ -288,7 +289,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     onTap: () {
                       if (_selectedCategory != cat) {
                         AppHaptics.selectionClick();
@@ -305,7 +306,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                       ),
                       decoration: BoxDecoration(
                         color: chipBg,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         border: Border.all(
                           color: chipBorder,
                           width: isSelected ? 1.2 : 1.0,
@@ -431,7 +432,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                       height: 56,
                       decoration: BoxDecoration(
                         color: cardBgColor,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: cardBorderColor,
                           width: 1,
@@ -439,7 +440,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                         boxShadow: isLight ? AppColors.lightCardShadow : null,
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(AppRadius.md - 1),
                         child: logoUrl != null
                             ? CachedNetworkImage(
                                 imageUrl: logoUrl,

@@ -29,6 +29,7 @@ import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class DashboardPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -777,7 +778,7 @@ class DashboardPageState extends State<DashboardPage>
         margin: AppSpacing.allXXS,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           color: Theme.of(context).cardColor,
         ),
         child: Stack(
@@ -842,7 +843,7 @@ class DashboardPageState extends State<DashboardPage>
                   ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                   child: Text(
                     '$watchedCount/$totalEpisodes',

@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../domain/models/feedback_item.dart';
 import 'feedback_image_viewer.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// A modern, industry-standard comment tile for the feedback discussion.
 /// Displays user avatar with network caching and initial fallback,
@@ -106,7 +107,6 @@ class FeedbackCommentTile extends StatelessWidget {
         initials,
         style: AppTextStyles.xsBold.copyWith(
           color: isLight ? AppColors.lightPrimary : AppColors.primaryLight,
-          fontSize: 12.0,
         ),
       ),
     );
@@ -163,7 +163,7 @@ class FeedbackCommentTile extends StatelessWidget {
 
     return InkWell(
       onLongPress: () => _showCommentActionSheet(context),
-      borderRadius: BorderRadius.circular(12.0),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         margin: const EdgeInsets.only(bottom: AppSpacing.xs),
         padding: const EdgeInsets.fromLTRB(
@@ -174,7 +174,7 @@ class FeedbackCommentTile extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: context.palette.surface,
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: isLight
                 ? AppColors.borderLight
@@ -210,7 +210,6 @@ class FeedbackCommentTile extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.smBold.copyWith(
                                   color: context.textPrimary,
-                                  fontSize: 14.5,
                                 ),
                               ),
                             ),
@@ -227,7 +226,7 @@ class FeedbackCommentTile extends StatelessWidget {
                                   color: context.primary.withValues(
                                     alpha: isLight ? 0.12 : 0.22,
                                   ),
-                                  borderRadius: BorderRadius.circular(6.0),
+                                  borderRadius: BorderRadius.circular(AppRadius.xs),
                                   border: Border.all(
                                     color: context.primary
                                         .withValues(alpha: 0.35),
@@ -236,9 +235,8 @@ class FeedbackCommentTile extends StatelessWidget {
                                 ),
                                 child: Text(
                                   'Author',
-                                  style: AppTextStyles.xsMedium.copyWith(
+                                  style: AppTextStyles.xxsMedium.copyWith(
                                     color: context.palette.accentText,
-                                    fontSize: 10.0,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -259,7 +257,6 @@ class FeedbackCommentTile extends StatelessWidget {
                               formattedTime,
                               style: AppTextStyles.xs.copyWith(
                                 color: context.textTertiary,
-                                fontSize: 11.5,
                               ),
                             ),
                           ],
@@ -269,7 +266,7 @@ class FeedbackCommentTile extends StatelessWidget {
                       // Action button (3-dots)
                       InkWell(
                         onTap: () => _showCommentActionSheet(context),
-                        borderRadius: BorderRadius.circular(16.0),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         child: Padding(
                           padding: AppSpacing.allXXS,
                           child: Icon(
@@ -291,7 +288,6 @@ class FeedbackCommentTile extends StatelessWidget {
                       style: AppTextStyles.sm.copyWith(
                         color: context.textSecondary,
                         height: 1.45,
-                        fontSize: 13.5,
                       ),
                     ),
 
@@ -324,14 +320,14 @@ class FeedbackCommentTile extends StatelessWidget {
         initialIndex: 0,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10.0),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Container(
           constraints: const BoxConstraints(
             maxWidth: _maxImageWidth,
             maxHeight: 160.0,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(
               color: isLight
                   ? AppColors.borderLight

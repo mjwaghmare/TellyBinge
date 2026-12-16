@@ -5,6 +5,8 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Standalone, industry-standard Privacy Policy page.
 class PrivacyPolicyPage extends StatelessWidget {
@@ -32,8 +34,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             color: primaryTextColor,
           ),
         ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: primaryTextColor, size: 20),
+        leading: AppBackButton(
           onPressed: () {
             AppHaptics.lightImpact();
             Navigator.pop(context);
@@ -51,7 +52,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: surfaceColor,
-              borderRadius: BorderRadius.circular(16.0),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: borderColor),
             ),
             child: Column(
@@ -64,7 +65,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.success.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20.0),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
                     border: Border.all(
                       color: AppColors.success.withValues(alpha: 0.25),
                     ),
@@ -106,7 +107,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: AppColors.success.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12.0),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
             ),
             child: Row(
@@ -284,7 +285,7 @@ class PrivacyPolicyPage extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: surfaceColor,
-        borderRadius: BorderRadius.circular(14.0),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: borderColor),
       ),
       child: Column(

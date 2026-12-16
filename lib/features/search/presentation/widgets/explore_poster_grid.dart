@@ -7,6 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../cubit/explore_feed_cubit.dart';
 import 'explore_poster_card.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Paginated 3-column poster grid, used by search results and See All.
 class ExplorePosterGrid extends StatelessWidget {
@@ -89,7 +90,7 @@ class ExplorePosterGrid extends StatelessWidget {
                     backgroundColor: context.primary,
                     foregroundColor: context.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xl,

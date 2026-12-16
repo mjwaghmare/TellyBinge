@@ -37,6 +37,8 @@ import '../cubit/movie_details_state.dart';
 import '../../../person/presentation/widgets/person_details_bottom_sheet.dart';
 import '../../../custom_lists/domain/models/custom_list_item_model.dart';
 import '../../../custom_lists/presentation/widgets/add_to_list_bottom_sheet.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class MovieDetailsPage extends StatelessWidget {
   final int movieId;
@@ -370,14 +372,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             appBar: AppBar(
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              leading: IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 20,
-                  color: context.textPrimary,
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
+              leading: const AppBackButton(),
             ),
             body: AppErrorView(
               failure: state.failure,
@@ -1113,8 +1108,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                     }
                                                   } catch (_) {}
                                                 },
-                                                activeIcon: Icons.check,
-                                                inactiveIcon: Icons.check,
+                                                activeIcon: Icons.check_rounded,
+                                                inactiveIcon: Icons.check_rounded,
                                                 activeIconColor: context
                                                     .statusColors
                                                     .complete,
@@ -1585,24 +1580,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                   Positioned(
                     top: MediaQuery.paddingOf(context).top + 6,
                     left: 16,
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        tooltip: 'Back',
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                          color: AppColors.textOnPrimary,
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ),
+                    child: const AppBackButton.onImage(),
                   ),
                 ],
               ),
@@ -1699,7 +1677,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8.0),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: Stack(
                 children: [
                   AspectRatio(

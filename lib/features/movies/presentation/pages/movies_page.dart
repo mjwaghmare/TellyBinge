@@ -25,6 +25,7 @@ import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class MoviesPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -814,7 +815,7 @@ class MoviesPageState extends State<MoviesPage> {
               margin: AppSpacing.cardMargin,
               decoration: BoxDecoration(
                 color: AppColors.error,
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               alignment: Alignment.centerLeft,
               padding: const EdgeInsets.only(left: AppSpacing.xl),
@@ -837,7 +838,7 @@ class MoviesPageState extends State<MoviesPage> {
               margin: AppSpacing.cardMargin,
               decoration: BoxDecoration(
                 color: context.statusColors.completeFill,
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               alignment: Alignment.centerRight,
               padding: const EdgeInsets.only(right: AppSpacing.xl),
@@ -881,7 +882,7 @@ class MoviesPageState extends State<MoviesPage> {
                 color: (isMarkingAsWatched || isRemoving)
                     ? context.palette.surfaceInset
                     : Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: MovieProgressCardBody(
                 title: title,
@@ -1008,7 +1009,7 @@ class MoviesPageState extends State<MoviesPage> {
         height: 96.0,
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Row(
           children: [
@@ -1187,7 +1188,7 @@ class MoviesPageState extends State<MoviesPage> {
                       ),
                       child: Center(
                         child: Icon(
-                          Icons.check,
+                          Icons.check_rounded,
                           size: 20,
                           color: context.textTertiary,
                         ),
@@ -1237,7 +1238,7 @@ class MoviesPageState extends State<MoviesPage> {
         margin: AppSpacing.allXXS,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           color: Theme.of(context).cardColor,
         ),
         child: Stack(

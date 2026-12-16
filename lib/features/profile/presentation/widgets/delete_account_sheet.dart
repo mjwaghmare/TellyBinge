@@ -17,6 +17,7 @@ import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../custom_lists/presentation/cubit/custom_lists_cubit.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Runs the deletion, reporting each step to the callback it is given.
 typedef AccountDeleter =
@@ -262,7 +263,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
           ),
           decoration: BoxDecoration(
             color: context.palette.surfaceInset,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: borderColor),
           ),
           child: const Column(
@@ -313,11 +314,11 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
               vertical: 14,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               borderSide: BorderSide(color: borderColor),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               borderSide: const BorderSide(color: AppColors.error, width: 1.5),
             ),
             suffixIcon: _typedConfirmWord
@@ -495,7 +496,7 @@ class _ButtonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
     );
     return Row(
       children: [

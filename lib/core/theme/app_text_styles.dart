@@ -1,80 +1,113 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
+/// The type scale. Every UI font size is one of these seven steps, plus the
+/// 38pt [AppTextStyles.display] headline on login.
+class AppFontSize {
+  AppFontSize._();
+
+  /// Badges, units and captions under posters. Nothing smaller in the UI.
+  static const double xxs = 11.0;
+  static const double xs = 12.0;
+  static const double sm = 14.0;
+  static const double md = 16.0;
+  static const double lg = 20.0;
+  static const double xl = 24.0;
+  static const double xxl = 32.0;
+}
+
 class AppTextStyles {
   AppTextStyles._();
 
   static const String fontFamily = 'PlusJakartaSans';
 
+  static const TextStyle xxs = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppFontSize.xxs,
+    fontWeight: FontWeight.normal,
+  );
+
+  static const TextStyle xxsMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppFontSize.xxs,
+    fontWeight: FontWeight.w500,
+  );
+
+  static const TextStyle xxsBold = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppFontSize.xxs,
+    fontWeight: FontWeight.bold,
+  );
+
   static const TextStyle xs = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 12.0,
+    fontSize: AppFontSize.xs,
     fontWeight: FontWeight.normal,
   );
 
   static const TextStyle xsMedium = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 12.0,
+    fontSize: AppFontSize.xs,
     fontWeight: FontWeight.w500,
   );
 
   static const TextStyle sm = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14.0,
+    fontSize: AppFontSize.sm,
     fontWeight: FontWeight.normal,
   );
 
   static const TextStyle smMedium = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14.0,
+    fontSize: AppFontSize.sm,
     fontWeight: FontWeight.w500,
   );
 
   static const TextStyle smBold = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14.0,
+    fontSize: AppFontSize.sm,
     fontWeight: FontWeight.bold,
   );
 
   static const TextStyle md = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 16.0,
+    fontSize: AppFontSize.md,
     fontWeight: FontWeight.normal,
   );
 
   static const TextStyle mdMedium = TextStyle(
     fontFamily: fontFamily,
     fontWeight: FontWeight.w500,
-    fontSize: 16.0,
+    fontSize: AppFontSize.md,
   );
 
   static const TextStyle mdBold = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 16.0,
+    fontSize: AppFontSize.md,
     fontWeight: FontWeight.bold,
   );
 
   static const TextStyle lg = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 20.0,
+    fontSize: AppFontSize.lg,
     fontWeight: FontWeight.w600,
   );
 
   static const TextStyle xl = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 24.0,
+    fontSize: AppFontSize.xl,
     fontWeight: FontWeight.bold,
   );
 
   static const TextStyle xsBold = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 12.0,
+    fontSize: AppFontSize.xs,
     fontWeight: FontWeight.bold,
   );
 
   static const TextStyle xxl = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 32.0,
+    fontSize: AppFontSize.xxl,
     fontWeight: FontWeight.bold,
   );
 
@@ -95,7 +128,7 @@ class AppTextStyles {
   /// Hero title style for large cinematic headlines and rank numbers.
   static const TextStyle posterTitle = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 28.0,
+    fontSize: AppFontSize.xxl,
     fontWeight: FontWeight.w800,
     height: 1.1,
     letterSpacing: -0.4,
@@ -104,7 +137,7 @@ class AppTextStyles {
   /// Section headers for movie, show, and explore sections.
   static const TextStyle posterHeader = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 18.0,
+    fontSize: AppFontSize.lg,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.2,
   );
@@ -112,7 +145,7 @@ class AppTextStyles {
   /// Display numbers for countdown timers, watch hours, and profile metrics.
   static const TextStyle posterStat = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 22.0,
+    fontSize: AppFontSize.lg,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.3,
   );
@@ -120,7 +153,7 @@ class AppTextStyles {
   /// Movie/Show taglines and critic quotes.
   static const TextStyle editorialTagline = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14.0,
+    fontSize: AppFontSize.sm,
     fontWeight: FontWeight.w500,
     fontStyle: FontStyle.italic,
     height: 1.4,
@@ -129,7 +162,7 @@ class AppTextStyles {
   /// Editorial quotes or spotlight titles.
   static const TextStyle editorialQuote = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 16.0,
+    fontSize: AppFontSize.md,
     fontWeight: FontWeight.w500,
     fontStyle: FontStyle.italic,
     height: 1.4,
@@ -138,7 +171,7 @@ class AppTextStyles {
   /// Elegant display titles for featured headers.
   static const TextStyle editorialTitle = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 24.0,
+    fontSize: AppFontSize.xl,
     fontWeight: FontWeight.w700,
     height: 1.2,
     letterSpacing: -0.3,

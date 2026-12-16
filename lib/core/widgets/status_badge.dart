@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/status_colors.dart';
+import '../theme/app_radius.dart';
 
 enum StatusBadgeVariant {
   /// Tinted container + colored text. For app surfaces and hero backdrops.
@@ -61,7 +62,7 @@ class StatusBadge extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(6.0),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
           border: border,
         ),
         child: Row(
@@ -75,8 +76,7 @@ class StatusBadge extends StatelessWidget {
             AppSpacing.gapW4,
             Text(
               text,
-              style: AppTextStyles.xsBold.copyWith(
-                fontSize: 10.5,
+              style: AppTextStyles.xxsBold.copyWith(
                 color: textColor,
                 letterSpacing: 0.6,
                 height: 1.1,

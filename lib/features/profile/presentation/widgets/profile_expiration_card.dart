@@ -6,6 +6,7 @@ import '../../../../core/services/notification_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// A card widget displaying a live reverse countdown timer for the 6-day
 /// free Apple Developer provisioning profile expiration.
@@ -61,7 +62,7 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: const Center(
@@ -111,7 +112,7 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
           color: statusColor.withValues(alpha: 0.3),
           width: 1.5,
@@ -131,7 +132,6 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
                     'Profile Expiration',
                     style: AppTextStyles.mdBold.copyWith(
                       color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontSize: 15,
                     ),
                   ),
                 ],
@@ -143,14 +143,13 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
                 ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   border: Border.all(color: statusColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   statusLabel,
-                  style: AppTextStyles.xsBold.copyWith(
+                  style: AppTextStyles.xxsBold.copyWith(
                     color: statusColor,
-                    fontSize: 11,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -224,7 +223,7 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
       constraints: const BoxConstraints(minWidth: 54),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
@@ -233,15 +232,13 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
           Text(
             value,
             style: AppTextStyles.posterStat.withTabularFigures().copyWith(
-              fontSize: 22.0,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: AppTextStyles.xsBold.copyWith(
-              fontSize: 9,
+            style: AppTextStyles.xxsBold.copyWith(
               color: accentColor,
               letterSpacing: 0.5,
             ),
@@ -256,8 +253,8 @@ class _ProfileExpirationCardState extends State<ProfileExpirationCard> {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         ':',
-        style: AppTextStyles.mdBold.copyWith(
-          fontSize: 18,
+        style: AppTextStyles.lg.copyWith(
+          fontWeight: FontWeight.bold,
           color: Theme.of(
             context,
           ).textTheme.bodyMedium?.color?.withValues(alpha: 0.5),

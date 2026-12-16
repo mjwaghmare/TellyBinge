@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_radius.dart';
 
 /// Reusable empty state widget used across the application.
 ///
@@ -172,7 +173,7 @@ class AppEmptyState extends StatelessWidget {
                 minimumSize: const Size(0, 48),
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 elevation: 0,
               ),

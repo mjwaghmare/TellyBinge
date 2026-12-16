@@ -7,6 +7,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/cubit/theme_cubit.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/selection_mark.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// User-facing name of each theme mode, shared with the Settings row.
 String themeModeLabel(ThemeMode mode) => switch (mode) {
@@ -83,7 +85,7 @@ class ThemeSelectionBottomSheet extends StatelessWidget {
                         height: 4,
                         decoration: BoxDecoration(
                           color: divider,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
                       ),
                     ),
@@ -168,7 +170,7 @@ class _ThemeOptionTile extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Row(
@@ -197,14 +199,12 @@ class _ThemeOptionTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 150),
-                  opacity: isSelected ? 1 : 0,
-                  child: Icon(
-                    Icons.check_rounded,
-                    size: 22,
-                    color: primaryText,
-                  ),
+                SelectionMark(
+                  selected: isSelected,
+                  color: primaryText,
+                  onColor: isDark
+                      ? AppColors.darkBackground
+                      : AppColors.lightSurfaceElevated,
                 ),
               ],
             ),

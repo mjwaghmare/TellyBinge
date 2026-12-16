@@ -4,6 +4,7 @@ import '../services/app_haptics.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_radius.dart';
 
 /// The app's two heading levels. Don't style headings by hand.
 ///
@@ -21,7 +22,7 @@ class SectionTitle extends StatelessWidget {
   final int maxLines;
 
   static TextStyle style(BuildContext context) => AppTextStyles.posterHeader
-      .copyWith(fontSize: 20, color: context.textPrimary);
+      .copyWith(color: context.textPrimary);
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +103,7 @@ class GroupLabel extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: context.palette.surfaceElevated,
-          borderRadius: BorderRadius.circular(20.0),
+          borderRadius: BorderRadius.circular(AppRadius.full),
         ),
         child: Text(
           title.toUpperCase(),

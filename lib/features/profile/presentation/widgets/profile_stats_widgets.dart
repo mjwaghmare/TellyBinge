@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/rolling_digit_text.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// One of the three stat columns at the top of the profile (episodes,
 /// movies, achievements): an icon chip, the count, a label and a sub line.
@@ -43,14 +44,13 @@ class ProfileStatColumn extends StatelessWidget {
         : AppColors.lightPrimary;
     final Color effectiveAccentDark = accentColor ?? AppColors.lightPrimary;
     final countStyle = AppTextStyles.posterStat.withTabularFigures().copyWith(
-      fontSize: 22.0,
       color: context.textPrimary,
     );
     final parsedCount = int.tryParse(count);
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AppSpacing.xs),
@@ -102,7 +102,6 @@ class ProfileStatColumn extends StatelessWidget {
               child: Text(
                 label,
                 style: AppTextStyles.xsMedium.copyWith(
-                  fontSize: 11.5,
                   letterSpacing: -0.2,
                   color: context.textPrimary,
                 ),
@@ -117,7 +116,6 @@ class ProfileStatColumn extends StatelessWidget {
                 child: Text(
                   timeSpent,
                   style: AppTextStyles.xsMedium.copyWith(
-                    fontSize: 11.5,
                     letterSpacing: -0.2,
                     color: context.textSecondary,
                   ),
@@ -256,7 +254,7 @@ class HeatmapMonthPage extends StatelessWidget {
                             AppHaptics.lightImpact();
                           },
                           child: Container(
-                            decoration: BoxDecoration(color: cellColor, borderRadius: BorderRadius.circular(4)),
+                            decoration: BoxDecoration(color: cellColor, borderRadius: BorderRadius.circular(AppRadius.xs)),
                             padding: const EdgeInsets.only(bottom: AppSpacing.micro, right: AppSpacing.xxs),
                             alignment: Alignment.bottomRight,
                             child: Text('$day', style: AppTextStyles.xsBold.copyWith(color: dayTextColor)),
@@ -296,7 +294,7 @@ class HeatmapLegend extends StatelessWidget {
             Container(
               width: 12,
               height: 12,
-              decoration: BoxDecoration(color: colors[i], borderRadius: BorderRadius.circular(1.5)),
+              decoration: BoxDecoration(color: colors[i], borderRadius: BorderRadius.circular(AppRadius.xs)),
             ),
           ],
           AppSpacing.gapW4,

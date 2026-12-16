@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import 'genre_poster_collage.dart';
 import 'onboarding_slide.dart';
+import '../../../../core/theme/app_radius.dart';
 
 // =============================================================================
 // SLIDE 1: TRACKING SHOWS & MOVIES
@@ -123,7 +124,7 @@ class _EpisodeRow extends StatelessWidget {
       ),
       child: isWatched
           ? const Icon(
-              Icons.check,
+              Icons.check_rounded,
               size: AppSpacing.sm,
               color: AppColors.darkBackground,
             )
@@ -238,7 +239,7 @@ class _ReleasesPreviewState extends State<_ReleasesPreview>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(8.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: Image.asset(
                   AppAssets.splashLogo,
                   width: 36.0,
@@ -397,7 +398,7 @@ class _SurpriseMePreviewState extends State<_SurpriseMePreview>
             ),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12.0),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
                 color: AppColors.primary.withValues(alpha: 0.3),
               ),

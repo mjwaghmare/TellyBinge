@@ -8,6 +8,7 @@ import '../features/dashboard/presentation/widgets/episode_progress_card.dart';
 import '../features/dashboard/presentation/widgets/upcoming_episode_card.dart';
 import '../features/movies/presentation/widgets/movie_progress_card_body.dart';
 import '../features/profile/presentation/widgets/profile_stats_widgets.dart';
+import '../core/theme/app_radius.dart';
 
 /// What a guest sees, blurred, behind the sign-in prompt on the Shows,
 /// Movies and Profile tabs: the tab's real widgets filled with sample data
@@ -191,7 +192,7 @@ class MoviesGuestPreview extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: MovieProgressCardBody.height),
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(6.0),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: MovieProgressCardBody(
               title: movie.title,

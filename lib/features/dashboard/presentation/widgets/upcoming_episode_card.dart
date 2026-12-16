@@ -8,6 +8,7 @@ import '../../../../core/utils/date_formats.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../models/enriched_show.dart';
 import 'episode_card_layout.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class UpcomingEpisodeCard extends StatelessWidget {
   final EnrichedShow enrichedShow;
@@ -36,9 +37,8 @@ class UpcomingEpisodeCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             unit,
-            style: AppTextStyles.xs.copyWith(
+            style: AppTextStyles.xxs.copyWith(
               color: context.textSecondary,
-              fontSize: 10.0,
               letterSpacing: 1.0,
             ),
           ),
@@ -96,7 +96,7 @@ class UpcomingEpisodeCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: EpisodeCardLayout(
           imageUrl: imageUrl,

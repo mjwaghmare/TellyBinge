@@ -20,6 +20,7 @@ import '../../data/repositories/feedback_repository_impl.dart';
 import '../../data/services/feedback_submission_guard.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import 'feedback_image_viewer.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class SubmitFeedbackSheet extends StatefulWidget {
   final ValueChanged<FeedbackItem>? onSubmit;
@@ -268,7 +269,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                     margin: const EdgeInsets.only(top: 4.0, bottom: 12.0),
                     decoration: BoxDecoration(
                       color: context.palette.border,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                   ),
                 ),
@@ -305,10 +306,9 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                 // 3. Main Title & Subtitle
                 Text(
                   'Submit your feedback',
-                  style: AppTextStyles.xl.copyWith(
+                  style: AppTextStyles.lg.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.textPrimary,
-                    fontSize: 22.0,
                   ),
                 ),
                 const SizedBox(height: 4.0),
@@ -316,7 +316,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                   'Choose a category below to submit your feedback.',
                   style: AppTextStyles.sm.copyWith(
                     color: context.textSecondary,
-                    fontSize: 13.0,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -326,7 +325,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                   padding: const EdgeInsets.all(4.0),
                   decoration: BoxDecoration(
                     color: context.palette.surfaceInset,
-                    borderRadius: BorderRadius.circular(14.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Row(
                     children: [
@@ -383,7 +382,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                 Container(
                   decoration: BoxDecoration(
                     color: context.palette.surfaceInset,
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: context.palette.border,
                     ),
@@ -401,13 +400,11 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                     onChanged: (_) => setState(() {}),
                     style: AppTextStyles.sm.copyWith(
                       color: context.textPrimary,
-                      fontSize: 14.5,
                     ),
                     decoration: InputDecoration(
                       hintText: _getTitlePlaceholder(),
                       hintStyle: AppTextStyles.sm.copyWith(
                         color: context.textTertiary,
-                        fontSize: 13.5,
                       ),
                       filled: false,
                       fillColor: Colors.transparent,
@@ -435,7 +432,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                 Container(
                   decoration: BoxDecoration(
                     color: context.palette.surfaceInset,
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: context.palette.border,
                     ),
@@ -528,7 +525,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                                 initialIndex: index,
                               ),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(12.0),
+                                borderRadius: BorderRadius.circular(AppRadius.md),
                                 child: Container(
                                   width: 80.0,
                                   height: 80.0,
@@ -607,7 +604,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                       ),
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.0),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       elevation: 0,
                     ),
@@ -625,9 +622,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                           )
                         : Text(
                             _getSubmitButtonText(),
-                            style: AppTextStyles.mdBold.copyWith(
-                              fontSize: 15.5,
-                            ),
+                            style: AppTextStyles.mdBold,
                           ),
                   ),
                 ),
@@ -658,7 +653,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
           padding: const EdgeInsets.symmetric(vertical: 9.0),
           decoration: BoxDecoration(
             color: isSelected ? context.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10.0),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Center(
             child: Text(
@@ -668,7 +663,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
                     ? context.onPrimary
                     : (context.textTertiary),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                fontSize: 13.5,
               ),
             ),
           ),
@@ -694,7 +688,7 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
           color: isSelected
               ? context.primary
               : (context.palette.surfaceInset),
-          borderRadius: BorderRadius.circular(20.0),
+          borderRadius: BorderRadius.circular(AppRadius.full),
           border: Border.all(
             color: isSelected
                 ? context.primary
@@ -707,7 +701,6 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
             color: isSelected
                 ? context.onPrimary
                 : (context.textSecondary),
-            fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
         ),

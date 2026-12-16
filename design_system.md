@@ -76,7 +76,8 @@ Typography is driven globally by **Google Fonts Plus Jakarta Sans** via `AppThem
 
 | Style Token | Font Size | Weight | Line Height / Case | Common Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| `AppTextStyles.xs` | 12.0pt | Normal | Regular | Timestamps, small metadata badges |
+| `AppTextStyles.xxs` / `xxsMedium` / `xxsBold` | 11.0pt | Normal / w500 / w700 | Regular | Badges, units, captions under posters |
+| `AppTextStyles.xs` | 12.0pt | Normal | Regular | Timestamps, small metadata |
 | `AppTextStyles.xsMedium` | 12.0pt | Medium (w500) | Regular | Bottom nav labels, tags |
 | `AppTextStyles.sm` | 14.0pt | Normal | Regular | Body text, list descriptions |
 | `AppTextStyles.smMedium` | 14.0pt | Medium (w500) | Regular | Subtitles, input field values |
@@ -87,15 +88,22 @@ Typography is driven globally by **Google Fonts Plus Jakarta Sans** via `AppThem
 | `AppTextStyles.lg` | 20.0pt | SemiBold (w600) | Regular | AppBar titles, modal headers |
 | `AppTextStyles.xl` | 24.0pt | Bold (w700) | Regular | Page hero titles |
 | `AppTextStyles.xxl` | 32.0pt | Bold (w700) | Regular | Hero stats numbers |
+| `AppTextStyles.display` | 38.0pt | ExtraBold (w800) | Tight | Login headline only |
+
+**Seven sizes, no others:** 11, 12, 14, 16, 20, 24, 32 (`AppFontSize.xxs` to
+`xxl`), plus the 38pt login headline. Pick the style with the right size instead
+of writing `copyWith(fontSize: …)`. Nothing in the UI goes below 11pt.
+Artwork is exempt: the polaroid share card, the Top 5 rank numerals, the scaled
+onboarding genre tiles, the TMDB logo tile, and emoji.
 
 ### Display & Editorial Tokens (Unified Plus Jakarta Sans)
 All UI typography uses **Plus Jakarta Sans** exclusively, relying on weight, size, and tracking for hierarchy:
 
 | Style Token | Font Family | Style / Weight | Usage |
 | :--- | :--- | :--- | :--- |
-| `AppTextStyles.posterTitle` | **Plus Jakarta Sans** | ExtraBold (28pt) | Large landing headlines & rank numbers |
-| `AppTextStyles.posterHeader` | **Plus Jakarta Sans** | Bold (18pt) | Base for section headings. Use `SectionTitle` (20pt) rather than styling it by hand |
-| `AppTextStyles.posterStat` | **Plus Jakarta Sans** | Bold (22pt) | Live countdown digits & profile stat numbers |
+| `AppTextStyles.posterTitle` | **Plus Jakarta Sans** | ExtraBold (32pt) | Large landing headlines & rank numbers |
+| `AppTextStyles.posterHeader` | **Plus Jakarta Sans** | Bold (20pt) | Base for section headings. Use `SectionTitle` rather than styling it by hand |
+| `AppTextStyles.posterStat` | **Plus Jakarta Sans** | Bold (20pt) | Live countdown digits & profile stat numbers |
 | `AppTextStyles.editorialTagline`| **Plus Jakarta Sans** | Medium Italic (14pt) | Movie / TV show official taglines |
 | `AppTextStyles.editorialQuote` | **Plus Jakarta Sans** | Medium Italic (16pt) | Critic reviews and spotlight quotes |
 | `AppTextStyles.editorialTitle` | **Plus Jakarta Sans** | Bold (24pt) | Featured headers |
@@ -158,12 +166,28 @@ tokens in [`lib/core/theme/app_spacing.dart`](lib/core/theme/app_spacing.dart).
 - **Padding Insets**: `AppSpacing.allXXS`, `AppSpacing.allXS`,
   `AppSpacing.allSM`, `AppSpacing.allMD`, `AppSpacing.allLG`, `AppSpacing.allXL`
 
+### Corner Radius
+From [`app_radius.dart`](lib/core/theme/app_radius.dart). Don't use raw numbers
+or `AppSpacing` values for corners.
+
+| Token | Value | Use for |
+| :--- | :--- | :--- |
+| `AppRadius.xs` | 4pt | Badges and tags, calendar cells |
+| `AppRadius.sm` | 8pt | Posters in lists, thumbnails, icon tiles, small buttons, swipeable rows |
+| `AppRadius.md` | 12pt | **Default:** cards, buttons, inputs, bottom sheet corners |
+| `AppRadius.lg` | 16pt | Large cards and hero artwork |
+| `AppRadius.xl` | 24pt | Dialogs and other large floating surfaces |
+| `AppRadius.full` | 999pt | Pills, filter chips, count bubbles, progress bars, drag handles |
+
+When one rounded box sits inside another, subtract the gap so the corners stay
+parallel: `AppRadius.md - 1` inside a 12pt card with a 1pt border.
+
 ---
 
 ## 4. 🧩 Component Conventions
 
 ### Cards & Surfaces
-- **Border Radius**: Default card radius is **12.0pt** (`BorderRadius.circular(12)`).
+- **Border Radius**: Default card radius is **12pt** (`BorderRadius.circular(AppRadius.md)`).
 - **Elevation**: Elevation `2.0` for content cards; `0.0` with subtle border for flat surfaces.
 - **Background**: Uses `Theme.of(context).cardColor` or `AppColors.surfaceDarkAlt` in modals.
 
@@ -198,14 +222,30 @@ tokens in [`lib/core/theme/app_spacing.dart`](lib/core/theme/app_spacing.dart).
 - **Favorite (heart)**: favoriting an untracked title adds it to the
   watchlist as well, instead of showing an error.
 
+### Back, Close & Selection
+One of each, from [`app_nav_buttons.dart`](lib/core/widgets/app_nav_buttons.dart)
+and [`selection_mark.dart`](lib/core/widgets/selection_mark.dart). Back and close
+have a 48dp tap area and a screen-reader label built in.
+
+| Control | Widget | Notes |
+| :--- | :--- | :--- |
+| Back | `AppBackButton` | `AppBackButton.onImage()` over hero images. An `AppBar` with no `leading` gets the same icon from the theme |
+| Close / dismiss | `AppCloseButton` | `AppCloseButton.onImage()` over photos, posters and video |
+| Clear a text field | `Icons.cancel_rounded`, 18pt | Not a close button; give it a "Clear…" tooltip |
+| Selected option | `SelectionMark` | Filled circle with a tick, empty ring when not selected. In `AppActionSheet` menus pass `showUnselected: false` |
+| On / off setting | `Switch.adaptive` | Settings only |
+| Watched | `AnimatedCheckButton` | Green. Never use it for choosing an option |
+
+The tick is always `Icons.check_rounded`.
+
 ### Bottom Sheets & Modals
 - **Chrome**: 12pt top corners, `surfaceElevated` / `lightSurfaceElevated`
   background and a 36×4 drag handle. Use `AppBottomSheet.show()`, or
   `AppBottomSheet.shape` / `backgroundColor()` / `AppSheetHandle` for sheets
   that paint their own container ([`app_bottom_sheet.dart`](lib/core/widgets/app_bottom_sheet.dart)).
 - **Option menus & single-choice pickers**: `AppActionSheet` — icon tile, label,
-  optional subtitle; pass a check icon as `trailing` for the selected option and
-  `SizedBox.shrink()` for the rest. Apply the choice on tap (no Apply/Cancel).
+  optional subtitle; pass `SelectionMark(selected: …, showUnselected: false)` as
+  `trailing`. Apply the choice on tap (no Apply/Cancel).
 - **Confirmations**: `AppConfirmSheet` — icon, title, message, Cancel + Confirm.
   Destructive actions are red; neutral questions pass `isDestructive: false`.
   Don't use `AlertDialog` or `PopupMenuButton` for these.
@@ -233,3 +273,5 @@ tokens in [`lib/core/theme/app_spacing.dart`](lib/core/theme/app_spacing.dart).
    §1). Red never marks a user's own choice (e.g. stopped/paused).
 6. **Shared Formats**: Dates go through `DateFormats` and section headings
    through `SectionHeader` / `SectionTitle`. Don't hand-roll either.
+7. **No Raw Radii or Font Sizes**: Use `AppRadius` and `AppTextStyles` /
+   `AppFontSize`. `test/core/theme/design_tokens_test.dart` fails on raw numbers.

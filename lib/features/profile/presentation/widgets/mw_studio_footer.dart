@@ -180,7 +180,7 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
                       ),
                       Text(
                         '💜',
-                        style: AppTextStyles.sm.copyWith(fontSize: 13),
+                        style: AppTextStyles.sm,
                       ),
                       Text(
                         ' by ${AppConstants.appCreator}',

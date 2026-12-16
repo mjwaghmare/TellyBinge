@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_radius.dart';
 
 /// A single row in an [AppActionSheet].
 class AppActionSheetAction {
@@ -94,10 +95,10 @@ class AppActionSheet extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: sheetColor,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   child: Scrollbar(
                     child: SingleChildScrollView(
                       child: Column(
@@ -176,12 +177,12 @@ class AppActionSheet extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: sheetColor,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: () => Navigator.pop(context),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -256,7 +257,7 @@ class AppActionSheet extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: bgColor,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Center(
                   child: action.iconWidget ??

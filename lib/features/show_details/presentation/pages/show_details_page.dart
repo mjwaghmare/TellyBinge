@@ -44,6 +44,8 @@ import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/cast_card.dart';
 import '../../../../core/widgets/in_watchlist_button.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class ShowDetailsPage extends StatelessWidget {
   final int mediaId;
@@ -569,24 +571,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 6,
                 left: 16,
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    tooltip: 'Back',
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 18,
-                      color: AppColors.textOnPrimary,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
+                child: const AppBackButton.onImage(),
               ),
             ],
           ),
@@ -1345,7 +1330,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                               width: 130,
                               height: 200,
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(AppRadius.sm),
                                 child: Stack(
                                   children: [
                                     Positioned.fill(
@@ -1919,7 +1904,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                       color: (_expandedSeasons[seasonNumber] ?? false)
                           ? Colors.transparent
                           : context.palette.surface,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       border:
                           context.isLight &&
                               !(_expandedSeasons[seasonNumber] ?? false)
@@ -2024,7 +2009,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                           : context.palette.border,
                                     ),
                                     child: Icon(
-                                      Icons.check,
+                                      Icons.check_rounded,
                                       size: 20,
                                       color: allReleasedWatched
                                           ? AppColors.textOnPrimary
@@ -2098,7 +2083,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                             child: epCount > 0
                                 ? ClipRRect(
                                     borderRadius: const BorderRadius.vertical(
-                                      bottom: Radius.circular(8),
+                                      bottom: Radius.circular(AppRadius.sm),
                                     ),
                                     child: progressBar,
                                   )
@@ -2321,7 +2306,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           ),
           decoration: BoxDecoration(
             color: context.palette.surfaceOverlay,
-            borderRadius: BorderRadius.circular(8.0),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             border: context.isLight
                 ? Border.all(color: AppColors.borderLight)
                 : null,

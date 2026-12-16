@@ -15,6 +15,7 @@ import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/tv_status_cubit.dart';
 import 'explore_quick_actions_sheet.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Poster tile used across Explore: feed rows, See All and search results.
 ///
@@ -69,7 +70,7 @@ class ExplorePosterCard extends StatelessWidget {
     );
 
     final poster = ClipRRect(
-      borderRadius: BorderRadius.circular(8.0),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Stack(
         fit: StackFit.expand,
         children: [

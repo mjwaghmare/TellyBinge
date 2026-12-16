@@ -6,6 +6,8 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import 'profile_page.dart'; // For HorizontalItem
 import '../../../../features/explore/presentation/pages/movie_details_page.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class WatchedMoviesPage extends StatelessWidget {
   final List<HorizontalItem> watchedMovies;
@@ -28,18 +30,10 @@ class WatchedMoviesPage extends StatelessWidget {
           title,
           style: AppTextStyles.lg.copyWith(
             color: Theme.of(context).textTheme.bodyLarge?.color,
-            fontSize: 18.0,
             fontWeight: FontWeight.bold,
           ),
         ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppBackButton(),
       ),
       body: watchedMovies.isEmpty
           ? Center(
@@ -83,7 +77,7 @@ class WatchedMoviesPage extends StatelessWidget {
               children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8.0),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: Container(
                       color: context.palette.surfaceElevated,
                       width: double.infinity,
@@ -118,7 +112,6 @@ class WatchedMoviesPage extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.xsMedium.copyWith(
                     color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -131,8 +124,7 @@ class WatchedMoviesPage extends StatelessWidget {
                       const SizedBox(width: 3),
                       Text(
                         movie.voteAverage.toStringAsFixed(1),
-                        style: AppTextStyles.xs.copyWith(
-                          fontSize: 10.0,
+                        style: AppTextStyles.xxs.copyWith(
                           color:
                               Theme.of(context).textTheme.bodyMedium?.color ??
                               AppColors.textSecondary,
@@ -142,8 +134,7 @@ class WatchedMoviesPage extends StatelessWidget {
                         AppSpacing.gapW4,
                         Text(
                           '•',
-                          style: AppTextStyles.xs.copyWith(
-                            fontSize: 10.0,
+                          style: AppTextStyles.xxs.copyWith(
                             color:
                                 Theme.of(context).textTheme.bodyMedium?.color ??
                                 AppColors.textSecondary,
@@ -152,8 +143,7 @@ class WatchedMoviesPage extends StatelessWidget {
                         AppSpacing.gapW4,
                         Text(
                           _getYear(movie.releaseDate),
-                          style: AppTextStyles.xs.copyWith(
-                            fontSize: 10.0,
+                          style: AppTextStyles.xxs.copyWith(
                             color:
                                 Theme.of(context).textTheme.bodyMedium?.color ??
                                 AppColors.textSecondary,
@@ -163,8 +153,7 @@ class WatchedMoviesPage extends StatelessWidget {
                     ] else if (_getYear(movie.releaseDate).isNotEmpty) ...[
                       Text(
                         _getYear(movie.releaseDate),
-                        style: AppTextStyles.xs.copyWith(
-                          fontSize: 10.0,
+                        style: AppTextStyles.xxs.copyWith(
                           color:
                               Theme.of(context).textTheme.bodyMedium?.color ??
                               AppColors.textSecondary,

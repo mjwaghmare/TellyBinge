@@ -20,6 +20,9 @@ import '../../domain/models/custom_list_model.dart';
 import '../cubit/custom_lists_cubit.dart';
 import '../cubit/custom_lists_state.dart';
 import '../widgets/create_list_bottom_sheet.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/widgets/selection_mark.dart';
+import '../../../../core/theme/app_radius.dart';
 
 enum CustomListSortOption {
   dateAddedDesc,
@@ -115,9 +118,10 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
       label: label,
       subtitle: subtitle,
       icon: icon,
-      trailing: isSelected
-          ? Icon(Icons.check_circle_rounded, color: context.primary, size: 22)
-          : const SizedBox.shrink(),
+      trailing: SelectionMark(
+        selected: isSelected,
+        showUnselected: false,
+      ),
       onTap: () {
         AppHaptics.lightImpact();
         setState(() => _sortOption = option);
@@ -226,14 +230,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
             appBar: AppBar(
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               elevation: 0,
-              leading: IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: context.textPrimary,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
+              leading: const AppBackButton(),
             ),
             body: Center(
               child: CircularProgressIndicator(
@@ -250,14 +247,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
             appBar: AppBar(
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               elevation: 0,
-              leading: IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: context.textPrimary,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
+              leading: const AppBackButton(),
             ),
             body: Center(
               child: Padding(
@@ -278,14 +268,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
             appBar: AppBar(
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               elevation: 0,
-              leading: IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: context.textPrimary,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
+              leading: const AppBackButton(),
             ),
             body: Center(
               child: Text(
@@ -304,14 +287,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
           appBar: AppBar(
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             elevation: 0,
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: context.textPrimary,
-                size: 20,
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
+            leading: const AppBackButton(),
             title: Text(
               currentList.name,
               maxLines: 1,
@@ -441,7 +417,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                               // Poster card
                               Expanded(
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(AppRadius.sm),
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
@@ -488,12 +464,11 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                           decoration: BoxDecoration(
                                             color: Colors.black.withValues(alpha: 0.75),
                                             borderRadius:
-                                                BorderRadius.circular(4),
+                                                BorderRadius.circular(AppRadius.xs),
                                           ),
                                           child: Text(
                                             item.isMovie ? 'MOVIE' : 'TV',
-                                            style: AppTextStyles.xs.copyWith(
-                                              fontSize: 9,
+                                            style: AppTextStyles.xxs.copyWith(
                                               fontWeight: FontWeight.bold,
                                               color: AppColors.textOnPrimary,
                                             ),
@@ -514,7 +489,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                             decoration: BoxDecoration(
                                               color: Colors.black.withValues(alpha: 0.75),
                                               borderRadius:
-                                                  BorderRadius.circular(4),
+                                                  BorderRadius.circular(AppRadius.xs),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -527,8 +502,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                                 const SizedBox(width: 2),
                                                 Text(
                                                   item.voteAverage.toStringAsFixed(1),
-                                                  style: AppTextStyles.xs.copyWith(
-                                                    fontSize: 9,
+                                                  style: AppTextStyles.xxs.copyWith(
                                                     fontWeight: FontWeight.bold,
                                                     color: AppColors.textOnPrimary,
                                                   ),
@@ -559,8 +533,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                   item.releaseDate!.length >= 4)
                                 Text(
                                   item.releaseDate!.substring(0, 4),
-                                  style: AppTextStyles.xs.copyWith(
-                                    fontSize: 11,
+                                  style: AppTextStyles.xxs.copyWith(
                                     color: context.textTertiary,
                                   ),
                                 ),

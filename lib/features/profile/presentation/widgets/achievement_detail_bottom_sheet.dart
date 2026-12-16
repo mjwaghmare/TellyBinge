@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../domain/models/achievement.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// A bottom sheet that shows detailed information about a single or stacked set of achievements.
 class AchievementDetailBottomSheet extends StatelessWidget {
@@ -89,7 +90,7 @@ class AchievementDetailBottomSheet extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: context.palette.surfaceOverlay,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(
           color: context.palette.border,
           width: 1,
@@ -303,14 +304,14 @@ class _AchievementStackBottomSheetState
                   child: Container(
                     decoration: BoxDecoration(
                       color: card2Color,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                       border: Border.all(
                         color: context.palette.border,
                         width: 1,
                       ),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                       child: _AchievementCardContent(
                         achievement: widget.achievements[_currentIndex + 3],
                         isCelebration: widget.isCelebration,
@@ -330,7 +331,7 @@ class _AchievementStackBottomSheetState
                 child: Container(
                   decoration: BoxDecoration(
                     color: card2CurrentColor,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     border: Border.all(
                       color: context.palette.border,
                       width: 1,
@@ -346,7 +347,7 @@ class _AchievementStackBottomSheetState
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     child: _AchievementCardContent(
                       achievement: widget.achievements[_currentIndex + 2],
                       isCelebration: widget.isCelebration,
@@ -365,7 +366,7 @@ class _AchievementStackBottomSheetState
                 child: Container(
                   decoration: BoxDecoration(
                     color: card1CurrentColor,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     border: Border.all(
                       color: context.palette.border,
                       width: 1,
@@ -381,7 +382,7 @@ class _AchievementStackBottomSheetState
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     child: _AchievementCardContent(
                       achievement: widget.achievements[_currentIndex + 1],
                       isCelebration: widget.isCelebration,
@@ -404,7 +405,7 @@ class _AchievementStackBottomSheetState
                   child: Container(
                     decoration: BoxDecoration(
                       color: topCardColor,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                       border: Border.all(
                         color: context.palette.border,
                         width: 1,
@@ -474,7 +475,7 @@ class _AchievementCardContent extends StatelessWidget {
               color: isLight
                   ? Colors.black.withValues(alpha: 0.18)
                   : Colors.white.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.full),
             ),
           ),
 
@@ -492,7 +493,7 @@ class _AchievementCardContent extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: tierColors.first.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                       border: Border.all(
                         color: tierColors.first.withValues(alpha: 0.45),
                         width: 1,
@@ -500,9 +501,8 @@ class _AchievementCardContent extends StatelessWidget {
                     ),
                     child: Text(
                       '${AchievementDetailBottomSheet._tierLabel(achievement.tier)} TIER${achievement.isMaxTier ? ' (MAX)' : ''}',
-                      style: AppTextStyles.xsBold.copyWith(
+                      style: AppTextStyles.xxsBold.copyWith(
                         color: tierColors.first,
-                        fontSize: 11,
                         letterSpacing: 1.0,
                       ),
                     ),
@@ -523,7 +523,6 @@ class _AchievementCardContent extends StatelessWidget {
                   style: AppTextStyles.lg.copyWith(
                     color: context.textPrimary,
                     fontWeight: FontWeight.bold,
-                    fontSize: 20,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,
@@ -540,7 +539,6 @@ class _AchievementCardContent extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppTextStyles.sm.copyWith(
                       color: context.textSecondary,
-                      fontSize: 13,
                       height: 1.35,
                     ),
                     maxLines: 2,
@@ -626,7 +624,7 @@ class _TierMilestoneStepper extends StatelessWidget {
                       color: currentVal >= entries[i + 1].value
                           ? (context.palette.accentText)
                           : (context.palette.border),
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                   ),
                 ),
@@ -715,8 +713,7 @@ class _TierMilestoneStepper extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           tierTitle,
-          style: AppTextStyles.xs.copyWith(
-            fontSize: 10,
+          style: AppTextStyles.xxs.copyWith(
             fontWeight: isNext
                 ? FontWeight.bold
                 : (isReached ? FontWeight.w600 : FontWeight.normal),
@@ -729,8 +726,7 @@ class _TierMilestoneStepper extends StatelessWidget {
         ),
         Text(
           targetLabel,
-          style: AppTextStyles.xs.copyWith(
-            fontSize: 9.5,
+          style: AppTextStyles.xxs.copyWith(
             fontWeight: FontWeight.w500,
             color: isReached
                 ? (isLight ? tierColor : AppColors.primaryLight)
@@ -757,7 +753,7 @@ class _TierNextProgress extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
         decoration: BoxDecoration(
           color: AppColors.success.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.full),
           border: Border.all(
             color: AppColors.success.withValues(alpha: 0.35),
             width: 1,
@@ -774,9 +770,8 @@ class _TierNextProgress extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               'ALL TIERS COMPLETED',
-              style: AppTextStyles.xsBold.copyWith(
+              style: AppTextStyles.xxsBold.copyWith(
                 color: AppColors.success,
-                fontSize: 11,
                 letterSpacing: 0.6,
               ),
             ),
@@ -825,7 +820,7 @@ class _TierNextProgress extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           ClipRRect(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(AppRadius.full),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
@@ -880,7 +875,7 @@ class _AchievementProgress extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           ClipRRect(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(AppRadius.full),
             child: LinearProgressIndicator(
               value: achievement.progress,
               minHeight: 6,

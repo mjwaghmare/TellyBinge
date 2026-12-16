@@ -11,6 +11,7 @@ import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import 'login_poster_wall.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Reusable full-tab prompt displayed when a guest user navigates to a tab
 /// requiring an account (e.g. Shows, Movies, Profile).
@@ -215,7 +216,6 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
                                           style: AppTextStyles.posterTitle
                                               .withColor(textColor)
                                               .copyWith(
-                                                fontSize: 32.0,
                                                 letterSpacing: 1.0,
                                               ),
                                         ),
@@ -243,7 +243,7 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
                                         decoration: BoxDecoration(
                                           color: surfaceColor,
                                           borderRadius:
-                                              BorderRadius.circular(16.0),
+                                              BorderRadius.circular(AppRadius.lg),
                                           border: Border.all(color: borderColor),
                                           boxShadow: [
                                             BoxShadow(
@@ -403,7 +403,7 @@ class AuthGoogleSignInButton extends StatelessWidget {
             ),
             minimumSize: const Size.fromHeight(54.0),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.0),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             elevation: 0,
           ),

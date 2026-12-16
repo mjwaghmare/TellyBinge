@@ -24,6 +24,8 @@ import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../data/explore_sources.dart';
 import 'explore_language_filter_button.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class SurpriseMeSheet extends StatefulWidget {
   final String? initialLanguage;
@@ -416,14 +418,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                       _buildLanguageFilterButton(),
                     ],
                   ),
-                  IconButton(
-                    tooltip: 'Close',
-                    icon: Icon(
-                      Icons.close,
-                      color: context.textPrimary,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
+                  const AppCloseButton(),
                 ],
               ),
             ),
@@ -622,7 +617,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: context.palette.surfaceElevated,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: posterPath != null && posterPath.isNotEmpty
@@ -774,7 +769,7 @@ class _PremiumPulseGridState extends State<_PremiumPulseGrid>
                 child: Container(
                   decoration: BoxDecoration(
                     color: context.palette.surfaceElevated, // Sleek metallic grey
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),

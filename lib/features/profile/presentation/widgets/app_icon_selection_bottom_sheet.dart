@@ -11,6 +11,8 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../cubit/app_icon_cubit.dart';
 import '../cubit/app_icon_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Modal bottom sheet for selecting the application launcher icon.
 /// Displays a 3x4 grid of 12 icon variants, all available to every user.
@@ -128,15 +130,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                             ),
                           ),
                         ),
-                      IconButton(
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: context.textSecondary,
-                          size: 22,
-                        ),
-                        tooltip: 'Close',
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
+                      const AppCloseButton(),
                     ],
                   ),
                 ),
@@ -188,7 +182,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                         color: isDark
                             ? AppColors.surface.withValues(alpha: 0.6)
                             : AppColors.lightSurfaceElevated,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: context.palette.border,
                           width: 1,
@@ -272,7 +266,7 @@ class _AppIconTile extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.all(3.0),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(AppRadius.lg + 3),
                   border: Border.all(
                     color: isSelected ? ringColor : Colors.transparent,
                     width: 2.2,
@@ -290,7 +284,7 @@ class _AppIconTile extends StatelessWidget {
                 child: AspectRatio(
                   aspectRatio: 1.0,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -310,7 +304,7 @@ class _AppIconTile extends StatelessWidget {
                         IgnorePointer(
                           child: Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.12),
                                 width: 1.0,
@@ -374,9 +368,8 @@ class _AppIconTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: AppTextStyles.xs.copyWith(
+            style: AppTextStyles.xxs.copyWith(
               color: subtitleText,
-              fontSize: 10,
             ),
           ),
         ],

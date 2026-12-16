@@ -22,6 +22,8 @@ import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/settings_cubit.dart';
 import 'settings_page.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Clean Notification Model supporting poster, title, episode code, and deep link
 class CleanNotificationItem {
@@ -518,20 +520,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Navigator.canPop(context)
-            ? IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: context.textPrimary,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.pop(context),
-              )
+            ? const AppBackButton()
             : null,
         title: Text(
           'Notifications',
           style: AppTextStyles.xl.copyWith(
             color: context.textPrimary,
-            fontSize: 26,
             fontWeight: FontWeight.bold,
             letterSpacing: -0.5,
           ),
@@ -637,7 +631,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => _onNotificationTap(item),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
@@ -645,7 +639,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             decoration: BoxDecoration(
               color: context.palette.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
                 color: !item.isRead
                     ? context.primary.withValues(alpha: 0.25)
@@ -681,7 +675,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.smBold.copyWith(
-                          fontSize: 14.0,
                           color: context.textPrimary,
                         ),
                       ),
@@ -696,7 +689,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.xs.copyWith(
                             color: context.textSecondary,
-                            fontSize: 11.5,
                             height: 1.25,
                           ),
                         ),
@@ -735,7 +727,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     const double height = 54;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
         width: width,
         height: height,
@@ -859,7 +851,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     vertical: AppSpacing.sm,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
               ),

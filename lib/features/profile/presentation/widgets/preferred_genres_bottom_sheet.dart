@@ -14,6 +14,7 @@ import '../../../onboarding/presentation/widgets/genre_poster_collage.dart';
 import '../../../onboarding/presentation/widgets/onboarding_slide.dart';
 import '../../../search/data/explore_genres.dart';
 import '../cubit/settings_cubit.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Modal bottom sheet allowing users to view and update their preferred genres
 /// matching the exact OBS poster collage experience.
@@ -217,7 +218,7 @@ class _PreferredGenresBottomSheetState
                     backgroundColor: context.primary,
                     foregroundColor: context.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     elevation: 0,
                   ),
@@ -247,7 +248,7 @@ class _PreferredGenresBottomSheetState
       ),
       decoration: BoxDecoration(
         color: context.primary.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: context.primary.withValues(alpha: 0.4),
         ),

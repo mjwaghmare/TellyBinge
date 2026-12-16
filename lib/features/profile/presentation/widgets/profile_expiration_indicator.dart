@@ -189,7 +189,6 @@ class _ProfileExpirationIndicatorState
                     child: Text(
                       label,
                       style: AppTextStyles.smBold.copyWith(
-                        fontSize: 13,
                         color: indicatorColor,
                         letterSpacing: -0.3,
                         fontFeatures: const [FontFeature.tabularFigures()],

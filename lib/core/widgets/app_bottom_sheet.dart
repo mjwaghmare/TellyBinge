@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 
 /// Shared chrome for every modal bottom sheet in the app: Level 2
 /// `surfaceElevated` background, 12pt top corners and a drag handle.
@@ -10,7 +11,7 @@ import '../theme/app_colors.dart';
 class AppBottomSheet {
   AppBottomSheet._();
 
-  static const double radius = 12.0;
+  static const double radius = AppRadius.md;
 
   static const BorderRadius borderRadius =
       BorderRadius.vertical(top: Radius.circular(radius));
@@ -87,7 +88,7 @@ class AppSheetHandle extends StatelessWidget {
         height: 4,
         decoration: BoxDecoration(
           color: context.palette.border,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(AppRadius.full),
         ),
       ),
     );

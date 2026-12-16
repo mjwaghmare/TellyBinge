@@ -14,6 +14,8 @@ import '../../data/repositories/feedback_repository_impl.dart';
 import '../widgets/feedback_card.dart';
 import '../widgets/submit_feedback_sheet.dart';
 import 'feedback_details_page.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class FeedbackBoardPage extends StatefulWidget {
   final FeedbackRepository? feedbackRepository;
@@ -234,14 +236,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
           scrolledUnderElevation: 0,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: context.textPrimary,
-              size: 20,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
+          leading: const AppBackButton(),
           title: Text(
             'Feedback & Requests',
             style: AppTextStyles.lg.copyWith(
@@ -274,14 +269,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: context.textPrimary,
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppBackButton(),
         title: Text(
           'Feedback & Requests',
           style: AppTextStyles.lg.copyWith(
@@ -336,7 +324,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: context.palette.surface,
-                        borderRadius: BorderRadius.circular(14.0),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: context.palette.border,
                           width: 1.0,
@@ -351,7 +339,6 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                         },
                         style: AppTextStyles.sm.copyWith(
                           color: context.textPrimary,
-                          fontSize: 14.5,
                         ),
                         decoration: InputDecoration(
                           hintText: 'Search feedback or ideas...',
@@ -365,8 +352,9 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                           ),
                           suffixIcon: _searchQuery.isNotEmpty
                               ? IconButton(
+                                  tooltip: 'Clear search',
                                   icon: Icon(
-                                    Icons.clear_rounded,
+                                    Icons.cancel_rounded,
                                     color: context.textTertiary,
                                     size: 18,
                                   ),
@@ -492,7 +480,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
             _selectedFilter = filterKey;
           });
         },
-        borderRadius: BorderRadius.circular(20.0),
+        borderRadius: BorderRadius.circular(AppRadius.full),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(
@@ -503,7 +491,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
             color: isSelected
                 ? context.primary
                 : (context.palette.surface),
-            borderRadius: BorderRadius.circular(20.0),
+            borderRadius: BorderRadius.circular(AppRadius.full),
             border: Border.all(
               color: isSelected
                   ? context.primary
@@ -517,7 +505,6 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
               color: isSelected
                   ? context.onPrimary
                   : (context.textPrimary),
-              fontSize: 13.0,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
           ),

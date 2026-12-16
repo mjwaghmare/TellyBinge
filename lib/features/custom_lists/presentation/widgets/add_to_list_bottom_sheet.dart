@@ -13,6 +13,9 @@ import '../../domain/models/custom_list_model.dart';
 import '../cubit/custom_lists_cubit.dart';
 import '../cubit/custom_lists_state.dart';
 import 'create_list_bottom_sheet.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/widgets/selection_mark.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class AddToListBottomSheet extends StatefulWidget {
   final CustomListItemModel item;
@@ -189,7 +192,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
       decoration: BoxDecoration(
         color: surfaceColor,
         borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
+          top: Radius.circular(AppRadius.md),
         ),
         border: Border(
           top: BorderSide(color: borderColor, width: 1),
@@ -211,7 +214,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                 height: 4,
                 decoration: BoxDecoration(
                   color: context.palette.border,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
               ),
             ),
@@ -248,26 +251,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                       ],
                     ),
                   ),
-                  InkWell(
-                    onTap: _isClosing ? null : () => Navigator.of(context).pop(),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: context.palette.surfaceInset,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: borderColor, width: 1),
-                      ),
-                      child: Icon(
-                        Icons.close_rounded,
-                        color: _isClosing
-                            ? context.textTertiary
-                            : context.textSecondary,
-                        size: 18,
-                      ),
-                    ),
-                  ),
+                  AppCloseButton(enabled: !_isClosing),
                 ],
               ),
             ),
@@ -287,11 +271,11 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                 child: Ink(
                   decoration: BoxDecoration(
                     color: context.palette.surface,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: borderColor),
                   ),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: _isClosing ? null : () => _handleCreateNewList(uid),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -305,7 +289,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                             height: 32,
                             decoration: BoxDecoration(
                               color: context.primaryContainer,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: Icon(
                               Icons.add_rounded,
@@ -437,7 +421,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                                           .withValues(alpha: 0.35)
                                       : primaryColor.withValues(alpha: 0.12))
                                   : (context.palette.surface),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                               border: Border.all(
                                 color: isAdded
                                     ? primaryColor.withValues(alpha: 0.45)
@@ -446,7 +430,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                               ),
                             ),
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                               onTap: (isItemLoading || _isClosing)
                                   ? null
                                   : () => _handleToggleItem(
@@ -469,7 +453,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                                             : (isLight
                                                 ? AppColors.lightBackground
                                                 : AppColors.surfaceElevated),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(AppRadius.sm),
                                       ),
                                       child: Icon(
                                         isAdded
@@ -531,31 +515,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                                         ),
                                       )
                                     else
-                                      AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 200),
-                                        width: 24,
-                                        height: 24,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: isAdded
-                                              ? primaryColor
-                                              : Colors.transparent,
-                                          border: Border.all(
-                                            color: isAdded
-                                                ? primaryColor
-                                                : borderColor,
-                                            width: 2,
-                                          ),
-                                        ),
-                                        child: isAdded
-                                            ? const Icon(
-                                                Icons.check_rounded,
-                                                size: 15,
-                                                color: AppColors.textOnPrimary,
-                                              )
-                                            : null,
-                                      ),
+                                      SelectionMark(selected: isAdded),
                                   ],
                                 ),
                               ),

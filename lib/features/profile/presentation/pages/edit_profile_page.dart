@@ -4,6 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -34,14 +35,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.close,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
-            size: 28,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppCloseButton(),
         title: Text(
           'Edit profile',
           style: AppTextStyles.mdBold.copyWith(

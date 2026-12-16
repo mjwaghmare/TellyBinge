@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_radius.dart';
 
 /// Tells users when Firestore writes are queued offline, syncing, or synced.
 ///
@@ -228,7 +229,7 @@ class _PillBanner extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: context.palette.surfaceOverlay,
-                  borderRadius: BorderRadius.circular(AppSpacing.xxl),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
                     color: isSynced
                         ? (isLight

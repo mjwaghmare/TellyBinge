@@ -16,6 +16,7 @@ import '../cubit/tv_show_watchlist_cubit.dart';
 import '../cubit/watch_history_cubit.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class WatchedEpisodeCard extends StatefulWidget {
   final WatchHistoryItem item;
@@ -82,7 +83,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
       height: 96.0,
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(6.0),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -147,7 +148,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                         color: context.palette.border,
                         width: 1.0,
                       ),
-                      borderRadius: BorderRadius.circular(16.0),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -157,10 +158,9 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                             showName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.xsBold.copyWith(
+                            style: AppTextStyles.xxsBold.copyWith(
                               color:
                                   context.textPrimary,
-                              fontSize: 9.0,
                               letterSpacing: 1.0,
                             ),
                           ),
@@ -189,9 +189,8 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
                   // Episode Title
                   Text(
                     episodeTitle.isNotEmpty ? episodeTitle : 'TBA',
-                    style: AppTextStyles.xs.copyWith(
+                    style: AppTextStyles.xxs.copyWith(
                       color: context.textSecondary,
-                      fontSize: 11.0,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

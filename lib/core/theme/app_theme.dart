@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../widgets/app_nav_buttons.dart';
 import 'app_colors.dart';
 import 'app_motion.dart';
 import 'app_text_styles.dart';
 import 'status_colors.dart';
+import 'app_radius.dart';
 
 class AppTheme {
   AppTheme._();
+
+  /// Back and close buttons that Flutter adds by itself (an AppBar with no
+  /// `leading`) use the same icons as AppBackButton and AppCloseButton.
+  static final ActionIconThemeData _actionIcons = ActionIconThemeData(
+    backButtonIconBuilder: (_) =>
+        const Icon(AppBackButton.icon, size: AppBackButton.iconSize),
+    closeButtonIconBuilder: (_) =>
+        const Icon(AppCloseButton.icon, size: AppCloseButton.iconSize),
+  );
 
   static ThemeData darkTheme() {
     const scaffoldBg = AppColors.darkBackground;
@@ -51,7 +62,7 @@ class AppTheme {
         ),
         iconTheme: IconThemeData(color: AppColors.textPrimary),
         titleTextStyle: TextStyle(
-          fontSize: 20.0,
+          fontSize: AppFontSize.lg,
           fontWeight: FontWeight.bold,
           color: AppColors.textPrimary,
         ),
@@ -60,7 +71,7 @@ class AppTheme {
         backgroundColor: AppColors.surfaceElevated,
         modalBackgroundColor: AppColors.surfaceElevated,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(12.0)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
         ),
       ),
       tabBarTheme: const TabBarThemeData(
@@ -71,7 +82,7 @@ class AppTheme {
         labelColor: Colors.white,
         unselectedLabelColor: AppColors.textTertiary,
         labelStyle: TextStyle(
-          fontSize: 14.0,
+          fontSize: AppFontSize.sm,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.0,
         ),
@@ -81,10 +92,10 @@ class AppTheme {
         selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.textTertiary,
         selectedLabelStyle: TextStyle(
-          fontSize: 12.0,
+          fontSize: AppFontSize.xs,
           fontWeight: FontWeight.w500,
         ),
-        unselectedLabelStyle: TextStyle(fontSize: 12.0),
+        unselectedLabelStyle: TextStyle(fontSize: AppFontSize.xs),
         type: BottomNavigationBarType.fixed,
         elevation: 0.0,
       ),
@@ -92,11 +103,12 @@ class AppTheme {
         color: cardBg,
         elevation: 0.0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: const BorderSide(color: AppColors.borderDark, width: 1.0),
         ),
       ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      actionIconTheme: _actionIcons,
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(48.0, 48.0),
@@ -108,7 +120,7 @@ class AppTheme {
           minimumSize: const Size(48.0, 48.0),
           tapTargetSize: MaterialTapTargetSize.padded,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -120,11 +132,11 @@ class AppTheme {
           foregroundColor: AppColors.darkBackground,
           textStyle: const TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16.0,
+            fontSize: AppFontSize.md,
           ),
           padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 24.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -145,19 +157,19 @@ class AppTheme {
           horizontal: 16.0,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.borderDark, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.borderDark, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
       ),
@@ -217,7 +229,7 @@ class AppTheme {
         ),
         iconTheme: IconThemeData(color: AppColors.lightTextPrimary),
         titleTextStyle: TextStyle(
-          fontSize: 20.0,
+          fontSize: AppFontSize.lg,
           fontWeight: FontWeight.bold,
           color: AppColors.lightTextPrimary,
         ),
@@ -226,7 +238,7 @@ class AppTheme {
         backgroundColor: AppColors.lightSurfaceElevated,
         modalBackgroundColor: AppColors.lightSurfaceElevated,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(12.0)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
         ),
       ),
       tabBarTheme: const TabBarThemeData(
@@ -237,7 +249,7 @@ class AppTheme {
         labelColor: AppColors.lightPrimary,
         unselectedLabelColor: AppColors.lightTextSecondary,
         labelStyle: TextStyle(
-          fontSize: 14.0,
+          fontSize: AppFontSize.sm,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.5,
         ),
@@ -247,10 +259,10 @@ class AppTheme {
         selectedItemColor: AppColors.lightPrimary,
         unselectedItemColor: AppColors.lightTextTertiary,
         selectedLabelStyle: TextStyle(
-          fontSize: 12.0,
+          fontSize: AppFontSize.xs,
           fontWeight: FontWeight.w500,
         ),
-        unselectedLabelStyle: TextStyle(fontSize: 12.0),
+        unselectedLabelStyle: TextStyle(fontSize: AppFontSize.xs),
         type: BottomNavigationBarType.fixed,
         elevation: 0.0,
       ),
@@ -258,11 +270,12 @@ class AppTheme {
         color: cardBg,
         elevation: 0.0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: const BorderSide(color: AppColors.borderLight, width: 1.0),
         ),
       ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      actionIconTheme: _actionIcons,
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(48.0, 48.0),
@@ -274,7 +287,7 @@ class AppTheme {
           minimumSize: const Size(48.0, 48.0),
           tapTargetSize: MaterialTapTargetSize.padded,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -286,11 +299,11 @@ class AppTheme {
           foregroundColor: AppColors.textOnPrimary,
           textStyle: const TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16.0,
+            fontSize: AppFontSize.md,
           ),
           padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 24.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -311,22 +324,22 @@ class AppTheme {
           horizontal: 16.0,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(
             color: AppColors.lightPrimary,
             width: 1.5,
           ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
       ),

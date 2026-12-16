@@ -9,6 +9,9 @@ import '../theme/app_colors.dart';
 import 'app_bottom_sheet.dart';
 import 'app_snackbar.dart';
 import '../utils/date_formats.dart';
+import 'app_nav_buttons.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 
 class WatchTrailerButton extends StatelessWidget {
   final Map<String, dynamic> trailer;
@@ -69,7 +72,7 @@ class WatchTrailerButton extends StatelessWidget {
           }
         }
       },
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8.0),
         child: Row(
@@ -78,7 +81,7 @@ class WatchTrailerButton extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: CachedNetworkImage(
                     imageUrl:
                         '${AppConstants.youtubeThumbnailBaseUrl}${trailer['key']}/0.jpg',
@@ -121,7 +124,7 @@ class WatchTrailerButton extends StatelessWidget {
                     'Watch trailer',
                     style: TextStyle(
                       color: context.textPrimary,
-                      fontSize: 16,
+                      fontSize: AppFontSize.md,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -132,7 +135,7 @@ class WatchTrailerButton extends StatelessWidget {
                         'Trailer',
                     style: TextStyle(
                       color: context.textSecondary,
-                      fontSize: 12,
+                      fontSize: AppFontSize.xs,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -143,7 +146,7 @@ class WatchTrailerButton extends StatelessWidget {
                       _formatDate(trailer['published_at'] as String),
                       style: TextStyle(
                         color: context.textTertiary,
-                        fontSize: 11,
+                        fontSize: AppFontSize.xxs,
                       ),
                     ),
                   ],
@@ -412,7 +415,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
             width: 40,
             decoration: BoxDecoration(
               color: Colors.white30,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.full),
             ),
           ),
         ),
@@ -430,7 +433,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 15,
+                      fontSize: AppFontSize.md,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -448,9 +451,8 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
               ),
               // Explicit close: dragging the sheet down is the only other
               // way out, which screen-reader and switch users can't do.
-              IconButton(
+              AppCloseButton.onImage(
                 tooltip: 'Close trailer',
-                icon: const Icon(Icons.close_rounded, color: Colors.white70),
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
               const SizedBox(width: 4),
@@ -596,7 +598,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                             angle: angle,
                             alignment: Alignment.center,
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                               child: _hasError
                                   ? Container(
                                       color: Colors.grey[900],
@@ -615,7 +617,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                                             'Video Unavailable in App',
                                             style: TextStyle(
                                               color: Colors.white,
-                                              fontSize: 14,
+                                              fontSize: AppFontSize.sm,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -626,7 +628,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                                               color: Colors.white.withValues(
                                                 alpha: 0.6,
                                               ),
-                                              fontSize: 12,
+                                              fontSize: AppFontSize.xs,
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
@@ -661,7 +663,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                                                   label: const Text(
                                                     'Try Next Trailer',
                                                     style: TextStyle(
-                                                      fontSize: 12,
+                                                      fontSize: AppFontSize.xs,
                                                     ),
                                                   ),
                                                 ),
@@ -687,7 +689,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                                                 label: const Text(
                                                   'Watch on YouTube',
                                                   style: TextStyle(
-                                                    fontSize: 12,
+                                                    fontSize: AppFontSize.xs,
                                                   ),
                                                 ),
                                               ),

@@ -20,6 +20,9 @@ import '../widgets/feedback_pill.dart';
 import '../../../auth/domain/models/user_model.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../auth/data/repositories/auth_repository_impl.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/widgets/selection_mark.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class FeedbackDetailsPage extends StatefulWidget {
   final FeedbackItem item;
@@ -308,7 +311,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
         isScrollControlled: true,
         backgroundColor: context.palette.surfaceElevated,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
         ),
         builder: (sheetCtx) {
           return Padding(
@@ -332,7 +335,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                       decoration: BoxDecoration(
                         color: context.palette.border,
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                     ),
                   ),
@@ -345,18 +348,14 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           color: context.textPrimary,
                         ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20),
-                        color: context.textTertiary,
-                        onPressed: () => Navigator.pop(sheetCtx),
-                      ),
+                      AppCloseButton(onPressed: () => Navigator.pop(sheetCtx)),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Container(
                     decoration: BoxDecoration(
                       color: context.palette.surfaceInset,
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
                         color: context.palette.border,
                       ),
@@ -394,7 +393,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                         foregroundColor: context.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14.0),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         elevation: 0,
                       ),
@@ -408,7 +407,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                         'Save Changes',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 14.5,
+                          fontSize: AppFontSize.sm,
                         ),
                       ),
                     ),
@@ -659,13 +658,10 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
             icon: status.icon,
             iconColor: status.textColor(isLight),
             iconBackgroundColor: status.backgroundColor(isLight),
-            trailing: _item.status == status
-                ? Icon(
-                    Icons.check_circle_rounded,
-                    color: context.primary,
-                    size: 22,
-                  )
-                : const SizedBox.shrink(),
+            trailing: SelectionMark(
+              selected: _item.status == status,
+              showUnselected: false,
+            ),
             onTap: () {
               if (_isStatusPending || _item.status == status) return;
               unawaited(AppHaptics.mediumImpact());
@@ -692,14 +688,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: context.textPrimary,
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context, _item),
-        ),
+        leading: AppBackButton(onPressed: () => Navigator.pop(context, _item)),
         title: Text(
           'Feedback Details',
           style: AppTextStyles.lg.copyWith(
@@ -742,7 +731,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                   decoration: BoxDecoration(
                     color:
                         context.palette.surfaceElevated,
-                    borderRadius: BorderRadius.circular(16.0),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                     border: Border.all(
                       color: context.palette.border,
                       width: 1.0,
@@ -799,7 +788,6 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                   _item.title,
                                   style: AppTextStyles.mdBold.copyWith(
                                     color: context.textPrimary,
-                                    fontSize: 16.5,
                                     fontWeight: FontWeight.w700,
                                     height: 1.25,
                                   ),
@@ -812,7 +800,6 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                   style: AppTextStyles.sm.copyWith(
                                     color: context.textSecondary,
                                     height: 1.45,
-                                    fontSize: 13.5,
                                   ),
                                 ),
                               ],
@@ -858,9 +845,8 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                 _item.userName.isNotEmpty
                                     ? _item.userName[0].toUpperCase()
                                     : 'U',
-                                style: AppTextStyles.xsBold.copyWith(
+                                style: AppTextStyles.xxsBold.copyWith(
                                   color: context.onPrimary,
-                                  fontSize: 11,
                                 ),
                               ),
                             ),
@@ -885,16 +871,15 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             ),
                             decoration: BoxDecoration(
                               color: context.palette.surfaceElevated,
-                              borderRadius: BorderRadius.circular(10.0),
+                              borderRadius: BorderRadius.circular(AppRadius.full),
                               border: Border.all(
                                 color: context.palette.border,
                               ),
                             ),
                             child: Text(
                               _item.appVersion,
-                              style: AppTextStyles.xs.copyWith(
+                              style: AppTextStyles.xxs.copyWith(
                                 color: context.textSecondary,
-                                fontSize: 11.0,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -906,7 +891,6 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             _item.timeAgo,
                             style: AppTextStyles.xs.copyWith(
                               color: context.textTertiary,
-                              fontSize: 11.5,
                             ),
                           ),
                         ],
@@ -926,7 +910,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       color: context.primary.withValues(
                         alpha: isLight ? 0.06 : 0.15,
                       ),
-                      borderRadius: BorderRadius.circular(14.0),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
                         color: context.primary.withValues(alpha: 0.3),
                         width: 1.0,
@@ -941,7 +925,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
                                 color: context.primary,
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppRadius.xs),
                               ),
                               child: Icon(
                                 Icons.verified_rounded,
@@ -997,7 +981,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       ),
                       decoration: BoxDecoration(
                         color: context.palette.surfaceElevated,
-                        borderRadius: BorderRadius.circular(10.0),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                         border: Border.all(
                           color: context.palette.border,
                           width: 0.8,
@@ -1133,7 +1117,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                           width: 66,
                           height: 66,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12.0),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                             border: Border.all(
                               color: context.palette.border,
                               width: 1.5,
@@ -1149,7 +1133,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                             ],
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10.5),
+                            borderRadius: BorderRadius.circular(AppRadius.md - 1.5),
                             child: Image.file(
                               File(_attachedCommentImage!.path),
                               fit: BoxFit.cover,
@@ -1199,7 +1183,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: context.palette.surfaceElevated,
-                          borderRadius: BorderRadius.circular(14.0),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: ValueListenableBuilder<TextEditingValue>(
                           valueListenable: _commentController,
@@ -1257,7 +1241,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                                         padding: const EdgeInsets.all(4.0),
                                         child: Icon(
                                           Icons.cancel_rounded,
-                                          size: 17.0,
+                                          size: 18.0,
                                           color: context.textTertiary,
                                         ),
                                       ),
@@ -1389,14 +1373,14 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
       color: Colors.transparent,
       child: InkWell(
         onTap: _isVotePending ? null : _handleUpvote,
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: 50.0,
           padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 3.0),
           decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: borderColor,
               width: isUpvoted ? 1.4 : 1.0,
@@ -1430,7 +1414,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                   maxLines: 1,
                   style: TextStyle(
                     color: numberColor,
-                    fontSize: 16.0,
+                    fontSize: AppFontSize.md,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                     height: 1.1,

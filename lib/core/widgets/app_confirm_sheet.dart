@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_bottom_sheet.dart';
+import '../theme/app_radius.dart';
 
 /// App-styled confirmation bottom sheet: icon, title, message, and a
 /// cancel + confirm button pair.
@@ -163,7 +164,7 @@ class _AppConfirmSheetState extends State<AppConfirmSheet> {
                         backgroundColor: context.palette.surfaceInset,
                         side: BorderSide(color: borderColor),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
                       child: Text(
@@ -192,7 +193,7 @@ class _AppConfirmSheetState extends State<AppConfirmSheet> {
                                 accentColor.withValues(alpha: 0.6),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.0),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                           ),
                           child: _isPending

@@ -7,6 +7,8 @@ import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../widgets/genre_poster_collage.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Standalone genre matching page with 12 overlapping posters and manual Continue button.
 class OnboardingMatchingPage extends StatefulWidget {
@@ -68,27 +70,11 @@ class _OnboardingMatchingPageState extends State<OnboardingMatchingPage> {
                 ),
                 child: Row(
                   children: [
-                    GestureDetector(
-                      onTap: () {
+                    AppCloseButton.onImage(
+                      onPressed: () {
                         unawaited(AppHaptics.lightImpact());
                         _finish();
                       },
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        width: 42.0,
-                        height: 42.0,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0x26FFFFFF),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.close_rounded,
-                            color: Colors.white,
-                            size: 22.0,
-                          ),
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -133,7 +119,6 @@ class _OnboardingMatchingPageState extends State<OnboardingMatchingPage> {
             style: AppTextStyles.xl.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w700,
-              fontSize: 22.0,
               letterSpacing: -0.4,
             ),
             textAlign: TextAlign.center,
@@ -146,7 +131,6 @@ class _OnboardingMatchingPageState extends State<OnboardingMatchingPage> {
             subtitle,
             style: AppTextStyles.smMedium.copyWith(
               color: AppColors.textSecondary,
-              fontSize: 14.0,
             ),
             textAlign: TextAlign.center,
           ),
@@ -167,7 +151,7 @@ class _OnboardingMatchingPageState extends State<OnboardingMatchingPage> {
                 foregroundColor: AppColors.darkBackground,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
               ),
@@ -178,7 +162,6 @@ class _OnboardingMatchingPageState extends State<OnboardingMatchingPage> {
                 style: AppTextStyles.mdMedium.copyWith(
                   color: AppColors.darkBackground,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16.0,
                 ),
               ),
             ),

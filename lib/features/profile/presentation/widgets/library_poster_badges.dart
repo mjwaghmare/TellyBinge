@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// The badges drawn over a poster in the Profile library grid.
 ///
@@ -70,7 +71,7 @@ class LibraryPosterBadges extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.micro),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
               child: Text(
                 '${watchedCount.clamp(0, totalEpisodes)}/$totalEpisodes',

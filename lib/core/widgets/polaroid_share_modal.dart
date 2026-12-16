@@ -17,6 +17,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/tmdb_artwork.dart';
 import 'polaroid_share_card.dart';
+import 'app_nav_buttons.dart';
+import '../theme/app_radius.dart';
 
 /// Full-screen modal presentation of the [PolaroidShareCard]
 /// with 3D gyroscope motion, full-bleed colored blurred ambient background,
@@ -655,7 +657,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
               duration: const Duration(milliseconds: 180),
               width: thumbWidth,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(
                   color: isSelected
                       ? AppColors.primary
@@ -664,7 +666,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                 ),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -811,34 +813,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                     bottom: AppSpacing.xs,
                   ),
                   child: Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: BackdropFilter(
-                        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.16),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.28),
-                              width: 1,
-                            ),
-                          ),
-                          child: IconButton(
-                            tooltip: 'Close',
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              size: 20,
-                              color: Colors.white,
-                            ),
-                            onPressed: _handleDismiss,
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: AppCloseButton.onImage(onPressed: _handleDismiss),
                   ),
                 ),
 
@@ -994,7 +969,7 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                                 foregroundColor: AppColors.darkBackground,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
                                 ),
                               ),
                             ),

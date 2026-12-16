@@ -4,6 +4,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/selection_mark.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// The Sort / Progress filter sheet for the Shows and Movies libraries on
 /// the profile page.
@@ -140,10 +142,10 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
         excludeSemantics: true,
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(AppSpacing.xl),
+          borderRadius: BorderRadius.circular(AppRadius.full),
           child: InkWell(
             onTap: () => _selectSort(label),
-            borderRadius: BorderRadius.circular(AppSpacing.xl),
+            borderRadius: BorderRadius.circular(AppRadius.full),
             focusColor: context.primary.withValues(alpha: 0.25),
             hoverColor: context.primary.withValues(alpha: 0.1),
             child: AnimatedContainer(
@@ -157,7 +159,7 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
                 color: isSelected
                     ? context.primary
                     : context.palette.surfaceElevated,
-                borderRadius: BorderRadius.circular(AppSpacing.xl),
+                borderRadius: BorderRadius.circular(AppRadius.full),
                 border: Border.all(
                   color: isSelected
                       ? context.primary
@@ -197,38 +199,12 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
           ),
           title: Text(
             option,
-            style: AppTextStyles.sm.copyWith(
+            style: AppTextStyles.md.copyWith(
               color: Theme.of(context).textTheme.bodyLarge?.color,
-              fontSize: 15,
               fontWeight: FontWeight.w400,
             ),
           ),
-          trailing: ExcludeSemantics(
-            child: isSelected
-                ? Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: context.primary,
-                    ),
-                    padding: AppSpacing.allXXS,
-                    child: Icon(
-                      Icons.check,
-                      size: 16,
-                      color: context.onPrimary,
-                    ),
-                  )
-                : Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: context.textTertiary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-          ),
+          trailing: SelectionMark(selected: isSelected),
           onTap: () => _selectProgress(option),
         ),
       ),
@@ -237,7 +213,7 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
 
   Widget _buildActions() {
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSpacing.xl),
+      borderRadius: BorderRadius.circular(AppRadius.full),
     );
     const padding = EdgeInsets.symmetric(vertical: AppSpacing.sm);
 

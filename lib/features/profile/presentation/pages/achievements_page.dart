@@ -13,6 +13,8 @@ import '../../domain/models/achievement.dart';
 import '../cubit/achievements_cubit.dart';
 import '../cubit/achievements_state.dart';
 import '../widgets/achievement_detail_bottom_sheet.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class AchievementsPage extends StatelessWidget {
   const AchievementsPage({super.key});
@@ -61,19 +63,11 @@ class _AchievementsViewState extends State<_AchievementsView> {
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
           scrolledUnderElevation: 0,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: context.textPrimary,
-              size: 20,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
+          leading: const AppBackButton(),
           title: Text(
             'Achievements',
             style: AppTextStyles.xl.copyWith(
               color: context.textPrimary,
-              fontSize: 26,
               fontWeight: FontWeight.bold,
               letterSpacing: -0.5,
             ),
@@ -105,7 +99,7 @@ class _AchievementsViewState extends State<_AchievementsView> {
                         ),
                         decoration: BoxDecoration(
                           color: context.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -241,7 +235,7 @@ class _FilterChip extends StatelessWidget {
                 : (isLight
                       ? Colors.black.withValues(alpha: 0.04)
                       : Colors.white.withValues(alpha: 0.06)),
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(AppRadius.full),
             border: Border.all(
               color: isSelected
                   ? context.primary
@@ -252,7 +246,6 @@ class _FilterChip extends StatelessWidget {
           child: Text(
             label,
             style: AppTextStyles.xsMedium.copyWith(
-              fontSize: 12.5,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               color: isSelected
                   ? context.onPrimary
@@ -313,7 +306,6 @@ class _AchievementGridTile extends StatelessWidget {
                     color: achievement.isUnlocked
                         ? (context.textPrimary)
                         : (context.textTertiary),
-                    fontSize: 12,
                     height: 1.2,
                   ),
                 ),

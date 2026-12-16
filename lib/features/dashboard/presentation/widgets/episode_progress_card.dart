@@ -20,6 +20,7 @@ import '../../../auth/presentation/cubit/auth_state.dart';
 import '../cubit/tv_show_watchlist_cubit.dart';
 import '../models/enriched_show.dart';
 import 'episode_card_layout.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class EpisodeProgressCard extends StatefulWidget {
   final EnrichedShow enrichedShow;
@@ -330,7 +331,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
           margin: AppSpacing.cardMargin,
           decoration: BoxDecoration(
             color: AppColors.error,
-            borderRadius: BorderRadius.circular(6.0),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.only(left: AppSpacing.xl),
@@ -343,7 +344,6 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
                 'STOP WATCHING',
                 style: AppTextStyles.smBold.copyWith(
                   color: AppColors.textOnPrimary,
-                  fontSize: 13,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -354,7 +354,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
           margin: AppSpacing.cardMargin,
           decoration: BoxDecoration(
             color: context.statusColors.completeFill,
-            borderRadius: BorderRadius.circular(6.0),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: AppSpacing.xl),
@@ -366,7 +366,6 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
                 'WATCHED',
                 style: AppTextStyles.smBold.copyWith(
                   color: AppColors.textOnPrimary,
-                  fontSize: 13,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -404,7 +403,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
             color: _isSwipeMarking
                 ? context.palette.surfaceInset
                 : Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(6.0),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: _isSwipeMarking
               ? Center(

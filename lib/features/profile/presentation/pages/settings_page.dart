@@ -40,6 +40,8 @@ import '../widgets/mw_studio_footer.dart';
 import '../widgets/preferred_genres_bottom_sheet.dart';
 import '../widgets/theme_selection_bottom_sheet.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -138,20 +140,12 @@ class _SettingsPageState extends State<SettingsPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: Navigator.canPop(context)
-            ? IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: context.textPrimary,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.pop(context),
-              )
+            ? const AppBackButton()
             : null,
         title: Text(
           'Settings',
           style: AppTextStyles.xl.copyWith(
             color: context.textPrimary,
-            fontSize: 26,
             fontWeight: FontWeight.bold,
             letterSpacing: -0.5,
           ),
@@ -202,14 +196,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(7),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         border: Border.all(
                           color: context.palette.border,
                           width: 1,
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: Image.asset(
                           _selectedAppIcon.previewAsset,
                           fit: BoxFit.cover,
@@ -406,7 +400,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
                           decoration: BoxDecoration(
                             color: context.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: Text(
                             '$unlocked / $total',
@@ -452,7 +446,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
                         decoration: BoxDecoration(
                           color: context.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text('Clear', style: AppTextStyles.xsMedium.copyWith(color: context.primary)),
                       )
@@ -573,7 +567,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     Text(
                       'View Attribution',
-                      style: AppTextStyles.xsMedium.copyWith(color: context.primary, fontSize: 13),
+                      style: AppTextStyles.xsMedium.copyWith(color: context.primary, ),
                     ),
                     const SizedBox(width: 4),
                     Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
@@ -647,7 +641,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       decoration: BoxDecoration(
         color: context.palette.surface,
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: context.palette.border, width: 1.0),
       ),
       clipBehavior: Clip.antiAlias,
@@ -669,7 +663,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       width: 38,
       height: 38,
-      decoration: BoxDecoration(color: AppColors.tmdbDarkBlue, borderRadius: BorderRadius.circular(10.0)),
+      decoration: BoxDecoration(color: AppColors.tmdbDarkBlue, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Center(
         child: Text(
           'TM\nDB',
@@ -778,7 +772,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       foregroundColor: AppColors.textOnPrimary,
                       minimumSize: const Size.fromHeight(48),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                     ),
                     onPressed: () async {
                       final url = Uri.parse(AppConstants.tmdbWebsiteUrl);
@@ -881,7 +875,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   decoration: BoxDecoration(
                     color: context.palette.surfaceInset,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: context.palette.border,
                     ),
@@ -933,7 +927,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       foregroundColor: AppColors.textOnPrimary,
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       elevation: 0,
                     ),
@@ -1036,7 +1030,7 @@ class _SettingsTile extends StatelessWidget {
                           (isLight
                               ? AppColors.lightPrimary.withValues(alpha: 0.08)
                               : AppColors.primary.withValues(alpha: 0.14)),
-                      borderRadius: BorderRadius.circular(10.0),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Center(child: Icon(icon, color: iconColor ?? context.primary, size: 20)),
                   ),
@@ -1048,8 +1042,7 @@ class _SettingsTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTextStyles.smMedium.copyWith(
-                        fontSize: 15.0,
+                      style: AppTextStyles.mdMedium.copyWith(
                         fontWeight: FontWeight.w600,
                         color: context.textPrimary,
                       ),
@@ -1058,7 +1051,6 @@ class _SettingsTile extends StatelessWidget {
                     Text(
                       subtitle,
                       style: AppTextStyles.xs.copyWith(
-                        fontSize: 12.5,
                         color: context.palette.textMuted,
                         height: 1.25,
                       ),

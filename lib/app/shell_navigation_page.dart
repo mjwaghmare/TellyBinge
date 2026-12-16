@@ -30,6 +30,7 @@ import '../features/auth/presentation/widgets/auth_required_view.dart';
 import 'package:lottie/lottie.dart';
 
 import '../core/services/quick_actions_service.dart';
+import '../core/theme/app_text_styles.dart';
 
 /// Global controller to allow deep links and quick actions to switch tabs
 /// or display the Surprise Me modal sheet from outside the shell widget tree.
@@ -494,7 +495,7 @@ class _CustomGlowBottomBar extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: isSelected ? selectedColor : unselectedColor,
-                    fontSize: 11,
+                    fontSize: AppFontSize.xxs,
                     fontWeight: isSelected
                         ? FontWeight.w600
                         : FontWeight.normal,

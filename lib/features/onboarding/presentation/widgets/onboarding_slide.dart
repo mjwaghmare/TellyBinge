@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Shared frame for a carousel slide: eyebrow badge, headline, body copy and a
 /// slide-specific illustration below them.
@@ -71,7 +72,7 @@ class OnboardingBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.primary,
-        borderRadius: BorderRadius.circular(6.0),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
       child: Text(
         label.toUpperCase(),
@@ -97,7 +98,7 @@ class OnboardingCard extends StatelessWidget {
       padding: padding ?? AppSpacing.allMD,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.borderDark),
       ),
       child: child,

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/models/feedback_item.dart';
 import 'feedback_image_viewer.dart';
 import 'feedback_media_image.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class FeedbackMediaPreview extends StatelessWidget {
   final List<FeedbackMedia> media;
@@ -83,7 +84,7 @@ class FeedbackMediaPreview extends StatelessWidget {
         initialIndex: index,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10.0),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: SizedBox(
           width: size,
           height: size,
@@ -97,7 +98,7 @@ class FeedbackMediaPreview extends StatelessWidget {
                   border: Border.all(
                     color: context.palette.border,
                   ),
-                  borderRadius: BorderRadius.circular(10.0),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: FeedbackMediaImage(
@@ -125,7 +126,7 @@ class FeedbackMediaPreview extends StatelessWidget {
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(10.0),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   alignment: Alignment.center,
                   child: Text(

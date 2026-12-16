@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../main.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 
 class AppBanner {
   AppBanner._();
@@ -38,7 +39,7 @@ class AppBanner {
           message,
           style: const TextStyle(
             color: Colors.black,
-            fontSize: 16.0,
+            fontSize: AppFontSize.md,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.2,
           ),
@@ -56,7 +57,7 @@ class AppBanner {
               style: TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.bold,
-                fontSize: 14.0,
+                fontSize: AppFontSize.sm,
                 letterSpacing: 0.5,
               ),
             ),

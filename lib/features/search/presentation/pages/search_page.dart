@@ -30,6 +30,8 @@ import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../profile/presentation/cubit/settings_cubit.dart';
 import '../../../profile/presentation/widgets/preferred_genres_bottom_sheet.dart';
 import 'explore_see_all_page.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class SearchPage extends StatefulWidget {
   final ValueNotifier<int>? subTabNotifier;
@@ -424,6 +426,7 @@ class _SearchPageState extends State<SearchPage>
                     builder: (context, value, child) {
                       if (value.text.isEmpty) return const SizedBox.shrink();
                       return IconButton(
+                        tooltip: 'Clear search',
                         icon: Icon(
                           Icons.cancel_rounded,
                           size: 18,
@@ -439,21 +442,21 @@ class _SearchPageState extends State<SearchPage>
                     },
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide(
                       color: context.palette.border,
                       width: 1.0,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide(
                       color: context.palette.border,
                       width: 1.0,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide(
                       color: context.primary,
                       width: 1.5,
@@ -840,7 +843,7 @@ class _ExploreGenreNudgeBanner extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: context.palette.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: context.palette.border,
           ),
@@ -852,7 +855,7 @@ class _ExploreGenreNudgeBanner extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: context.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(
                 Icons.auto_awesome_rounded,
@@ -894,7 +897,7 @@ class _ExploreGenreNudgeBanner extends StatelessWidget {
                 ),
                 minimumSize: const Size(0, 34),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
               ),
               child: Text(
@@ -904,17 +907,7 @@ class _ExploreGenreNudgeBanner extends StatelessWidget {
                 ),
               ),
             ),
-            IconButton(
-              onPressed: onDismiss,
-              tooltip: 'Dismiss',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              icon: Icon(
-                Icons.close_rounded,
-                size: 18,
-                color: context.textTertiary,
-              ),
-            ),
+            AppCloseButton(tooltip: 'Dismiss', onPressed: onDismiss),
           ],
         ),
       ),

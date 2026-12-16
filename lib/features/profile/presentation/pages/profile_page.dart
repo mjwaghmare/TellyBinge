@@ -48,6 +48,7 @@ import '../widgets/profile_quick_actions_sheet.dart';
 import '../widgets/profile_stats_widgets.dart';
 import 'notifications_page.dart';
 import 'settings_page.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class HorizontalItem {
   final int movieId;
@@ -1009,7 +1010,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       height: 40,
                                       decoration: isShowFilterActive
                                           ? BoxDecoration(
-                                              borderRadius: BorderRadius.circular(20),
+                                              borderRadius: BorderRadius.circular(AppRadius.full),
                                               boxShadow: [
                                                 BoxShadow(
                                                   color: AppColors.success.withValues(alpha: 0.5),
@@ -1118,7 +1119,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       height: 40,
                                       decoration: isMovieFilterActive
                                           ? BoxDecoration(
-                                              borderRadius: BorderRadius.circular(20),
+                                              borderRadius: BorderRadius.circular(AppRadius.full),
                                               boxShadow: [
                                                 BoxShadow(
                                                   color: AppColors.success.withValues(alpha: 0.5),
@@ -1222,7 +1223,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
       decoration: BoxDecoration(
         color: isLight ? AppColors.lightPrimary.withValues(alpha: 0.08) : AppColors.primary.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
         border: Border.all(
           color: isLight ? AppColors.lightPrimary.withValues(alpha: 0.22) : AppColors.primary.withValues(alpha: 0.35),
           width: 0.8,
@@ -1387,7 +1388,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
                 decoration: BoxDecoration(
                   color: dotColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
                 child: Text('$count', style: AppTextStyles.xsBold.copyWith(color: dotColor)),
               ),
@@ -2158,7 +2159,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           children: [
             // Top "+ Create New List" banner card
             InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               onTap: () {
                 AppHaptics.lightImpact();
                 CreateListBottomSheet.show(context);
@@ -2167,7 +2168,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: context.palette.surface,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: borderColor),
                 ),
                 child: Row(
@@ -2177,7 +2178,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       height: 42,
                       decoration: BoxDecoration(
                         color: context.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: Icon(Icons.add_rounded, color: primaryColor, size: 24),
                     ),
@@ -2238,10 +2239,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                   const SizedBox(width: AppSpacing.xs),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(color: context.primaryContainer, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: context.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.full)),
                     child: Text(
                       '${list.itemCount}',
-                      style: AppTextStyles.xs.copyWith(color: primaryColor, fontWeight: FontWeight.bold, fontSize: 11),
+                      style: AppTextStyles.xxs.copyWith(color: primaryColor, fontWeight: FontWeight.bold, ),
                     ),
                   ),
                 ],
@@ -2293,7 +2294,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
             height: 80,
             decoration: BoxDecoration(
               color: context.palette.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: borderColor),
             ),
             child: Center(
@@ -2353,7 +2354,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       children: [
                         Expanded(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
@@ -2384,12 +2385,11 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
                                     decoration: BoxDecoration(
                                       color: Colors.black.withValues(alpha: 0.75),
-                                      borderRadius: BorderRadius.circular(3),
+                                      borderRadius: BorderRadius.circular(AppRadius.xs),
                                     ),
                                     child: Text(
                                       item.isMovie ? 'MOVIE' : 'TV',
-                                      style: AppTextStyles.xs.copyWith(
-                                        fontSize: 8,
+                                      style: AppTextStyles.xxs.copyWith(
                                         fontWeight: FontWeight.bold,
                                         color: AppColors.textOnPrimary,
                                       ),
@@ -2512,7 +2512,7 @@ class _RippleShimmerGridState extends State<_RippleShimmerGrid> with SingleTicke
               child: Container(
                 decoration: BoxDecoration(
                   color: cellColor,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   boxShadow: wave > 0.15
                       ? [
                           BoxShadow(

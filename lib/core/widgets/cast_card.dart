@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_radius.dart';
 
 /// Compact person card for the "Cast & crew" rows on show and movie details:
 /// a 4:5 headshot with the name and role underneath (not over the face).
@@ -17,7 +18,7 @@ class CastCard extends StatelessWidget {
   // Each text line is exactly this tall (font size x line height x text
   // scale), whatever text style the card inherits or font a name falls back
   // to, so [rowHeight] always matches the card.
-  static const double _fontSize = 12;
+  static const double _fontSize = AppFontSize.xs;
   static const double _lineHeight = 1.4;
   static const StrutStyle _strut = StrutStyle(
     fontFamily: AppTextStyles.fontFamily,
@@ -71,7 +72,7 @@ class CastCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: SizedBox(
                   width: width,
                   height: photoHeight,

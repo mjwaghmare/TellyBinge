@@ -12,6 +12,7 @@ import '../../../profile/presentation/cubit/settings_cubit.dart';
 import '../widgets/genre_poster_collage.dart';
 import '../widgets/onboarding_poster_wall.dart';
 import '../widgets/onboarding_slides.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Four-slide intro carousel shown once per install ahead of the login screen.
 /// Slide 4 includes the interactive 12-poster genre matching experience.
@@ -206,7 +207,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         foregroundColor: AppColors.darkBackground,
                         minimumSize: const Size.fromHeight(56.0),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         elevation: 0,
                       ),

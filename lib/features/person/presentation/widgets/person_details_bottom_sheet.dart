@@ -18,6 +18,8 @@ import '../cubit/person_details_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// A bottom sheet that displays actor/crew profile information, biography,
 /// and their complete filmography (movies & TV shows) with direct navigation.
@@ -230,7 +232,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
       children: [
         // Actor portrait
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: Container(
             width: 76,
             height: 98,
@@ -290,7 +292,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                 ),
                 decoration: BoxDecoration(
                   color: context.primaryContainer,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
                 child: Text(
                   department.toUpperCase(),
@@ -317,12 +319,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
         ),
 
         // Close button with >=48x48 touch target
-        IconButton(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: Icon(Icons.close_rounded, color: context.textSecondary),
-          onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Close',
-        ),
+        const AppCloseButton(),
       ],
     );
   }
@@ -447,7 +444,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
     final isLight = context.isLight;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.full),
       onTap: isLoading
           ? null
           : () {
@@ -466,7 +463,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                   ? AppColors.lightPrimaryContainer
                   : AppColors.primary.withValues(alpha: 0.22))
               : (context.palette.surfaceInset),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.full),
           border: Border.all(
             color: isActive
                 ? (isLight
@@ -596,7 +593,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
           AspectRatio(
             aspectRatio: 2 / 3,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -665,12 +662,11 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                       child: Text(
                         isMovie ? 'MOVIE' : 'TV',
-                        style: AppTextStyles.xsBold.copyWith(
-                          fontSize: 9,
+                        style: AppTextStyles.xxsBold.copyWith(
                           color: AppColors.textOnPrimary,
                           letterSpacing: 0.4,
                         ),
@@ -694,8 +690,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                           const SizedBox(width: AppSpacing.micro),
                           Text(
                             voteAverage.toStringAsFixed(1),
-                            style: AppTextStyles.xsBold.copyWith(
-                              fontSize: 10,
+                            style: AppTextStyles.xxsBold.copyWith(
                               color: AppColors.textOnPrimary,
                             ),
                           ),
@@ -723,8 +718,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
             const SizedBox(height: 1),
             Text(
               character,
-              style: AppTextStyles.xs.copyWith(
-                fontSize: 11,
+              style: AppTextStyles.xxs.copyWith(
                 color: context.textSecondary,
               ),
               maxLines: 1,
@@ -737,8 +731,7 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
             const SizedBox(height: 1),
             Text(
               year,
-              style: AppTextStyles.xs.copyWith(
-                fontSize: 10,
+              style: AppTextStyles.xxs.copyWith(
                 color: context.textTertiary,
               ),
             ),

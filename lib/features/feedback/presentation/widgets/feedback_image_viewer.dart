@@ -6,6 +6,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/models/feedback_item.dart';
 import 'feedback_media_image.dart';
+import '../../../../core/widgets/app_nav_buttons.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class FeedbackImageViewer extends StatefulWidget {
   final List<FeedbackMedia> mediaItems;
@@ -128,7 +130,7 @@ class _FeedbackImageViewerState extends State<FeedbackImageViewer> {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(20.0),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.15),
                         ),
@@ -146,33 +148,7 @@ class _FeedbackImageViewerState extends State<FeedbackImageViewer> {
                     const SizedBox.shrink(),
 
                   // Close button
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    behavior: HitTestBehavior.opaque,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 48.0,
-                        minHeight: 48.0,
-                      ),
-                      child: Center(
-                        child: Container(
-                          padding: AppSpacing.allXS,
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.textOnPrimary.withValues(alpha: 0.15),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.close_rounded,
-                            color: AppColors.textOnPrimary,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const AppCloseButton.onImage(),
                 ],
               ),
             ),
@@ -196,7 +172,7 @@ class _FeedbackImageViewerState extends State<FeedbackImageViewer> {
                         color: isSelected
                             ? AppColors.textOnPrimary
                             : AppColors.textOnPrimary.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(3.0),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                     );
                   }),

@@ -5,6 +5,7 @@ import '../errors/failures.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_radius.dart';
 
 /// Centralized, premium error view widget used across the application.
 /// Displays a stylized illustration, user-friendly error headline,
@@ -77,7 +78,7 @@ class AppErrorView extends StatelessWidget {
                   backgroundColor: context.primary,
                   foregroundColor: context.onPrimary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.sm),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.xxl,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
 
 /// Full-bleed grid of poster artwork, used as the backdrop on the screens an
 /// unauthenticated user sees (login, onboarding).
@@ -34,7 +35,7 @@ class _PosterWallState extends State<PosterWall> {
   /// without wrapping, so a repeat never lands next to its twin.
   static const int _shufflePasses = 3;
 
-  static const double _tileRadius = 12.0;
+  static const double _tileRadius = AppRadius.md;
 
   late final List<String> _tiles;
 

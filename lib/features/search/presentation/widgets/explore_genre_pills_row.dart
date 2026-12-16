@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../data/explore_genres.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Lightweight horizontal chip bar for quick genre filtering on Explore.
 class ExploreGenrePillsRow extends StatelessWidget {
@@ -56,7 +57,7 @@ class ExploreGenrePillsRow extends StatelessWidget {
                 AppHaptics.selectionClick();
                 onGenreSelected(genre);
               },
-              borderRadius: BorderRadius.circular(20.0),
+              borderRadius: BorderRadius.circular(AppRadius.full),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOutCubic,
@@ -67,7 +68,7 @@ class ExploreGenrePillsRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: backgroundColor,
-                  borderRadius: BorderRadius.circular(20.0),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(color: borderColor, width: 1.0),
                   boxShadow: isSelected
                       ? [

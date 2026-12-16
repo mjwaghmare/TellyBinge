@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/models/feedback_item.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class FeedbackPill extends StatelessWidget {
   final String label;
@@ -44,7 +45,7 @@ class FeedbackPill extends StatelessWidget {
       textColor: textColor,
       isLight: isLight,
       fontWeight: FontWeight.w700,
-      fontSize: 11.5,
+      fontSize: AppFontSize.xs,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs,
         vertical: AppSpacing.xxs,
@@ -96,7 +97,7 @@ class FeedbackPill extends StatelessWidget {
       textColor: textColor,
       isLight: isLight,
       fontWeight: FontWeight.w600,
-      fontSize: 11.5,
+      fontSize: AppFontSize.xs,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs,
         vertical: AppSpacing.xxs,
@@ -120,7 +121,7 @@ class FeedbackPill extends StatelessWidget {
       textColor: textColor,
       isLight: isLight,
       fontWeight: FontWeight.w600,
-      fontSize: 11.5,
+      fontSize: AppFontSize.xs,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs,
         vertical: AppSpacing.xxs,
@@ -134,7 +135,7 @@ class FeedbackPill extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(
           color: textColor.withValues(alpha: isLight ? 0.25 : 0.35),
           width: 0.8,
@@ -146,7 +147,7 @@ class FeedbackPill extends StatelessWidget {
           if (leadingEmoji != null) ...[
             Text(
               leadingEmoji!,
-              style: AppTextStyles.xs.copyWith(fontSize: 11.0, height: 1.0),
+              style: AppTextStyles.xxs.copyWith(height: 1.0),
             ),
             AppSpacing.gapW4,
           ],

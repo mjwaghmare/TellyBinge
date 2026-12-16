@@ -6,6 +6,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../data/explore_sources.dart';
+import '../../../../core/widgets/selection_mark.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// Reusable pill filter button and bottom sheet for language selection.
 ///
@@ -67,9 +69,10 @@ class ExploreLanguageFilterButton extends StatelessWidget {
         icon: flag == null
             ? (value == 'all' ? Icons.public_rounded : Icons.translate_rounded)
             : null,
-        trailing: isSelected
-            ? Icon(Icons.check_circle_rounded, color: context.primary, size: 22)
-            : const SizedBox.shrink(),
+        trailing: SelectionMark(
+          selected: isSelected,
+          showUnselected: false,
+        ),
         onTap: () {
           if (isSelected) return;
           AppHaptics.lightImpact();
@@ -123,7 +126,7 @@ class ExploreLanguageFilterButton extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: () => _showSheet(context),
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               height: height,
@@ -134,7 +137,7 @@ class ExploreLanguageFilterButton extends StatelessWidget {
                           ? AppColors.lightPrimaryContainer
                           : AppColors.primaryDark.withValues(alpha: 0.35))
                     : (context.palette.surfaceElevated),
-                borderRadius: BorderRadius.circular(12.0),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(
                   color: isFiltered
                       ? (context.primary)

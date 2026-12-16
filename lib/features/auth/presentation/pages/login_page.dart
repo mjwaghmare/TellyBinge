@@ -12,6 +12,7 @@ import '../cubit/auth_state.dart';
 import '../widgets/login_poster_wall.dart';
 import '../../../profile/presentation/pages/privacy_policy_page.dart';
 import '../../../profile/presentation/pages/terms_and_conditions_page.dart';
+import '../../../../core/theme/app_radius.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -200,7 +201,7 @@ class _GoogleSignInButton extends StatelessWidget {
             ),
             minimumSize: const Size.fromHeight(56.0),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.0),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             elevation: 0,
           ),

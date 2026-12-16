@@ -10,6 +10,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/date_formats.dart';
 import 'explore_poster_card.dart';
 import 'explore_quick_actions_sheet.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// 16:9 widescreen cinematic card for backdrop-led Explore feed rows
 /// (such as "Coming Soon"), featuring a release date badge, dark gradient
@@ -115,11 +116,11 @@ class ExploreBackdropCard extends StatelessWidget {
         defaultType: defaultType,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
           decoration: BoxDecoration(
             color: context.palette.surfaceElevated,
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: context.palette.border,
               width: 1.0,
@@ -175,7 +176,7 @@ class ExploreBackdropCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(8.0),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.22),
                         width: 1.0,
@@ -194,9 +195,8 @@ class ExploreBackdropCard extends StatelessWidget {
                       children: [
                         Text(
                           dateBadge.$1,
-                          style: AppTextStyles.xsBold.copyWith(
+                          style: AppTextStyles.xxsBold.copyWith(
                             color: AppColors.primaryLight,
-                            fontSize: 10.0,
                             height: 1.0,
                             letterSpacing: 0.5,
                           ),
