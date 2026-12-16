@@ -21,7 +21,7 @@ void main() {
       expect(find.byIcon(Icons.arrow_drop_down_rounded), findsOneWidget);
     });
 
-    testWidgets('renders filtered state with flag and code', (tester) async {
+    testWidgets('renders filtered state with the full language name', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -33,8 +33,7 @@ void main() {
         ),
       );
 
-      expect(find.text('🇯🇵'), findsOneWidget);
-      expect(find.text('JA'), findsOneWidget);
+      expect(find.text('Japanese'), findsOneWidget);
       expect(find.text('All'), findsNothing);
     });
 
@@ -76,8 +75,7 @@ void main() {
 
       // Callback received 'hi'
       expect(changed, 'hi');
-      expect(find.text('🇮🇳'), findsOneWidget);
-      expect(find.text('HI'), findsOneWidget);
+      expect(find.text('Hindi'), findsOneWidget);
     });
 
     testWidgets('selecting All fires callback with null', (tester) async {
@@ -99,11 +97,10 @@ void main() {
       );
 
       // Initial state is Hindi
-      expect(find.text('🇮🇳'), findsOneWidget);
-      expect(find.text('HI'), findsOneWidget);
+      expect(find.text('Hindi'), findsOneWidget);
 
       // Tap to open sheet
-      await tester.tap(find.text('HI'));
+      await tester.tap(find.text('Hindi'));
       await tester.pumpAndSettle();
 
       // Tap All

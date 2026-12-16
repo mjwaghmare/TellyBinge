@@ -406,17 +406,29 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Surprise Me 🎲',
-                        style: AppTextStyles.xl.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                  // The title shrinks a little on narrow phones so the longest
+                  // language name ("Malayalam") still fits beside it.
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Surprise Me 🎲',
+                              style: AppTextStyles.xl.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodyLarge?.color,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      AppSpacing.gapW8,
-                      _buildLanguageFilterButton(),
-                    ],
+                        AppSpacing.gapW8,
+                        _buildLanguageFilterButton(),
+                      ],
+                    ),
                   ),
                   const AppCloseButton(),
                 ],

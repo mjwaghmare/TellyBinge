@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/utils/language_names.dart';
 import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
@@ -457,8 +458,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
         final voteCount = (movie['vote_count'] as num?)?.toInt() ?? 0;
         final runtimeMinutes = (movie['runtime'] as num?)?.toInt() ?? 0;
         final runtime = _formatRuntime(runtimeMinutes);
-        final language = (movie['original_language'] as String? ?? '')
-            .toUpperCase();
+        final language = languageNameOf(
+          movie['original_language'] as String?,
+        );
         final released = _isReleased(releaseDate);
 
         final videos = isLoading
@@ -1234,7 +1236,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                         ),
                                       ],
                                     ),
-                                  if (language.isNotEmpty) ...[
+                                  if (language != null) ...[
                                     const SizedBox(height: 6),
                                     Row(
                                       children: [

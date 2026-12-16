@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/utils/language_names.dart';
 import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
@@ -1027,8 +1028,9 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     }
 
     Widget buildAboutSection() {
-      final String language = (details['original_language'] as String? ?? '')
-          .toUpperCase();
+      final String? language = languageNameOf(
+        details['original_language'] as String?,
+      );
       final bool hasCreators = creatorsOrDirectors.any(
         (c) => c['role'] == 'CREATOR',
       );
@@ -1064,7 +1066,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            if (language.isNotEmpty) ...[
+            if (language != null) ...[
               AppSpacing.gapH4,
               Row(
                 children: [

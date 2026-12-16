@@ -14,13 +14,7 @@ void main() {
     'genre_poster_collage.dart',
   };
 
-  // Emoji and the "TM DB" logo tile.
-  const exemptLines = {
-    'Text(flag, style: const TextStyle(fontSize: 20))',
-    'Text(selected.flag, style: const TextStyle(fontSize: 14))',
-  };
-
-  List<String> rawUses(RegExp pattern, {Set<String> allow = const {}}) {
+  List<String> rawUses(RegExp pattern) {
     final found = <String>[];
     for (final file
         in Directory('lib').listSync(recursive: true).whereType<File>()) {
@@ -29,8 +23,8 @@ void main() {
       final lines = file.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         if (!pattern.hasMatch(lines[i])) continue;
-        if (allow.any(lines[i].contains)) continue;
         final nearby = lines.sublist(i < 8 ? 0 : i - 8, i).join();
+        // The "TM DB" logo tile.
         if (nearby.contains(r"'TM\nDB'")) continue;
         found.add('${file.path}:${i + 1}  ${lines[i].trim()}');
       }
@@ -43,6 +37,6 @@ void main() {
   });
 
   test('font sizes use AppTextStyles or AppFontSize', () {
-    expect(rawUses(RegExp(r'fontSize:\s*\d'), allow: exemptLines), isEmpty);
+    expect(rawUses(RegExp(r'fontSize:\s*\d')), isEmpty);
   });
 }

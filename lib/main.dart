@@ -18,6 +18,7 @@ import 'core/network/app_http_overrides.dart';
 import 'core/network/tmdb_client.dart';
 import 'core/services/app_haptics.dart';
 import 'core/services/app_update_service.dart';
+import 'core/services/watch_region.dart';
 import 'core/services/widget_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/background_sync_service.dart';
@@ -89,6 +90,7 @@ void main() async {
 
   // Initialize notification and background services
   await NotificationService().initialize();
+  await WatchRegion.initialize();
   await BackgroundSyncService().initialize();
   await BackgroundSyncService().registerPeriodicSync();
 

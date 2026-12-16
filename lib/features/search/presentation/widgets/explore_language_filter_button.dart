@@ -55,20 +55,25 @@ class ExploreLanguageFilterButton extends StatelessWidget {
 
     AppActionSheetAction buildOption(
       String label,
-      String subtitleText,
+      String? subtitleText,
       String value, {
-      String? flag,
+      String? glyph,
     }) {
       final isSelected = value == activeCode;
       return AppActionSheetAction(
         label: label,
         subtitle: subtitleText,
-        iconWidget: flag != null
-            ? Text(flag, style: const TextStyle(fontSize: 20))
+        iconWidget: glyph != null
+            ? ExcludeSemantics(
+                child: Text(
+                  glyph,
+                  style: AppTextStyles.mdBold.copyWith(
+                    color: context.palette.accentText,
+                  ),
+                ),
+              )
             : null,
-        icon: flag == null
-            ? (value == 'all' ? Icons.public_rounded : Icons.translate_rounded)
-            : null,
+        icon: glyph == null ? Icons.public_rounded : null,
         trailing: SelectionMark(
           selected: isSelected,
           showUnselected: false,
@@ -86,9 +91,14 @@ class ExploreLanguageFilterButton extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       actions: [
-        buildOption('All', 'Every available language', 'all', flag: '🌐'),
+        buildOption('All', 'Every available language', 'all'),
         for (final l in languages)
-          buildOption(l.label, l.nativeName, l.code, flag: l.flag),
+          buildOption(
+            l.label,
+            l.nativeName == l.label ? null : l.nativeName,
+            l.code,
+            glyph: l.glyph,
+          ),
       ],
     );
   }
@@ -149,10 +159,8 @@ class ExploreLanguageFilterButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isFiltered) ...[
-                    Text(selected.flag, style: const TextStyle(fontSize: 14)),
-                    AppSpacing.gapW4,
                     Text(
-                      selected.code.toUpperCase(),
+                      selected.label,
                       style: AppTextStyles.xsBold.copyWith(
                         color: context.palette.accentText,
                       ),

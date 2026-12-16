@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../services/app_haptics.dart';
 import '../services/deep_link_service.dart';
+import '../services/watch_region.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -33,32 +33,27 @@ class WatchProvidersSection extends StatefulWidget {
     this.mediaTitle,
   });
 
-  /// Returns true if the TMDB watch/providers map contains at least one provider
-  /// in the user's locale, US, or any supported country.
+  /// Returns true if any country in the TMDB watch/providers map has a service.
+  /// The section then shows them, or says the title isn't listed here.
   static bool hasProviders(dynamic data) {
-    if (data is! Map<String, dynamic>) return false;
-    final results = data['results'];
-    if (results is! Map<String, dynamic> || results.isEmpty) return false;
+    final results = data is Map<String, dynamic> ? data['results'] : null;
+    if (results is! Map<String, dynamic>) return false;
+    return results.keys.any((country) => _isListedIn(results, country));
+  }
 
-    final deviceCountry =
-        PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
-    if (deviceCountry != null &&
-        results[deviceCountry] is Map<String, dynamic> &&
-        _hasProvidersInCountry(results[deviceCountry] as Map<String, dynamic>)) {
-      return true;
+  /// The country to show: the user's own, else the US. Null when neither has
+  /// any service. Other countries are never used, since one picked from the
+  /// list at random is no help to the user.
+  static String? _countryToShow(Map<String, dynamic> results, String? home) {
+    for (final country in [?home, 'US']) {
+      if (_isListedIn(results, country)) return country;
     }
+    return null;
+  }
 
-    if (results['US'] is Map<String, dynamic> &&
-        _hasProvidersInCountry(results['US'] as Map<String, dynamic>)) {
-      return true;
-    }
-
-    for (final val in results.values) {
-      if (val is Map<String, dynamic> && _hasProvidersInCountry(val)) {
-        return true;
-      }
-    }
-    return false;
+  static bool _isListedIn(Map<String, dynamic> results, String country) {
+    final data = results[country];
+    return data is Map<String, dynamic> && _hasProvidersInCountry(data);
   }
 
   /// Helper to safely inspect whether a country map has any providers
@@ -136,6 +131,11 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
     return result;
   }
 
+  Widget _regionLine(BuildContext context, String text) => Text(
+    text,
+    style: AppTextStyles.sm.copyWith(color: context.textSecondary),
+  );
+
   @override
   Widget build(BuildContext context) {
     final rawResults = widget.watchProvidersData?['results'];
@@ -143,39 +143,30 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
       return const SizedBox.shrink();
     }
 
-    // Determine target country code:
-    // 1. Device locale country
-    // 2. Fallback to US
-    // 3. Fallback to first available country with data
-    final deviceCountry =
-        PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
-
-    String? targetCountry;
-    if (deviceCountry != null &&
-        rawResults[deviceCountry] is Map<String, dynamic> &&
-        WatchProvidersSection._hasProvidersInCountry(
-          rawResults[deviceCountry] as Map<String, dynamic>,
-        )) {
-      targetCountry = deviceCountry;
-    } else if (rawResults['US'] is Map<String, dynamic> &&
-        WatchProvidersSection._hasProvidersInCountry(
-          rawResults['US'] as Map<String, dynamic>,
-        )) {
-      targetCountry = 'US';
-    } else {
-      for (final entry in rawResults.entries) {
-        if (entry.value is Map<String, dynamic> &&
-            WatchProvidersSection._hasProvidersInCountry(
-              entry.value as Map<String, dynamic>,
-            )) {
-          targetCountry = entry.key;
-          break;
-        }
-      }
-    }
+    final home = WatchRegion.country;
+    final targetCountry = WatchProvidersSection._countryToShow(
+      rawResults,
+      home,
+    );
 
     if (targetCountry == null) {
-      return const SizedBox.shrink();
+      if (!WatchProvidersSection.hasProviders(widget.watchProvidersData)) {
+        return const SizedBox.shrink();
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SectionTitle('Where to watch'),
+          AppSpacing.gapH4,
+          _regionLine(
+            context,
+            home == null
+                ? 'Not listed in your country yet.'
+                : 'Not listed in ${WatchRegion.nameOf(home)} yet.',
+          ),
+        ],
+      );
     }
 
     final countryData = rawResults[targetCountry] as Map<String, dynamic>;
@@ -227,32 +218,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SectionTitle('Where to watch'),
-                AppSpacing.gapW8,
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: context.palette.surfaceElevated,
-                    borderRadius: BorderRadius.circular(AppRadius.xs),
-                    border: Border.all(
-                      color: cardBorderColor,
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Text(
-                    targetCountry,
-                    style: AppTextStyles.xs.copyWith(
-                      color: context.textTertiary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            const SectionTitle('Where to watch'),
             Text(
               'via JustWatch',
               style: AppTextStyles.xsMedium.copyWith(
@@ -260,6 +226,14 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
               ),
             ),
           ],
+        ),
+        AppSpacing.gapH4,
+        _regionLine(
+          context,
+          home == null || home == targetCountry
+              ? 'In ${WatchRegion.nameOf(targetCountry)}'
+              : 'Not listed in ${WatchRegion.nameOf(home)}. '
+                    'Showing ${WatchRegion.nameOf(targetCountry)}.',
         ),
         AppSpacing.gapH12,
 

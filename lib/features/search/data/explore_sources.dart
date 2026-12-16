@@ -95,28 +95,31 @@ class ExploreLanguageOption {
   final String code;
   final String label;
   final String nativeName;
-  final String flag;
+
+  /// A letter or two from the language's own script, unique in the list. Not a
+  /// flag: one country has many languages and one language many countries.
+  final String glyph;
 
   const ExploreLanguageOption({
     required this.code,
     required this.label,
     required this.nativeName,
-    required this.flag,
+    required this.glyph,
   });
 }
 
 /// Languages offered by the language filter, sorted for Indian audience preference.
 const List<ExploreLanguageOption> kExploreLanguages = [
-  ExploreLanguageOption(code: 'hi', label: 'Hindi', nativeName: 'हिन्दी', flag: '🇮🇳'),
-  ExploreLanguageOption(code: 'en', label: 'English', nativeName: 'English', flag: '🇬🇧'),
-  ExploreLanguageOption(code: 'mr', label: 'Marathi', nativeName: 'मराठी', flag: '🇮🇳'),
-  ExploreLanguageOption(code: 'ta', label: 'Tamil', nativeName: 'தமிழ்', flag: '🇮🇳'),
-  ExploreLanguageOption(code: 'te', label: 'Telugu', nativeName: 'తెలుగు', flag: '🇮🇳'),
-  ExploreLanguageOption(code: 'ml', label: 'Malayalam', nativeName: 'മലയാളം', flag: '🇮🇳'),
-  ExploreLanguageOption(code: 'ko', label: 'Korean', nativeName: '한국어', flag: '🇰🇷'),
-  ExploreLanguageOption(code: 'ja', label: 'Japanese', nativeName: '日本語', flag: '🇯🇵'),
-  ExploreLanguageOption(code: 'es', label: 'Spanish', nativeName: 'Español', flag: '🇪🇸'),
-  ExploreLanguageOption(code: 'fr', label: 'French', nativeName: 'Français', flag: '🇫🇷'),
+  ExploreLanguageOption(code: 'hi', label: 'Hindi', nativeName: 'हिन्दी', glyph: 'हि'),
+  ExploreLanguageOption(code: 'en', label: 'English', nativeName: 'English', glyph: 'En'),
+  ExploreLanguageOption(code: 'mr', label: 'Marathi', nativeName: 'मराठी', glyph: 'म'),
+  ExploreLanguageOption(code: 'ta', label: 'Tamil', nativeName: 'தமிழ்', glyph: 'த'),
+  ExploreLanguageOption(code: 'te', label: 'Telugu', nativeName: 'తెలుగు', glyph: 'తె'),
+  ExploreLanguageOption(code: 'ml', label: 'Malayalam', nativeName: 'മലയാളം', glyph: 'മ'),
+  ExploreLanguageOption(code: 'ko', label: 'Korean', nativeName: '한국어', glyph: '한'),
+  ExploreLanguageOption(code: 'ja', label: 'Japanese', nativeName: '日本語', glyph: '日'),
+  ExploreLanguageOption(code: 'es', label: 'Spanish', nativeName: 'Español', glyph: 'Es'),
+  ExploreLanguageOption(code: 'fr', label: 'French', nativeName: 'Français', glyph: 'Fr'),
 ];
 
 /// Standard language names for Explore feed filters.

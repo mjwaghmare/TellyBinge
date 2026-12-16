@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:popverse/core/widgets/app_nav_buttons.dart';
 import 'package:popverse/core/network/tmdb_client.dart';
 import 'package:popverse/features/dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import 'package:popverse/features/dashboard/presentation/cubit/tv_show_watchlist_state.dart';
@@ -174,8 +175,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.text('Surprise Me 🎲'), findsOneWidget);
-    expect(find.text('🇰🇷'), findsOneWidget);
-    expect(find.text('KO'), findsOneWidget);
+    expect(find.text('Korean'), findsOneWidget);
+  });
+
+  testWidgets('the longest language name fits the header on a 320 dp phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(createSubject(initialLanguage: 'ml'));
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.text('Malayalam')).right,
+      lessThan(tester.getRect(find.byType(AppCloseButton)).left),
+    );
   });
 
   testWidgets('normalizes initialLanguage "all" to null unfiltered state', (
@@ -204,7 +221,7 @@ void main() {
 
     // Verify that explore languages are present
     expect(find.text('Hindi'), findsOneWidget);
-    expect(find.text('English'), findsNWidgets(2)); // label + nativeName
+    expect(find.text('English'), findsOneWidget);
     expect(find.text('Marathi'), findsOneWidget);
     expect(find.text('Tamil'), findsOneWidget);
     expect(find.text('Telugu'), findsOneWidget);
@@ -234,8 +251,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Filter button now reflects Hindi
-    expect(find.text('🇮🇳'), findsOneWidget);
-    expect(find.text('HI'), findsOneWidget);
+    expect(find.text('Hindi'), findsOneWidget);
   });
 
   testWidgets('hides a score from too few votes on the results', (tester) async {

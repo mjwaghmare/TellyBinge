@@ -286,21 +286,26 @@ void main() {
         expect(lang.code, isNotEmpty);
         expect(lang.label, isNotEmpty);
         expect(lang.nativeName, isNotEmpty);
-        expect(lang.flag, isNotEmpty);
+        expect(lang.glyph, isNotEmpty);
         expect(exploreLanguageNames[lang.code], lang.label);
       }
+      expect(
+        kExploreLanguages.map((l) => l.glyph).toSet(),
+        hasLength(kExploreLanguages.length),
+        reason: 'every language looks different in the menu',
+      );
     });
 
     test('supports Hindi and Marathi native display', () {
       final hi = kExploreLanguages.firstWhere((l) => l.code == 'hi');
       expect(hi.label, 'Hindi');
       expect(hi.nativeName, 'हिन्दी');
-      expect(hi.flag, '🇮🇳');
+      expect(hi.glyph, 'हि');
 
       final mr = kExploreLanguages.firstWhere((l) => l.code == 'mr');
       expect(mr.label, 'Marathi');
       expect(mr.nativeName, 'मराठी');
-      expect(mr.flag, '🇮🇳');
+      expect(mr.glyph, 'म');
     });
   });
 }
