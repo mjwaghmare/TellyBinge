@@ -194,19 +194,9 @@ class AppEmptyState extends StatelessWidget {
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (!constraints.hasBoundedHeight) {
-          return Center(child: content);
-        }
-
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: IntrinsicHeight(child: Center(child: content)),
-          ),
-        );
-      },
-    );
+    // Centred where there is room, scrollable where there isn't. Not a
+    // LayoutBuilder: that can't report its height, so it failed to draw inside
+    // SliverFillRemaining.
+    return Center(child: SingleChildScrollView(child: content));
   }
 }

@@ -68,4 +68,30 @@ void main() {
       expect(primaryPressed, true);
     },
   );
+
+  testWidgets('draws, centred, where the parent asks for its height', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: AppEmptyState(icon: Icons.tv_outlined, title: 'Empty'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Empty').hitTestable(), findsOneWidget);
+    expect(
+      tester.getCenter(find.byType(SingleChildScrollView)),
+      tester.getCenter(find.byType(Scaffold)),
+    );
+  });
 }

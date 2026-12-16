@@ -186,4 +186,39 @@ void main() {
     expect(find.bySemanticsLabel('7'), findsNothing);
     handle.dispose();
   });
+
+  test('episode time is an estimate, not a minute count', () {
+    expect(estimatedEpisodeTime(0), '0m');
+    expect(estimatedEpisodeTime(1), '≈ 45 min');
+    expect(estimatedEpisodeTime(4), '≈ 3 hours');
+    expect(estimatedEpisodeTime(31), '≈ 23 hours');
+    expect(estimatedEpisodeTime(32), '≈ 1 day');
+    expect(estimatedEpisodeTime(7529), '≈ 235 days');
+  });
+
+  testWidgets('stat columns show where a tap leads', (tester) async {
+    final handle = tester.ensureSemantics();
+    Future<void> pump({bool? isExpanded, VoidCallback? onTap}) => tester.pumpWidget(host(SizedBox(
+          width: 108,
+          child: ProfileStatColumn(
+            icon: const Icon(Icons.tv_rounded),
+            count: '7529',
+            label: 'Episodes watched',
+            timeSpent: '≈ 235 days',
+            isExpanded: isExpanded,
+            onTap: onTap,
+          ),
+        )));
+
+    await pump(isExpanded: false, onTap: () {});
+    expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+    expect(find.bySemanticsLabel('7529 episodes watched, about 235 days'), findsOneWidget);
+    await pump(isExpanded: true, onTap: () {});
+    expect(find.byIcon(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+    await pump(onTap: () {});
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+    await pump();
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    handle.dispose();
+  });
 }

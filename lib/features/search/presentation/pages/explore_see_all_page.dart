@@ -223,6 +223,7 @@ class _ExploreSeeAllPageState extends State<ExploreSeeAllPage> {
                     hasReachedMax: _hasReachedMax,
                     indexById: _grid.indexById,
                     bottomPadding: bottomPadding,
+                    emptyTitle: 'Nothing new here',
                     emptyMessage:
                         'Everything here so far is already on your watchlist.',
                   );

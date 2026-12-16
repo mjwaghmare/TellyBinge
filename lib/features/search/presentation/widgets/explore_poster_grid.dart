@@ -24,7 +24,8 @@ class ExplorePosterGrid extends StatelessWidget {
     this.hasReachedMax = false,
     this.indexById,
     this.bottomPadding = AppSpacing.bottomTabPadding,
-    this.emptyMessage = 'No results found.\nTry searching for something else.',
+    this.emptyTitle = 'Nothing here yet',
+    this.emptyMessage,
   });
 
   /// Shimmering placeholder grid shown while the first page loads.
@@ -64,7 +65,8 @@ class ExplorePosterGrid extends StatelessWidget {
   final double bottomPadding;
 
   /// Shown when there are no items and no error.
-  final String emptyMessage;
+  final String emptyTitle;
+  final String? emptyMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +117,7 @@ class ExplorePosterGrid extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: bottomPadding),
                 child: AppEmptyState(
                   icon: Icons.search_off_rounded,
-                  title: 'No Results Found',
+                  title: emptyTitle,
                   body: emptyMessage,
                   primaryLabel: onLoadMore != null ? 'Load More' : null,
                   onPrimary: onLoadMore,

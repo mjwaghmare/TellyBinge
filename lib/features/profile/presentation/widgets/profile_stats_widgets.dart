@@ -8,6 +8,24 @@ import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/rolling_digit_text.dart';
 import '../../../../core/theme/app_radius.dart';
 
+/// Watched time for [episodes], as an estimate: "≈ 235 days". Real episode
+/// lengths aren't stored, so this assumes [_episodeMinutes] each and doesn't
+/// pretend to know the minutes.
+String estimatedEpisodeTime(int episodes) {
+  final minutes = episodes * _episodeMinutes;
+  if (minutes == 0) return '0m';
+  if (minutes < 60) return '≈ $minutes min';
+  final hours = (minutes / 60).round();
+  if (hours < 24) return '≈ $hours ${hours == 1 ? 'hour' : 'hours'}';
+  final days = (hours / 24).round();
+  return '≈ $days ${days == 1 ? 'day' : 'days'}';
+}
+
+/// Minutes watched for [episodes], by the same estimate.
+int estimatedEpisodeMinutes(int episodes) => episodes * _episodeMinutes;
+
+const int _episodeMinutes = 45;
+
 /// One of the three stat columns at the top of the profile (episodes,
 /// movies, achievements): an icon chip, the count, a label and a sub line.
 class ProfileStatColumn extends StatelessWidget {
@@ -40,10 +58,12 @@ class ProfileStatColumn extends StatelessWidget {
   /// number without animating.
   final int animationTrigger;
 
+  bool get _hasTime => timeSpent.isNotEmpty && timeSpent != '0m';
+
   /// The whole column as one sentence: "7529 episodes watched, 235 days
   /// 6 hours". The rolling digits would be read one by one.
   String get _spoken {
-    final time = timeSpent.replaceAllMapped(RegExp(r'(\d+)([dhm])\b'), (m) {
+    final time = timeSpent.replaceFirst('≈', 'about').replaceAllMapped(RegExp(r'(\d+)([dhm])\b'), (m) {
       final unit = switch (m[2]) {
         'd' => 'day',
         'h' => 'hour',
@@ -53,7 +73,7 @@ class ProfileStatColumn extends StatelessWidget {
     });
     return [
       '$count ${label.toLowerCase()}',
-      if (timeSpent.isNotEmpty && timeSpent != '0m') time,
+      if (_hasTime) time,
     ].join(', ');
   }
 
@@ -106,15 +126,20 @@ class ProfileStatColumn extends StatelessWidget {
                   child: icon,
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                if (parsedCount != null)
-                  RollingDigitText(
-                    value: parsedCount,
-                    animationTrigger: animationTrigger,
-                    animateInitial: animationTrigger > 0,
-                    style: countStyle,
-                  )
-                else
-                  Text(count, style: countStyle),
+                // Shrinks a long count or large text to fit the column.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: parsedCount != null
+                        ? RollingDigitText(
+                            value: parsedCount,
+                            animationTrigger: animationTrigger,
+                            animateInitial: animationTrigger > 0,
+                            style: countStyle,
+                          )
+                        : Text(count, style: countStyle),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 2),
@@ -130,18 +155,35 @@ class ProfileStatColumn extends StatelessWidget {
                 maxLines: 1,
               ),
             ),
-            if (timeSpent.isNotEmpty && timeSpent != '0m') ...[
+            if (_hasTime || onTap != null) ...[
               const SizedBox(height: 2),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  timeSpent,
-                  style: AppTextStyles.xsMedium.copyWith(
-                    letterSpacing: -0.2,
-                    color: context.textSecondary,
-                  ),
-                  maxLines: 1,
+                child: Row(
+                  children: [
+                    if (_hasTime)
+                      Text(
+                        timeSpent,
+                        style: AppTextStyles.xsMedium.copyWith(
+                          letterSpacing: -0.2,
+                          color: context.textSecondary,
+                        ),
+                        maxLines: 1,
+                      ),
+                    // Says the column can be tapped: down or up for the
+                    // calendar below, right for another page.
+                    if (onTap != null)
+                      Icon(
+                        switch (isExpanded) {
+                          null => Icons.chevron_right_rounded,
+                          true => Icons.keyboard_arrow_up_rounded,
+                          false => Icons.keyboard_arrow_down_rounded,
+                        },
+                        size: 16,
+                        color: context.textSecondary,
+                      ),
+                  ],
                 ),
               ),
             ],

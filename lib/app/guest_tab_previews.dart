@@ -240,7 +240,7 @@ class ProfileGuestPreview extends StatelessWidget {
                   icon: Icon(Icons.tv_rounded, color: context.primary, size: 18),
                   count: '486',
                   label: 'Episodes watched',
-                  timeSpent: '14d 6h',
+                  timeSpent: estimatedEpisodeTime(486),
                   isSelected: true,
                 ),
               ),

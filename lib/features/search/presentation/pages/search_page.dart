@@ -19,6 +19,7 @@ import '../cubit/search_cubit.dart';
 import '../cubit/search_state.dart';
 import '../widgets/explore_poster_grid.dart';
 import '../widgets/explore_section_row.dart';
+import '../widgets/search_empty_state.dart';
 import '../widgets/watchlisted_ids_builder.dart';
 import '../../data/explore_genres.dart';
 import '../widgets/explore_genre_pills_row.dart';
@@ -53,8 +54,13 @@ class _SearchPageState extends State<SearchPage>
   final TextEditingController _moviesSearchController = TextEditingController();
   final ScrollController _showsFeedScrollController = ScrollController();
   final ScrollController _moviesFeedScrollController = ScrollController();
-  final ScrollController _showsSearchScrollController = ScrollController();
-  final ScrollController _moviesSearchScrollController = ScrollController();
+  // Every search starts at the top, so these don't save their position.
+  final ScrollController _showsSearchScrollController = ScrollController(
+    keepScrollOffset: false,
+  );
+  final ScrollController _moviesSearchScrollController = ScrollController(
+    keepScrollOffset: false,
+  );
   late TabController _tabController;
 
   /// One search per tab, so a query in one never disturbs the other.
@@ -343,8 +349,11 @@ class _SearchPageState extends State<SearchPage>
             builder: (context, value, child) {
               final isSearching =
                   value.text.trim().length >= SearchCubit.minQueryLength;
+              // Separate storage keys: with one shared key, the results opened
+              // at the feed's scroll position, and the feed at the results'.
               if (isSearching) {
                 return RefreshIndicator.adaptive(
+                  key: PageStorageKey('explore_${type.tmdbType}_results'),
                   color: context.primary,
                   backgroundColor: Theme.of(context).cardColor,
                   onRefresh: () async {
@@ -359,6 +368,7 @@ class _SearchPageState extends State<SearchPage>
               }
 
               return RefreshIndicator.adaptive(
+                key: PageStorageKey('explore_${type.tmdbType}_feed'),
                 color: context.primary,
                 backgroundColor: Theme.of(context).cardColor,
                 onRefresh: () async {
@@ -771,6 +781,14 @@ class _SearchPageState extends State<SearchPage>
   // Search results
   // ---------------------------------------------------------------------------
 
+  /// Repeats a search on the other tab.
+  void _searchOtherType(String query, {required bool isTv}) {
+    AppHaptics.lightImpact();
+    _searchControllerFor(!isTv).text = query;
+    _searchCubitFor(!isTv).executeSearch(query);
+    _tabController.animateTo(isTv ? 1 : 0);
+  }
+
   Widget _buildSearchResults(SearchState state, {required bool isTv}) {
     final defaultType = isTv ? 'tv' : 'movie';
 
@@ -784,6 +802,23 @@ class _SearchPageState extends State<SearchPage>
     // Loading, or still debouncing the first query.
     if (state is! SearchResultsSuccess) {
       return ExplorePosterGrid.skeleton(defaultType);
+    }
+
+    if (state.results.isEmpty) {
+      final language = context
+          .read<ExploreFeedCubit>()
+          .state
+          .feedFor(_typeOf(isTv))
+          .language;
+      return SearchEmptyState(
+        query: state.query,
+        isTv: isTv,
+        languageName: language == null
+            ? null
+            : _languageNames[language] ?? language,
+        onSearchOtherType: () => _searchOtherType(state.query, isTv: isTv),
+        onSearchAllLanguages: () => _applyLanguage(isTv, null),
+      );
     }
 
     return ExplorePosterGrid(

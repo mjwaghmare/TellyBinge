@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -40,6 +39,7 @@ import '../cubit/achievements_state.dart';
 import 'achievements_page.dart';
 import '../cubit/profile_heatmap_cubit.dart';
 import '../cubit/profile_heatmap_state.dart';
+import '../widgets/library_filter_bar.dart';
 import '../widgets/library_filter_sheet.dart';
 import '../widgets/library_poster_badges.dart';
 import '../widgets/profile_expiration_indicator.dart';
@@ -132,7 +132,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   int _lastTotalMinutes = 0;
   int _lastWatchedShowsCount = 0;
   int _lastTotalEpisodesCount = 0;
-  int _lastTotalShowMinutes = 0;
   int _profileVisitCount = 0;
 
   void _navigateToExploreFromPushedPage(BuildContext pushedContext) {
@@ -203,7 +202,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           .fold<int>(0, (sum, element) => sum + element);
     }
 
-    final totalShowMinutes = totalEpisodesCount * 45;
+    final totalShowMinutes = estimatedEpisodeMinutes(totalEpisodesCount);
 
     return (
       watchedMoviesCount: watchedMoviesCount,
@@ -229,11 +228,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     if (showWatchlistState is TvShowWatchlistSuccess) {
       _lastWatchedShowsCount = stats.watchedShowsCount;
       _lastTotalEpisodesCount = stats.totalEpisodesCount;
-      _lastTotalShowMinutes = stats.totalShowMinutes;
     }
 
     final userName = displayName.isNotEmpty ? displayName : 'User';
-    final showsFormattedTime = _formatTime(_lastTotalShowMinutes);
+    final showsFormattedTime = estimatedEpisodeTime(_lastTotalEpisodesCount);
     final moviesFormattedTime = _formatTime(_lastTotalMinutes);
 
     final newKey =
@@ -251,10 +249,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     }
   }
 
-  // Local FAB visibility — driven by NotificationListener inside NestedScrollView body
-  final ValueNotifier<bool> _isFabVisible = ValueNotifier<bool>(true);
-  Timer? _fabTimer;
-  // Lets FILTERS reset the grid's scroll position through NestedScrollView's
+  // Lets a new filter reset the grid's scroll position through NestedScrollView's
   // own coordinated inner controller (the grids must not own a controller,
   // or they scroll independently of the profile header).
   final GlobalKey<NestedScrollViewState> _nestedScrollKey = GlobalKey<NestedScrollViewState>();
@@ -277,10 +272,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       if (_tabController.index != _previousTabIndex) {
         setState(() {
           _previousTabIndex = _tabController.index;
-          _movieSortOption = 'Last added';
-          _movieProgressOption = 'All';
-          _showSortOption = 'Last added';
-          _showProgressOption = 'All';
         });
       }
     });
@@ -343,8 +334,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   @override
   void dispose() {
     _shimmerTimer?.cancel();
-    _fabTimer?.cancel();
-    _isFabVisible.dispose();
     widget.tabNotifier?.removeListener(_onAppTabChanged);
     _tabController.dispose();
 
@@ -737,7 +726,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
                 final stats = _calculateProfileStats(watchlistState, showWatchlistState);
                 final totalMinutes = stats.totalMovieMinutes;
-                final totalShowMinutes = stats.totalShowMinutes;
                 AchievementsState? achievementsState;
                 try {
                   achievementsState = context.watch<AchievementsCubit>().state;
@@ -854,7 +842,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       icon: Icon(Icons.tv_rounded, color: context.primary, size: 18),
                                       count: '${stats.totalEpisodesCount}',
                                       label: 'Episodes watched',
-                                      timeSpent: _formatTime(totalShowMinutes),
+                                      timeSpent: estimatedEpisodeTime(stats.totalEpisodesCount),
                                       isSelected: _isHeatmapExpanded && _heatmapPageIndex == 0,
                                       isExpanded: _isHeatmapExpanded && _heatmapPageIndex == 0,
                                       onTap: () {
@@ -895,28 +883,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                            Center(
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: AppSpacing.micro, bottom: AppSpacing.xxs),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'Tap any card to view Watch Activity',
-                                      style: AppTextStyles.xsBold.copyWith(
-                                        color: context.palette.accentText,
-                                      ),
-                                    ),
-                                    AppSpacing.gapW4,
-                                    Icon(
-                                      Icons.info_outline_rounded,
-                                      size: 13,
-                                      color: context.palette.accentText,
-                                    ),
-                                  ],
-                                ),
                               ),
                             ),
                             AnimatedSize(
@@ -966,245 +932,29 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       ),
                     ];
                   },
-                  body: NotificationListener<ScrollNotification>(
-                    onNotification: (notification) {
-                      if (notification.metrics.axis != Axis.vertical) {
-                        return false;
-                      }
-                      if (notification is UserScrollNotification) {
-                        if (notification.direction == ScrollDirection.reverse) {
-                          if (_isFabVisible.value) _isFabVisible.value = false;
-                          _fabTimer?.cancel();
-                        } else if (notification.direction == ScrollDirection.forward) {
-                          if (!_isFabVisible.value) _isFabVisible.value = true;
-                          _fabTimer?.cancel();
-                        }
-                      } else if (notification is ScrollEndNotification) {
-                        _fabTimer?.cancel();
-                        _fabTimer = Timer(const Duration(milliseconds: 800), () {
-                          if (mounted) _isFabVisible.value = true;
-                        });
-                      }
-                      return false;
-                    },
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        Scaffold(
-                          backgroundColor: Colors.transparent,
-                          body: Skeletonizer(
-                            enabled: isLoadingShows || _isFilteringShows,
-                            child: _buildGroupedShowsGrid(
-                              displayedShows,
-                              showsEmptyWidget,
-                              isLoading: isLoadingShows || _isFilteringShows,
-                            ),
-                          ),
-                          floatingActionButton: (hasNoShows || isLoadingShows)
-                              ? null
-                              : Builder(
-                                  builder: (context) {
-                                    final isShowFilterActive =
-                                        _showSortOption.toLowerCase() != 'last added' || _showProgressOption != 'All';
-                                    final fabWidget = Container(
-                                      margin: const EdgeInsets.only(bottom: AppSpacing.bottomTabPadding),
-                                      height: 40,
-                                      decoration: isShowFilterActive
-                                          ? BoxDecoration(
-                                              borderRadius: BorderRadius.circular(AppRadius.full),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: AppColors.success.withValues(alpha: 0.5),
-                                                  blurRadius: 8,
-                                                  spreadRadius: 1,
-                                                ),
-                                              ],
-                                            )
-                                          : null,
-                                      child: ElevatedButton.icon(
-                                        onPressed: () async {
-                                          final result = await showModalBottomSheet<Map<String, String>>(
-                                            context: context,
-                                            isScrollControlled: true,
-                                            backgroundColor: Colors.transparent,
-                                            builder: (context) => LibraryFilterSheet.shows(
-                                              initialSort: _showSortOption,
-                                              initialProgress: _showProgressOption,
-                                            ),
-                                          );
-                                          if (result != null) {
-                                            if (!context.mounted) return;
-                                            final newProgress = result['progress'] ?? 'All';
-                                            setState(() {
-                                              _showSortOption = result['sort'] ?? 'Last added';
-                                              _showProgressOption = newProgress;
-                                              _isFilteringShows = true;
-
-                                              switch (newProgress) {
-                                                case 'Watching':
-                                                  _expandedShowSections.add('WATCH_NEXT');
-                                                  break;
-                                                case "Haven't started":
-                                                  _expandedShowSections.add('HAVENT_STARTED');
-                                                  break;
-                                                case 'Up to date':
-                                                  _expandedShowSections.add('UP_TO_DATE');
-                                                  break;
-                                                case 'Finished':
-                                                  _expandedShowSections.add('FINISHED');
-                                                  break;
-                                                case 'Stopped':
-                                                  _expandedShowSections.add('STOPPED');
-                                                  break;
-                                                case 'All':
-                                                  _expandedShowSections.add('WATCH_NEXT');
-                                                  break;
-                                              }
-                                            });
-                                            _scrollGridToTop();
-                                            await Future.delayed(const Duration(milliseconds: 300));
-                                            if (mounted) {
-                                              setState(() {
-                                                _isFilteringShows = false;
-                                              });
-                                            }
-                                          }
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: context.primary,
-                                          foregroundColor: context.onPrimary,
-                                          elevation: isShowFilterActive ? 0 : 4,
-                                          side: isShowFilterActive
-                                              ? BorderSide(color: AppColors.success, width: 1.5)
-                                              : null,
-                                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 0),
-                                          shape: const StadiumBorder(),
-                                        ),
-                                        icon: Icon(Icons.tune, size: 20),
-                                        label: Text('FILTERS', style: AppTextStyles.xs.copyWith(letterSpacing: 0.8)),
-                                      ),
-                                    );
-                                    return ValueListenableBuilder<bool>(
-                                      valueListenable: _isFabVisible,
-                                      builder: (context, isVisible, _) {
-                                        return AnimatedSlide(
-                                          duration: const Duration(milliseconds: 320),
-                                          curve: Curves.easeInOutCubic,
-                                          offset: isVisible ? Offset.zero : const Offset(0, 3.0),
-                                          child: fabWidget,
-                                        );
-                                      },
-                                    );
-                                  },
-                                ),
-                          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+                  body: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      Skeletonizer(
+                        enabled: isLoadingShows || _isFilteringShows,
+                        child: _buildGroupedShowsGrid(
+                          displayedShows,
+                          showsEmptyWidget,
+                          isLoading: isLoadingShows || _isFilteringShows,
+                          showFilterBar: !hasNoShows && !isLoadingShows,
                         ),
-                        Scaffold(
-                          backgroundColor: Colors.transparent,
-                          body: Skeletonizer(
-                            enabled: isLoadingMovies || _isFilteringMovies,
-                            child: _buildGroupedMoviesGrid(
-                              displayedMovies,
-                              moviesEmptyWidget,
-                              isLoading: isLoadingMovies || _isFilteringMovies,
-                            ),
-                          ),
-                          floatingActionButton: (hasNoMovies || isLoadingMovies)
-                              ? null
-                              : Builder(
-                                  builder: (context) {
-                                    final isMovieFilterActive =
-                                        _movieSortOption.toLowerCase() != 'last added' || _movieProgressOption != 'All';
-                                    final fabWidget = Container(
-                                      margin: const EdgeInsets.only(bottom: AppSpacing.bottomTabPadding),
-                                      height: 40,
-                                      decoration: isMovieFilterActive
-                                          ? BoxDecoration(
-                                              borderRadius: BorderRadius.circular(AppRadius.full),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: AppColors.success.withValues(alpha: 0.5),
-                                                  blurRadius: 8,
-                                                  spreadRadius: 1,
-                                                ),
-                                              ],
-                                            )
-                                          : null,
-                                      child: ElevatedButton.icon(
-                                        onPressed: () async {
-                                          final result = await showModalBottomSheet<Map<String, String>>(
-                                            context: context,
-                                            isScrollControlled: true,
-                                            backgroundColor: Colors.transparent,
-                                            builder: (context) => LibraryFilterSheet.movies(
-                                              initialSort: _movieSortOption,
-                                              initialProgress: _movieProgressOption,
-                                            ),
-                                          );
-                                          if (result != null) {
-                                            if (!context.mounted) return;
-                                            final newProgress = result['progress'] ?? 'All';
-                                            setState(() {
-                                              _movieSortOption = result['sort'] ?? 'Last added';
-                                              _movieProgressOption = newProgress;
-                                              _isFilteringMovies = true;
-
-                                              switch (newProgress) {
-                                                case 'Not watched':
-                                                  _expandedMovieSections.add('Not Watched');
-                                                  break;
-                                                case 'Upcoming':
-                                                  _expandedMovieSections.add('Upcoming');
-                                                  break;
-                                                case 'Watched':
-                                                  _expandedMovieSections.add('Watched');
-                                                  break;
-                                                case 'All':
-                                                  _expandedMovieSections.add('Not Watched');
-                                                  break;
-                                              }
-                                            });
-                                            _scrollGridToTop();
-                                            await Future.delayed(const Duration(milliseconds: 300));
-                                            if (mounted) {
-                                              setState(() {
-                                                _isFilteringMovies = false;
-                                              });
-                                            }
-                                          }
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: context.primary,
-                                          foregroundColor: context.onPrimary,
-                                          elevation: isMovieFilterActive ? 0 : 4,
-                                          side: isMovieFilterActive
-                                              ? BorderSide(color: AppColors.success, width: 1.5)
-                                              : null,
-                                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 0),
-                                          shape: const StadiumBorder(),
-                                        ),
-                                        icon: Icon(Icons.tune, size: 20),
-                                        label: Text('FILTERS', style: AppTextStyles.xs.copyWith(letterSpacing: 0.8)),
-                                      ),
-                                    );
-                                    return ValueListenableBuilder<bool>(
-                                      valueListenable: _isFabVisible,
-                                      builder: (context, isVisible, _) {
-                                        return AnimatedSlide(
-                                          duration: const Duration(milliseconds: 320),
-                                          curve: Curves.easeInOutCubic,
-                                          offset: isVisible ? Offset.zero : const Offset(0, 3.0),
-                                          child: fabWidget,
-                                        );
-                                      },
-                                    );
-                                  },
-                                ),
-                          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+                      ),
+                      Skeletonizer(
+                        enabled: isLoadingMovies || _isFilteringMovies,
+                        child: _buildGroupedMoviesGrid(
+                          displayedMovies,
+                          moviesEmptyWidget,
+                          isLoading: isLoadingMovies || _isFilteringMovies,
+                          showFilterBar: !hasNoMovies && !isLoadingMovies,
                         ),
-                        _buildCustomListsTab(),
-                      ],
-                    ),
+                      ),
+                      _buildCustomListsTab(),
+                    ],
                   ),
                 );
               },
@@ -1459,12 +1209,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     return 0;
   }
 
-  Widget _buildGroupedMoviesGrid(
-    List<HorizontalItem> items,
-    Widget emptyWidget, {
-    bool isLoading = false,
-  }) {
-    if (items.isEmpty) {
+  /// An empty library fills the tab; a filter that matches nothing keeps the
+  /// filter bar above the message.
+  Widget _buildEmptyTab(Widget emptyWidget, Widget? filterBar) {
+    if (filterBar == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.bottomTabPadding),
@@ -1472,12 +1220,116 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         ),
       );
     }
+    return _buildTabScrollView(
+      padding: const EdgeInsets.only(top: AppSpacing.micro, bottom: AppSpacing.bottomTabPadding),
+      children: [filterBar, AppSpacing.gapH16, emptyWidget],
+    );
+  }
+
+  Widget _buildFilterBar({required bool isShows}) {
+    // Kept as it is while the posters below shimmer.
+    return Skeleton.keep(
+      child: LibraryFilterBar(
+        progress: isShows ? _showProgressOption : _movieProgressOption,
+        sort: isShows ? _showSortOption : _movieSortOption,
+        onTap: () => _openLibraryFilter(isShows: isShows),
+        onClear: () {
+          AppHaptics.lightImpact();
+          _applyLibraryFilter(
+            isShows: isShows,
+            sort: LibraryFilterSheet.defaultSort,
+            progress: LibraryFilterSheet.defaultProgress,
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _openLibraryFilter({required bool isShows}) async {
+    final result = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => isShows
+          ? LibraryFilterSheet.shows(
+              initialSort: _showSortOption,
+              initialProgress: _showProgressOption,
+            )
+          : LibraryFilterSheet.movies(
+              initialSort: _movieSortOption,
+              initialProgress: _movieProgressOption,
+            ),
+    );
+    if (result == null || !mounted) return;
+    await _applyLibraryFilter(
+      isShows: isShows,
+      sort: result['sort'] ?? LibraryFilterSheet.defaultSort,
+      progress: result['progress'] ?? LibraryFilterSheet.defaultProgress,
+    );
+  }
+
+  /// Sections a filter opens, so its matches aren't left folded away.
+  static const _showSectionForProgress = <String, String>{
+    'All': 'WATCH_NEXT',
+    'Watching': 'WATCH_NEXT',
+    "Haven't started": 'HAVENT_STARTED',
+    'Up to date': 'UP_TO_DATE',
+    'Finished': 'FINISHED',
+    'Stopped': 'STOPPED',
+  };
+  static const _movieSectionForProgress = <String, String>{
+    'All': 'Not Watched',
+    'Not watched': 'Not Watched',
+    'Upcoming': 'Upcoming',
+    'Watched': 'Watched',
+  };
+
+  Future<void> _applyLibraryFilter({
+    required bool isShows,
+    required String sort,
+    required String progress,
+  }) async {
+    setState(() {
+      if (isShows) {
+        _showSortOption = sort;
+        _showProgressOption = progress;
+        _isFilteringShows = true;
+        final section = _showSectionForProgress[progress];
+        if (section != null) _expandedShowSections.add(section);
+      } else {
+        _movieSortOption = sort;
+        _movieProgressOption = progress;
+        _isFilteringMovies = true;
+        final section = _movieSectionForProgress[progress];
+        if (section != null) _expandedMovieSections.add(section);
+      }
+    });
+    _scrollGridToTop();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    setState(() {
+      if (isShows) {
+        _isFilteringShows = false;
+      } else {
+        _isFilteringMovies = false;
+      }
+    });
+  }
+
+  Widget _buildGroupedMoviesGrid(
+    List<HorizontalItem> items,
+    Widget emptyWidget, {
+    bool isLoading = false,
+    bool showFilterBar = false,
+  }) {
+    final filterBar = showFilterBar ? _buildFilterBar(isShows: false) : null;
+    if (items.isEmpty) return _buildEmptyTab(emptyWidget, filterBar);
 
     final notWatched = items.where((m) => !m.isWatched && !_isUpcomingMovie(m)).toList();
     final upcoming = items.where((m) => !m.isWatched && _isUpcomingMovie(m)).toList();
     final watched = items.where((m) => m.isWatched).toList();
 
-    final children = <Widget>[];
+    final children = <Widget>[?filterBar];
 
     if (_movieProgressOption == 'Favorites') {
       children.add(_buildSectionHeader(label: 'Favorites', dotColor: AppColors.errorSoft, count: items.length));
@@ -1559,7 +1411,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       }
     }
 
-    children.add(const SizedBox(height: 160));
+    children.add(const SizedBox(height: AppSpacing.bottomTabPadding));
 
     return _buildTabScrollView(
       padding: const EdgeInsets.only(top: AppSpacing.micro),
@@ -1600,15 +1452,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     List<HorizontalItem> items,
     Widget emptyWidget, {
     bool isLoading = false,
+    bool showFilterBar = false,
   }) {
-    if (items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.bottomTabPadding),
-          child: emptyWidget,
-        ),
-      );
-    }
+    final filterBar = showFilterBar ? _buildFilterBar(isShows: true) : null;
+    if (items.isEmpty) return _buildEmptyTab(emptyWidget, filterBar);
 
     // Group items by category (stopped shows override to STOPPED, legacy COMPLETED -> FINISHED)
     final grouped = <String, List<HorizontalItem>>{};
@@ -1623,7 +1470,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       (grouped[key] ??= []).add(item);
     }
 
-    final children = <Widget>[];
+    final children = <Widget>[?filterBar];
 
     if (_showProgressOption == 'Favorites') {
       children.add(_buildSectionHeader(label: 'Favorites', dotColor: AppColors.errorSoft, count: items.length));
@@ -1690,7 +1537,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       }
     }
 
-    children.add(const SizedBox(height: 160));
+    children.add(const SizedBox(height: AppSpacing.bottomTabPadding));
 
     return _buildTabScrollView(
       padding: const EdgeInsets.only(top: AppSpacing.micro),
