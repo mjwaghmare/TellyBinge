@@ -26,6 +26,8 @@ import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/utils/rating_format.dart';
 
 class MoviesPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -1069,17 +1071,8 @@ class MoviesPageState extends State<MoviesPage> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        if (voteAverage > 0.0) ...[
-                          Icon(Icons.star, color: context.primary, size: 13),
-                          AppSpacing.gapW4,
-                          Text(
-                            voteAverage.toStringAsFixed(1),
-                            style: AppTextStyles.xsBold.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.color,
-                            ),
-                          ),
+                        if (RatingFormat.isMeaningful(voteAverage, null)) ...[
+                          RatingLabel(voteAverage),
                           if (runtime != null && runtime > 0)
                             Text(
                               ' • ',

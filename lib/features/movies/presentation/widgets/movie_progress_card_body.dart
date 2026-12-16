@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/animated_check_button.dart';
+import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/utils/rating_format.dart';
 
 /// The visible row of a Watch Next movie card: poster, title, rating and
 /// runtime, release date, genres and the watched button.
@@ -127,13 +129,8 @@ class MovieProgressCardBody extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    if (voteAverage > 0.0) ...[
-                      Icon(Icons.star, color: context.primary, size: 13),
-                      AppSpacing.gapW4,
-                      Text(
-                        voteAverage.toStringAsFixed(1),
-                        style: AppTextStyles.xsBold.copyWith(color: bodyColor),
-                      ),
+                    if (RatingFormat.isMeaningful(voteAverage, null)) ...[
+                      RatingLabel(voteAverage),
                       if (runtimeLabel.isNotEmpty)
                         Text(
                           ' • ',

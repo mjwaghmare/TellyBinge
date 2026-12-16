@@ -23,6 +23,8 @@ import '../widgets/create_list_bottom_sheet.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/widgets/selection_mark.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/utils/rating_format.dart';
 
 enum CustomListSortOption {
   dateAddedDesc,
@@ -477,39 +479,11 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
                                       ),
 
                                       // Rating pill (bottom-right)
-                                      if (item.voteAverage > 0)
+                                      if (RatingFormat.isMeaningful(item.voteAverage, null))
                                         Positioned(
                                           bottom: 4,
                                           right: 4,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 5,
-                                              vertical: 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withValues(alpha: 0.75),
-                                              borderRadius:
-                                                  BorderRadius.circular(AppRadius.xs),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(
-                                                  Icons.star_rounded,
-                                                  size: 11,
-                                                  color: Colors.amber,
-                                                ),
-                                                const SizedBox(width: 2),
-                                                Text(
-                                                  item.voteAverage.toStringAsFixed(1),
-                                                  style: AppTextStyles.xxs.copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: AppColors.textOnPrimary,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                          child: RatingLabel.onPoster(item.voteAverage),
                                         ),
                                     ],
                                   ),

@@ -20,6 +20,7 @@ import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
 
 /// A bottom sheet that displays actor/crew profile information, biography,
 /// and their complete filmography (movies & TV shows) with direct navigation.
@@ -634,23 +635,6 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                           ),
                   ),
 
-                  // Subtle gradient for bottom tags
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: 36,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Colors.black87],
-                        ),
-                      ),
-                    ),
-                  ),
-
                   // Media Type Badge
                   Positioned(
                     top: 6,
@@ -677,25 +661,9 @@ class _PersonDetailsBottomSheetState extends State<PersonDetailsBottomSheet> {
                   // Rating Pill (if rated)
                   if (RatingFormat.isMeaningfulItem(work))
                     Positioned(
-                      bottom: 4,
+                      bottom: 6,
                       left: 6,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            size: 13,
-                            color: AppColors.gold,
-                          ),
-                          const SizedBox(width: AppSpacing.micro),
-                          Text(
-                            voteAverage.toStringAsFixed(1),
-                            style: AppTextStyles.xxsBold.copyWith(
-                              color: AppColors.textOnPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: RatingLabel.onPoster(voteAverage),
                     ),
                 ],
               ),

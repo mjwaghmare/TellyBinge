@@ -47,6 +47,7 @@ import '../../../../core/widgets/cast_card.dart';
 import '../../../../core/widgets/in_watchlist_button.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
 
 class ShowDetailsPage extends StatelessWidget {
   final int mediaId;
@@ -1158,41 +1159,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               ),
             ],
             AppSpacing.gapH12,
-            // A score only once enough people have rated the show.
-            if (RatingFormat.isMeaningful(voteAverage, voteCount))
-              Row(
-                children: [
-                  Icon(Icons.star, color: context.primary, size: 16),
-                  AppSpacing.gapW4,
-                  Text(
-                    '${voteAverage.toStringAsFixed(1)} / 10',
-                    style: AppTextStyles.smBold,
-                  ),
-                  AppSpacing.gapW8,
-                  Text(
-                    '(${RatingFormat.voteCount(voteCount)})',
-                    style: AppTextStyles.sm.copyWith(
-                      color: context.textTertiary,
-                    ),
-                  ),
-                ],
-              )
-            else
-              Row(
-                children: [
-                  Icon(Icons.star_border, color: context.textTertiary, size: 16),
-                  AppSpacing.gapW4,
-                  Text(
-                    RatingFormat.missingLabel(
-                      voteCount,
-                      released: _hasAired(firstAirDate),
-                    ),
-                    style: AppTextStyles.sm.copyWith(
-                      color: context.textTertiary,
-                    ),
-                  ),
-                ],
-              ),
+            RatingLabel.details(
+              voteAverage,
+              voteCount: voteCount,
+              released: _hasAired(firstAirDate),
+            ),
             if (tagline.isNotEmpty) ...[
               AppSpacing.gapH8,
               Text(
@@ -1424,39 +1395,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       Positioned(
                                         top: 8,
                                         right: isAdded ? 36 : 8,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: AppSpacing.xs,
-                                            vertical: AppSpacing.micro,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.7,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              4,
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(
-                                                Icons.star,
-                                                color: AppColors.gold,
-                                                size: 12,
-                                              ),
-                                              AppSpacing.gapW4,
-                                              Text(
-                                                (item['vote_average'] as num)
-                                                    .toStringAsFixed(1),
-                                                style: AppTextStyles.xsBold
-                                                    .copyWith(
-                                                      color: AppColors
-                                                          .textOnPrimary,
-                                                    ),
-                                              ),
-                                            ],
-                                          ),
+                                        child: RatingLabel.onPoster(
+                                          (item['vote_average'] as num).toDouble(),
                                         ),
                                       ),
                                   ],
@@ -2174,21 +2114,10 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                 minVotes: RatingFormat.minEpisodeVotes,
                               )) ...[
                                 AppSpacing.gapH4,
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.star,
-                                      color: AppColors.gold,
-                                      size: 16,
-                                    ),
-                                    AppSpacing.gapW4,
-                                    Text(
-                                      '${voteAverage.toStringAsFixed(1)}/10 (${RatingFormat.voteCount(voteCount)})',
-                                      style: AppTextStyles.smMedium.copyWith(
-                                        color: context.textTertiary,
-                                      ),
-                                    ),
-                                  ],
+                                RatingLabel.details(
+                                  voteAverage,
+                                  voteCount: voteCount,
+                                  minVotes: RatingFormat.minEpisodeVotes,
                                 ),
                               ],
                             ],

@@ -8,6 +8,8 @@ import 'profile_page.dart'; // For HorizontalItem
 import '../../../../features/explore/presentation/pages/movie_details_page.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
+import '../../../../core/utils/rating_format.dart';
 
 class WatchedMoviesPage extends StatelessWidget {
   final List<HorizontalItem> watchedMovies;
@@ -119,17 +121,8 @@ class WatchedMoviesPage extends StatelessWidget {
                 // Rating & Year row
                 Row(
                   children: [
-                    if (movie.voteAverage > 0.0) ...[
-                      Icon(Icons.star, color: AppColors.primary, size: 10.0),
-                      const SizedBox(width: 3),
-                      Text(
-                        movie.voteAverage.toStringAsFixed(1),
-                        style: AppTextStyles.xxs.copyWith(
-                          color:
-                              Theme.of(context).textTheme.bodyMedium?.color ??
-                              AppColors.textSecondary,
-                        ),
-                      ),
+                    if (RatingFormat.isMeaningful(movie.voteAverage, null)) ...[
+                      RatingLabel(movie.voteAverage),
                       if (_getYear(movie.releaseDate).isNotEmpty) ...[
                         AppSpacing.gapW4,
                         Text(

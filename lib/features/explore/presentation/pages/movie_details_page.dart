@@ -40,6 +40,7 @@ import '../../../custom_lists/domain/models/custom_list_item_model.dart';
 import '../../../custom_lists/presentation/widgets/add_to_list_bottom_sheet.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
 
 class MovieDetailsPage extends StatelessWidget {
   final int movieId;
@@ -1187,55 +1188,11 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                   // Movie Info Section
                                   const SectionTitle('Movie info'),
                                   AppSpacing.gapH8,
-                                  // Rating row: a score only once enough
-                                  // people have rated it.
-                                  if (RatingFormat.isMeaningful(
+                                  RatingLabel.details(
                                     voteAverage,
-                                    voteCount,
-                                  ))
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.star,
-                                          color: context.primary,
-                                          size: 16,
-                                        ),
-                                        AppSpacing.gapW4,
-                                        Text(
-                                          '${voteAverage.toStringAsFixed(1)} / 10',
-                                          style: AppTextStyles.smBold.copyWith(
-                                            color: context.textPrimary,
-                                          ),
-                                        ),
-                                        AppSpacing.gapW8,
-                                        Text(
-                                          '(${RatingFormat.voteCount(voteCount)})',
-                                          style: AppTextStyles.xs.copyWith(
-                                            color: context.textTertiary,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  else
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.star_border,
-                                          color: context.textTertiary,
-                                          size: 16,
-                                        ),
-                                        AppSpacing.gapW4,
-                                        Text(
-                                          RatingFormat.missingLabel(
-                                            voteCount,
-                                            released: released,
-                                          ),
-                                          style: AppTextStyles.xs.copyWith(
-                                            color: context.textTertiary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                    voteCount: voteCount,
+                                    released: released,
+                                  ),
                                   if (language != null) ...[
                                     const SizedBox(height: 6),
                                     Row(
@@ -1734,14 +1691,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
             Row(
               children: [
                 if (RatingFormat.isMeaningful(voteAverage, voteCount)) ...[
-                  Icon(Icons.star, color: context.primary, size: 10.0),
-                  AppSpacing.gapW4,
-                  Text(
-                    voteAverage.toStringAsFixed(1),
-                    style: AppTextStyles.xs.copyWith(
-                      color: context.textSecondary,
-                    ),
-                  ),
+                  RatingLabel(voteAverage),
                   if (year.isNotEmpty) ...[
                     AppSpacing.gapW4,
                     Text(

@@ -222,6 +222,18 @@ parallel: `AppRadius.md - 1` inside a 12pt card with a 1pt border.
 - **Favorite (heart)**: favoriting an untracked title adds it to the
   watchlist as well, instead of showing an error.
 
+### Ratings
+Show every TMDB score with [`RatingLabel`](lib/core/widgets/rating_label.dart).
+
+| Form | Looks like | Use for |
+| :--- | :--- | :--- |
+| `RatingLabel(score)` | ★ 8.8 | Cards and captions |
+| `RatingLabel.onPoster(score)` | ★ 8.8 in a dark pill | On top of poster art |
+| `RatingLabel.details(score, voteCount: …)` | ★ 8.8 / 10 (1.2K ratings) | Show, movie and episode details; also words a missing score |
+
+The star is `context.primary`, or white on posters. Never gold: that is for
+achievements. Check `RatingFormat.isMeaningful` before the first two forms.
+
 ### Back, Close & Selection
 One of each, from [`app_nav_buttons.dart`](lib/core/widgets/app_nav_buttons.dart)
 and [`selection_mark.dart`](lib/core/widgets/selection_mark.dart). Back and close

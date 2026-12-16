@@ -270,6 +270,6 @@ void main() {
     // Every well-rated title keeps its score; no low-vote 10.0 appears.
     expect(find.text('10.0'), findsNothing);
     expect(find.text('7.6'), findsNWidgets(shown.where((id) => id.isEven).length));
-    expect(find.byIcon(Icons.star), findsNWidgets(shown.where((id) => id.isEven).length));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(shown.where((id) => id.isEven).length));
   });
 }

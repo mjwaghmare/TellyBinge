@@ -16,6 +16,7 @@ import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/tv_status_cubit.dart';
 import 'explore_quick_actions_sheet.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
 
 /// Poster tile used across Explore: feed rows, See All and search results.
 ///
@@ -133,12 +134,7 @@ class ExplorePosterCard extends StatelessWidget {
                 Row(
                   children: [
                     if (RatingFormat.isMeaningfulItem(item)) ...[
-                      Icon(Icons.star, color: context.primary, size: 10.0),
-                      AppSpacing.gapW4,
-                      Text(
-                        voteAverage.toStringAsFixed(1),
-                        style: AppTextStyles.xs.copyWith(color: secondaryColor),
-                      ),
+                      RatingLabel(voteAverage),
                       if (formattedDate.isNotEmpty) ...[
                         AppSpacing.gapW4,
                         Text(

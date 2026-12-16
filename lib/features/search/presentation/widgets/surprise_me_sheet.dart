@@ -26,6 +26,7 @@ import '../../data/explore_sources.dart';
 import 'explore_language_filter_button.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/rating_label.dart';
 
 class SurpriseMeSheet extends StatefulWidget {
   final String? initialLanguage;
@@ -672,14 +673,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
               Row(
                 children: [
                   if (showRating) ...[
-                    const Icon(Icons.star, color: AppColors.gold, size: 14),
-                    AppSpacing.gapW4,
-                    Text(
-                      voteAverage.toStringAsFixed(1),
-                      style: AppTextStyles.xsBold.copyWith(
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                      ),
-                    ),
+                    RatingLabel(voteAverage),
                   ],
                   if (showRating && year.isNotEmpty) ...[
                     AppSpacing.gapW4,
