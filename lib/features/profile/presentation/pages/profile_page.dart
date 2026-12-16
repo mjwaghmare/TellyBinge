@@ -21,7 +21,6 @@ import '../../../../core/utils/username_helper.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
-import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
@@ -43,6 +42,7 @@ import 'achievements_page.dart';
 import '../cubit/profile_heatmap_cubit.dart';
 import '../cubit/profile_heatmap_state.dart';
 import '../widgets/library_filter_sheet.dart';
+import '../widgets/library_poster_badges.dart';
 import '../widgets/profile_expiration_indicator.dart';
 import '../widgets/profile_quick_actions_sheet.dart';
 import '../widgets/profile_stats_widgets.dart';
@@ -1411,7 +1411,9 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     );
   }
 
-  List<Widget> _buildGridRows(List<HorizontalItem> items) {
+  /// [showStopped] marks stopped shows on the poster. Only needed where no
+  /// "Stopped Watching" header already says so.
+  List<Widget> _buildGridRows(List<HorizontalItem> items, {bool showStopped = false}) {
     final rows = <Widget>[];
     for (int i = 0; i < items.length; i += 3) {
       final rowItems = items.sublist(i, min(i + 3, items.length));
@@ -1425,7 +1427,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                   child: j < rowItems.length
                       ? Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 1.0),
-                          child: AspectRatio(aspectRatio: 2 / 3, child: _buildGridItem(rowItems[j])),
+                          child: AspectRatio(
+                            aspectRatio: 2 / 3,
+                            child: _buildGridItem(rowItems[j], showStopped: showStopped),
+                          ),
                         )
                       : const SizedBox(),
                 ),
@@ -1618,7 +1623,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
     if (_showProgressOption == 'Favorites') {
       children.add(_buildSectionHeader(label: 'Favorites', dotColor: AppColors.errorSoft, count: items.length));
-      children.addAll(_buildGridRows(items));
+      children.addAll(_buildGridRows(items, showStopped: true));
     } else {
       for (final category in _categoryOrder) {
         final group = grouped[category];
@@ -1706,7 +1711,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     return parts.join(', ');
   }
 
-  Widget _buildGridItem(HorizontalItem item) {
+  Widget _buildGridItem(HorizontalItem item, {bool showStopped = false}) {
     // One node per poster: the label carries the title and state; the
     // visual badges and progress bar are excluded so they aren't read
     // separately ("18/18", "100").
@@ -1766,58 +1771,13 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       ),
                     ),
                   ),
-            if (item.isFavorite)
-              Positioned(
-                top: 4,
-                left: !item.isMovie ? 4 : null,
-                right: item.isMovie ? 4 : null,
-                child: Container(
-                  padding: AppSpacing.allXXS,
-                  decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                  child: const Icon(Icons.favorite, color: AppColors.error, size: 16),
-                ),
-              ),
-
-            if (!item.isMovie && item.totalEpisodes > 0) ...[
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: LinearProgressIndicator(
-                  value: (item.watchedCount / item.totalEpisodes).clamp(0.0, 1.0),
-                  minHeight: 5.0,
-                  backgroundColor: Colors.black.withValues(alpha: 0.45),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.primary,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.micro),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '${item.watchedCount.clamp(0, item.totalEpisodes)}/${item.totalEpisodes}',
-                    style: AppTextStyles.xsBold.copyWith(color: AppColors.textOnPrimary),
-                  ),
-                ),
-              ),
-            ],
-            if (item.isStopped)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: const StatusBadge(
-                  label: 'Stopped',
-                  tone: StatusTone.paused,
-                  variant: StatusBadgeVariant.overlay,
-                ),
-              ),
+            LibraryPosterBadges(
+              isMovie: item.isMovie,
+              isFavorite: item.isFavorite,
+              watchedCount: item.watchedCount,
+              totalEpisodes: item.totalEpisodes,
+              showStopped: showStopped && item.isStopped,
+            ),
           ],
         ),
       ),
