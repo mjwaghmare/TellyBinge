@@ -106,39 +106,39 @@ class _LoginPageState extends State<LoginPage> {
                     const _OrDivider(),
                     AppSpacing.gapH12,
                     const _BrowseWithoutAccountButton(),
-                    AppSpacing.gapH4,
+                    AppSpacing.gapH12,
+                    // The sentence is split on purpose: the links are 48 dp tall
+                    // buttons, so letting it wrap freely left a big gap above
+                    // whichever link fell onto the second line.
                     SizedBox(
                       width: double.infinity,
                       child: Text(
-                        'Free to browse · Sign in later to save & sync',
+                        'By continuing you agree to our',
                         textAlign: TextAlign.center,
-                        style: AppTextStyles.xs
-                            .withColor(AppColors.textTertiary)
-                            .copyWith(fontSize: 11.5),
+                        style: AppTextStyles.xs.withColor(
+                          AppColors.textTertiary,
+                        ),
                       ),
                     ),
-                    AppSpacing.gapH4,
-                    // Links are real buttons with 48 dp tall hit areas; inline
-                    // TextSpan recognizers were only about 23 dp tall.
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          'By continuing you agree to our',
-                          style: AppTextStyles.xs.withColor(
-                            AppColors.textTertiary,
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _LegalLink(label: 'Terms', onTap: _openTerms),
+                          Text(
+                            'and',
+                            style: AppTextStyles.xs.withColor(
+                              AppColors.textTertiary,
+                            ),
                           ),
-                        ),
-                        _LegalLink(label: 'Terms', onTap: _openTerms),
-                        Text(
-                          'and',
-                          style: AppTextStyles.xs.withColor(
-                            AppColors.textTertiary,
+                          _LegalLink(
+                            label: 'Privacy Policy',
+                            onTap: _openPrivacy,
                           ),
-                        ),
-                        _LegalLink(label: 'Privacy Policy', onTap: _openPrivacy),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

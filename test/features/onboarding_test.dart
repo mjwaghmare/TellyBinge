@@ -36,6 +36,26 @@ class _FakeAuthRepository implements AuthRepository {
   Future<void> deleteAccount({AccountDeletionProgressCallback? onProgress}) async {}
 }
 
+/// Stands in for the system permission dialog: [allow] is the user's answer.
+class _FakeSettingsCubit extends SettingsCubit {
+  _FakeSettingsCubit({
+    required super.prefs,
+    required super.tmdbClient,
+    required this.allow,
+  });
+
+  final bool allow;
+  int asked = 0;
+  Completer<void>? dialog;
+
+  @override
+  Future<void> toggleNotifications(bool value) async {
+    asked++;
+    await dialog?.future;
+    emit(state.copyWith(notificationsEnabled: allow));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -51,7 +71,7 @@ void main() {
     authRepository = _FakeAuthRepository();
   });
 
-  Widget buildTestApp(Widget child) {
+  Widget buildTestApp(Widget child, {SettingsCubit? settings}) {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<SharedPreferences>.value(value: prefs),
@@ -60,7 +80,8 @@ void main() {
       child: MultiBlocProvider(
         providers: [
           BlocProvider<SettingsCubit>(
-            create: (_) => SettingsCubit(prefs: prefs, tmdbClient: tmdbClient),
+            create: (_) =>
+                settings ?? SettingsCubit(prefs: prefs, tmdbClient: tmdbClient),
           ),
           BlocProvider<AuthCubit>(
             create: (_) => AuthCubit(authRepository: authRepository),
@@ -105,8 +126,14 @@ void main() {
     expect(find.text(AppConstants.onboardingSlide2Badge.toUpperCase()), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide2Title), findsOneWidget);
 
-    // Tap Next -> Slide 3 (Surprise Me)
-    await tester.tap(find.text(AppConstants.onboardingNextButton));
+    await tester.pump(const Duration(milliseconds: 300)); // footer slides in
+
+    // This slide asks about notifications instead of offering Next
+    expect(find.text(AppConstants.onboardingNextButton), findsNothing);
+    expect(find.text(AppConstants.onboardingNotifyButton), findsOneWidget);
+
+    // Tap Not now -> Slide 3 (Surprise Me)
+    await tester.tap(find.text(AppConstants.onboardingNotifyLaterButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -144,6 +171,78 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(finished, isTrue);
+  });
+
+  Future<_FakeSettingsCubit> openReleasesSlide(
+    WidgetTester tester, {
+    required bool allow,
+    double textScale = 1,
+  }) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final settings = _FakeSettingsCubit(
+      prefs: prefs,
+      tmdbClient: tmdbClient,
+      allow: allow,
+    );
+    await tester.pumpWidget(
+      buildTestApp(OnboardingPage(onFinished: () {}), settings: settings),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text(AppConstants.onboardingNextButton));
+    await tester.pumpAndSettle();
+    return settings;
+  }
+
+  testWidgets('allowing notifications confirms it and then offers Next', (tester) async {
+    final settings = await openReleasesSlide(tester, allow: true);
+    expect(settings.asked, 0, reason: 'only a tap may open the dialog');
+
+    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
+    await tester.pumpAndSettle();
+
+    expect(settings.asked, 1);
+    expect(find.byType(ReleasesSlide), findsOneWidget);
+    expect(find.text(AppConstants.onboardingNotifyOnLabel), findsOneWidget);
+    expect(find.text(AppConstants.onboardingNotifyLaterButton), findsNothing);
+
+    await tester.tap(find.text(AppConstants.onboardingNextButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(DiscoverSlide), findsOneWidget);
+    expect(find.text(AppConstants.onboardingNotifyOnLabel), findsNothing);
+  });
+
+  testWidgets('refusing notifications moves on to the next slide', (tester) async {
+    final settings = await openReleasesSlide(tester, allow: false);
+    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
+    await tester.pumpAndSettle();
+    expect(settings.asked, 1);
+    expect(find.byType(DiscoverSlide), findsOneWidget);
+  });
+
+  testWidgets('a second tap while the dialog is open does not ask again', (tester) async {
+    final settings = await openReleasesSlide(tester, allow: true);
+    settings.dialog = Completer<void>();
+    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
+    await tester.pump();
+    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
+    await tester.pump();
+    expect(settings.asked, 1);
+    settings.dialog!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(AppConstants.onboardingNotifyOnLabel), findsOneWidget);
+  });
+
+  testWidgets('the notification buttons fit with large text', (tester) async {
+    await openReleasesSlide(tester, allow: true, textScale: 1.5);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(

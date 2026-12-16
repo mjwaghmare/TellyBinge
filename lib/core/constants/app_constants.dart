@@ -97,6 +97,9 @@ class AppConstants {
   static const String onboardingSlide2Body =
       'See upcoming air dates at a glance and get a heads-up before new '
       'episodes drop.';
+  static const String onboardingNotifyButton = 'Turn on notifications';
+  static const String onboardingNotifyLaterButton = 'Not now';
+  static const String onboardingNotifyOnLabel = 'Notifications are on';
 
   static const String onboardingSlide3Badge = 'Surprise Me';
   static const String onboardingSlide3Title = 'Stuck on what to watch?';
