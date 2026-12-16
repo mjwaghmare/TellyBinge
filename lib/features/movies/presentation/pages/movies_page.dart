@@ -238,7 +238,7 @@ class MoviesPageState extends State<MoviesPage> {
                 toolbarHeight: 0, // Hide main toolbar for clean tab view
                 bottom: const TabBar(
                   tabs: [
-                    Tab(text: 'WATCH LIST'),
+                    Tab(text: 'WATCHLIST'),
                     Tab(text: 'UPCOMING'),
                   ],
                 ),
@@ -275,7 +275,7 @@ class MoviesPageState extends State<MoviesPage> {
               toolbarHeight: 0, // Hide main toolbar for clean tab view
               bottom: TabBarWithTrailing(
                 tabs: const [
-                  Tab(text: 'WATCH LIST'),
+                  Tab(text: 'WATCHLIST'),
                   Tab(text: 'UPCOMING'),
                 ],
                 trailing: GridListToggleButton(
@@ -779,7 +779,7 @@ class MoviesPageState extends State<MoviesPage> {
                 AppSnackbar.showWithAction(
                   context,
                   message: 'Removed "$movieTitle" from watchlist',
-                  actionLabel: 'UNDO',
+                  actionLabel: 'Undo',
                   onAction: () {
                     AppHaptics.lightImpact();
                     movieCubit.cancelPendingMovieRemoval(movieId);
@@ -828,10 +828,9 @@ class MoviesPageState extends State<MoviesPage> {
                   const Icon(Icons.delete_outline, color: AppColors.textOnPrimary, size: 28),
                   AppSpacing.gapW8,
                   Text(
-                    'REMOVE',
+                    'Remove',
                     style: AppTextStyles.xsBold.copyWith(
                       color: AppColors.textOnPrimary,
-                      letterSpacing: 1.2,
                     ),
                   ),
                 ],
@@ -849,10 +848,9 @@ class MoviesPageState extends State<MoviesPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'WATCHED',
+                    'Watched',
                     style: AppTextStyles.xsBold.copyWith(
                       color: AppColors.textOnPrimary,
-                      letterSpacing: 1.2,
                     ),
                   ),
                   AppSpacing.gapW8,

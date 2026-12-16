@@ -70,8 +70,8 @@ void main() {
     await tester.pump();
 
     // Tap Save Preferences button
-    await tester.ensureVisible(find.text('Save Preferences'));
-    await tester.tap(find.text('Save Preferences'));
+    await tester.ensureVisible(find.text('Save preferences'));
+    await tester.tap(find.text('Save preferences'));
     await tester.pumpAndSettle();
 
     // Verify that SettingsCubit and prefs have updated
@@ -93,8 +93,8 @@ void main() {
     expect(find.text('Anime'), findsOneWidget);
 
     // Save preferences directly
-    await tester.ensureVisible(find.text('Save Preferences'));
-    await tester.tap(find.text('Save Preferences'));
+    await tester.ensureVisible(find.text('Save preferences'));
+    await tester.tap(find.text('Save preferences'));
     await tester.pumpAndSettle();
 
     expect(settingsCubit.state.preferredGenres, contains('Anime'));
@@ -121,8 +121,8 @@ void main() {
     expect(find.text('Anime'), findsNothing);
 
     // Save preferences
-    await tester.ensureVisible(find.text('Save Preferences'));
-    await tester.tap(find.text('Save Preferences'));
+    await tester.ensureVisible(find.text('Save preferences'));
+    await tester.tap(find.text('Save preferences'));
     await tester.pumpAndSettle();
 
     expect(settingsCubit.state.preferredGenres, isNot(contains('Anime')));

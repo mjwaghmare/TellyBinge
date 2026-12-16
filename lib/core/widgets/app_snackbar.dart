@@ -232,7 +232,7 @@ class AppSnackbar {
                     horizontal: AppSpacing.sm,
                   ),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  textStyle: AppTextStyles.smBold.copyWith(letterSpacing: 0.8),
+                  textStyle: AppTextStyles.smBold,
                 ),
                 child: Text(actionLabel),
               ),

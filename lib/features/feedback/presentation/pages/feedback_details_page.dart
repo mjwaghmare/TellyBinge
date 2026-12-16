@@ -343,7 +343,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Edit Comment',
+                        'Edit comment',
                         style: AppTextStyles.mdBold.copyWith(
                           color: context.textPrimary,
                         ),
@@ -404,7 +404,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
                         }
                       },
                       child: const Text(
-                        'Save Changes',
+                        'Save changes',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: AppFontSize.sm,
@@ -479,7 +479,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
     final confirmed = await AppConfirmSheet.show(
       context,
       icon: Icons.delete_outline_rounded,
-      title: 'Delete Comment?',
+      title: 'Delete comment?',
       message: 'Are you sure you want to delete this comment?',
     );
 
@@ -553,7 +553,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
     unawaited(AppHaptics.lightImpact());
     AppActionSheet.show(
       context,
-      title: 'Feedback Actions',
+      title: 'Feedback actions',
       actions: [
         if (isAdmin)
           AppActionSheetAction(
@@ -577,7 +577,7 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
     final deleted = await AppConfirmSheet.show(
       context,
       icon: Icons.delete_forever_rounded,
-      title: 'Delete Feedback?',
+      title: 'Delete feedback?',
       message:
           'Are you sure you want to delete this feedback? All media and comments will also be permanently removed.',
       onConfirm: () async {
@@ -587,7 +587,11 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
           return true;
         } catch (e) {
           if (mounted) {
-            AppSnackbar.showError(context, 'Failed to delete feedback: $e');
+            debugPrint('FeedbackDetailsPage: delete failed: $e');
+            AppSnackbar.showError(
+              context,
+              'Couldn\'t delete this feedback. Please try again.',
+            );
           }
           return false;
         }
@@ -630,9 +634,10 @@ class _FeedbackDetailsPageState extends State<FeedbackDetailsPage> {
         setState(() {
           _item = _item.copyWith(status: oldStatus);
         });
+        debugPrint('FeedbackDetailsPage: status update failed: $e');
         AppSnackbar.showError(
           context,
-          'Failed to update status: $e',
+          'Couldn\'t update the status. Please try again.',
         );
       }
     } finally {

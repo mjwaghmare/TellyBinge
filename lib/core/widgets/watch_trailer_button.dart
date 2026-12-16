@@ -614,7 +614,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                                           ),
                                           const SizedBox(height: 8),
                                           const Text(
-                                            'Video Unavailable in App',
+                                            'Video unavailable in app',
                                             style: TextStyle(
                                               color: Colors.white,
                                               fontSize: AppFontSize.sm,
@@ -661,7 +661,7 @@ class _TrailerBottomSheetState extends State<_TrailerBottomSheet> {
                                                     size: 16,
                                                   ),
                                                   label: const Text(
-                                                    'Try Next Trailer',
+                                                    'Try next trailer',
                                                     style: TextStyle(
                                                       fontSize: AppFontSize.xs,
                                                     ),

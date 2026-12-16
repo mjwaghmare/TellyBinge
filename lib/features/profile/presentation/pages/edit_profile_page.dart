@@ -49,10 +49,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
               Navigator.pop(context);
             },
             child: Text(
-              'SAVE',
+              'Save',
               style: AppTextStyles.smBold.copyWith(
                 color: context.primary,
-                letterSpacing: 0.5,
               ),
             ),
           ),

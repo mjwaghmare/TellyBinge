@@ -44,7 +44,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
     AppSnackbar.showWithAction(
       context,
       message: '${item.showName} ${item.displayCode} marked unwatched',
-      actionLabel: 'UNDO',
+      actionLabel: 'Undo',
       onAction: () {
         AppHaptics.lightImpact();
         historyCubit.cancelPendingUnwatch(item.id);

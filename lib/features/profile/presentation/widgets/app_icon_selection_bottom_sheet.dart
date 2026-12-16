@@ -108,7 +108,7 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Choose your preferred Popverse home icon',
+                              'Choose your preferred PopVerse home icon',
                               style: AppTextStyles.sm.copyWith(
                                 color: context.textSecondary,
                               ),

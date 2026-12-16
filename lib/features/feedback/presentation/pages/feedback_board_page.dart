@@ -7,6 +7,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../auth/presentation/widgets/auth_required_view.dart';
 import '../../domain/models/feedback_item.dart';
 import '../../domain/repositories/feedback_repository.dart';
@@ -20,18 +22,27 @@ import '../../../../core/theme/app_radius.dart';
 class FeedbackBoardPage extends StatefulWidget {
   final FeedbackRepository? feedbackRepository;
 
-  const FeedbackBoardPage({super.key, this.feedbackRepository});
+  /// Defaults to [FirebaseAuth.instance]; tests pass their own.
+  final FirebaseAuth? auth;
+
+  const FeedbackBoardPage({super.key, this.feedbackRepository, this.auth});
 
   @override
   State<FeedbackBoardPage> createState() => _FeedbackBoardPageState();
 }
 
 class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
+  /// How long to wait for a first answer before offering a retry.
+  static const _loadTimeout = Duration(seconds: 15);
+
   late final FeedbackRepository _repository;
+  late final FirebaseAuth _auth;
+  Timer? _loadTimer;
   StreamSubscription<List<FeedbackItem>>? _subscription;
   StreamSubscription<User?>? _authSubscription;
   List<FeedbackItem> _items = [];
   bool _isLoading = true;
+  bool _loadFailed = false;
   String _selectedFilter = 'All';
   String _searchQuery = '';
   String _currentUserId = '';
@@ -42,7 +53,8 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
   void initState() {
     super.initState();
     _repository = widget.feedbackRepository ?? FeedbackRepositoryImpl();
-    _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    _auth = widget.auth ?? FirebaseAuth.instance;
+    _currentUserId = _auth.currentUser?.uid ?? '';
 
     if (_currentUserId.isNotEmpty) {
       _subscribeToFeedbacks();
@@ -50,7 +62,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
       _isLoading = false;
     }
 
-    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSubscription = _auth.authStateChanges().listen((user) {
       if (!mounted) return;
       final newUid = user?.uid ?? '';
       if (newUid != _currentUserId) {
@@ -62,9 +74,11 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           _subscribeToFeedbacks();
         } else {
           _subscription?.cancel();
+          _loadTimer?.cancel();
           setState(() {
             _items = [];
             _isLoading = false;
+            _loadFailed = false;
           });
         }
       }
@@ -73,51 +87,50 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
 
   void _subscribeToFeedbacks([Completer<void>? refreshCompleter]) {
     _subscription?.cancel();
+    _loadTimer?.cancel();
 
-    // Fallback timeout to guarantee UI renders empty state without hanging
-    Future.delayed(const Duration(milliseconds: 1500), () {
-      if (mounted && _isLoading) {
+    void finish({required bool failed, List<FeedbackItem>? items}) {
+      _loadTimer?.cancel();
+      if (mounted) {
         setState(() {
+          _items = items ?? _items;
           _isLoading = false;
+          _loadFailed = failed;
         });
       }
       if (refreshCompleter != null && !refreshCompleter.isCompleted) {
         refreshCompleter.complete();
       }
-    });
+    }
+
+    // "No feedback yet" may only be shown once the server has said so. With no
+    // answer at all, stop the spinner and offer a retry instead.
+    _loadTimer = Timer(_loadTimeout, () => finish(failed: true));
 
     _subscription = _repository
         .getFeedbacksStream(currentUserId: _currentUserId)
         .listen(
-          (items) {
-            if (mounted) {
-              setState(() {
-                _items = items;
-                _isLoading = false;
-              });
-            }
-            if (refreshCompleter != null && !refreshCompleter.isCompleted) {
-              refreshCompleter.complete();
-            }
-          },
-          onError: (error) {
+          (items) => finish(failed: false, items: items),
+          onError: (Object error) {
             debugPrint('FeedbackBoardPage: Error in feedback stream: $error');
-            if (mounted) {
-              setState(() {
-                _isLoading = false;
-              });
-            }
-            if (refreshCompleter != null && !refreshCompleter.isCompleted) {
-              refreshCompleter.complete();
-            }
+            finish(failed: true);
           },
         );
+  }
+
+  void _retryLoading() {
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
+    _subscribeToFeedbacks();
   }
 
   @override
   void dispose() {
     _authSubscription?.cancel();
     _subscription?.cancel();
+    _loadTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -192,7 +205,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
 
   void _openSubmitSheet() {
     AppHaptics.lightImpact();
-    if (FirebaseAuth.instance.currentUser == null) {
+    if (_auth.currentUser == null) {
       AuthRequiredBottomSheet.show(
         context,
         title: 'Sign in to share feedback',
@@ -296,6 +309,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                 ],
               ),
               child: IconButton(
+                tooltip: 'Submit feedback',
                 padding: EdgeInsets.zero,
                 icon: Icon(
                   Icons.add_rounded,
@@ -313,8 +327,18 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
         behavior: HitTestBehavior.translucent,
         child: _isLoading && _items.isEmpty
             ? const Center(child: CircularProgressIndicator.adaptive())
+            : _loadFailed && _items.isEmpty
+            ? AppErrorView(
+                failure: const ServerFailure(
+                  'Check your connection, then try again.',
+                ),
+                title: 'Couldn\'t load feedback',
+                onRetry: _retryLoading,
+              )
             : Column(
                 children: [
+                  // Nothing to search or filter on an empty board.
+                  if (_items.isNotEmpty) ...[
                   // 1. Search Bar
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -408,6 +432,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                     ),
 
                     AppSpacing.gapH4,
+                  ],
 
                   // 3. Feedback Feed List with Pull-to-Refresh
                   Expanded(
@@ -514,7 +539,9 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
   }
 
   Widget _buildEmptyState() {
-    final isFiltering = _selectedFilter != 'All' || _searchQuery.isNotEmpty;
+    final isFiltering =
+        _items.isNotEmpty &&
+        (_selectedFilter != 'All' || _searchQuery.isNotEmpty);
 
     return Center(
       child: SingleChildScrollView(
@@ -524,8 +551,8 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
             ? AppEmptyState(
                 icon: Icons.search_off_rounded,
                 title: _searchQuery.isNotEmpty
-                    ? 'No Matching Feedback'
-                    : 'No $_selectedFilter Feedback Yet',
+                    ? 'No matching feedback'
+                    : 'No ${_selectedFilter.toLowerCase()} feedback yet',
                 body: _searchQuery.isNotEmpty
                     ? 'Try adjusting your search terms or filter.'
                     : 'There is no feedback in this category yet.',
@@ -541,10 +568,10 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
               )
             : AppEmptyState(
                 icon: Icons.mark_chat_unread_outlined,
-                title: 'No Feedback Yet',
+                title: 'No feedback yet',
                 body:
-                    'Be the first to share an idea, report an issue, or suggest improvements!',
-                primaryLabel: 'SUBMIT FEEDBACK',
+                    'Be the first to share an idea, report an issue, or suggest improvements.',
+                primaryLabel: 'Submit feedback',
                 onPrimary: _openSubmitSheet,
                 compact: true,
               ),

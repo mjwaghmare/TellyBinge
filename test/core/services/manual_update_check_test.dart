@@ -50,7 +50,7 @@ void main() {
 
     expect(outcome, ManualUpdateCheckOutcome.failed);
     expect(find.textContaining("Couldn't check for updates"), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
     expect(find.textContaining('latest version'), findsNothing);
   });
 

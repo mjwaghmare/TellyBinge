@@ -53,7 +53,7 @@ void main() {
     await openSheet(tester, shows);
 
     final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
-    final applyTop = tester.getTopLeft(find.text('APPLY')).dy;
+    final applyTop = tester.getTopLeft(find.text('Apply')).dy;
     for (final option in LibraryFilterSheet.showProgressOptions) {
       final rect = tester.getRect(find.text(option));
       expect(rect.bottom, lessThan(applyTop), reason: '$option is under the buttons');
@@ -78,7 +78,7 @@ void main() {
     expect(tester.takeException(), isNull);
     final sheetHeight = tester.getSize(find.byType(LibraryFilterSheet)).height;
     expect(sheetHeight, lessThanOrEqualTo(844 * LibraryFilterSheet.maxHeightFactor + 0.5));
-    expect(find.text('APPLY'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
 
     // It does not all fit, so the list has to scroll to reach the last row.
     final position = tester
@@ -131,7 +131,7 @@ void main() {
     await tester.tap(find.text('Alphabetical'));
     await tester.tap(find.text("Haven't started"));
     await tester.pump();
-    await tester.tap(find.text('APPLY'));
+    await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
     expect(popped, {'sort': 'Alphabetical', 'progress': "Haven't started"});
@@ -143,7 +143,7 @@ void main() {
           initialProgress: 'Watched',
         ));
 
-    await tester.tap(find.text('CLEAR'));
+    await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();
 
     expect(popped, {'sort': 'Last added', 'progress': 'All'});

@@ -279,7 +279,7 @@ class AppUpdateService {
           context,
           "Couldn't check for updates. Check your connection and try again.",
           duration: AppSnackbar.actionDuration,
-          actionLabel: 'Retry',
+          actionLabel: 'Try again',
           onAction: () {
             if (context.mounted) checkForUpdatesManual(context, fetch: fetch, packageInfo: packageInfo, prefs: prefs);
           },

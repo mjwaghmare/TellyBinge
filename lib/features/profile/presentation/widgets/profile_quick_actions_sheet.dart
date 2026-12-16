@@ -15,6 +15,7 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
+import '../../../dashboard/presentation/widgets/remove_show_confirmation.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../pages/profile_page.dart' show HorizontalItem;
 
@@ -66,7 +67,7 @@ Future<void> showProfileQuickActions(
     // 1. Watched Status Action
     actions.add(
       AppActionSheetAction(
-        label: isWatched ? 'Mark as Unwatched' : 'Mark as Watched',
+        label: isWatched ? 'Mark as unwatched' : 'Mark as watched',
         subtitle: isWatched
             ? 'Remove from your watched diary'
             : 'Add to your watched diary',
@@ -96,7 +97,7 @@ Future<void> showProfileQuickActions(
     // 2. Favorite Action
     actions.add(
       AppActionSheetAction(
-        label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+        label: isFavorite ? 'Remove from favorites' : 'Add to favorites',
         subtitle: isFavorite
             ? 'Remove from your favorites'
             : 'Feature on your profile',
@@ -124,7 +125,7 @@ Future<void> showProfileQuickActions(
     // 3. Remove Action (Destructive)
     actions.add(
       AppActionSheetAction(
-        label: 'Remove from Watchlist',
+        label: 'Remove from watchlist',
         subtitle: 'Remove from your saved movies',
         icon: Icons.bookmark_remove_rounded,
         iconColor: AppColors.error,
@@ -133,7 +134,7 @@ Future<void> showProfileQuickActions(
           if (uid == null) return;
           AppHaptics.mediumImpact();
           movieCubit?.removeMovie(uid: uid, movieId: id);
-          AppSnackbar.showInfo(context, 'Removed from Watchlist');
+          AppSnackbar.showInfo(context, 'Removed from watchlist');
         },
       ),
     );
@@ -148,7 +149,7 @@ Future<void> showProfileQuickActions(
     if (!isAllWatched) {
       actions.add(
         AppActionSheetAction(
-          label: 'Mark All as Watched',
+          label: 'Mark all as watched',
           subtitle: item.totalEpisodes > 0
               ? 'Log all released episodes (${item.watchedCount}/${item.totalEpisodes})'
               : 'Log all released episodes as watched',
@@ -159,10 +160,10 @@ Future<void> showProfileQuickActions(
             final confirmed = await AppConfirmSheet.show(
               context,
               icon: Icons.done_all_rounded,
-              title: 'Mark All Watched?',
+              title: 'Mark all watched?',
               message:
                   'Are you sure you want to mark all released episodes of "$title" as watched?',
-              confirmLabel: 'Mark All Watched',
+              confirmLabel: 'Mark all watched',
               isDestructive: false,
             );
             if (confirmed != true || !context.mounted) return;
@@ -211,7 +212,7 @@ Future<void> showProfileQuickActions(
     } else {
       actions.add(
         AppActionSheetAction(
-          label: 'Mark as Unwatched',
+          label: 'Mark as unwatched',
           subtitle: 'Reset episode watch history',
           icon: Icons.remove_done_rounded,
           iconColor: AppColors.ended,
@@ -220,10 +221,10 @@ Future<void> showProfileQuickActions(
             final confirmed = await AppConfirmSheet.show(
               context,
               icon: Icons.remove_done_rounded,
-              title: 'Mark as Unwatched?',
+              title: 'Mark as unwatched?',
               message:
                   'Are you sure you want to reset your watch history for "$title"?',
-              confirmLabel: 'Mark Unwatched',
+              confirmLabel: 'Mark unwatched',
               isDestructive: true,
             );
             if (confirmed != true || !context.mounted) return;
@@ -256,7 +257,7 @@ Future<void> showProfileQuickActions(
     // 2. Favorite Action
     actions.add(
       AppActionSheetAction(
-        label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+        label: isFavorite ? 'Remove from favorites' : 'Add to favorites',
         subtitle: isFavorite
             ? 'Remove from your favorite shows'
             : 'Feature on your profile',
@@ -281,19 +282,25 @@ Future<void> showProfileQuickActions(
       ),
     );
 
-    // 3. Stop Tracking Action (Destructive)
+    // 3. Remove Action (Destructive)
     actions.add(
       AppActionSheetAction(
-        label: 'Stop Tracking',
-        subtitle: 'Remove from your TV watchlist',
+        label: 'Remove from watchlist',
+        subtitle: 'Deletes your episode progress',
         icon: Icons.bookmark_remove_rounded,
         iconColor: AppColors.error,
         isDestructive: true,
         onTap: () {
-          if (uid == null) return;
-          AppHaptics.mediumImpact();
-          tvCubit?.removeShow(uid: uid, showId: id);
-          AppSnackbar.showInfo(context, 'Stopped tracking show');
+          if (uid == null || tvCubit == null) return;
+          unawaited(
+            confirmAndRemoveShow(
+              context,
+              cubit: tvCubit,
+              uid: uid,
+              showId: id,
+              title: title,
+            ),
+          );
         },
       ),
     );

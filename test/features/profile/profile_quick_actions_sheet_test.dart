@@ -43,9 +43,9 @@ void main() {
 
       expect(find.text('Fight Club'), findsOneWidget);
       expect(find.text('1999 • Movie • ★ 8.4'), findsOneWidget);
-      expect(find.text('Mark as Watched'), findsOneWidget);
-      expect(find.text('Add to Favorites'), findsOneWidget);
-      expect(find.text('Remove from Watchlist'), findsOneWidget);
+      expect(find.text('Mark as watched'), findsOneWidget);
+      expect(find.text('Add to favorites'), findsOneWidget);
+      expect(find.text('Remove from watchlist'), findsOneWidget);
       expect(find.text('Share watch card'), findsNothing);
     });
 
@@ -77,9 +77,9 @@ void main() {
       await tester.tap(find.text('Open Actions'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Mark as Unwatched'), findsOneWidget);
-      expect(find.text('Remove from Favorites'), findsOneWidget);
-      expect(find.text('Remove from Watchlist'), findsOneWidget);
+      expect(find.text('Mark as unwatched'), findsOneWidget);
+      expect(find.text('Remove from favorites'), findsOneWidget);
+      expect(find.text('Remove from watchlist'), findsOneWidget);
       expect(find.text('Share watch card'), findsOneWidget);
     });
 
@@ -115,10 +115,10 @@ void main() {
 
       expect(find.text('Game of Thrones'), findsOneWidget);
       expect(find.text('2011 • TV Series • ★ 8.5'), findsOneWidget);
-      expect(find.text('Mark All as Watched'), findsOneWidget);
+      expect(find.text('Mark all as watched'), findsOneWidget);
       expect(find.text('Log all released episodes (10/73)'), findsOneWidget);
-      expect(find.text('Add to Favorites'), findsOneWidget);
-      expect(find.text('Stop Tracking'), findsOneWidget);
+      expect(find.text('Add to favorites'), findsOneWidget);
+      expect(find.text('Remove from watchlist'), findsOneWidget);
       expect(find.text('Share watch card'), findsOneWidget);
     });
 
@@ -152,10 +152,10 @@ void main() {
       await tester.tap(find.text('Open Actions'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Mark as Unwatched'), findsOneWidget);
+      expect(find.text('Mark as unwatched'), findsOneWidget);
       expect(find.text('Reset episode watch history'), findsOneWidget);
-      expect(find.text('Remove from Favorites'), findsOneWidget);
-      expect(find.text('Stop Tracking'), findsOneWidget);
+      expect(find.text('Remove from favorites'), findsOneWidget);
+      expect(find.text('Remove from watchlist'), findsOneWidget);
       expect(find.text('Share watch card'), findsOneWidget);
     });
   });

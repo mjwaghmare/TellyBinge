@@ -1,9 +1,9 @@
-/// Represents the available app launcher icons for Popverse.
+/// Represents the available app launcher icons for PopVerse.
 enum AppIconOption {
   defaultIcon(
     id: 'default',
     title: 'Original',
-    subtitle: 'Classic Popverse',
+    subtitle: 'Classic PopVerse',
     iosIconName: null,
     androidAliasSuffix: null,
     androidAliasName: null,

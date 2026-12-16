@@ -355,7 +355,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         ),
         AppActionSheetAction(
           label: 'Sign out',
-          subtitle: 'Sign out of your Popverse account',
+          subtitle: 'Sign out of your PopVerse account',
           icon: Icons.logout_rounded,
           isDestructive: true,
           onTap: () => _showSignOutSheet(context),
@@ -369,9 +369,9 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     AppConfirmSheet.show(
       context,
       icon: Icons.logout_rounded,
-      title: 'Sign Out?',
-      message: 'Are you sure you want to sign out from your Popverse account?',
-      confirmLabel: 'Sign Out',
+      title: 'Sign out?',
+      message: 'Are you sure you want to sign out from your PopVerse account?',
+      confirmLabel: 'Sign out',
     ).then((confirmed) async {
       if (confirmed && context.mounted) {
         final authCubit = context.read<AuthCubit>();
@@ -1934,7 +1934,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                 icon: Icons.playlist_add_rounded,
                 title: 'No Custom Lists Yet',
                 body: 'Create themed lists to organize your favorite movies and TV shows together.',
-                primaryLabel: 'Create First List',
+                primaryLabel: 'Create first list',
                 onPrimary: () {
                   AppHaptics.lightImpact();
                   CreateListBottomSheet.show(context);
@@ -1978,7 +1978,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Create New List', style: AppTextStyles.smBold.copyWith(color: context.textPrimary)),
+                          Text('Create new list', style: AppTextStyles.smBold.copyWith(color: context.textPrimary)),
                           const SizedBox(height: 2),
                           Text(
                             'Start a new collection for movies & shows',
@@ -2060,7 +2060,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('View All', style: AppTextStyles.xsMedium.copyWith(color: primaryColor)),
+                  Text('View all', style: AppTextStyles.xsMedium.copyWith(color: primaryColor)),
                   const SizedBox(width: 2),
                   Icon(Icons.arrow_forward_ios_rounded, size: 10, color: primaryColor),
                 ],

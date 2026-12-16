@@ -119,7 +119,7 @@ class FeedbackCommentTile extends StatelessWidget {
 
     AppActionSheet.show(
       context,
-      title: 'Comment Actions',
+      title: 'Comment actions',
       actions: [
         AppActionSheetAction(
           label: 'Copy text',

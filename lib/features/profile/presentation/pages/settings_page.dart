@@ -513,10 +513,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildDivider(),
                 _SettingsTile(
                   icon: Icons.star_outline_rounded,
-                  title: 'Rate Popverse',
+                  title: 'Rate PopVerse',
                   subtitle: defaultTargetPlatform == TargetPlatform.iOS
-                      ? 'Enjoying Popverse? Rate us on the App Store'
-                      : 'Enjoying Popverse? Rate us on Google Play',
+                      ? 'Enjoying PopVerse? Rate us on the App Store'
+                      : 'Enjoying PopVerse? Rate us on Google Play',
                   trailing: Icon(Icons.open_in_new_rounded, color: context.primary, size: 18),
                   onTap: () => _launchAppRating(context),
                 ),
@@ -566,7 +566,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'View Attribution',
+                      'View attribution',
                       style: AppTextStyles.xsMedium.copyWith(color: context.primary, ),
                     ),
                     const SizedBox(width: 4),
@@ -746,7 +746,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildTmdbBadge(),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'The Movie Database (TMDb)',
+                  'The Movie Database (TMDB)',
                   style: AppTextStyles.lg.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.textPrimary,
@@ -766,7 +766,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Visit TMDb Website'),
+                    label: const Text('Visit TMDB website'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.tmdbLightBlue,
                       foregroundColor: AppColors.textOnPrimary,
@@ -852,7 +852,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 const AppSheetIcon(icon: Icons.mail_outline_rounded),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'No Mail App Found',
+                  'No mail app found',
                   style: AppTextStyles.lg.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.textPrimary,
@@ -921,7 +921,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       }
                     },
                     icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Copy Email Address'),
+                    label: const Text('Copy email address'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.primary,
                       foregroundColor: AppColors.textOnPrimary,

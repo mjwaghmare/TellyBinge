@@ -265,11 +265,11 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
   }) {
     AppActionSheet.show(
       context,
-      title: 'Movie Actions',
+      title: 'Movie actions',
       actions: [
         if (hasLoadedDetails)
           AppActionSheetAction(
-            label: 'Add to List',
+            label: 'Add to list',
             subtitle: 'Save to your custom collections',
             icon: Icons.playlist_add_rounded,
             iconColor: context.primary,
@@ -291,7 +291,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
           ),
         if (isAdded && released)
           AppActionSheetAction(
-            label: isWatched ? 'Mark as Unwatched' : 'Mark as Watched',
+            label: isWatched ? 'Mark as unwatched' : 'Mark as watched',
             subtitle: isWatched
                 ? 'Reset your watch progress'
                 : 'Add to your watched history',
@@ -323,8 +323,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
           ),
         if (isAdded)
           AppActionSheetAction(
-            label: 'Remove from Watchlist',
-            subtitle: 'Remove from your tracked movies',
+            label: 'Remove from watchlist',
+            subtitle: 'Remove from your saved movies',
             icon: Icons.delete_outline_rounded,
             isDestructive: true,
             onTap: () {
@@ -342,7 +342,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                 AppSnackbar.showWithAction(
                   context,
                   message: 'Removed "$movieTitle" from watchlist',
-                  actionLabel: 'UNDO',
+                  actionLabel: 'Undo',
                   onAction: () {
                     AppHaptics.lightImpact();
                     movieCubit.cancelPendingMovieRemoval(widget.movieId);
@@ -516,7 +516,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                     matched.first['watchedAt'] as String? ??
                     matched.first['addedAt'] as String?;
 
-                // Auto-sync release date and metadata if TMDb has updated info
+                // Auto-sync release date and metadata if TMDB has updated info
                 if (!_hasAutoSyncedMetadata &&
                     !isLoading &&
                     releaseDate != null &&
@@ -653,7 +653,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                         } else {
                           AuthRequiredBottomSheet.show(
                             context,
-                            title: 'Sign in to Track Movies',
+                            title: 'Sign in to track movies',
                             subtitle: 'Sign in to add movies to your personal watchlist.',
                             icon: Icons.movie_filter_rounded,
                           );
@@ -671,12 +671,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                         children: [
                           const Icon(Icons.add, size: 22),
                           AppSpacing.gapW8,
-                          Text(
-                            'ADD TO WATCHLIST',
-                            style: AppTextStyles.smBold.copyWith(
-                              letterSpacing: 1.0,
-                            ),
-                          ),
+                          Text('Add to watchlist', style: AppTextStyles.smBold),
                         ],
                       ),
                     ),
@@ -943,7 +938,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                 if (uid == null) {
                                                   AuthRequiredBottomSheet.show(
                                                     context,
-                                                    title: 'Sign in to Track Movies',
+                                                    title: 'Sign in to track movies',
                                                     subtitle: 'Sign in to favorite and track movies you want to watch.',
                                                     icon: Icons
                                                         .movie_filter_rounded,
@@ -1037,7 +1032,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                     unawaited(
                                                       AuthRequiredBottomSheet.show(
                                                         context,
-                                                        title: 'Sign in to Track Movies',
+                                                        title: 'Sign in to track movies',
                                                         subtitle: 'Sign in to track movies you have watched.',
                                                         icon: Icons
                                                             .check_circle_outline_rounded,

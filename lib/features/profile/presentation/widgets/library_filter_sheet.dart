@@ -240,11 +240,10 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
                   padding: padding,
                 ),
                 child: Text(
-                  'CLEAR',
+                  'Clear',
                   semanticsLabel: 'Clear filters',
                   style: AppTextStyles.smBold.copyWith(
                     color: context.textSecondary,
-                    letterSpacing: 1.2,
                   ),
                 ),
               ),
@@ -266,11 +265,10 @@ class _LibraryFilterSheetState extends State<LibraryFilterSheet> {
                   padding: padding,
                 ),
                 child: Text(
-                  'APPLY',
+                  'Apply',
                   semanticsLabel: 'Apply filters',
                   style: AppTextStyles.smBold.copyWith(
                     color: context.onPrimary,
-                    letterSpacing: 1.2,
                   ),
                 ),
               ),

@@ -268,9 +268,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final confirmed = await AppConfirmSheet.show(
       context,
       icon: Icons.delete_sweep_rounded,
-      title: 'Clear All Notifications?',
+      title: 'Clear all notifications?',
       message: 'This will remove all alerts from your notification center.',
-      confirmLabel: 'Clear All',
+      confirmLabel: 'Clear all',
     );
     if (!mounted) return;
 
@@ -841,7 +841,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               ElevatedButton.icon(
                 onPressed: _fetchReceivedNotifications,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Retry'),
+                label: const Text('Try again'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.primary,
                   foregroundColor: context.onPrimary,

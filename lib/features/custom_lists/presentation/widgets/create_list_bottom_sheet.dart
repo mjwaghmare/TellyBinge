@@ -169,7 +169,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isEditing ? 'Edit List' : 'Create New List',
+                      isEditing ? 'Edit list' : 'Create new list',
                       style: AppTextStyles.lg.copyWith(
                         color: context.textPrimary,
                         fontWeight: FontWeight.bold,
@@ -299,7 +299,7 @@ class _CreateListBottomSheetState extends State<CreateListBottomSheet> {
                             // No explicit color: inherits the button's
                             // enabled/disabled foreground.
                             : Text(
-                                isEditing ? 'Save Changes' : 'Create List',
+                                isEditing ? 'Save changes' : 'Create list',
                                 style: AppTextStyles.smBold.copyWith(
                                   letterSpacing: 0.5,
                                 ),

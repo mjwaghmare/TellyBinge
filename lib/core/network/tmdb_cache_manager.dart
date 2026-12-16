@@ -84,7 +84,7 @@ class TmdbCacheManager {
       if (currentGen != _cacheGeneration) return;
       await file.writeAsString(encoded);
     } catch (e) {
-      debugPrint('Error writing TMDb cache: $e');
+      debugPrint('Error writing TMDB cache: $e');
     }
   }
 
@@ -141,11 +141,11 @@ class TmdbCacheManager {
         if (await file.exists()) {
           await file.delete();
           debugPrint(
-            'Deleted corrupted or invalid TMDb cache file for key: $key',
+            'Deleted corrupted or invalid TMDB cache file for key: $key',
           );
         }
       } catch (_) {}
-      debugPrint('Error reading TMDb cache for key $key: $e');
+      debugPrint('Error reading TMDB cache for key $key: $e');
     }
     return null;
   }
@@ -193,7 +193,7 @@ class TmdbCacheManager {
         await dir.create(recursive: true);
       }
     } catch (e) {
-      debugPrint('Error clearing TMDb cache: $e');
+      debugPrint('Error clearing TMDB cache: $e');
       rethrow;
     }
   }

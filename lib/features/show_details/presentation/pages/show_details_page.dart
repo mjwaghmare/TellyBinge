@@ -31,6 +31,7 @@ import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../auth/presentation/widgets/auth_required_view.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
+import '../../../dashboard/presentation/widgets/remove_show_confirmation.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../cubit/show_details_cubit.dart';
@@ -352,11 +353,11 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
   }) {
     AppActionSheet.show(
       context,
-      title: 'Show Actions',
+      title: 'Show actions',
       actions: [
         if (hasLoadedDetails)
           AppActionSheetAction(
-            label: 'Add to List',
+            label: 'Add to list',
             subtitle: 'Save to your custom collections',
             icon: Icons.playlist_add_rounded,
             iconColor: context.primary,
@@ -378,13 +379,13 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           ),
         if (isTracked)
           AppActionSheetAction(
-            label: isStopped ? 'Resume Watching' : 'Pause Watching',
+            label: isStopped ? 'Resume watching' : 'Stop watching',
             subtitle: isStopped
-                ? 'Continue tracking new episodes'
-                : 'Put tracking on hold',
+                ? 'Bring it back to your Shows tab'
+                : 'Keeps your episode progress',
             icon: isStopped
                 ? Icons.play_circle_outline_rounded
-                : Icons.pause_circle_outline_rounded,
+                : Icons.stop_circle_outlined,
             iconColor: isStopped ? AppColors.brandGreen : AppColors.accentBlue,
             onTap: () {
               AppHaptics.mediumImpact();
@@ -407,7 +408,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                   AppSnackbar.showWithAction(
                     context,
                     message: 'Stopped watching "$showTitle"',
-                    actionLabel: 'UNDO',
+                    actionLabel: 'Undo',
                     onAction: () {
                       AppHaptics.lightImpact();
                       cubit.cancelPendingStopWatching(widget.mediaId);
@@ -424,50 +425,27 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           ),
         if (isTracked)
           AppActionSheetAction(
-            label: 'Remove from Watchlist',
-            subtitle: 'Remove from your tracked shows',
+            label: 'Remove from watchlist',
+            subtitle: 'Deletes your episode progress',
             icon: Icons.delete_outline_rounded,
             isDestructive: true,
             onTap: () {
               final showTitle = widget.title.isNotEmpty
                   ? widget.title
                   : 'this show';
-              unawaited(_confirmAndRemoveShow(uid: uid, showTitle: showTitle));
+              unawaited(
+                confirmAndRemoveShow(
+                  context,
+                  cubit: context.read<TvShowWatchlistCubit>(),
+                  uid: uid,
+                  showId: widget.mediaId,
+                  title: showTitle,
+                ),
+              );
             },
           ),
       ],
     );
-  }
-
-  Future<void> _confirmAndRemoveShow({
-    required String uid,
-    required String showTitle,
-  }) async {
-    final confirmed = await AppConfirmSheet.show(
-      context,
-      icon: Icons.delete_outline_rounded,
-      title: 'Remove from Watchlist?',
-      message:
-          'This will remove "$showTitle" and its tracked episode progress.',
-      confirmLabel: 'Remove',
-      isDestructive: true,
-    );
-    if (confirmed == true && mounted) {
-      unawaited(AppHaptics.mediumImpact());
-      try {
-        await context.read<TvShowWatchlistCubit>().removeShow(
-          uid: uid,
-          showId: widget.mediaId,
-        );
-      } catch (_) {
-        if (mounted) {
-          AppSnackbar.showError(
-            context,
-            'Failed to remove "$showTitle" from watchlist.',
-          );
-        }
-      }
-    }
   }
 
   Map<String, dynamic> _dummyShowDetails() {
@@ -1544,8 +1522,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               AuthRequiredBottomSheet.show(
                 context,
                 title: widget.mediaType == 'movie'
-                    ? 'Sign in to Track Movies'
-                    : 'Sign in to Track Shows',
+                    ? 'Sign in to track movies'
+                    : 'Sign in to track shows',
                 subtitle: widget.mediaType == 'movie'
                     ? 'Sign in to add movies to your personal watchlist.'
                     : 'Sign in to track shows and episodes.',
@@ -1586,7 +1564,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                       AppSnackbar.showWithAction(
                         context,
                         message: 'Removed "$movieTitle" from watchlist',
-                        actionLabel: 'UNDO',
+                        actionLabel: 'Undo',
                         onAction: () {
                           AppHaptics.lightImpact();
                           movieCubit.cancelPendingMovieRemoval(widget.mediaId);
@@ -1635,7 +1613,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
               return _trackButtonUI(
                 isTracked: isTracked,
-                trackedLabel: isStopped ? 'In watchlist · Paused' : 'In watchlist',
+                trackedLabel: isStopped ? 'In watchlist · Stopped' : 'In watchlist',
                 onPressed: () {
                   if (isTracked) {
                     _showMoreActions(
@@ -1715,9 +1693,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           foregroundColor: context.onPrimary,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         ),
-        child: Text(
-          widget.mediaType == 'movie' ? 'Add to Watchlist' : 'Track Show',
-        ),
+        child: const Text('Add to watchlist'),
       ),
     );
   }
@@ -1934,7 +1910,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     if (authState is! Authenticated) {
       AuthRequiredBottomSheet.show(
         context,
-        title: 'Sign in to Track Episodes',
+        title: 'Sign in to track episodes',
         subtitle: 'Keep track of episodes you have watched and see your progress.',
         icon: Icons.check_circle_outline_rounded,
       );
@@ -2352,7 +2328,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                 unawaited(
                                   AuthRequiredBottomSheet.show(
                                     context,
-                                    title: 'Sign in to Track Episodes',
+                                    title: 'Sign in to track episodes',
                                     subtitle: 'Keep track of episodes you have watched and see your progress.',
                                     icon: Icons.check_circle_outline_rounded,
                                   ),
@@ -2363,7 +2339,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                               if (!isTracked) {
                                 AppSnackbar.showInfo(
                                   context,
-                                  'Track show first',
+                                  'Add this show to your watchlist first',
                                 );
                                 return;
                               }
@@ -2495,7 +2471,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                                       AppConfirmSheet.show(
                                         context,
                                         icon: Icons.playlist_add_check_rounded,
-                                        title: 'Mark Previous Episodes?',
+                                        title: 'Mark previous episodes?',
                                         message:
                                             'You have ${unwatchedPrev.length} unwatched previous episodes. Would you like to mark them as watched too?',
                                         confirmLabel: 'Yes, mark all',

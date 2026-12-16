@@ -525,7 +525,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
             AppSpacing.gapH16,
             ElevatedButton(
               onPressed: _shuffleCurrentTab,
-              child: const Text('Try Again'),
+              child: const Text('Try again'),
             ),
           ],
         ),
@@ -550,9 +550,9 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
           body: selected != null
               ? 'We couldn\'t find any random picks in ${selected.label}. Roll the dice again or switch languages.'
               : 'We couldn\'t find any random picks right now. Roll the dice again!',
-          primaryLabel: 'ROLL AGAIN',
+          primaryLabel: 'Roll again',
           onPrimary: _shuffleCurrentTab,
-          secondaryLabel: _language != null ? 'RESET LANGUAGE' : null,
+          secondaryLabel: _language != null ? 'Reset language' : null,
           onSecondary: _language != null ? () => _applyLanguage('all') : null,
           compact: true,
         ),

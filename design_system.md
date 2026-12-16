@@ -215,12 +215,28 @@ parallel: `AppRadius.md - 1` inside a 12pt card with a 1pt border.
   white text) for badges drawn on poster art.
 - **Watched checks**: `AnimatedCheckButton` defaults to `completeFill`. Don't
   pass a custom green.
-- **Track / Add to Watchlist**: once a title is added, the button becomes
-  `InWatchlistButton` ("In watchlist ✓", or "In watchlist · Paused") instead of
+- **Add to watchlist**: once a title is added, the button becomes
+  `InWatchlistButton` ("In watchlist ✓", or "In watchlist · Stopped") instead of
   disappearing. Tapping it opens the title's actions sheet. It never removes
   the title directly.
 - **Favorite (heart)**: favoriting an untracked title adds it to the
   watchlist as well, instead of showing an error.
+
+### Wording
+
+| Say | For | Not |
+| :--- | :--- | :--- |
+| PopVerse, TMDB | The app, the data source | Popverse, TMDb |
+| Add to watchlist / Remove from watchlist | Shows and movies | Track show, Stop tracking |
+| Stop watching / Resume watching | Hiding a show but keeping its progress | Pause |
+| Shows tab, Movies tab | Where things are | Dashboard |
+| Try again | Every retry button | Retry |
+
+- **Capitals**: only the first word on buttons, menu items, sheet questions and
+  messages. Tabs, group labels and small badges are in capitals.
+- **Removing a show** deletes its episode progress. Always go through
+  [`confirmAndRemoveShow`](lib/features/dashboard/presentation/widgets/remove_show_confirmation.dart).
+- **Errors** say what failed and what to do next. Never show an exception.
 
 ### Ratings
 Show every TMDB score with [`RatingLabel`](lib/core/widgets/rating_label.dart).

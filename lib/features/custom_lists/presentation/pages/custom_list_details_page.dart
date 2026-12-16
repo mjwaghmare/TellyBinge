@@ -195,7 +195,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
     final deleted = await AppConfirmSheet.show(
       context,
       icon: Icons.delete_outline_rounded,
-      title: 'Delete List?',
+      title: 'Delete list?',
       message:
           'Are you sure you want to delete "${list.name}"? This action cannot be undone.',
       onConfirm: () async {

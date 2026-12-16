@@ -137,7 +137,7 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
           try {
             await _fillMissingMetadata(uid, showId, show);
             _failedShowIds.remove(showId);
-            // Throttle requests (250ms delay) to prevent TMDb API/Cloudflare connection resets
+            // Throttle requests (250ms delay) to prevent TMDB API/Cloudflare connection resets
             await Future.delayed(const Duration(milliseconds: 250));
           } catch (_) {
             _failedShowIds[showId] = DateTime.now();

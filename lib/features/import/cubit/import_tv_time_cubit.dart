@@ -397,7 +397,7 @@ class ImportTvTimeCubit extends Cubit<ImportTvTimeState> {
             processedShowsCount++;
           }
         } catch (e) {
-          // Skip if TMDb fails
+          // Skip if TMDB fails
         }
 
         if (processedShowsCount > 0 && processedShowsCount % 100 == 0) {
@@ -489,7 +489,7 @@ class ImportTvTimeCubit extends Cubit<ImportTvTimeState> {
             processedMoviesCount++;
           }
         } catch (e) {
-          // Skip if TMDb fails
+          // Skip if TMDB fails
         }
 
         if (processedMoviesCount > 0 && processedMoviesCount % 100 == 0) {

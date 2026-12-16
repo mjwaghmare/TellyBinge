@@ -958,8 +958,8 @@ class _PolaroidShareModalState extends State<PolaroidShareModal>
                                 _isSharing
                                     ? 'Generating Polaroid...'
                                     : (!_isImageReady
-                                        ? 'Loading Image...'
-                                        : 'Share to Stories & Friends'),
+                                        ? 'Loading image...'
+                                        : 'Share to stories & friends'),
                                 style: AppTextStyles.mdBold.copyWith(
                                   color: AppColors.darkBackground,
                                 ),

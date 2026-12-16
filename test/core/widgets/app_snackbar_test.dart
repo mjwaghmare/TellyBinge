@@ -17,7 +17,7 @@ void main() {
                     AppSnackbar.showWithAction(
                       context,
                       message: 'Removed "Inception" from watchlist',
-                      actionLabel: 'UNDO',
+                      actionLabel: 'Undo',
                       onAction: () => actionTriggered = true,
                     );
                   },
@@ -34,9 +34,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300)); // Complete entry
 
       expect(find.text('Removed "Inception" from watchlist'), findsOneWidget);
-      expect(find.text('UNDO'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
 
-      await tester.tap(find.text('UNDO'));
+      await tester.tap(find.text('Undo'));
       await tester.pump();
 
       expect(actionTriggered, isTrue);
@@ -68,7 +68,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Standard info message'), findsOneWidget);
-      expect(find.text('UNDO'), findsNothing);
+      expect(find.text('Undo'), findsNothing);
     });
   });
 }

@@ -233,7 +233,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Add to List',
+                          'Add to list',
                           style: AppTextStyles.lg.copyWith(
                             color: context.textPrimary,
                             fontWeight: FontWeight.bold,
@@ -300,7 +300,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                           AppSpacing.gapW12,
                           Expanded(
                             child: Text(
-                              'Create New List',
+                              'Create new list',
                               style: AppTextStyles.smBold.copyWith(
                                 color: primaryColor,
                               ),

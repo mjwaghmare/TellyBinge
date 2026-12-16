@@ -226,15 +226,14 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
         setState(() {
           _isSubmitting = false;
         });
-        final errorStr = e.toString().toLowerCase();
-        final String message;
-        if (errorStr.contains('cloudinary configuration missing')) {
-          message = 'Cloudinary configuration is missing in .env';
-        } else if (errorStr.contains('cloudinary') || errorStr.contains('failed to upload image')) {
-          message = 'Failed to upload media to Cloudinary. Please check credentials/network.';
-        } else {
-          message = 'Failed to submit feedback: $e';
-        }
+        // The details are for us, not for the person sending feedback.
+        debugPrint('SubmitFeedbackSheet: submit failed: $e');
+        final error = e.toString().toLowerCase();
+        final message =
+            error.contains('cloudinary') ||
+                error.contains('failed to upload image')
+            ? 'Couldn\'t upload your images. Try again, or send without them.'
+            : 'Couldn\'t send your feedback. Please try again.';
         AppSnackbar.showError(context, message);
       }
     }
@@ -776,11 +775,11 @@ class _SubmitFeedbackSheetState extends State<SubmitFeedbackSheet> {
   String _getSubmitButtonText() {
     switch (_selectedCategory) {
       case FeedbackCategory.bug:
-        return 'Submit Bug Report';
+        return 'Submit bug report';
       case FeedbackCategory.feature:
-        return 'Submit Feature Idea';
+        return 'Submit feature idea';
       case FeedbackCategory.improvement:
-        return 'Submit Improvement';
+        return 'Submit improvement';
     }
   }
 }

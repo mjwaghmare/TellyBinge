@@ -16,6 +16,7 @@ import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../auth/presentation/widgets/auth_required_view.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
+import '../../../dashboard/presentation/widgets/remove_show_confirmation.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 
@@ -74,8 +75,8 @@ Future<void> showExploreQuickActions(
   void requireAuth() {
     AuthRequiredBottomSheet.show(
       context,
-      title: 'Sign in to Track',
-      subtitle: 'Sign in to save and track titles in your personal library.',
+      title: 'Sign in to use your watchlist',
+      subtitle: 'Save shows and movies, and keep track of what you watch.',
       icon: Icons.bookmark_outline_rounded,
     );
   }
@@ -101,7 +102,7 @@ Future<void> showExploreQuickActions(
     // 1. Watchlist Action
     actions.add(
       AppActionSheetAction(
-        label: isWatchlisted ? 'Remove from Watchlist' : 'Add to Watchlist',
+        label: isWatchlisted ? 'Remove from watchlist' : 'Add to watchlist',
         subtitle: isWatchlisted
             ? 'Remove from your saved movies'
             : 'Save to watch later',
@@ -118,7 +119,7 @@ Future<void> showExploreQuickActions(
           AppHaptics.mediumImpact();
           if (isWatchlisted) {
             movieCubit?.removeMovie(uid: uid, movieId: id);
-            AppSnackbar.showInfo(context, 'Removed from Watchlist');
+            AppSnackbar.showInfo(context, 'Removed from watchlist');
           } else {
             movieCubit?.addMovie(
               uid: uid,
@@ -132,7 +133,7 @@ Future<void> showExploreQuickActions(
               originCountry: originCountry,
               originalLanguage: originalLanguage,
             );
-            AppSnackbar.showSuccess(context, 'Added to Watchlist');
+            AppSnackbar.showSuccess(context, 'Added to watchlist');
           }
         },
       ),
@@ -141,7 +142,7 @@ Future<void> showExploreQuickActions(
     // 2. Watched Status Action
     actions.add(
       AppActionSheetAction(
-        label: isWatched ? 'Mark as Unwatched' : 'Mark as Watched',
+        label: isWatched ? 'Mark as unwatched' : 'Mark as watched',
         subtitle: isWatched
             ? 'Remove from your watched diary'
             : 'Add to your watched diary',
@@ -190,7 +191,7 @@ Future<void> showExploreQuickActions(
     // 3. Favorite Action
     actions.add(
       AppActionSheetAction(
-        label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+        label: isFavorite ? 'Remove from favorites' : 'Add to favorites',
         subtitle: isFavorite
             ? 'Remove from your favorites'
             : 'Feature on your profile',
@@ -248,13 +249,13 @@ Future<void> showExploreQuickActions(
       }
     }
 
-    // 1. Track Show / Watchlist Action
+    // 1. Watchlist Action
     actions.add(
       AppActionSheetAction(
-        label: isTracked ? 'Stop Tracking' : 'Track Show',
+        label: isTracked ? 'Remove from watchlist' : 'Add to watchlist',
         subtitle: isTracked
-            ? 'Remove from your TV watchlist'
-            : 'Follow episodes on your Dashboard',
+            ? 'Deletes your episode progress'
+            : 'Follow its episodes in the Shows tab',
         icon: isTracked
             ? Icons.bookmark_remove_rounded
             : Icons.bookmark_add_rounded,
@@ -265,11 +266,19 @@ Future<void> showExploreQuickActions(
             requireAuth();
             return;
           }
-          AppHaptics.mediumImpact();
           if (isTracked) {
-            tvCubit?.removeShow(uid: uid, showId: id);
-            AppSnackbar.showInfo(context, 'Stopped tracking show');
+            if (tvCubit == null) return;
+            unawaited(
+              confirmAndRemoveShow(
+                context,
+                cubit: tvCubit,
+                uid: uid,
+                showId: id,
+                title: title,
+              ),
+            );
           } else {
+            AppHaptics.mediumImpact();
             tvCubit?.addShow(
               uid: uid,
               showId: id,
@@ -281,7 +290,7 @@ Future<void> showExploreQuickActions(
               originCountry: originCountry,
               originalLanguage: originalLanguage,
             );
-            AppSnackbar.showSuccess(context, 'Added to Dashboard tracking');
+            AppSnackbar.showSuccess(context, 'Added to watchlist');
           }
         },
       ),
@@ -290,7 +299,7 @@ Future<void> showExploreQuickActions(
     // 2. Mark All as Watched Action (with Safety Confirmation)
     actions.add(
       AppActionSheetAction(
-        label: 'Mark All as Watched',
+        label: 'Mark all as watched',
         subtitle: 'Log all released episodes as watched',
         icon: Icons.done_all_rounded,
         iconColor: context.statusColors.complete,
@@ -302,10 +311,10 @@ Future<void> showExploreQuickActions(
           final confirmed = await AppConfirmSheet.show(
             context,
             icon: Icons.done_all_rounded,
-            title: 'Mark All Watched?',
+            title: 'Mark all watched?',
             message:
                 'Are you sure you want to mark all released episodes of "$title" as watched?',
-            confirmLabel: 'Mark All Watched',
+            confirmLabel: 'Mark all watched',
             isDestructive: false,
           );
           if (confirmed != true || !context.mounted) return;
@@ -359,7 +368,7 @@ Future<void> showExploreQuickActions(
     // 3. Favorite Action
     actions.add(
       AppActionSheetAction(
-        label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+        label: isFavorite ? 'Remove from favorites' : 'Add to favorites',
         subtitle: isFavorite
             ? 'Remove from favorite shows'
             : 'Feature on your profile',

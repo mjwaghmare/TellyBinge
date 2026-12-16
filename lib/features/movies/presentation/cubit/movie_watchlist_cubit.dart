@@ -134,7 +134,7 @@ class MovieWatchlistCubit extends Cubit<MovieWatchlistState> {
           try {
             await _fillMissingMetadata(uid, movieId, movie);
             _failedMovieIds.remove(movieId);
-            // Throttle requests (250ms delay) to prevent TMDb API/Cloudflare connection resets
+            // Throttle requests (250ms delay) to prevent TMDB API/Cloudflare connection resets
             await Future.delayed(const Duration(milliseconds: 250));
           } catch (_) {
             _failedMovieIds[movieId] = DateTime.now();
@@ -345,7 +345,7 @@ class MovieWatchlistCubit extends Cubit<MovieWatchlistState> {
             );
           }
 
-          // Throttle requests (250ms delay) to prevent TMDb API/Cloudflare connection resets
+          // Throttle requests (250ms delay) to prevent TMDB API/Cloudflare connection resets
           await Future.delayed(const Duration(milliseconds: 250));
         } catch (e) {
           hadNetworkFailure = true;

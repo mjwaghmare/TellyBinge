@@ -36,7 +36,13 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
     }
     query = query.orderBy('createdAt', descending: true).limit(limit);
 
-    return query.snapshots().map((snapshot) {
+    // An empty list from the cache means "we don't know yet", not "there is no
+    // feedback", so wait for the server to confirm it. That confirmation only
+    // changes metadata, hence includeMetadataChanges.
+    return query
+        .snapshots(includeMetadataChanges: true)
+        .where((s) => s.docs.isNotEmpty || !s.metadata.isFromCache)
+        .map((snapshot) {
       final list = snapshot.docs.map((doc) {
         return FeedbackItem.fromMap(doc.data(), doc.id, currentUserId);
       }).toList();

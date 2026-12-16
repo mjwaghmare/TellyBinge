@@ -180,7 +180,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             content:
                 'We collaborate with trusted industry providers to operate our platform:\n\n'
                 '• Google Firebase (Authentication & Cloud Firestore): Manages secure user authentication, real-time database storage, and encryption.\n\n'
-                '• The Movie Database (TMDb): Powers media search, descriptions, cast listings, and posters via public APIs.\n\n'
+                '• The Movie Database (TMDB): Powers media search, descriptions, cast listings, and posters via public APIs.\n\n'
                 '• Cloudinary: Provides secure, encrypted cloud hosting for user-submitted feedback images.\n\n'
                 '• YouTube API Services: Enables in-app streaming of official movie and TV trailers.\n\n'
                 '• Web3Forms: Transmits automated admin alerts for user-submitted feedback.\n\n'

@@ -219,10 +219,10 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
     final confirmed = await AppConfirmSheet.show(
       context,
       icon: Icons.stop_circle_outlined,
-      title: 'Stop Watching?',
+      title: 'Stop watching?',
       message:
           '"$showName" will be removed from your Shows tab. Your episode progress is saved.',
-      confirmLabel: 'Stop Watching',
+      confirmLabel: 'Stop watching',
     );
     if (!confirmed || !mounted) return;
 
@@ -240,7 +240,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
           AppSnackbar.showWithAction(
             context,
             message: 'Stopped watching "$showName"',
-            actionLabel: 'UNDO',
+            actionLabel: 'Undo',
             onAction: () {
               AppHaptics.lightImpact();
               cubit.cancelPendingStopWatching(showId);
@@ -341,10 +341,9 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
               const Icon(Icons.stop_circle_outlined, color: AppColors.textOnPrimary, size: 28),
               AppSpacing.gapW8,
               Text(
-                'STOP WATCHING',
+                'Stop watching',
                 style: AppTextStyles.smBold.copyWith(
                   color: AppColors.textOnPrimary,
-                  letterSpacing: 1.2,
                 ),
               ),
             ],
@@ -363,10 +362,9 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                'WATCHED',
+                'Watched',
                 style: AppTextStyles.smBold.copyWith(
                   color: AppColors.textOnPrimary,
-                  letterSpacing: 1.2,
                 ),
               ),
               AppSpacing.gapW8,

@@ -122,7 +122,7 @@ class DashboardPageState extends State<DashboardPage>
           toolbarHeight: 0,
           bottom: TabBarWithTrailing(
             tabs: const [
-              Tab(text: 'WATCH LIST'),
+              Tab(text: 'WATCHLIST'),
               Tab(text: 'UPCOMING'),
             ],
             trailing: showGridToggle

@@ -223,7 +223,7 @@ class _PreferredGenresBottomSheetState
                     elevation: 0,
                   ),
                   child: Text(
-                    'Save Preferences',
+                    'Save preferences',
                     style: AppTextStyles.mdMedium.copyWith(
                       color: context.onPrimary,
                       fontWeight: FontWeight.w600,

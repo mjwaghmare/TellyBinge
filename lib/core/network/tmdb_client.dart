@@ -183,7 +183,7 @@ class TmdbClient {
       final results = response.data['results'] as List<dynamic>? ?? [];
       return _filterContent(results);
     } catch (e) {
-      throw Exception('Failed to search TMDb: $e');
+      throw Exception('Failed to search TMDB: $e');
     }
   }
 

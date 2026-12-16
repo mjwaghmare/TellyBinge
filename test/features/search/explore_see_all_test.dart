@@ -89,12 +89,12 @@ void main() {
 
     // Page 1 failed: error message and RETRY button
     expect(find.text('Failed to load explore content.'), findsOneWidget);
-    expect(find.text('RETRY'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
     expect(find.text('Title 1'), findsNothing);
 
     // Now network comes back online, tap RETRY
     fail = false;
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Try again'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -137,7 +137,7 @@ void main() {
 
     // Scroll until retry footer is in viewport
     await tester.dragUntilVisible(
-      find.text('Retry'),
+      find.text('Try again'),
       scrollable,
       const Offset(0, -100),
     );
@@ -145,7 +145,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Failed to load more data.'), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
 
     // Network recovers for page 2
     client.respond = (call) async {
@@ -154,7 +154,7 @@ void main() {
       return const [];
     };
 
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Try again'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 

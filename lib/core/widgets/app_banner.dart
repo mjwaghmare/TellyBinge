@@ -53,7 +53,7 @@ class AppBanner {
               hideBanner();
             },
             child: const Text(
-              'DISMISS',
+              'Dismiss',
               style: TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.bold,

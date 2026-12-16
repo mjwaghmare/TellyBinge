@@ -165,9 +165,9 @@ class TermsAndConditionsPage extends StatelessWidget {
 
           _buildLegalSection(
             number: '3',
-            title: 'Intellectual Property & TMDb Attribution',
+            title: 'Intellectual Property & TMDB Attribution',
             content:
-                '• TMDb Attribution: PopVerse uses metadata, episode information, cast details, and poster artwork provided by The Movie Database (TMDb) API. PopVerse is not endorsed, certified, or sponsored by TMDb.\n\n• Studio Rights: All movie and television titles, artwork, character names, and promotional materials remain the intellectual property and copyright of their respective studios, networks, and production companies.\n\n• PopVerse IP: The PopVerse name, logo, custom UI design, animations, source code, and original graphics are the exclusive property of PopVerse. Unauthorized copying, modification, or redistribution is strictly prohibited.',
+                '• TMDB Attribution: PopVerse uses metadata, episode information, cast details, and poster artwork provided by The Movie Database (TMDB) API. PopVerse is not endorsed, certified, or sponsored by TMDB.\n\n• Studio Rights: All movie and television titles, artwork, character names, and promotional materials remain the intellectual property and copyright of their respective studios, networks, and production companies.\n\n• PopVerse IP: The PopVerse name, logo, custom UI design, animations, source code, and original graphics are the exclusive property of PopVerse. Unauthorized copying, modification, or redistribution is strictly prohibited.',
             surfaceColor: surfaceColor,
             borderColor: borderColor,
             primaryTextColor: primaryTextColor,
@@ -211,7 +211,7 @@ class TermsAndConditionsPage extends StatelessWidget {
             number: '7',
             title: 'Third-Party Services & Links',
             content:
-                'Our Service integrates with trusted third-party providers including Google Sign-In, Firebase (Authentication & Firestore), Cloudinary, TMDb, and YouTube. PopVerse does not control and is not liable for third-party privacy policies, terms, or service availability.',
+                'Our Service integrates with trusted third-party providers including Google Sign-In, Firebase (Authentication & Firestore), Cloudinary, TMDB, and YouTube. PopVerse does not control and is not liable for third-party privacy policies, terms, or service availability.',
             surfaceColor: surfaceColor,
             borderColor: borderColor,
             primaryTextColor: primaryTextColor,
