@@ -13,7 +13,7 @@ import 'explore_quick_actions_sheet.dart';
 import '../../../../core/theme/app_radius.dart';
 
 /// 16:9 widescreen cinematic card for backdrop-led Explore feed rows
-/// (such as "Coming Soon"), featuring a release date badge, dark gradient
+/// (such as "Coming soon"), featuring a release date badge, dark gradient
 /// scrim, and metadata overlay.
 class ExploreBackdropCard extends StatelessWidget {
   const ExploreBackdropCard({

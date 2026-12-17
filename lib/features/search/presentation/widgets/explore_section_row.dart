@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/ticket_card.dart';
 import 'explore_backdrop_card.dart';
 import 'explore_poster_card.dart';
 
@@ -127,7 +126,7 @@ class ExploreSectionRow extends StatelessWidget {
   }
 }
 
-/// Horizontal 16:9 backdrop card row for cinematic sections like "Coming Soon".
+/// Horizontal 16:9 backdrop card row for cinematic sections like "Coming soon".
 class ExploreBackdropSectionRow extends StatelessWidget {
   const ExploreBackdropSectionRow({
     super.key,
@@ -211,9 +210,9 @@ class ExploreBackdropSectionRow extends StatelessWidget {
   }
 }
 
-/// Netflix-style ranked row: a tall outlined rank number with the poster
-/// pressed up against it, no title or rating underneath.
-class ExploreTopWeekRow extends StatefulWidget {
+/// The top five as numbered tickets: rank on the stub, then the poster. No
+/// title or rating underneath.
+class ExploreTopWeekRow extends StatelessWidget {
   const ExploreTopWeekRow({
     super.key,
     required this.title,
@@ -227,138 +226,25 @@ class ExploreTopWeekRow extends StatefulWidget {
   final String defaultType;
   final bool isLoading;
 
-  @override
-  State<ExploreTopWeekRow> createState() => _ExploreTopWeekRowState();
-}
-
-class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
-  static const double _posterWidth = _cardWidth;
-  static const double _posterHeight = _posterWidth * 1.5;
-
-  /// Bold stroke thickness for the rank number outline.
-  static const double _strokeWidth = 4.0;
-
-  /// Sized so digits stand tall alongside the poster (~160px visual height)
-  /// with comfortable breathing room so the bold stroke never clips.
-  static const double _fontSize = 216.0;
-
-  /// Share of each number's slot the poster covers, as in Netflix's row: the
-  /// digit's right side disappears behind the poster.
-  static const double _overlapRatio = 0.3;
-
-  /// Laid-out rank numbers, reused across builds. Laying out five glyphs
-  /// on every rebuild showed up as scroll jank.
-  List<TextPainter>? _numbers;
-  List<TextPainter>? _fillNumbers;
-  Brightness? _numbersBrightness;
-
-  @override
-  void initState() {
-    super.initState();
-    // Bebas Neue is fetched at runtime, so the first layout may measure a
-    // fallback font. Re-measure once real fonts arrive.
-    PaintingBinding.instance.systemFonts.addListener(_invalidateNumbers);
-  }
-
-  @override
-  void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_invalidateNumbers);
-    _disposeNumbers();
-    super.dispose();
-  }
-
-  void _invalidateNumbers() {
-    if (!mounted) return;
-    setState(_disposeNumbers);
-  }
-
-  void _disposeNumbers() {
-    for (final painter in _numbers ?? const <TextPainter>[]) {
-      painter.dispose();
-    }
-    for (final painter in _fillNumbers ?? const <TextPainter>[]) {
-      painter.dispose();
-    }
-    _numbers = null;
-    _fillNumbers = null;
-  }
-
-  ({List<TextPainter> stroke, List<TextPainter> fill}) _numbersFor(
-    Brightness brightness,
-  ) {
-    if (_numbers != null &&
-        _fillNumbers != null &&
-        _numbersBrightness == brightness) {
-      return (stroke: _numbers!, fill: _fillNumbers!);
-    }
-    _disposeNumbers();
-    final isLight = brightness == Brightness.light;
-    final strokeStyle = AppTextStyles.posterTitle.copyWith(
-      fontSize: _fontSize,
-      height: 1,
-      letterSpacing: 0,
-      foreground: Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _strokeWidth * 2
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round
-        ..color = isLight
-            ? AppColors.lightTextPrimary.withValues(alpha: 0.60)
-            : AppColors.textPrimary.withValues(alpha: 0.70),
-    );
-    // Solid background-colored fill masks the inner half of the stroke and any
-    // overlapping variable-font contour seams inside digits like "4" and "5".
-    final fillStyle = AppTextStyles.posterTitle.copyWith(
-      fontSize: _fontSize,
-      height: 1,
-      letterSpacing: 0,
-      color: isLight ? AppColors.lightBackground : AppColors.darkBackground,
-    );
-    final strokeNumbers = [
-      for (var rank = 1; rank <= exploreRowMaxItems; rank++)
-        TextPainter(
-          text: TextSpan(text: '$rank', style: strokeStyle),
-          textDirection: TextDirection.ltr,
-          textScaler: TextScaler.noScaling,
-          maxLines: 1,
-        )..layout(),
-    ];
-    final fillNumbers = [
-      for (var rank = 1; rank <= exploreRowMaxItems; rank++)
-        TextPainter(
-          text: TextSpan(text: '$rank', style: fillStyle),
-          textDirection: TextDirection.ltr,
-          textScaler: TextScaler.noScaling,
-          maxLines: 1,
-        )..layout(),
-    ];
-    _numbersBrightness = brightness;
-    _numbers = strokeNumbers;
-    _fillNumbers = fillNumbers;
-    return (stroke: strokeNumbers, fill: fillNumbers);
-  }
+  static const double _posterWidth = 104;
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = widget.isLoading;
-    final defaultType = widget.defaultType;
     final shown = isLoading
         ? _skeletonItems(defaultType, count: exploreRowMaxItems)
-        : widget.items.take(exploreRowMaxItems).toList(growable: false);
-    final numbers = _numbersFor(Theme.of(context).brightness);
+        : items.take(exploreRowMaxItems).toList(growable: false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        ExploreSectionHeader(title: widget.title),
+        ExploreSectionHeader(title: title),
         Skeletonizer(
           enabled: isLoading,
           child: SizedBox(
-            height: _posterHeight,
+            height: _posterWidth * 1.5,
             child: ListView.separated(
               key: PageStorageKey<String>('explore_row_${defaultType}_top'),
-              clipBehavior: Clip.none,
               scrollDirection: Axis.horizontal,
               physics: isLoading
                   ? const NeverScrollableScrollPhysics()
@@ -368,46 +254,18 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
               separatorBuilder: (_, _) => AppSpacing.gapW8,
               itemBuilder: (context, index) {
                 final item = shown[index];
-                final rank = '${index + 1}';
                 final name = item['name'] ?? item['title'] ?? '';
-                final numberWidth = numbers.stroke[index].width;
-                final overlap = numberWidth * _overlapRatio;
                 return SizedBox(
                   key: ValueKey('top_${defaultType}_${item['id']}'),
-                  width: numberWidth - overlap + _posterWidth,
+                  width: RankTicket.stubWidth + _posterWidth,
                   // The title isn't shown here, so it goes in the label.
                   child: Semantics(
                     container: true,
-                    label: isLoading ? null : 'Rank $rank, $name',
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        // Left out while loading: the outline would tower over
-                        // the shimmering poster placeholders.
-                        if (!isLoading)
-                          Positioned.fill(
-                            child: ExcludeSemantics(
-                              child: CustomPaint(
-                                painter: _RankNumberPainter(
-                                  strokeNumber: numbers.stroke[index],
-                                  fillNumber: numbers.fill[index],
-                                  fontSize: _fontSize,
-                                ),
-                              ),
-                            ),
-                          ),
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          bottom: 0,
-                          width: _posterWidth,
-                          child: ExplorePosterCard(
-                            item: item,
-                            defaultType: defaultType,
-                            posterOnly: true,
-                          ),
-                        ),
-                      ],
+                    label: isLoading ? null : 'Rank ${index + 1}, $name',
+                    child: ExplorePosterCard(
+                      item: item,
+                      defaultType: defaultType,
+                      rank: index + 1,
                     ),
                   ),
                 );
@@ -418,42 +276,6 @@ class _ExploreTopWeekRowState extends State<ExploreTopWeekRow> {
       ],
     );
   }
-}
-
-/// Paints a rank number right-aligned in its slot, vertically centered against
-/// the poster so the bold outline is never clipped at the top or bottom.
-class _RankNumberPainter extends CustomPainter {
-  _RankNumberPainter({
-    required this.strokeNumber,
-    required this.fillNumber,
-    required this.fontSize,
-  });
-
-  final TextPainter strokeNumber;
-  final TextPainter fillNumber;
-  final double fontSize;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final baseline = strokeNumber.computeDistanceToActualBaseline(
-      TextBaseline.alphabetic,
-    );
-    // In Bebas Neue, the visual glyph center sits 0.35 * fontSize above the
-    // alphabetic baseline (cap height is ~0.71, descender overshoot ~0.01).
-    // Placing the visual center at size.height / 2 positions all digits on
-    // an identical baseline with balanced top and bottom clearance.
-    final baselineY = (size.height / 2) + (0.35 * fontSize);
-    final offset = Offset(0, baselineY - baseline);
-    strokeNumber.paint(canvas, offset);
-    fillNumber.paint(canvas, offset);
-  }
-
-  /// Numbers are cached, so an unchanged one is the identical painter.
-  @override
-  bool shouldRepaint(_RankNumberPainter oldDelegate) =>
-      oldDelegate.fontSize != fontSize ||
-      !identical(oldDelegate.strokeNumber, strokeNumber) ||
-      !identical(oldDelegate.fillNumber, fillNumber);
 }
 
 List<Map<String, dynamic>> _skeletonItems(

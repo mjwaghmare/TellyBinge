@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:popverse/core/widgets/ticket_card.dart';
 import 'package:popverse/features/search/presentation/widgets/explore_section_row.dart';
 
 import 'fake_explore_tmdb_client.dart';
@@ -19,7 +20,7 @@ void main() {
       await pump(
         tester,
         ExploreSectionRow(
-          title: 'Trending Now',
+          title: 'Trending now',
           items: titles(1, 20),
           defaultType: 'movie',
           onSeeAll: () {},
@@ -68,7 +69,7 @@ void main() {
       await pump(
         tester,
         ExploreSectionRow(
-          title: 'Trending Now',
+          title: 'Trending now',
           items: titles(1, exploreRowMaxItems),
           defaultType: 'movie',
           onSeeAll: () {},
@@ -80,7 +81,7 @@ void main() {
       await pump(
         tester,
         ExploreSectionRow(
-          title: 'Trending Now',
+          title: 'Trending now',
           items: titles(1, exploreRowMaxItems + 1),
           defaultType: 'movie',
           onSeeAll: () => tapped = true,
@@ -94,7 +95,7 @@ void main() {
       await pump(
         tester,
         ExploreSectionRow(
-          title: 'For You',
+          title: 'For you',
           items: titles(1, 20),
           defaultType: 'movie',
           isLoading: true,
@@ -108,7 +109,7 @@ void main() {
       await pump(
         tester,
         ExploreSectionRow(
-          title: 'For You',
+          title: 'For you',
           items: titles(1, 3),
           defaultType: 'movie',
           isLoadingMore: true,
@@ -121,7 +122,7 @@ void main() {
       await pump(
         tester,
         ExploreSectionRow(
-          title: 'Trending Now',
+          title: 'Trending now',
           items: titles(1, 1),
           defaultType: 'movie',
         ),
@@ -144,7 +145,7 @@ void main() {
       await pump(
         tester,
         ExploreTopWeekRow(
-          title: 'Top 5 This Week',
+          title: 'Top 5 this week',
           items: titles(1, 5),
           defaultType: 'movie',
         ),
@@ -158,43 +159,27 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('leaves rank numbers out while loading', (tester) async {
-      await pump(
-        tester,
-        ExploreTopWeekRow(
-          title: 'Top 5 This Week',
-          items: const [],
-          defaultType: 'movie',
-          isLoading: true,
-        ),
-      );
-      final numbers = find.descendant(
-        of: find.byType(ExploreTopWeekRow),
-        matching: find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.painter != null,
-        ),
-      );
-      expect(numbers, findsNothing);
-    });
-
-    testWidgets('renders rank numbers with Clip.none to avoid edge clipping', (
+    testWidgets('each poster has its rank, and two fit on a 360 dp phone', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await pump(
         tester,
         ExploreTopWeekRow(
-          title: 'Top 5 This Week',
+          title: 'Top 5 this week',
           items: titles(1, 5),
           defaultType: 'movie',
         ),
       );
-      final listViewFinder = find.descendant(
-        of: find.byType(ExploreTopWeekRow),
-        matching: find.byType(ListView),
-      );
-      expect(listViewFinder, findsOneWidget);
-      final listView = tester.widget<ListView>(listViewFinder);
-      expect(listView.clipBehavior, Clip.none);
+      expect(tester.takeException(), isNull);
+      final tickets = find.byType(RankTicket);
+      expect(tester.getRect(tickets.at(1)).right, lessThan(360));
+      expect(tester.widgetList<RankTicket>(tickets).map((t) => t.rank).take(2), [
+        1,
+        2,
+      ]);
     });
   });
 
@@ -206,7 +191,7 @@ void main() {
       await pump(
         tester,
         ExploreBackdropSectionRow(
-          title: 'Coming Soon',
+          title: 'Coming soon',
           items: titles(1, 10),
           defaultType: 'movie',
           onSeeAll: () => tapped = true,
@@ -230,7 +215,7 @@ void main() {
       await pump(
         tester,
         ExploreBackdropSectionRow(
-          title: 'Coming Soon',
+          title: 'Coming soon',
           items: [
             {
               'id': 101,
@@ -250,7 +235,7 @@ void main() {
       await pump(
         tester,
         ExploreBackdropSectionRow(
-          title: 'Coming Soon',
+          title: 'Coming soon',
           items: titles(1, 1),
           defaultType: 'movie',
         ),

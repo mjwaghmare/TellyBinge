@@ -20,7 +20,6 @@ void main() {
       expect(action.genreIdFor(ExploreMediaType.movie), 28);
       expect(action.genreIdFor(ExploreMediaType.tv), 10759);
       expect(action.displayName, 'Action');
-      expect(action.icon, Icons.bolt_rounded);
     });
 
     test('Anime option specifies Japanese language requirement and animation genre', () {
@@ -29,7 +28,6 @@ void main() {
       expect(anime.genreIdFor(ExploreMediaType.tv), 16);
       expect(anime.requiredLanguage, 'ja');
       expect(anime.displayName, 'Anime');
-      expect(anime.icon, Icons.auto_awesome_rounded);
     });
   });
 
@@ -56,7 +54,7 @@ void main() {
       // Verify All and Action are rendered
       expect(find.text('All'), findsOneWidget);
       expect(find.text('Action'), findsOneWidget);
-      expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
+      expect(find.byType(Icon), findsNothing);
 
       // Tap Action chip
       await tester.tap(find.text('Action'));

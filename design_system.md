@@ -120,7 +120,9 @@ Both are announced as headings by screen readers.
 | `SectionHeader` / `SectionTitle` | 20pt bold, sentence case, primary text | Page sections: Explore rows (with "See all"), "Cast & crew", "More like this", "Where to watch", "Known for" |
 | `GroupLabel` | Small centred pill, upper case, secondary text | Groups inside a list: Shows / Movies "Watch next", "Tomorrow", days, months. Upcoming headings come from `groupUpcoming`, so both tabs match |
 
-Write section titles in sentence case ("More like this", not "MORE LIKE THIS").
+Write section titles in sentence case ("More like this", not "MORE LIKE THIS"),
+at most 25 characters when there is a "See all" beside them. Don't repeat a
+filter that already shows on the page.
 Profile's collapsible groups (dot + count + chevron) are a separate pattern.
 
 ### List cards
@@ -134,6 +136,8 @@ vibration itself, so callers don't add their own. Wrap it in
 follows the finger. After every tear, set `isLoading` for
 `TicketCard.shimmerDuration` before saving: only that card shimmers, and it
 never moves or leaves the list before the shimmer has played.
+
+`RankTicket`, from the same file, is the numbered poster in Explore's Top 5.
 
 ### Watch progress on posters
 Use [`PosterProgressBar`](lib/core/widgets/poster_progress_bar.dart), 4pt in from

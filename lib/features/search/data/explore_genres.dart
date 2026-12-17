@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
-
 import 'explore_sources.dart';
 
 /// Represents a selectable genre filter pill in the Explore tab.
 class GenreOption {
   final String label;
-  final IconData? icon;
   final int? movieGenreId;
   final int? tvGenreId;
 
@@ -14,7 +11,6 @@ class GenreOption {
 
   const GenreOption({
     required this.label,
-    this.icon,
     this.movieGenreId,
     this.tvGenreId,
     this.requiredLanguage,
@@ -56,79 +52,66 @@ const kExploreGenres = <GenreOption>[
   GenreOption(label: 'All'),
   GenreOption(
     label: 'Action',
-    icon: Icons.bolt_rounded,
     movieGenreId: 28,
     tvGenreId: 10759,
   ),
   GenreOption(
     label: 'Adventure',
-    icon: Icons.explore_rounded,
     movieGenreId: 12,
     tvGenreId: 10759,
   ),
   GenreOption(
     label: 'Comedy',
-    icon: Icons.sentiment_very_satisfied_rounded,
     movieGenreId: 35,
     tvGenreId: 35,
   ),
   GenreOption(
     label: 'Crime',
-    icon: Icons.gavel_rounded,
     movieGenreId: 80,
     tvGenreId: 80,
   ),
   GenreOption(
     label: 'Drama',
-    icon: Icons.theater_comedy_rounded,
     movieGenreId: 18,
     tvGenreId: 18,
   ),
   GenreOption(
     label: 'Family',
-    icon: Icons.family_restroom_rounded,
     movieGenreId: 10751,
     tvGenreId: 10751,
   ),
   GenreOption(
     label: 'History',
-    icon: Icons.history_edu_rounded,
     movieGenreId: 36,
     tvGenreId: 10768,
   ),
   GenreOption(
     label: 'Horror',
-    icon: Icons.dark_mode_rounded,
     movieGenreId: 27,
     tvGenreId: 9648,
   ),
   GenreOption(
     label: 'Reality',
-    icon: Icons.live_tv_rounded,
     movieGenreId: 10764,
     tvGenreId: 10764,
   ),
   GenreOption(
     label: 'Romance',
-    icon: Icons.favorite_rounded,
     movieGenreId: 10749,
     tvGenreId: 10766,
   ),
   GenreOption(
     label: 'Sci-Fi',
-    icon: Icons.rocket_launch_rounded,
     movieGenreId: 878,
     tvGenreId: 10765,
   ),
   GenreOption(
     label: 'Thriller',
-    icon: Icons.visibility_rounded,
     movieGenreId: 53,
     tvGenreId: 80,
   ),
   GenreOption(
     label: 'Anime',
-    icon: Icons.auto_awesome_rounded,
     movieGenreId: 16,
     tvGenreId: 16,
     requiredLanguage: 'ja',

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../data/explore_genres.dart';
 import '../../data/explore_sources.dart';
 import '../cubit/explore_feed_cubit.dart';
@@ -178,14 +179,37 @@ class _ExploreSeeAllPageState extends State<ExploreSeeAllPage> {
     final langName = widget.language != null
         ? exploreLanguageNames[widget.language]
         : null;
-    final title = widget.section.titleWithGenre(
-      widget.genre,
-      languageName: langName,
+    final title = widget.section.titleFor(
+      widget.type,
+      genre: widget.genre,
+      language: widget.language,
       personalizedGenre: widget.personalizedGenre,
+      preferredGenres: widget.preferredGenres,
     );
+    // The genre chips and language button aren't on this page.
+    final filters = [
+      if (widget.genre case final genre? when !genre.isAll) genre.label,
+      ?langName,
+    ].join(' · ');
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: filters.isEmpty
+            ? Text(title)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title),
+                  Text(
+                    filters,
+                    style: AppTextStyles.xs.copyWith(
+                      color: context.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+      ),
       body: _isLoading
           ? ExplorePosterGrid.skeleton(
               _defaultType,

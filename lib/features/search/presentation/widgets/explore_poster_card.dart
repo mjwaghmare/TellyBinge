@@ -10,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../../core/widgets/ticket_card.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
@@ -28,14 +29,15 @@ class ExplorePosterCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.defaultType,
-    this.posterOnly = false,
+    this.rank,
   });
 
   final dynamic item;
   final String defaultType;
 
-  /// Drops the title and rating lines, leaving just the poster (Top 5).
-  final bool posterOnly;
+  /// Draws the poster as a numbered ticket, without the title and rating
+  /// lines (Top 5).
+  final int? rank;
 
   static final Map<String, String> _formattedDateCache = {};
 
@@ -114,8 +116,8 @@ class ExplorePosterCard extends StatelessWidget {
         item: item,
         defaultType: defaultType,
       ),
-      child: posterOnly
-          ? poster
+      child: rank != null
+          ? RankTicket(rank: rank!, child: poster)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

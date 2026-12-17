@@ -80,26 +80,13 @@ class ExploreGenrePillsRow extends StatelessWidget {
                         ]
                       : null,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (genre.icon != null) ...[
-                      Icon(genre.icon, size: 14.0, color: textColor),
-                      const SizedBox(width: 6.0),
-                    ],
-                    Text(
-                      genre.label,
-                      style: isSelected
-                          ? AppTextStyles.xsBold.copyWith(
-                              color: textColor,
-                              height: 1.1,
-                            )
-                          : AppTextStyles.xsMedium.copyWith(
-                              color: textColor,
-                              height: 1.1,
-                            ),
-                    ),
-                  ],
+                child: Text(
+                  genre.label,
+                  style:
+                      (isSelected
+                              ? AppTextStyles.xsBold
+                              : AppTextStyles.xsMedium)
+                          .copyWith(color: textColor, height: 1.1),
                 ),
               ),
             ),

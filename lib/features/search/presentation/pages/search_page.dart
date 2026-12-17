@@ -550,9 +550,10 @@ class _SearchPageState extends State<SearchPage>
     var anyLoading = trendingRow.isLoading;
 
     if (trendingRow.isLoading || topWeek.isNotEmpty) {
-      final String topWeekTitle = ExploreSection.topWeek.titleWithGenre(
-        feed.genre,
-        languageName: _languageNames[feed.language],
+      final String topWeekTitle = ExploreSection.topWeek.titleFor(
+        type,
+        genre: feed.genre,
+        language: feed.language,
       );
 
       rows.add(
@@ -588,9 +589,10 @@ class _SearchPageState extends State<SearchPage>
       final row = feed.rowFor(section);
       anyLoading |= row.isLoading;
       final isBackdropRow = section == ExploreSection.comingSoon;
-      final String sectionTitle = section.titleWithGenre(
-        feed.genre,
-        languageName: _languageNames[feed.language],
+      final String sectionTitle = section.titleFor(
+        type,
+        genre: feed.genre,
+        language: feed.language,
         personalizedGenre: feed.personalizedGenre,
         preferredGenres: feed.preferredGenres,
       );

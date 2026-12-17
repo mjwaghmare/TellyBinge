@@ -663,6 +663,145 @@ class TicketStubCountdown extends StatelessWidget {
   }
 }
 
+/// A poster as a numbered ticket: [rank] on a slim stub, a tear line, then
+/// [child]. Same paper as [TicketCard], but it never tears.
+class RankTicket extends StatelessWidget {
+  const RankTicket({super.key, required this.rank, required this.child})
+    : assert(rank >= 1 && rank <= 5);
+
+  /// 1 to 5: the numerals that [_RankPainter] can draw.
+  final int rank;
+  final Widget child;
+
+  static const double stubWidth = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: stubWidth,
+          child: _TicketPiece(
+            side: _TicketSide.details,
+            ripped: kAlwaysDismissedAnimation,
+            color: context.palette.surfaceElevated,
+            // Nothing to read out here: callers give the whole ticket a label
+            // such as "Rank 1, Dune".
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 14),
+              child: Skeletonizer.maybeOf(context)?.enabled ?? false
+                  ? null
+                  : CustomPaint(
+                      painter: _RankPainter(rank, context.textPrimary),
+                    ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: CustomPaint(
+            foregroundPainter: _TearLinePainter(
+              context.textTertiary.withValues(alpha: 0.55),
+              kAlwaysDismissedAnimation,
+            ),
+            child: _TicketPiece(
+              side: _TicketSide.stub,
+              ripped: kAlwaysDismissedAnimation,
+              color: context.palette.surfaceElevated,
+              child: child,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tall, narrow numerals that fill the stub from top to bottom. Drawn, because
+/// stretching the app's font that far makes its strokes uneven.
+class _RankPainter extends CustomPainter {
+  const _RankPainter(this.rank, this.color);
+
+  final int rank;
+  final Color color;
+
+  static const double _stroke = 7;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    // The middle of the stroke along each edge, and the round ends' radius.
+    const left = _stroke / 2;
+    const top = _stroke / 2;
+    final right = w - left;
+    final bottom = h - top;
+    final r = (right - left) / 2;
+    final arc = Radius.circular(r);
+    final tail = h * 0.04;
+
+    final path = Path();
+    switch (rank) {
+      case 1:
+        path
+          ..moveTo(w * 0.12, top + w * 0.42)
+          ..lineTo(w * 0.62, top + 1)
+          ..lineTo(w * 0.62, h);
+      case 2:
+        path
+          ..moveTo(left, top + r + tail)
+          ..lineTo(left, top + r)
+          ..arcToPoint(Offset(right, top + r), radius: arc)
+          ..lineTo(right, h * 0.36)
+          ..cubicTo(right, h * 0.56, left, h * 0.66, left, bottom)
+          ..lineTo(w, bottom);
+      case 3:
+        final middle = h * 0.47;
+        path
+          ..moveTo(left, top + r + tail)
+          ..lineTo(left, top + r)
+          ..arcToPoint(Offset(right, top + r), radius: arc)
+          ..lineTo(right, middle - r)
+          ..arcToPoint(Offset(right - r, middle), radius: arc)
+          ..lineTo(w * 0.36, middle)
+          ..moveTo(right - r, middle)
+          ..arcToPoint(Offset(right, middle + r), radius: arc)
+          ..lineTo(right, bottom - r)
+          ..arcToPoint(Offset(left, bottom - r), radius: arc)
+          ..lineTo(left, bottom - r - tail);
+      case 4:
+        path
+          ..moveTo(w * 0.72, h)
+          ..lineTo(w * 0.72, top)
+          ..lineTo(w * 0.6, top)
+          ..lineTo(left, h * 0.7)
+          ..lineTo(w, h * 0.7);
+      case 5:
+        final bowl = h * 0.38;
+        path
+          ..moveTo(w, top)
+          ..lineTo(left, top)
+          ..lineTo(left, h * 0.45)
+          ..moveTo(left, bowl + r)
+          ..arcToPoint(Offset(right, bowl + r), radius: arc)
+          ..lineTo(right, bottom - r)
+          ..arcToPoint(Offset(left, bottom - r), radius: arc)
+          ..lineTo(left, bottom - r - tail);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RankPainter oldDelegate) =>
+      oldDelegate.rank != rank || oldDelegate.color != color;
+}
+
 enum _TicketSide { details, stub }
 
 /// Half of a ticket: rounded outer corners, quarter-circle notches where it

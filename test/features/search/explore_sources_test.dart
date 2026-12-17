@@ -225,44 +225,51 @@ void main() {
       expect(call.genreIds, isNull);
     });
 
-    test('topWeek drops weekly claim when genre is active', () {
-      expect(ExploreSection.topWeek.titleWithGenre(null), 'Top 5 This Week');
-      expect(
-        ExploreSection.topWeek.titleWithGenre(const GenreOption(label: 'All')),
-        'Top 5 This Week',
-      );
-      expect(
-        ExploreSection.topWeek.titleWithGenre(action),
-        'Action • Top 5',
-      );
-      expect(
-        ExploreSection.trending.titleWithGenre(null),
-        'Trending Now',
-      );
-      expect(
-        ExploreSection.trending.titleWithGenre(const GenreOption(label: 'All')),
-        'Trending Now',
-      );
-      expect(
-        ExploreSection.trending.titleWithGenre(action),
-        'Action • Popular Now',
-      );
-      expect(
-        ExploreSection.topWeek.titleWithGenre(action, languageName: 'Korean'),
-        'Action in Korean • Top 5',
-      );
-      expect(
-        ExploreSection.topWeek.titleWithGenre(null, languageName: 'Korean'),
-        'Top 5 in Korean',
-      );
-      expect(
-        ExploreSection.trending.titleWithGenre(null, languageName: 'Korean'),
-        'Popular Now in Korean',
-      );
-      expect(
-        ExploreSection.trending.titleWithGenre(action, languageName: 'Korean'),
-        'Action in Korean • Popular Now',
-      );
+    test('titles claim trending or "this week" only without a filter', () {
+      String title(
+        ExploreSection section, {
+        ExploreMediaType type = ExploreMediaType.tv,
+        GenreOption? genre,
+        String? language,
+      }) => section.titleFor(type, genre: genre, language: language);
+
+      const all = GenreOption(label: 'All');
+      for (final none in [null, all]) {
+        expect(title(ExploreSection.topWeek, genre: none), 'Top 5 this week');
+        expect(title(ExploreSection.trending, genre: none), 'Trending now');
+      }
+      expect(title(ExploreSection.topWeek, genre: action), 'Top 5');
+      expect(title(ExploreSection.topWeek, language: 'ko'), 'Top 5');
+      expect(title(ExploreSection.trending, genre: action), 'Popular now');
+      expect(title(ExploreSection.trending, language: 'ko'), 'Popular now');
+    });
+
+    test('old shows with a new episode are not called new', () {
+      expect(ExploreSection.newlyAdded.titleFor(ExploreMediaType.tv), 'Airing this week');
+      expect(ExploreSection.newlyAdded.titleFor(ExploreMediaType.movie), 'New releases');
+    });
+
+    test('every title fits beside "See all" on a 360 dp phone', () {
+      // About 25 characters fit at the heading size.
+      for (final section in ExploreSection.values) {
+        for (final type in ExploreMediaType.values) {
+          for (final genre in kExploreGenres) {
+            for (final language in [null, 'ml']) {
+              final titles = [
+                section.titleFor(type, genre: genre, language: language),
+                section.titleFor(
+                  type,
+                  language: language,
+                  personalizedGenre: genre,
+                ),
+              ];
+              for (final title in titles) {
+                expect(title.length, lessThanOrEqualTo(25), reason: title);
+              }
+            }
+          }
+        }
+      }
     });
   });
 

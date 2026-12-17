@@ -216,16 +216,16 @@ void main() {
     test('ExploreSection.forYou title reflects top personalized genre', () {
       final sciFi = kExploreGenres.firstWhere((g) => g.label == 'Sci-Fi');
       expect(
-        ExploreSection.forYou.titleWithGenre(null, personalizedGenre: sciFi),
-        equals('Because you watch Sci-Fi'),
+        ExploreSection.forYou.titleFor(tv, personalizedGenre: sciFi),
+        equals('More Sci-Fi for you'),
       );
       expect(
-        ExploreSection.forYou.titleWithGenre(null, languageName: 'Hindi', personalizedGenre: sciFi),
-        equals('Because you watch Sci-Fi in Hindi'),
+        ExploreSection.forYou.titleFor(tv, language: 'hi', personalizedGenre: sciFi),
+        equals('More Sci-Fi for you'),
       );
       expect(
-        ExploreSection.forYou.titleWithGenre(null),
-        equals('Top Rated'),
+        ExploreSection.forYou.titleFor(tv),
+        equals('Top rated'),
       );
     });
 
@@ -284,18 +284,18 @@ void main() {
       expect(feed.preferredGenres, equals(preferred));
 
       // With no personalizedGenre, title reflects preferredGenres
-      final title = ExploreSection.forYou.titleWithGenre(
-        null,
+      final title = ExploreSection.forYou.titleFor(
+        tv,
         preferredGenres: feed.preferredGenres,
       );
-      expect(title, 'For You');
+      expect(title, 'For you');
 
       // For a single preferred genre:
-      final singleTitle = ExploreSection.forYou.titleWithGenre(
-        null,
+      final singleTitle = ExploreSection.forYou.titleFor(
+        tv,
         preferredGenres: [preferred.first],
       );
-      expect(singleTitle, 'Because you like Action');
+      expect(singleTitle, 'More Action for you');
     });
   });
 }

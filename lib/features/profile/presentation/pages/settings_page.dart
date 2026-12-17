@@ -272,7 +272,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 return _SettingsTile(
                   icon: Icons.movie_filter_outlined,
                   title: 'Preferred genres',
-                  subtitle: 'Shapes “For You”',
+                  subtitle: 'Shapes “For you” in Explore',
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

@@ -17,75 +17,48 @@ enum ExploreSection {
   newlyAdded,
   comingSoon;
 
-  String get title => switch (this) {
-    topWeek => 'Top 5 This Week',
-    forYou => 'For You',
-    trending => 'Trending Now',
-    newlyAdded => 'Newly Added',
-    comingSoon => 'Coming Soon',
-  };
-
-  /// Returns a display title that respects active genre and language filters,
-  /// or personalized watchlist recommendations for [forYou].
-  /// When discovery sorting is used for [topWeek] due to a genre or language
-  /// filter, the title drops "This Week" since discovery sort reflects overall
-  /// popularity rather than a weekly-constrained selection.
-  /// Similarly, [trending] results use "Popular Now" when filtered since discovery
-  /// sort reflects overall popularity rather than TMDB's unfiltered trending window.
-  String titleWithGenre(
-    GenreOption? genre, {
-    String? languageName,
+  /// The row's heading, short enough to fit beside "See all". A chosen genre
+  /// or language isn't repeated: both already show above the feed.
+  ///
+  /// With a filter on, TMDB can only sort by overall popularity, so nothing
+  /// may claim to be trending or "this week".
+  String titleFor(
+    ExploreMediaType type, {
+    GenreOption? genre,
+    String? language,
     GenreOption? personalizedGenre,
     List<GenreOption>? preferredGenres,
   }) {
     final hasGenre = genre != null && !genre.isAll;
-    final hasLang = languageName != null && languageName.trim().isNotEmpty;
-    final hasFilter = hasGenre || hasLang;
-
-    if (this == ExploreSection.forYou && !hasGenre) {
-      if (personalizedGenre != null && !personalizedGenre.isAll) {
-        // If the personalized genre dictates a specific language (e.g. ja for Anime),
-        // resolve conflicts consistently with fetchExploreSectionPage.
-        final effectiveLang = (personalizedGenre.requiredLanguage != null &&
-                personalizedGenre.requiredLanguage!.isNotEmpty)
-            ? (exploreLanguageNames[personalizedGenre.requiredLanguage] ?? personalizedGenre.requiredLanguage)
-            : languageName;
-        final hasEffectiveLang =
-            effectiveLang != null && effectiveLang.trim().isNotEmpty;
-
-        if (hasEffectiveLang) {
-          return 'Because you watch ${personalizedGenre.label} in $effectiveLang';
-        }
-        return 'Because you watch ${personalizedGenre.label}';
-      }
-      if (preferredGenres != null && preferredGenres.isNotEmpty) {
-        if (preferredGenres.length == 1) {
-          return 'Because you like ${preferredGenres.first.label}';
-        }
-        return 'For You';
-      }
-      if (hasLang) return 'Top Rated in $languageName';
-      return 'Top Rated';
+    final hasFilter = hasGenre || (language != null && language.isNotEmpty);
+    switch (this) {
+      case topWeek:
+        return hasFilter ? 'Top 5' : 'Top 5 this week';
+      case trending:
+        return hasFilter ? 'Popular now' : 'Trending now';
+      case newlyAdded:
+        // For shows this is an episode airing in the next 7 days, whenever
+        // the show itself started.
+        return type == ExploreMediaType.tv
+            ? 'Airing this week'
+            : 'New releases';
+      case comingSoon:
+        return 'Coming soon';
+      case forYou:
+        // A picked genre replaces the personal one: just its best rated.
+        if (hasGenre) return 'Top rated';
+        final preferred = preferredGenres ?? const [];
+        final personal = personalizedGenre != null && !personalizedGenre.isAll
+            ? personalizedGenre
+            : preferred.length == 1
+            ? preferred.single
+            : null;
+        if (personal != null) return 'More ${personal.label} for you';
+        return preferred.isEmpty ? 'Top rated' : 'For you';
     }
-
-    final baseTitle = (this == trending && hasFilter) ? 'Popular Now' : title;
-
-    if (hasGenre && hasLang) {
-      if (this == topWeek) return '${genre.displayName} in $languageName • Top 5';
-      return '${genre.displayName} in $languageName • $baseTitle';
-    }
-    if (hasGenre) {
-      if (this == topWeek) return '${genre.displayName} • Top 5';
-      return '${genre.displayName} • $baseTitle';
-    }
-    if (hasLang) {
-      if (this == topWeek) return 'Top 5 in $languageName';
-      return '$baseTitle in $languageName';
-    }
-    return title;
   }
 
-  /// Top 5 and Trending Now are the same TMDB list split in two, so they share
+  /// Top 5 and Trending now are the same TMDB list split in two, so they share
   /// one fetch.
   ExploreSection get source => this == topWeek ? trending : this;
 }

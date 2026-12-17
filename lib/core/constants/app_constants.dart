@@ -108,7 +108,7 @@ class AppConstants {
   static const String onboardingSlide5Badge = 'For You';
   static const String onboardingSlide5Title = 'What do you love to watch?';
   static const String onboardingSlide5Body =
-      'Your picks shape the "For You" row in Explore. Change them anytime in '
+      'Your picks shape the "For you" row in Explore. Change them anytime in '
       'Settings.';
   static const String preferredGenresTitle = 'Preferred genres';
 
