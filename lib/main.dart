@@ -377,7 +377,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<SettingsCubit>(
             create: (context) => SettingsCubit(
               prefs: context.read<SharedPreferences>(),
-              tmdbClient: context.read<TmdbClient>(),
             ),
           ),
           BlocProvider<ThemeCubit>(

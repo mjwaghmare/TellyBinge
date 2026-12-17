@@ -11,7 +11,6 @@ class AppStorageKeys {
       'explore_genre_nudge_dismissed';
 
   // Settings & Preferences
-  static const String allowAdultContent = 'allow_adult_content';
   static const String notificationsEnabled = 'notifications_enabled';
   static const String notify1HourBefore = 'notify_1_hour_before';
   static const String notify1DayBefore = 'notify_1_day_before';

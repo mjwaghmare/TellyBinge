@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:popverse/core/constants/app_constants.dart';
 import 'package:popverse/core/constants/app_storage_keys.dart';
-import 'package:popverse/core/network/tmdb_client.dart';
 import 'package:popverse/core/theme/app_theme.dart';
 import 'package:popverse/features/auth/domain/models/account_deletion.dart';
 import 'package:popverse/features/auth/domain/models/user_model.dart';
@@ -42,7 +41,6 @@ class _FakeAuthRepository implements AuthRepository {
 class _FakeSettingsCubit extends SettingsCubit {
   _FakeSettingsCubit({
     required super.prefs,
-    required super.tmdbClient,
     required this.allow,
   });
 
@@ -62,14 +60,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late SharedPreferences prefs;
-  late TmdbClient tmdbClient;
   late _FakeAuthRepository authRepository;
 
   setUp(() async {
     await dotenv.load(mergeWith: {});
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
-    tmdbClient = TmdbClient();
     authRepository = _FakeAuthRepository();
   });
 
@@ -87,7 +83,7 @@ void main() {
         providers: [
           BlocProvider<SettingsCubit>(
             create: (_) =>
-                settings ?? SettingsCubit(prefs: prefs, tmdbClient: tmdbClient),
+                settings ?? SettingsCubit(prefs: prefs),
           ),
           BlocProvider<AuthCubit>(
             create: (_) => AuthCubit(authRepository: authRepository),
@@ -195,7 +191,6 @@ void main() {
 
     final settings = _FakeSettingsCubit(
       prefs: prefs,
-      tmdbClient: tmdbClient,
       allow: allow,
     );
     await tester.pumpWidget(

@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popverse/core/constants/app_storage_keys.dart';
-import 'package:popverse/core/network/tmdb_client.dart';
 import 'package:popverse/core/services/notification_service.dart';
 import 'package:popverse/core/theme/app_theme.dart';
 import 'package:popverse/features/profile/presentation/cubit/settings_cubit.dart';
@@ -60,7 +59,6 @@ void main() {
     phone = _FakePhone();
     final cubit = SettingsCubit(
       prefs: prefs,
-      tmdbClient: TmdbClient(),
       notificationService: phone,
     );
     addTearDown(cubit.close);

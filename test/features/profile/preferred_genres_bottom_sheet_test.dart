@@ -4,7 +4,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popverse/core/constants/app_constants.dart';
 import 'package:popverse/core/constants/app_storage_keys.dart';
-import 'package:popverse/core/network/tmdb_client.dart';
 import 'package:popverse/features/profile/presentation/cubit/settings_cubit.dart';
 import 'package:popverse/features/profile/presentation/widgets/preferred_genres_bottom_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,7 +12,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late SharedPreferences prefs;
-  late TmdbClient tmdbClient;
   late SettingsCubit settingsCubit;
 
   setUp(() async {
@@ -22,8 +20,7 @@ void main() {
       AppStorageKeys.preferredGenres: ['Action', 'Comedy'],
     });
     prefs = await SharedPreferences.getInstance();
-    tmdbClient = TmdbClient();
-    settingsCubit = SettingsCubit(prefs: prefs, tmdbClient: tmdbClient);
+    settingsCubit = SettingsCubit(prefs: prefs);
   });
 
   tearDown(() {

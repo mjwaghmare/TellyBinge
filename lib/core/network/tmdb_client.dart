@@ -13,7 +13,13 @@ class TmdbClient {
 
   /// Cached API key to avoid reading dotenv on every request
   late final String? _apiKey;
-  bool allowAdultContent = false;
+
+  /// TMDB marks only hardcore films as `adult`, so softcore and the like come
+  /// back as ordinary titles, and Korean is full of them. These keywords keep
+  /// them out of every /discover list: softcore, erotic movie, pornography and
+  /// porn industry. Search can't filter by keyword, so any title can still be
+  /// found by name.
+  static const String _blockedKeywords = '155477|190370|445|18321';
 
   TmdbClient({Dio? dio}) : _dio = dio ?? Dio() {
     _baseUrl = dotenv.env['TMDB_BASE_URL'] ?? _defaultBaseUrl;
@@ -38,7 +44,7 @@ class TmdbClient {
         onRequest: (options, handler) {
           options.queryParameters['api_key'] = _apiKey;
           options.queryParameters['language'] = 'en-US'; // Default language
-          options.queryParameters['include_adult'] = allowAdultContent;
+          options.queryParameters['include_adult'] = false;
 
           // Removed fake User-Agent to prevent Cloudflare blocks
           return handler.next(options);
@@ -801,7 +807,7 @@ class TmdbClient {
       if (minVoteCount != null) '_votes_$minVoteCount',
     ].join();
     final cacheKey =
-        'v3_discover_tv_${sortBy}_${sortedGenres}_${language ?? 'all'}_${originCountry ?? 'all'}_${year ?? 'all'}_${watchProviderId ?? 'all'}${optionalKey}_page_$page';
+        'v4_discover_tv_${sortBy}_${sortedGenres}_${language ?? 'all'}_${originCountry ?? 'all'}_${year ?? 'all'}_${watchProviderId ?? 'all'}${optionalKey}_page_$page';
     final cachedData = forceRefresh
         ? null
         : await TmdbCacheManager.instance.readCache(cacheKey);
@@ -828,6 +834,7 @@ class TmdbClient {
         'page': page,
         'sort_by': sortBy,
         'vote_count.gte': voteThreshold,
+        'without_keywords': _blockedKeywords,
         'with_original_language': language,
         'with_origin_country': originCountry,
       };
@@ -947,7 +954,7 @@ class TmdbClient {
       if (minVoteCount != null) '_votes_$minVoteCount',
     ].join();
     final cacheKey =
-        'v3_discover_movie_${sortBy}_${sortedGenres}_${language ?? 'all'}_${originCountry ?? 'all'}_${year ?? 'all'}_${watchProviderId ?? 'all'}${optionalKey}_page_$page';
+        'v4_discover_movie_${sortBy}_${sortedGenres}_${language ?? 'all'}_${originCountry ?? 'all'}_${year ?? 'all'}_${watchProviderId ?? 'all'}${optionalKey}_page_$page';
     final cachedData = forceRefresh
         ? null
         : await TmdbCacheManager.instance.readCache(cacheKey);
@@ -974,6 +981,7 @@ class TmdbClient {
         'page': page,
         'sort_by': sortBy,
         'vote_count.gte': voteThreshold,
+        'without_keywords': _blockedKeywords,
         'with_original_language': language,
         'with_origin_country': originCountry,
       };
@@ -1129,7 +1137,7 @@ class TmdbClient {
       if (item is! Map<String, dynamic>) return true;
 
       // 1. Adult Content Filter
-      if (!allowAdultContent && item['adult'] == true) {
+      if (item['adult'] == true) {
         return false;
       }
 

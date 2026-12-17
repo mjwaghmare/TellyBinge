@@ -6,13 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:equatable/equatable.dart';
 import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../core/constants/firestore_collections.dart';
-import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../onboarding/data/onboarding_storage.dart';
 
 class SettingsState extends Equatable {
-  final bool allowAdultContent;
   /// The user wants alerts. Only [alertsOn] says whether they can arrive.
   final bool notificationsEnabled;
 
@@ -26,7 +24,6 @@ class SettingsState extends Equatable {
   final List<String> preferredGenres;
 
   const SettingsState({
-    this.allowAdultContent = false,
     this.notificationsEnabled = false,
     this.notificationsBlocked = false,
     this.notify1HourBefore = false,
@@ -40,7 +37,6 @@ class SettingsState extends Equatable {
   bool get alertsOn => notificationsEnabled && !notificationsBlocked;
 
   SettingsState copyWith({
-    bool? allowAdultContent,
     bool? notificationsEnabled,
     bool? notificationsBlocked,
     bool? notify1HourBefore,
@@ -51,7 +47,6 @@ class SettingsState extends Equatable {
     List<String>? preferredGenres,
   }) {
     return SettingsState(
-      allowAdultContent: allowAdultContent ?? this.allowAdultContent,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       notificationsBlocked: notificationsBlocked ?? this.notificationsBlocked,
       notify1HourBefore: notify1HourBefore ?? this.notify1HourBefore,
@@ -65,7 +60,6 @@ class SettingsState extends Equatable {
 
   @override
   List<Object> get props => [
-    allowAdultContent,
     notificationsEnabled,
     notificationsBlocked,
     notify1HourBefore,
@@ -79,8 +73,6 @@ class SettingsState extends Equatable {
 
 class SettingsCubit extends Cubit<SettingsState> {
   final SharedPreferences prefs;
-  final TmdbClient tmdbClient;
-  static const String _adultContentKey = AppStorageKeys.allowAdultContent;
   static const String _notificationsEnabledKey =
       AppStorageKeys.notificationsEnabled;
   static const String _notify1HourBeforeKey =
@@ -102,7 +94,6 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   SettingsCubit({
     required this.prefs,
-    required this.tmdbClient,
     this.firestore,
     this.firebaseAuth,
     NotificationService? notificationService,
@@ -112,7 +103,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   void _loadSettings() {
-    final allowAdult = prefs.getBool(_adultContentKey) ?? false;
     final notificationsEnabled =
         prefs.getBool(_notificationsEnabledKey) ?? false;
     final notify1HourBefore = prefs.getBool(_notify1HourBeforeKey) ?? false;
@@ -123,11 +113,9 @@ class SettingsCubit extends Cubit<SettingsState> {
     final preferredGenres =
         prefs.getStringList(_preferredGenresKey) ?? const [];
 
-    tmdbClient.allowAdultContent = allowAdult;
     AppHaptics.isEnabled = hapticsEnabled;
     emit(
       SettingsState(
-        allowAdultContent: allowAdult,
         notificationsEnabled: notificationsEnabled,
         notify1HourBefore: notify1HourBefore,
         notify1DayBefore: notify1DayBefore,
@@ -148,12 +136,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> toggleReducedMotion(bool value) async {
     await prefs.setBool(_reducedMotionKey, value);
     emit(state.copyWith(reducedMotion: value));
-  }
-
-  Future<void> toggleAdultContent(bool value) async {
-    await prefs.setBool(_adultContentKey, value);
-    tmdbClient.allowAdultContent = value;
-    emit(state.copyWith(allowAdultContent: value));
   }
 
   Future<void> toggleNotifications(bool value) async {

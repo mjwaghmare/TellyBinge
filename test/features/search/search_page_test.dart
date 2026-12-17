@@ -69,7 +69,7 @@ void main() {
             BlocProvider<MovieWatchlistCubit>(create: (_) => _FakeMovies()),
             BlocProvider<TvShowWatchlistCubit>(create: (_) => _FakeShows()),
             BlocProvider<SettingsCubit>(
-              create: (_) => SettingsCubit(prefs: prefs, tmdbClient: client),
+              create: (_) => SettingsCubit(prefs: prefs),
             ),
             BlocProvider<ExploreFeedCubit>.value(value: feed),
             BlocProvider<TvStatusCubit>(

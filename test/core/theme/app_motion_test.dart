@@ -4,21 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:popverse/core/constants/app_storage_keys.dart';
-import 'package:popverse/core/network/tmdb_client.dart';
 import 'package:popverse/core/sync/sync_status_cubit.dart';
 import 'package:popverse/core/sync/sync_status_state.dart';
 import 'package:popverse/core/theme/app_motion.dart';
 import 'package:popverse/core/widgets/animated_check_button.dart';
 import 'package:popverse/core/widgets/offline_sync_banner.dart';
 import 'package:popverse/features/profile/presentation/cubit/settings_cubit.dart';
-
-class FakeTmdbClient implements TmdbClient {
-  @override
-  bool allowAdultContent = false;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 class FakeSyncStatusCubit extends Cubit<SyncStatusState> implements SyncStatusCubit {
   FakeSyncStatusCubit(super.initialState);
@@ -357,27 +348,25 @@ void main() {
 
   group('SettingsCubit: Reduced Motion In-App Preference', () {
     late SharedPreferences prefs;
-    late FakeTmdbClient fakeTmdbClient;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();
-      fakeTmdbClient = FakeTmdbClient();
     });
 
     test('initial state has reducedMotion = false when not set in prefs', () {
-      final cubit = SettingsCubit(prefs: prefs, tmdbClient: fakeTmdbClient);
+      final cubit = SettingsCubit(prefs: prefs);
       expect(cubit.state.reducedMotion, isFalse);
     });
 
     test('loads reducedMotion = true when persisted in prefs', () async {
       await prefs.setBool(AppStorageKeys.reducedMotionEnabled, true);
-      final cubit = SettingsCubit(prefs: prefs, tmdbClient: fakeTmdbClient);
+      final cubit = SettingsCubit(prefs: prefs);
       expect(cubit.state.reducedMotion, isTrue);
     });
 
     test('toggleReducedMotion persists value to prefs and emits updated state', () async {
-      final cubit = SettingsCubit(prefs: prefs, tmdbClient: fakeTmdbClient);
+      final cubit = SettingsCubit(prefs: prefs);
       expect(cubit.state.reducedMotion, isFalse);
 
       await cubit.toggleReducedMotion(true);
