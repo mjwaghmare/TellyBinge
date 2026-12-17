@@ -56,4 +56,32 @@ void main() {
     expect(terms.height, greaterThanOrEqualTo(48));
     expect(privacy.height, greaterThanOrEqualTo(48));
   });
+
+  testWidgets('scrolls instead of overflowing on small screens and large text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    for (final size in const [Size(320, 568), Size(360, 780)]) {
+      for (final scale in const [1.0, 2.0]) {
+        tester.view.physicalSize = size * 3;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pumpWidget(
+          BlocProvider(
+            key: UniqueKey(),
+            create: (_) => AuthCubit(authRepository: _FakeAuthRepository()),
+            child: const MaterialApp(home: LoginPage()),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$size x$scale');
+
+        await tester.ensureVisible(find.text('Privacy Policy'));
+        await tester.pump();
+        expect(find.text('Privacy Policy').hitTestable(), findsOneWidget);
+      }
+    }
+  });
 }

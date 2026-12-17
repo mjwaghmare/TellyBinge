@@ -28,6 +28,8 @@ class WatchedEpisodeCard extends StatefulWidget {
 }
 
 class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
+  static const double _posterWidth = 100;
+
   /// Hides the card and shows an UNDO snackbar; the episode is only marked
   /// unwatched once the undo window passes (see [WatchHistoryCubit]).
   void _handleUnwatch() {
@@ -80,134 +82,144 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
     return Container(
       margin: AppSpacing.cardMargin,
       clipBehavior: Clip.antiAlias,
-      height: 96.0,
+      // A minimum, not a fixed height: the card grows with the system font.
+      constraints: const BoxConstraints(minHeight: 96.0),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
+        fit: StackFit.passthrough,
         children: [
           // Poster: only the artwork is dimmed to mark the episode as done;
           // text stays at full contrast (WCAG 1.4.3).
-          Opacity(
-            opacity: 0.6,
-            child: ClipRRect(
-              borderRadius: BorderRadius.zero,
-              child: SizedBox(
-                width: 100,
-                child: imageUrl != null
-                    ? CachedNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: BoxFit.cover,
-                        memCacheWidth: 300,
-                        placeholder: (context, url) => Container(
-                          color: context.palette.surfaceElevated,
-                        ),
-                        errorWidget: (context, url, error) => Container(
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: _posterWidth,
+            child: Opacity(
+              opacity: 0.6,
+              child: ClipRRect(
+                borderRadius: BorderRadius.zero,
+                child: SizedBox(
+                  width: _posterWidth,
+                  child: imageUrl != null
+                      ? CachedNetworkImage(
+                          imageUrl: imageUrl,
+                          fit: BoxFit.cover,
+                          memCacheWidth: 300,
+                          placeholder: (context, url) => Container(
+                            color: context.palette.surfaceElevated,
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            color: context.palette.surfaceElevated,
+                            child: Icon(
+                              Icons.tv,
+                              color: context.textTertiary,
+                            ),
+                          ),
+                        )
+                      : Container(
                           color: context.palette.surfaceElevated,
                           child: Icon(
                             Icons.tv,
                             color: context.textTertiary,
                           ),
                         ),
-                      )
-                    : Container(
-                        color: context.palette.surfaceElevated,
-                        child: Icon(
-                          Icons.tv,
-                          color: context.textTertiary,
-                        ),
-                      ),
+                ),
               ),
             ),
           ),
-          AppSpacing.gapW12,
+          Row(
+            children: [
+              const SizedBox(width: _posterWidth + AppSpacing.sm),
 
-          // Info
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                0.0,
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Show Name Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: AppSpacing.xxs,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: context.palette.border,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            showName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.xxsBold.copyWith(
-                              color:
-                                  context.textPrimary,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
+              // Info
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.sm,
+                    right: AppSpacing.md,
+                    bottom: AppSpacing.sm,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Show Name Badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                          vertical: AppSpacing.xxs,
                         ),
-                        AppSpacing.gapW4,
-                        Icon(
-                          Icons.chevron_right,
-                          size: 14,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: context.palette.border,
+                            width: 1.0,
+                          ),
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                showName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.xxsBold.copyWith(
+                                  color:
+                                      context.textPrimary,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                            ),
+                            AppSpacing.gapW4,
+                            Icon(
+                              Icons.chevron_right,
+                              size: 14,
+                              color: context.textSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                      AppSpacing.gapH4,
+
+                      // Episode Code
+                      Text(
+                        displayCode,
+                        style: AppTextStyles.smMedium.copyWith(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+
+                      // Episode Title
+                      Text(
+                        episodeTitle.isNotEmpty ? episodeTitle : 'TBA',
+                        style: AppTextStyles.xxs.copyWith(
                           color: context.textSecondary,
                         ),
-                      ],
-                    ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                  AppSpacing.gapH4,
-
-                  // Episode Code
-                  Text(
-                    displayCode,
-                    style: AppTextStyles.smMedium.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-
-                  // Episode Title
-                  Text(
-                    episodeTitle.isNotEmpty ? episodeTitle : 'TBA',
-                    style: AppTextStyles.xxs.copyWith(
-                      color: context.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
 
-          // Checkmark
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: AnimatedCheckButton(
-              isWatched: true,
-              size: 40.0,
-              onTap: _handleUnwatch,
-            ),
+              // Checkmark
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: AnimatedCheckButton(
+                  isWatched: true,
+                  size: 40.0,
+                  onTap: _handleUnwatch,
+                ),
+              ),
+            ],
           ),
         ],
       ),

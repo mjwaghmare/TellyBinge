@@ -51,8 +51,6 @@ class MovieProgressCardBody extends StatelessWidget {
 
   Widget _placeholder(BuildContext context, {bool loading = false}) {
     return Container(
-      width: posterWidth,
-      height: height,
       color: context.palette.surfaceElevated,
       child: loading
           ? Center(
@@ -78,8 +76,6 @@ class MovieProgressCardBody extends StatelessWidget {
     if (posterAsset != null) {
       return Image.asset(
         posterAsset!,
-        width: posterWidth,
-        height: height,
         fit: BoxFit.cover,
         cacheWidth: 300,
         errorBuilder: (context, _, _) => _placeholder(context),
@@ -88,8 +84,6 @@ class MovieProgressCardBody extends StatelessWidget {
     if (posterUrl.isEmpty) return _placeholder(context);
     return CachedNetworkImage(
       imageUrl: posterUrl,
-      width: posterWidth,
-      height: height,
       fit: BoxFit.cover,
       memCacheWidth: 300,
       errorWidget: (context, url, error) => _placeholder(context),
@@ -102,81 +96,96 @@ class MovieProgressCardBody extends StatelessWidget {
     final bodyColor = Theme.of(context).textTheme.bodyMedium?.color;
     final faded = bodyColor?.withValues(alpha: 0.6);
 
-    return Row(
+    return Stack(
+      fit: StackFit.passthrough,
       children: [
-        _poster(context),
-        AppSpacing.gapW12,
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.xs,
-              AppSpacing.xxs,
-              AppSpacing.xs,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.mdBold.copyWith(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
+        // Fills the card's full height, whatever the text needs.
+        Positioned(
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: posterWidth,
+          child: _poster(context),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: height),
+          child: Row(
+            children: [
+              const SizedBox(width: posterWidth + AppSpacing.sm),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.xs,
+                    AppSpacing.xxs,
+                    AppSpacing.xs,
                   ),
-                ),
-                AppSpacing.gapH4,
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (RatingFormat.isMeaningful(voteAverage, null)) ...[
-                      RatingLabel(voteAverage),
-                      if (runtimeLabel.isNotEmpty)
-                        MetaDot(
-                          spaced: true,
-                          style: AppTextStyles.xs.copyWith(color: faded),
-                        ),
-                    ],
-                    if (runtimeLabel.isNotEmpty)
-                      Flexible(
-                        child: Text(
-                          runtimeLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.xs.copyWith(color: bodyColor),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.mdBold.copyWith(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),
                       ),
-                  ],
+                      AppSpacing.gapH4,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (RatingFormat.isMeaningful(voteAverage, null)) ...[
+                            RatingLabel(voteAverage),
+                            if (runtimeLabel.isNotEmpty)
+                              MetaDot(
+                                spaced: true,
+                                style: AppTextStyles.xs.copyWith(color: faded),
+                              ),
+                          ],
+                          if (runtimeLabel.isNotEmpty)
+                            Flexible(
+                              child: Text(
+                                runtimeLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.xs.copyWith(color: bodyColor),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (releaseLabel.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          releaseLabel,
+                          style: AppTextStyles.xs.copyWith(color: faded),
+                        ),
+                      ],
+                      if (genres.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          genres,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.xs.copyWith(color: faded),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                if (releaseLabel.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    releaseLabel,
-                    style: AppTextStyles.xs.copyWith(color: faded),
-                  ),
-                ],
-                if (genres.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    genres,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.xs.copyWith(color: faded),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: AnimatedCheckButton(
-            isWatched: isWatched,
-            isLoading: isLoading,
-            isMovie: true,
-            size: 36.0,
-            onTap: onCheckTap,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: AnimatedCheckButton(
+                  isWatched: isWatched,
+                  isLoading: isLoading,
+                  isMovie: true,
+                  size: 36.0,
+                  onTap: onCheckTap,
+                ),
+              ),
+            ],
           ),
         ),
       ],

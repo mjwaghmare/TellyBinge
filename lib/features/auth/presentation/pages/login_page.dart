@@ -58,6 +58,10 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final isCrowded =
+        media.textScaler.scale(10) > 12 || media.size.height < 700;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -73,87 +77,100 @@ class _LoginPageState extends State<LoginPage> {
           children: [
             const LoginPosterWall(),
             DecoratedBox(decoration: BoxDecoration(gradient: _scrim)),
+            // With large text or a short screen the copy reaches up to where
+            // the fade is thin, so the posters are dimmed further.
+            if (isCrowded)
+              ColoredBox(color: AppColors.background.withValues(alpha: 0.6)),
             SafeArea(
-              child: Padding(
-                padding: AppSpacing.allXL,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Spacer(),
-                    // On most phones the fade is not solid this high up, so the
-                    // logo brings its own shade to stand clear of the posters.
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.background.withValues(alpha: 0.9),
-                            blurRadius: AppSpacing.xl,
-                            spreadRadius: AppSpacing.sm,
-                          ),
-                        ],
-                      ),
-                      child: Image.asset(
-                        AppAssets.splashLogo,
-                        width: AppSpacing.huge,
-                        height: AppSpacing.huge,
-                        excludeFromSemantics: true,
-                      ),
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
                     ),
-                    AppSpacing.gapH12,
-                    Text(
-                      'Everything you watch, in one place.',
-                      style: AppTextStyles.display,
-                    ),
-                    AppSpacing.gapH16,
-                    Text(
-                      "Track your progress, see what's coming out, and find "
-                      'something new to watch.',
-                      style: AppTextStyles.md
-                          .withColor(AppColors.textSecondary)
-                          .copyWith(height: 1.5),
-                    ),
-                    AppSpacing.gapH32,
-                    const _GoogleSignInButton(),
-                    AppSpacing.gapH20,
-                    const _OrDivider(),
-                    AppSpacing.gapH12,
-                    const _BrowseWithoutAccountButton(),
-                    AppSpacing.gapH12,
-                    // The sentence is split on purpose: the links are 48 dp tall
-                    // buttons, so letting it wrap freely left a big gap above
-                    // whichever link fell onto the second line.
-                    SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        'By continuing you agree to our',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.xs.withColor(
-                          AppColors.textTertiary,
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                    child: Padding(
+                      padding: AppSpacing.allXL,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _LegalLink(label: 'Terms', onTap: _openTerms),
-                          Text(
-                            'and',
-                            style: AppTextStyles.xs.withColor(
-                              AppColors.textTertiary,
+                          // On most phones the fade is not solid this high up, so the
+                          // logo brings its own shade to stand clear of the posters.
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.background.withValues(alpha: 0.9),
+                                  blurRadius: AppSpacing.xl,
+                                  spreadRadius: AppSpacing.sm,
+                                ),
+                              ],
+                            ),
+                            child: Image.asset(
+                              AppAssets.splashLogo,
+                              width: AppSpacing.huge,
+                              height: AppSpacing.huge,
+                              excludeFromSemantics: true,
                             ),
                           ),
-                          _LegalLink(
-                            label: 'Privacy Policy',
-                            onTap: _openPrivacy,
+                          AppSpacing.gapH12,
+                          Text(
+                            'Everything you watch, in one place.',
+                            style: AppTextStyles.display,
+                          ),
+                          AppSpacing.gapH16,
+                          Text(
+                            "Track your progress, see what's coming out, and find "
+                            'something new to watch.',
+                            style: AppTextStyles.md
+                                .withColor(AppColors.textSecondary)
+                                .copyWith(height: 1.5),
+                          ),
+                          AppSpacing.gapH32,
+                          const _GoogleSignInButton(),
+                          AppSpacing.gapH20,
+                          const _OrDivider(),
+                          AppSpacing.gapH12,
+                          const _BrowseWithoutAccountButton(),
+                          AppSpacing.gapH12,
+                          // The sentence is split on purpose: the links are 48 dp tall
+                          // buttons, so letting it wrap freely left a big gap above
+                          // whichever link fell onto the second line.
+                          SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              'By continuing you agree to our',
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.xs.withColor(
+                                AppColors.textTertiary,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                _LegalLink(label: 'Terms', onTap: _openTerms),
+                                Text(
+                                  'and',
+                                  style: AppTextStyles.xs.withColor(
+                                    AppColors.textTertiary,
+                                  ),
+                                ),
+                                _LegalLink(
+                                  label: 'Privacy Policy',
+                                  onTap: _openPrivacy,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

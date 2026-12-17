@@ -1007,27 +1007,28 @@ class MoviesPageState extends State<MoviesPage> {
       child: Container(
         margin: AppSpacing.cardMargin,
         clipBehavior: Clip.antiAlias,
-        height: 96.0,
+        constraints: const BoxConstraints(minHeight: 96.0),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Row(
+        child: Stack(
+          fit: StackFit.passthrough,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.zero,
+            // Fills the card's full height, whatever the text needs.
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 130,
               child: hasImage
                   ? CachedNetworkImage(
                       imageUrl: _getImageUrl(posterPath),
-                      width: 130,
-                      height: 96.0,
                       fit: BoxFit.cover,
                       memCacheWidth: 390,
                       errorWidget: (context, url, error) =>
                           _buildBlueClapperboardPlaceholder(),
                       placeholder: (context, url) => Container(
-                        width: 130,
-                        height: 96.0,
                         color: context.palette.surfaceElevated,
                         child: Center(
                           child: SizedBox(
@@ -1045,150 +1046,158 @@ class MoviesPageState extends State<MoviesPage> {
                     )
                   : _buildBlueClapperboardPlaceholder(),
             ),
-            AppSpacing.gapW12,
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.xs,
-                  AppSpacing.xxs,
-                  AppSpacing.xs,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.mdBold.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                      ),
+            Row(
+              children: [
+                const SizedBox(width: 130 + AppSpacing.sm),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.xxs,
+                      AppSpacing.xs,
                     ),
-                    AppSpacing.gapH4,
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        if (RatingFormat.isMeaningful(voteAverage, null)) ...[
-                          RatingLabel(voteAverage),
-                          if (runtime != null && runtime > 0)
-                            MetaDot(
-                              spaced: true,
-                              style: AppTextStyles.xs.copyWith(
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.color
-                                    ?.withValues(alpha: 0.6),
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.mdBold.copyWith(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                          ),
+                        ),
+                        AppSpacing.gapH4,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            if (RatingFormat.isMeaningful(voteAverage, null)) ...[
+                              RatingLabel(voteAverage),
+                              if (runtime != null && runtime > 0)
+                                MetaDot(
+                                  spaced: true,
+                                  style: AppTextStyles.xs.copyWith(
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.color
+                                        ?.withValues(alpha: 0.6),
+                                  ),
+                                ),
+                            ],
+                            if (runtime != null && runtime > 0)
+                              Flexible(
+                                child: Text(
+                                  _formatRuntime(runtime),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.xs.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium?.color,
+                                  ),
+                                ),
                               ),
-                            ),
-                        ],
-                        if (runtime != null && runtime > 0)
+                          ],
+                        ),
+                        if (releaseDate.isNotEmpty) ...[
+                          const SizedBox(height: 3),
                           Text(
-                            _formatRuntime(runtime),
+                            _formatReleaseDate(releaseDate),
                             style: AppTextStyles.xs.copyWith(
                               color: Theme.of(
                                 context,
-                              ).textTheme.bodyMedium?.color,
+                              ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
                             ),
                           ),
+                        ],
+                        if (genres.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            genres,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.xs.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
-                    if (releaseDate.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        _formatReleaseDate(releaseDate),
-                        style: AppTextStyles.xs.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                    if (genres.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        genres,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.xs.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (isTBA) ...[
-                    Text(
-                      'TBA',
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.lg.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ] else if (daysLeft != null) ...[
-                    Text(
-                      daysLeft,
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.xl.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontWeight: FontWeight.bold,
-                        height: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      daysLeft == '1' ? 'DAY' : 'DAYS',
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.xs.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ] else ...[
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: context.adaptiveColor(
-                          light: Colors.transparent,
-                          dark: AppColors.surface,
-                        ),
-                        border: Border.all(
-                          color: context.adaptiveColor(
-                            light: AppColors.lightTextTertiary,
-                            dark: Colors.transparent,
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.md),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (isTBA) ...[
+                        Text(
+                          'TBA',
+                          textAlign: TextAlign.right,
+                          style: AppTextStyles.lg.copyWith(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.0,
                           ),
-                          width: 1.5,
                         ),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Icons.check_rounded,
-                          size: 20,
-                          color: context.textTertiary,
+                      ] else if (daysLeft != null) ...[
+                        Text(
+                          daysLeft,
+                          textAlign: TextAlign.right,
+                          style: AppTextStyles.xl.copyWith(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: FontWeight.bold,
+                            height: 1.0,
+                          ),
                         ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+                        const SizedBox(height: 2),
+                        Text(
+                          daysLeft == '1' ? 'DAY' : 'DAYS',
+                          textAlign: TextAlign.right,
+                          style: AppTextStyles.xs.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ] else ...[
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: context.adaptiveColor(
+                              light: Colors.transparent,
+                              dark: AppColors.surface,
+                            ),
+                            border: Border.all(
+                              color: context.adaptiveColor(
+                                light: AppColors.lightTextTertiary,
+                                dark: Colors.transparent,
+                              ),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.check_rounded,
+                              size: 20,
+                              color: context.textTertiary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -1426,8 +1435,6 @@ class MoviesPageState extends State<MoviesPage> {
 
   Widget _buildBlueClapperboardPlaceholder() {
     return Container(
-      width: 130,
-      height: 96.0,
       color: AppColors.accentBlue.withValues(alpha: 0.85),
       child: Center(
         child: Skeleton.ignore(
