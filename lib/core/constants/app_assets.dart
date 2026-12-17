@@ -8,37 +8,33 @@ class AppAssets {
   static const String errorDevices = 'assets/images/error_devices.png';
   static const String diceLottie = 'assets/lottie/dice.json';
 
-  /// Bundled local poster assets for the backdrop grid (Onboarding, Login, Auth prompts).
+  /// Every bundled poster, for the backdrop grid (onboarding, login, sign-in
+  /// prompts). A phone shows 21 tiles, so a shorter list would repeat itself.
   static const List<String> backdropPosters = [
-    'assets/images/posters/game_of_thrones.webp',
-    'assets/images/posters/friends.webp',
-    'assets/images/posters/the_flash.webp',
     'assets/images/posters/arrow.webp',
-    'assets/images/posters/inception.webp',
-    'assets/images/posters/interstellar.webp',
-    'assets/images/posters/the_dark_knight.webp',
     'assets/images/posters/avengers_infinity_war.webp',
-    'assets/images/posters/dune.webp',
-    'assets/images/posters/spiderman_no_way_home.webp',
-    'assets/images/posters/oppenheimer.webp',
-    'assets/images/posters/joker.webp',
-    'assets/images/posters/top_gun_maverick.webp',
-    'assets/images/posters/the_matrix.webp',
-  ];
-
-  /// 12 distinct bundled poster assets for the onboarding matching screen.
-  static const List<String> matchingPosters = [
-    'assets/images/posters/friends.webp',
-    'assets/images/posters/off_campus.webp',
-    'assets/images/posters/sex_education.webp',
     'assets/images/posters/chernobyl.webp',
-    'assets/images/posters/vincenzo.webp',
+    'assets/images/posters/dune.webp',
+    'assets/images/posters/friends.webp',
     'assets/images/posters/from.webp',
+    'assets/images/posters/game_of_thrones.webp',
+    'assets/images/posters/inception.webp',
     'assets/images/posters/indias_best_dancer.webp',
+    'assets/images/posters/interstellar.webp',
+    'assets/images/posters/joker.webp',
+    'assets/images/posters/off_campus.webp',
+    'assets/images/posters/oppenheimer.webp',
     'assets/images/posters/reacher.webp',
-    'assets/images/posters/money_heist_berlin.webp',
-    'assets/images/posters/when_life_gives_you_tangerines.webp',
+    'assets/images/posters/sex_education.webp',
+    'assets/images/posters/spiderman_no_way_home.webp',
     'assets/images/posters/stranger_things.webp',
-    'assets/images/posters/my_name.webp',
+    'assets/images/posters/the_dark_knight.webp',
+    'assets/images/posters/the_flash.webp',
+    'assets/images/posters/the_glory.webp',
+    'assets/images/posters/the_matrix.webp',
+    'assets/images/posters/top_gun_maverick.webp',
+    'assets/images/posters/twenty_five_twenty_one.webp',
+    'assets/images/posters/vincenzo.webp',
+    'assets/images/posters/when_life_gives_you_tangerines.webp',
   ];
 }

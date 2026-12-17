@@ -36,7 +36,6 @@ import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'features/auth/presentation/cubit/auth_state.dart';
-import 'features/auth/presentation/widgets/login_poster_wall.dart';
 import 'features/onboarding/presentation/pages/onboarding_gate.dart';
 import 'features/search/presentation/cubit/explore_feed_cubit.dart';
 import 'features/search/presentation/cubit/tv_status_cubit.dart';
@@ -81,6 +80,10 @@ void main() async {
     debugPrint('Global Platform Error: $error\n$stack');
     return true;
   };
+
+  // Decodes while the services below start, so the logo is ready for Flutter's
+  // first frame and does not blink as the native launch screen goes away.
+  final splashLogoReady = _SplashScreen.loadLogo();
 
   // Initialize Firebase first — the WidgetService background interactivity callback
   // fires in a headless isolate that requires Firebase to already be ready.
@@ -132,6 +135,7 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   AppHaptics.isEnabled = prefs.getBool(AppStorageKeys.hapticsEnabled) ?? true;
+  await splashLogoReady;
 
   runApp(
     MyApp(
@@ -617,19 +621,35 @@ class _AuthGateState extends State<AuthGate> {
   }
 }
 
+/// Shown while sign-in resolves. Matches the native launch screen set up in
+/// flutter_native_splash.yaml (same colour, same logo size), so the two read as
+/// one; change them together.
 class _SplashScreen extends StatelessWidget {
   const _SplashScreen();
 
-  static final _vignetteGradient = RadialGradient(
-    center: Alignment.center,
-    radius: 1.1,
-    colors: [
-      Colors.transparent,
-      AppColors.background.withValues(alpha: 0.2),
-      AppColors.background.withValues(alpha: 0.85),
-    ],
-    stops: const [0.35, 0.7, 1.0],
-  );
+  static const ImageProvider _logo = AssetImage(AppAssets.splashLogo);
+
+  /// Puts the logo in the image cache. Completes on failure too: a missing
+  /// logo must not stop the app from starting.
+  static Future<void> loadLogo() {
+    final done = Completer<void>();
+    final stream = _logo.resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    void finish() {
+      if (!done.isCompleted) done.complete();
+      stream.removeListener(listener);
+    }
+
+    listener = ImageStreamListener(
+      (image, _) {
+        image.dispose();
+        finish();
+      },
+      onError: (_, _) => finish(),
+    );
+    stream.addListener(listener);
+    return done.future;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -643,29 +663,8 @@ class _SplashScreen extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            const LoginPosterWall(),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.background.withValues(alpha: 0.35),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(gradient: _vignetteGradient),
-            ),
-            Center(
-              child: Hero(
-                tag: 'app_logo',
-                child: Image.asset(
-                  AppAssets.splashLogo,
-                  width: 160,
-                  height: 160,
-                ),
-              ),
-            ),
-          ],
+        body: Center(
+          child: Image(image: _logo, width: 160, height: 160),
         ),
       ),
     );

@@ -80,12 +80,24 @@ class _LoginPageState extends State<LoginPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Spacer(),
-                    Hero(
-                      tag: 'app_logo',
+                    // On most phones the fade is not solid this high up, so the
+                    // logo brings its own shade to stand clear of the posters.
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.background.withValues(alpha: 0.9),
+                            blurRadius: AppSpacing.xl,
+                            spreadRadius: AppSpacing.sm,
+                          ),
+                        ],
+                      ),
                       child: Image.asset(
                         AppAssets.splashLogo,
                         width: AppSpacing.huge,
                         height: AppSpacing.huge,
+                        excludeFromSemantics: true,
                       ),
                     ),
                     AppSpacing.gapH12,
@@ -95,8 +107,8 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     AppSpacing.gapH16,
                     Text(
-                      'Track your progress, view release calendars, and join the '
-                      'community of TV show & movie lovers.',
+                      "Track your progress, see what's coming out, and find "
+                      'something new to watch.',
                       style: AppTextStyles.md
                           .withColor(AppColors.textSecondary)
                           .copyWith(height: 1.5),

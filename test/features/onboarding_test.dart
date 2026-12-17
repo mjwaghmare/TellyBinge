@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:popverse/core/constants/app_constants.dart';
 import 'package:popverse/core/constants/app_storage_keys.dart';
 import 'package:popverse/core/network/tmdb_client.dart';
+import 'package:popverse/core/theme/app_theme.dart';
 import 'package:popverse/features/auth/domain/models/account_deletion.dart';
 import 'package:popverse/features/auth/domain/models/user_model.dart';
 import 'package:popverse/features/auth/domain/repositories/auth_repository.dart';
@@ -13,8 +15,8 @@ import 'package:popverse/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popverse/features/auth/presentation/pages/login_page.dart';
 import 'package:popverse/features/onboarding/data/onboarding_storage.dart';
 import 'package:popverse/features/onboarding/presentation/pages/onboarding_gate.dart';
-import 'package:popverse/features/onboarding/presentation/pages/onboarding_matching_page.dart';
 import 'package:popverse/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:popverse/features/onboarding/presentation/widgets/onboarding_poster_wall.dart';
 import 'package:popverse/features/onboarding/presentation/widgets/onboarding_slides.dart';
 import 'package:popverse/features/profile/presentation/cubit/settings_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,7 +73,11 @@ void main() {
     authRepository = _FakeAuthRepository();
   });
 
-  Widget buildTestApp(Widget child, {SettingsCubit? settings}) {
+  Widget buildTestApp(
+    Widget child, {
+    SettingsCubit? settings,
+    ThemeData? theme,
+  }) {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<SharedPreferences>.value(value: prefs),
@@ -88,6 +94,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          theme: theme,
           home: child,
         ),
       ),
@@ -152,7 +159,7 @@ void main() {
     // Button on slide 4 is 'Start tracking' before any genre is selected
     expect(find.text(AppConstants.onboardingStartButton), findsOneWidget);
 
-    // Selecting a genre switches CTA to 'Build My Feed'
+    // Selecting a genre switches CTA to 'Build my feed'
     await tester.tap(find.text('Comedy'));
     await tester.pump();
     expect(find.text(AppConstants.onboardingBuildFeedButton), findsOneWidget);
@@ -165,12 +172,14 @@ void main() {
     );
     expect(skipVisibility.visible, isFalse);
 
-    // Tap 'Build My Feed'
+    // Tap 'Build my feed'
     await tester.tap(find.text(AppConstants.onboardingBuildFeedButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(finished, isTrue);
+    expect(OnboardingStorage(prefs).preferredGenres, ['Comedy']);
+    expect(prefs.getBool(AppStorageKeys.pendingOnboardingGenresSync), isTrue);
   });
 
   Future<_FakeSettingsCubit> openReleasesSlide(
@@ -245,77 +254,68 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'OnboardingMatchingPage renders 12 overlapping posters, genre selection, and completes on Continue tap',
-      (tester) async {
-    bool finished = false;
-
+  testWidgets('Skip saves no genres, so Explore can still ask', (tester) async {
+    var finished = false;
     await tester.pumpWidget(
-      buildTestApp(
-        OnboardingMatchingPage(
-          onFinished: () {
-            finished = true;
-          },
-        ),
-      ),
+      buildTestApp(OnboardingPage(onFinished: () => finished = true)),
     );
     await tester.pump();
-
-    // Verify Title, initial payoff Subtitle, and 'Continue' button before selection
-    expect(find.text('What do you love to watch?'), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide5Body), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Continue'), findsOneWidget);
-
-    // Tap Comedy on Friends poster to select a genre
-    await tester.tap(find.text('Comedy'));
-    await tester.pump();
-    expect(
-      find.text('1 genre selected • Builds your "For You" feed'),
-      findsOneWidget,
-    );
-
-    // Verify exactly 12 posters are rendered
-    expect(find.byType(Image), findsNWidgets(12));
-
-    // Verify Build My Feed button is present after selecting a genre
-    final continueButton = find.widgetWithText(
-      ElevatedButton,
-      AppConstants.onboardingBuildFeedButton,
-    );
-    expect(continueButton, findsOneWidget);
-
-    // Tap Continue button
-    await tester.tap(continueButton);
+    await tester.tap(find.text(AppConstants.onboardingSkipButton));
     await tester.pumpAndSettle();
 
     expect(finished, isTrue);
-    final storage = OnboardingStorage(prefs);
-    expect(storage.preferredGenres, isNotEmpty);
-    expect(prefs.getBool(AppStorageKeys.pendingOnboardingGenresSync), isTrue);
+    expect(OnboardingStorage(prefs).preferredGenres, isEmpty);
+    expect(prefs.getBool(AppStorageKeys.pendingOnboardingGenresSync), isNull);
   });
 
-  testWidgets(
-      'OnboardingMatchingPage completes on X close button tap',
-      (tester) async {
-    bool finished = false;
+  testWidgets('screen readers hear which page they are on', (tester) async {
+    final handle = tester.ensureSemantics();
+    await openReleasesSlide(tester, allow: true);
+    expect(find.bySemanticsLabel('Page 2 of 4'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('no poster appears twice on the wall', (tester) async {
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    for (final size in const [Size(1080, 1920), Size(1080, 2340), Size(1080, 2640)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: OnboardingPosterWall(key: ValueKey(size)),
+        ),
+      );
+      final shown = tester
+          .widgetList<Image>(find.byType(Image))
+          .map((i) => ((i.image as ResizeImage).imageProvider as AssetImage).assetName)
+          .toList();
+      expect(shown, isNotEmpty);
+      expect(shown.toSet().length, shown.length, reason: '$size');
+    }
+  });
+
+  testWidgets('headlines stay light when the app is in light mode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    double brightness(String text) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+      return paragraph.text.style!.color!.computeLuminance();
+    }
 
     await tester.pumpWidget(
-      buildTestApp(
-        OnboardingMatchingPage(
-          onFinished: () {
-            finished = true;
-          },
-        ),
-      ),
+      buildTestApp(const OnboardingGate(), theme: AppTheme.lightTheme()),
     );
     await tester.pump();
+    expect(brightness(AppConstants.onboardingSlide1Title), greaterThan(0.7));
 
-    final closeButtonFinder = find.byIcon(Icons.close_rounded);
-    expect(closeButtonFinder, findsOneWidget);
-    await tester.tap(closeButtonFinder);
-    await tester.pumpAndSettle();
-
-    expect(finished, isTrue);
+    await tester.tap(find.text(AppConstants.onboardingSkipButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(brightness('Everything you watch, in one place.'), greaterThan(0.7));
   });
 
   testWidgets('OnboardingGate displays OnboardingPage and completes to LoginPage',

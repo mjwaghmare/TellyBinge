@@ -150,6 +150,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
           children: [
             const OnboardingPosterWall(),
             DecoratedBox(decoration: BoxDecoration(gradient: _scrim)),
+            // The genre slide's text starts high up, where the fade is thin.
+            AnimatedOpacity(
+              opacity: _isLastSlide ? 0.6 : 0.0,
+              duration: const Duration(milliseconds: 250),
+              child: const ColoredBox(color: AppColors.background),
+            ),
             SafeArea(
               child: Column(
                 children: [
@@ -167,16 +173,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         child: TextButton(
                           onPressed: _skip,
                           style: TextButton.styleFrom(
-                            minimumSize: const Size(
-                              AppSpacing.huge,
-                              AppSpacing.xxxl,
+                            // Sits on bare posters, so it needs its own
+                            // backing. The touch area is still 48 tall.
+                            minimumSize: const Size(AppSpacing.huge, 36.0),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
                             ),
-                            foregroundColor: AppColors.textSecondary,
+                            tapTargetSize: MaterialTapTargetSize.padded,
+                            visualDensity: VisualDensity.standard,
+                            backgroundColor: AppColors.background.withValues(
+                              alpha: 0.7,
+                            ),
+                            foregroundColor: AppColors.textPrimary,
+                            shape: const StadiumBorder(),
                           ),
                           child: Text(
                             AppConstants.onboardingSkipButton,
                             style: AppTextStyles.smMedium.withColor(
-                              AppColors.textSecondary,
+                              AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -312,25 +326,29 @@ class _PageDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var index = 0; index < count; index++) ...[
-          if (index > 0) AppSpacing.gapW8,
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut,
-            width: index == activeIndex ? _activeDotWidth : _dotSize,
-            height: _dotSize,
-            decoration: BoxDecoration(
-              color: index == activeIndex
-                  ? AppColors.primary
-                  : AppColors.textTertiary.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(_dotSize / 2),
+    return Semantics(
+      container: true,
+      label: 'Page ${activeIndex + 1} of $count',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var index = 0; index < count; index++) ...[
+            if (index > 0) AppSpacing.gapW8,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              width: index == activeIndex ? _activeDotWidth : _dotSize,
+              height: _dotSize,
+              decoration: BoxDecoration(
+                color: index == activeIndex
+                    ? AppColors.primary
+                    : AppColors.textTertiary.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(_dotSize / 2),
+              ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

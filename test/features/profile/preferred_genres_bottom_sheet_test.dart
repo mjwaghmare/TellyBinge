@@ -128,4 +128,23 @@ void main() {
     expect(settingsCubit.state.preferredGenres, isNot(contains('Anime')));
     expect(settingsCubit.state.preferredGenres, contains('Action'));
   });
+
+  testWidgets('starts with nothing picked when no genre was ever chosen', (
+    tester,
+  ) async {
+    await settingsCubit.setPreferredGenres([]);
+    await tester.pumpWidget(buildTestApp());
+    await tester.pump();
+
+    final save = find.widgetWithText(ElevatedButton, 'Save preferences');
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(tester.widget<ElevatedButton>(save).onPressed, isNull);
+
+    await tester.tap(find.text('Drama'));
+    await tester.pump();
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(settingsCubit.state.preferredGenres, ['Drama']);
+  });
 }

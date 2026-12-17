@@ -225,7 +225,7 @@ void main() {
       );
       expect(
         ExploreSection.forYou.titleWithGenre(null),
-        equals('Top Rated For You'),
+        equals('Top Rated'),
       );
     });
 
@@ -288,7 +288,7 @@ void main() {
         null,
         preferredGenres: feed.preferredGenres,
       );
-      expect(title, 'Top Picks For You');
+      expect(title, 'For You');
 
       // For a single preferred genre:
       final singleTitle = ExploreSection.forYou.titleWithGenre(

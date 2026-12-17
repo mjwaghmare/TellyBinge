@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -31,10 +29,6 @@ class _PosterWallState extends State<PosterWall> {
   /// the columns keeps the wall from reading as a plain aligned grid.
   static const List<double> _columnLift = [0.35, 0.05, 0.6];
 
-  /// Enough shuffled passes over the poster list to fill any phone screen
-  /// without wrapping, so a repeat never lands next to its twin.
-  static const int _shufflePasses = 3;
-
   static const double _tileRadius = AppRadius.md;
 
   late final List<String> _tiles;
@@ -42,12 +36,7 @@ class _PosterWallState extends State<PosterWall> {
   @override
   void initState() {
     super.initState();
-    final random = Random();
-    final tiles = <String>[];
-    for (var pass = 0; pass < _shufflePasses; pass++) {
-      tiles.addAll(List.of(widget.posterPaths)..shuffle(random));
-    }
-    _tiles = tiles;
+    _tiles = List.of(widget.posterPaths)..shuffle();
   }
 
   @override

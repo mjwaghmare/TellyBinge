@@ -79,7 +79,7 @@ class _TrackingPreviewState extends State<_TrackingPreview>
           AppSpacing.gapH12,
           const _EpisodeRow(
             title: 'Dune: Part Two',
-            subtitle: 'In your Movie Watchlist',
+            subtitle: 'In your movie watchlist',
             isWatched: false,
             icon: Icons.movie_filter_rounded,
           ),
@@ -382,30 +382,25 @@ class _SurpriseMePreviewState extends State<_SurpriseMePreview>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Surprise Me', style: AppTextStyles.smBold),
+                Text('Interstellar', style: AppTextStyles.smBold),
                 AppSpacing.gapH4,
                 Text(
-                  'Roll for random movies & TV shows',
+                  'Movie · Picked at random',
                   style: AppTextStyles.xs.withColor(AppColors.textSecondary),
                 ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.xxs,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Text(
-              'Roll',
-              style: AppTextStyles.xsBold.withColor(AppColors.primaryLight),
+          AppSpacing.gapW12,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.xs),
+            child: Image.asset(
+              'assets/images/posters/interstellar.webp',
+              width: 32.0,
+              height: 48.0,
+              fit: BoxFit.cover,
+              cacheWidth: 128,
+              excludeFromSemantics: true,
             ),
           ),
         ],

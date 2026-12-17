@@ -23,7 +23,7 @@ class MatchingPosterItem {
   });
 }
 
-/// The 12 distinct show posters matching the reference screenshot exactly.
+/// One well-known title per genre offered on the genre picker.
 const List<MatchingPosterItem> kMatchingPosters = [
   // Row 1
   MatchingPosterItem(
@@ -37,8 +37,8 @@ const List<MatchingPosterItem> kMatchingPosters = [
     genre: 'Romance',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/sex_education.webp',
-    title: 'Sex Education',
+    assetPath: 'assets/images/posters/joker.webp',
+    title: 'Joker',
     genre: 'Drama',
   ),
   MatchingPosterItem(
@@ -71,8 +71,8 @@ const List<MatchingPosterItem> kMatchingPosters = [
 
   // Row 3
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/money_heist_berlin.webp',
-    title: 'Money Heist: Berlin',
+    assetPath: 'assets/images/posters/dune.webp',
+    title: 'Dune',
     genre: 'Adventure',
   ),
   MatchingPosterItem(
@@ -86,18 +86,10 @@ const List<MatchingPosterItem> kMatchingPosters = [
     genre: 'Sci-Fi',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/my_name.webp',
-    title: 'My Name',
+    assetPath: 'assets/images/posters/the_dark_knight.webp',
+    title: 'The Dark Knight',
     genre: 'Thriller',
   ),
-];
-
-/// Default genre set applied when user completes or skips onboarding without selections.
-const List<String> kDefaultOnboardingGenres = [
-  'Action',
-  'Sci-Fi',
-  'Drama',
-  'Comedy',
 ];
 
 /// Normalizes raw or legacy genre names (e.g. 'Science Fiction' -> 'Sci-Fi') to match [kMatchingPosters].
@@ -129,7 +121,9 @@ void togglePosterSelection({
   }
 }
 
-/// Saves the selected genres during onboarding:
+/// Saves the genres picked during onboarding. With none picked nothing is
+/// saved, so Explore can still offer the choice instead of acting as if one
+/// had been made:
 /// 1. Dispatches to [SettingsCubit]
 /// 2. Persists to [OnboardingStorage]
 /// 3. Marks [AppStorageKeys.pendingOnboardingGenresSync] as true for auth sync
@@ -137,9 +131,8 @@ Future<void> saveOnboardingGenres({
   required BuildContext context,
   required Set<String> selectedGenres,
 }) async {
-  final genresList = selectedGenres.toList();
-  final genresToSave =
-      genresList.isNotEmpty ? genresList : kDefaultOnboardingGenres;
+  if (selectedGenres.isEmpty) return;
+  final genresToSave = selectedGenres.toList();
 
   final settingsCubit = context.read<SettingsCubit>();
   final prefs = context.read<SharedPreferences>();
@@ -169,7 +162,7 @@ const List<PosterPlacement> kPosterPlacements = [
   // Row 0 (Top row)
   PosterPlacement(index: 0, cx: 50.0, cy: 68.0, rotation: -0.025), // Friends
   PosterPlacement(index: 1, cx: 143.0, cy: 66.0, rotation: -0.008), // Off Campus
-  PosterPlacement(index: 2, cx: 237.0, cy: 66.0, rotation: 0.008), // Sex Education
+  PosterPlacement(index: 2, cx: 237.0, cy: 66.0, rotation: 0.008), // Joker
   PosterPlacement(index: 3, cx: 330.0, cy: 68.0, rotation: 0.025), // Chernobyl
 
   // Row 1 (Middle row, clean ~4px separation from Row 0)
@@ -179,10 +172,10 @@ const List<PosterPlacement> kPosterPlacements = [
   PosterPlacement(index: 7, cx: 332.0, cy: 200.0, rotation: 0.025), // Reacher
 
   // Row 2 (Bottom row, clean ~4px separation from Row 1)
-  PosterPlacement(index: 8, cx: 50.0, cy: 332.0, rotation: -0.025), // Berlin
+  PosterPlacement(index: 8, cx: 50.0, cy: 332.0, rotation: -0.025), // Dune
   PosterPlacement(index: 9, cx: 143.0, cy: 330.0, rotation: -0.008), // Tangerines
   PosterPlacement(index: 10, cx: 237.0, cy: 330.0, rotation: 0.008), // Stranger Things
-  PosterPlacement(index: 11, cx: 330.0, cy: 332.0, rotation: 0.025), // My Name
+  PosterPlacement(index: 11, cx: 330.0, cy: 332.0, rotation: 0.025), // The Dark Knight
 ];
 
 /// Painting order: Row 2 (back), then Row 1 (middle), then Row 0 (front).

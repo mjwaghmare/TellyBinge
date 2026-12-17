@@ -62,10 +62,10 @@ enum ExploreSection {
         if (preferredGenres.length == 1) {
           return 'Because you like ${preferredGenres.first.label}';
         }
-        return 'Top Picks For You';
+        return 'For You';
       }
       if (hasLang) return 'Top Rated in $languageName';
-      return 'Top Rated For You';
+      return 'Top Rated';
     }
 
     final baseTitle = (this == trending && hasFilter) ? 'Popular Now' : title;

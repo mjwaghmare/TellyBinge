@@ -69,11 +69,6 @@ class _PreferredGenresBottomSheetState
       }
     }
 
-    // Ensure at least one genre remains selected when empty
-    if (validSelected.isEmpty) {
-      validSelected.add(kMatchingPosters.first.genre);
-    }
-
     _selectedGenres = validSelected;
     _selectedPosterIndices = {
       for (var i = 0; i < kMatchingPosters.length; i++)
@@ -213,10 +208,12 @@ class _PreferredGenresBottomSheetState
                 width: double.infinity,
                 height: 48.0,
                 child: ElevatedButton(
-                  onPressed: _saveAndClose,
+                  onPressed: _selectedGenres.isEmpty ? null : _saveAndClose,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.primary,
                     foregroundColor: context.onPrimary,
+                    disabledBackgroundColor: context.palette.border,
+                    disabledForegroundColor: context.textSecondary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
@@ -225,7 +222,9 @@ class _PreferredGenresBottomSheetState
                   child: Text(
                     'Save preferences',
                     style: AppTextStyles.mdMedium.copyWith(
-                      color: context.onPrimary,
+                      color: _selectedGenres.isEmpty
+                          ? context.textSecondary
+                          : context.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

@@ -84,7 +84,7 @@ class AppConstants {
   static const String onboardingSkipButton = 'Skip';
   static const String onboardingNextButton = 'Next';
   static const String onboardingStartButton = 'Start tracking';
-  static const String onboardingBuildFeedButton = 'Build My Feed';
+  static const String onboardingBuildFeedButton = 'Build my feed';
 
   static const String onboardingSlide1Badge = 'Watchlist';
   static const String onboardingSlide1Title =
@@ -107,21 +107,21 @@ class AppConstants {
       'Roll the dice, or just shake your phone, for a random show or movie '
       'in the language you like.';
 
-  static const String onboardingFindingMatchesTitle = 'Finding Matches';
   static const String onboardingSlide5Badge = 'For You';
   static const String onboardingSlide5Title = 'What do you love to watch?';
   static const String onboardingSlide5Body =
-      'Builds your personalized "For You" feed — change anytime in Settings';
+      'Your picks shape the "For You" row in Explore. Change them anytime in '
+      'Settings.';
   static const String preferredGenresTitle = 'Preferred genres';
 
   // --- App Update Strings ---
-  static const String updateAvailableTitle = 'New Update Available';
+  static const String updateAvailableTitle = 'New update available';
   static const String forceUpdateMessage =
       'A required update is available to keep $appName running smoothly. Please update to the latest version to continue.';
   static const String optionalUpdateMessage =
       'A new version of $appName is available with performance improvements and new features.';
   static const String updateButtonLabel = 'Update';
-  static const String updateNowButtonLabel = 'Update Now';
+  static const String updateNowButtonLabel = 'Update now';
   static const String updateLaterButtonLabel = 'Later';
 
   // --- Notifications ---
