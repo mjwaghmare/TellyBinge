@@ -1686,14 +1686,15 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xl),
-      child: ElevatedButton(
+      child: ElevatedButton.icon(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: context.primary,
           foregroundColor: context.onPrimary,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         ),
-        child: const Text('Add to watchlist'),
+        icon: const Icon(Icons.add, size: 22),
+        label: const Text('Add to watchlist'),
       ),
     );
   }

@@ -14,6 +14,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
@@ -21,7 +22,7 @@ import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../cubit/settings_cubit.dart';
-import 'settings_page.dart';
+import '../widgets/notification_alerts.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 
@@ -556,22 +557,40 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
         ],
       ),
-      body: _isLoading
-          ? Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(context.primary),
-              ),
-            )
-          : RefreshIndicator.adaptive(
-              onRefresh: () => _fetchReceivedNotifications(isRefresh: true),
-              color: context.primary,
-              child: _errorMessage != null
-                  ? _buildErrorState()
-                  : _notifications.isEmpty
-                  ? _buildEmptyState()
-                  : _buildGroupedListView(_notifications, isLight),
-            ),
+      body: _buildBody(isLight),
     );
+  }
+
+  Widget _buildBody(bool isLight) {
+    if (_isLoading) {
+      return Center(
+        child: CircularProgressIndicator(
+          valueColor: AlwaysStoppedAnimation<Color>(context.primary),
+        ),
+      );
+    }
+    return RefreshIndicator.adaptive(
+      onRefresh: () => _fetchReceivedNotifications(isRefresh: true),
+      color: context.primary,
+      child: _errorMessage != null
+          ? _buildErrorState()
+          : _notifications.isEmpty
+          ? _buildEmptyState()
+          : _buildGroupedListView(_notifications, isLight),
+    );
+  }
+
+  /// Asks for permission, or opens the phone's settings once it has refused.
+  Future<void> _fixAlerts() async {
+    final settings = context.read<SettingsCubit>();
+    if (settings.state.notificationsBlocked) {
+      await openPhoneNotificationSettings(context);
+      return;
+    }
+    await turnOnAlerts(context);
+    if (mounted && settings.state.alertsOn) {
+      AppSnackbar.showSuccess(context, 'Notifications are on');
+    }
   }
 
   Widget _buildGroupedListView(
@@ -579,6 +598,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
     bool isLight,
   ) {
     final grouped = _groupNotificationsByTimeline(items);
+    final settings = context.watch<SettingsCubit>().state;
+    final bannerCount = settings.alertsOn ? 0 : 1;
 
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -588,8 +609,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
         AppSpacing.md,
         AppSpacing.bottomTabPadding,
       ),
-      itemCount: grouped.keys.length,
-      itemBuilder: (context, sectionIndex) {
+      itemCount: grouped.keys.length + bannerCount,
+      itemBuilder: (context, index) {
+        if (index < bannerCount) {
+          return NotificationAlertsBanner(
+            isBlocked: settings.notificationsBlocked,
+            onPressed: _fixAlerts,
+          );
+        }
+        final sectionIndex = index - bannerCount;
         final sectionKey = grouped.keys.elementAt(sectionIndex);
         final sectionItems = grouped[sectionKey]!;
 
@@ -759,32 +787,25 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   Widget _buildEmptyState() {
-    var notificationsEnabled = true;
-    try {
-      notificationsEnabled =
-          context.watch<SettingsCubit>().state.notificationsEnabled;
-    } catch (_) {
-      notificationsEnabled = true;
-    }
+    final settings = context.watch<SettingsCubit>().state;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(height: MediaQuery.of(context).size.height * 0.15),
-        if (!notificationsEnabled)
+        if (!settings.alertsOn)
           AppEmptyState(
             icon: Icons.notifications_off_outlined,
-            title: 'Notifications are paused',
-            body:
-                'Turn on push alerts in Settings to get notified before new episodes and premieres drop.',
-            primaryLabel: 'Open Settings',
-            onPrimary: () {
-              AppHaptics.lightImpact();
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsPage()),
-              );
-            },
+            title: settings.notificationsBlocked
+                ? NotificationAlertsText.blockedTitle
+                : NotificationAlertsText.offTitle,
+            body: settings.notificationsBlocked
+                ? 'Allow notifications for PopVerse in your phone settings to hear about new episodes and movies.'
+                : 'Turn them on to hear about new episodes and movies before they come out.',
+            primaryLabel: settings.notificationsBlocked
+                ? NotificationAlertsText.openPhoneSettings
+                : NotificationAlertsText.turnOn,
+            onPrimary: _fixAlerts,
           )
         else
           AppEmptyState(

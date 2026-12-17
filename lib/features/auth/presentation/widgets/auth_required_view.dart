@@ -375,7 +375,14 @@ class _BlurredPreview extends StatelessWidget {
 class AuthGoogleSignInButton extends StatelessWidget {
   final VoidCallback? onSuccess;
 
-  const AuthGoogleSignInButton({super.key, this.onSuccess});
+  /// False when the parent shows sign-in errors itself.
+  final bool showErrors;
+
+  const AuthGoogleSignInButton({
+    super.key,
+    this.onSuccess,
+    this.showErrors = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -383,7 +390,10 @@ class AuthGoogleSignInButton extends StatelessWidget {
       listener: (context, state) {
         if (state is Authenticated) {
           onSuccess?.call();
-        } else if (state is AuthError) {
+        } else if (state is AuthError &&
+            showErrors &&
+            // Under a sign-in sheet, that sheet shows the error.
+            (ModalRoute.of(context)?.isCurrent ?? true)) {
           AppSnackbar.showError(context, state.message);
         }
       },
@@ -452,7 +462,7 @@ class AuthGoogleSignInButton extends StatelessWidget {
 
 /// Modal bottom sheet shown when a guest user tries to perform a protected action
 /// (such as adding to watchlist, rating, marking watched).
-class AuthRequiredBottomSheet extends StatelessWidget {
+class AuthRequiredBottomSheet extends StatefulWidget {
   final String title;
   final String subtitle;
   final IconData icon;
@@ -480,64 +490,112 @@ class AuthRequiredBottomSheet extends StatelessWidget {
   }
 
   @override
+  State<AuthRequiredBottomSheet> createState() =>
+      _AuthRequiredBottomSheetState();
+}
+
+class _AuthRequiredBottomSheetState extends State<AuthRequiredBottomSheet> {
+  /// Shown in the sheet: a snackbar would appear behind it.
+  String? _errorMessage;
+
+  void _close() {
+    // Not while already closing: that would also pop the page below.
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _onAuthState(BuildContext context, AuthState state) {
+    if (state is AuthError) {
+      setState(() => _errorMessage = state.message);
+    } else if (state is AuthLoginLoading && _errorMessage != null) {
+      setState(() => _errorMessage = null);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final surfaceColor = context.palette.surfaceElevated;
     final textColor = context.textPrimary;
     final textSecColor = context.textSecondary;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: AppBottomSheet.borderRadius,
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Drag handle
-              const AppSheetHandle(),
-              AppSpacing.gapH24,
+    return BlocListener<AuthCubit, AuthState>(
+      listener: _onAuthState,
+      child: Container(
+        decoration: BoxDecoration(
+          color: surfaceColor,
+          borderRadius: AppBottomSheet.borderRadius,
+        ),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Drag handle
+                const AppSheetHandle(),
+                AppSpacing.gapH24,
 
-              // Icon
-              AppSheetIcon(icon: icon),
-              AppSpacing.gapH16,
+                // Icon
+                AppSheetIcon(icon: widget.icon),
+                AppSpacing.gapH16,
 
-              // Title
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.lg
-                    .withColor(textColor)
-                    .copyWith(fontWeight: FontWeight.bold),
-              ),
-              AppSpacing.gapH8,
+                // Title
+                Text(
+                  widget.title,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.lg
+                      .withColor(textColor)
+                      .copyWith(fontWeight: FontWeight.bold),
+                ),
+                AppSpacing.gapH8,
 
-              // Subtitle
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.sm
-                    .withColor(textSecColor)
-                    .copyWith(height: 1.4),
-              ),
-              AppSpacing.gapH24,
+                // Subtitle
+                Text(
+                  widget.subtitle,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.sm
+                      .withColor(textSecColor)
+                      .copyWith(height: 1.4),
+                ),
+                AppSpacing.gapH24,
 
-              // Sign In Button
-              AuthGoogleSignInButton(
-                onSuccess: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-              AppSpacing.gapH12,
-            ],
+                // Sign In Button
+                AuthGoogleSignInButton(onSuccess: _close, showErrors: false),
+                if (_errorMessage != null) ...[
+                  AppSpacing.gapH12,
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.sm.withColor(
+                        context.isLight
+                            ? AppColors.lightOnErrorContainer
+                            : AppColors.errorSoft,
+                      ),
+                    ),
+                  ),
+                ],
+                AppSpacing.gapH8,
+                TextButton(
+                  onPressed: _close,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.fromHeight(AppSpacing.xxxl),
+                  ),
+                  child: Text(
+                    'Not now',
+                    style: AppTextStyles.smMedium.withColor(textSecColor),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

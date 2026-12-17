@@ -572,6 +572,11 @@ class NotificationService {
     return false;
   }
 
+  /// Opens the phone's notification settings for this app. Returns whether a
+  /// settings screen opened.
+  Future<bool> openSystemSettings() async =>
+      await _notificationsPlugin.openAppNotificationSettings() ?? false;
+
   Future<void> sendTestNotification() async {
     final androidPlugin = _notificationsPlugin
         .resolvePlatformSpecificImplementation<

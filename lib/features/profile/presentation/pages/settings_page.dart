@@ -38,6 +38,7 @@ import '../../../feedback/presentation/pages/feedback_board_page.dart';
 import '../widgets/app_icon_selection_bottom_sheet.dart';
 import '../widgets/delete_account_sheet.dart';
 import '../widgets/mw_studio_footer.dart';
+import '../widgets/notification_alerts.dart';
 import '../widgets/preferred_genres_bottom_sheet.dart';
 import '../widgets/theme_selection_bottom_sheet.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
@@ -66,6 +67,27 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadPackageInfo();
     _loadCacheSize();
     _loadAppIcon();
+  }
+
+  Future<void> _toggleNotifications(bool value) async {
+    // The snackbar below can outlive this page, whose own `context` throws once
+    // it has closed.
+    final pageContext = context;
+    final settings = context.read<SettingsCubit>();
+    if (!value) {
+      unawaited(AppHaptics.lightImpact());
+      await settings.toggleNotifications(false);
+      return;
+    }
+    await turnOnAlerts(context);
+    if (!mounted || !settings.state.notificationsBlocked) return;
+    AppSnackbar.showWithAction(
+      context,
+      message: NotificationAlertsText.blockedTitle,
+      actionLabel: 'Open settings',
+      onAction: () =>
+          openPhoneNotificationSettings(pageContext, settings: settings),
+    );
   }
 
   Future<void> _loadAppIcon() async {
@@ -153,449 +175,452 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         centerTitle: false,
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-        children: [
-          // 1. APPEARANCE SECTION
-          _buildSectionHeader('APPEARANCE & INTERACTION'),
-          _buildSectionCard(
-            children: [
-              BlocBuilder<ThemeCubit, ThemeState>(
-                builder: (context, themeState) {
-                  final themeText = themeModeLabel(themeState.themeMode);
+      body: _buildList(isAuthenticated),
+    );
+  }
 
-                  return _SettingsTile(
-                    icon: Icons.palette_outlined,
-                    title: 'Theme',
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          themeText,
-                          style: AppTextStyles.smMedium.copyWith(
-                            color: context.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
-                      ],
-                    ),
-                    onTap: () => ThemeSelectionBottomSheet.show(context),
-                  );
-                },
-              ),
-              _buildDivider(),
-              _SettingsTile(
-                icon: Icons.app_shortcut_rounded,
-                title: 'App icon',
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(
-                          color: context.palette.border,
-                          width: 1,
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: Image.asset(
-                          _selectedAppIcon.previewAsset,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Icon(
-                            Icons.crop_square_rounded,
-                            size: 16,
-                            color: context.primary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      _selectedAppIcon.title,
-                      style: AppTextStyles.smMedium.copyWith(
-                        color: context.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
-                  ],
-                ),
-                onTap: () async {
-                  await AppIconSelectionBottomSheet.show(context);
-                  await _loadAppIcon();
-                },
-              ),
-              _buildDivider(),
-              BlocBuilder<SettingsCubit, SettingsState>(
-                buildWhen: (previous, current) =>
-                    previous.preferredGenres != current.preferredGenres,
-                builder: (context, settingsState) {
-                  final count = settingsState.preferredGenres.length;
-                  final text = count == 0
-                      ? 'None'
-                      : (count == 1
-                          ? settingsState.preferredGenres.first
-                          : '$count selected');
+  Widget _buildList(bool isAuthenticated) {
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      children: [
+        // 1. APPEARANCE SECTION
+        _buildSectionHeader('APPEARANCE & INTERACTION'),
+        _buildSectionCard(
+          children: [
+            BlocBuilder<ThemeCubit, ThemeState>(
+              builder: (context, themeState) {
+                final themeText = themeModeLabel(themeState.themeMode);
 
-                  return _SettingsTile(
-                    icon: Icons.movie_filter_outlined,
-                    title: 'Preferred genres',
-                    subtitle: 'Shapes “For You”',
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          text,
-                          style: AppTextStyles.smMedium.copyWith(
-                            color: context.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: context.primary,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                    onTap: () => PreferredGenresBottomSheet.show(context),
-                  );
-                },
-              ),
-              _buildDivider(),
-              BlocBuilder<SettingsCubit, SettingsState>(
-                buildWhen: (previous, current) =>
-                    previous.hapticsEnabled != current.hapticsEnabled,
-                builder: (context, settingsState) {
-                  return _SettingsTile(
-                    icon: Icons.vibration_rounded,
-                    title: 'Haptic feedback',
-                    subtitle: 'Vibrate on taps and gestures',
-                    trailing: Switch.adaptive(
-                      value: settingsState.hapticsEnabled,
-                      activeTrackColor: context.primary,
-                      activeThumbColor: context.onPrimary,
-                      onChanged: (value) {
-                        AppHaptics.lightImpact();
-                        context.read<SettingsCubit>().toggleHaptics(value);
-                      },
-                    ),
-                  );
-                },
-              ),
-              _buildDivider(),
-              BlocBuilder<SettingsCubit, SettingsState>(
-                buildWhen: (previous, current) =>
-                    previous.reducedMotion != current.reducedMotion,
-                builder: (context, settingsState) {
-                  return _SettingsTile(
-                    icon: Icons.motion_photos_off_outlined,
-                    title: 'Reduce motion',
-                    trailing: Switch.adaptive(
-                      value: settingsState.reducedMotion,
-                      activeTrackColor: context.primary,
-                      activeThumbColor: context.onPrimary,
-                      onChanged: (value) {
-                        AppHaptics.lightImpact();
-                        context.read<SettingsCubit>().toggleReducedMotion(value);
-                      },
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-
-          // 2. NOTIFICATIONS SECTION
-          _buildSectionHeader('NOTIFICATIONS'),
-          _buildSectionCard(
-            children: [
-              BlocBuilder<SettingsCubit, SettingsState>(
-                builder: (context, settingsState) {
-                  return Column(
+                return _SettingsTile(
+                  icon: Icons.palette_outlined,
+                  title: 'Theme',
+                  trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      Text(
+                        themeText,
+                        style: AppTextStyles.smMedium.copyWith(
+                          color: context.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
+                    ],
+                  ),
+                  onTap: () => ThemeSelectionBottomSheet.show(context),
+                );
+              },
+            ),
+            _buildDivider(),
+            _SettingsTile(
+              icon: Icons.app_shortcut_rounded,
+              title: 'App icon',
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(
+                        color: context.palette.border,
+                        width: 1,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      child: Image.asset(
+                        _selectedAppIcon.previewAsset,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          Icons.crop_square_rounded,
+                          size: 16,
+                          color: context.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    _selectedAppIcon.title,
+                    style: AppTextStyles.smMedium.copyWith(
+                      color: context.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
+                ],
+              ),
+              onTap: () async {
+                await AppIconSelectionBottomSheet.show(context);
+                await _loadAppIcon();
+              },
+            ),
+            _buildDivider(),
+            BlocBuilder<SettingsCubit, SettingsState>(
+              buildWhen: (previous, current) =>
+                  previous.preferredGenres != current.preferredGenres,
+              builder: (context, settingsState) {
+                final count = settingsState.preferredGenres.length;
+                final text = count == 0
+                    ? 'None'
+                    : (count == 1
+                        ? settingsState.preferredGenres.first
+                        : '$count selected');
+
+                return _SettingsTile(
+                  icon: Icons.movie_filter_outlined,
+                  title: 'Preferred genres',
+                  subtitle: 'Shapes “For You”',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        text,
+                        style: AppTextStyles.smMedium.copyWith(
+                          color: context.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: context.primary,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                  onTap: () => PreferredGenresBottomSheet.show(context),
+                );
+              },
+            ),
+            _buildDivider(),
+            BlocBuilder<SettingsCubit, SettingsState>(
+              buildWhen: (previous, current) =>
+                  previous.hapticsEnabled != current.hapticsEnabled,
+              builder: (context, settingsState) {
+                return _SettingsTile(
+                  icon: Icons.vibration_rounded,
+                  title: 'Haptic feedback',
+                  subtitle: 'Vibrate on taps and gestures',
+                  trailing: Switch.adaptive(
+                    value: settingsState.hapticsEnabled,
+                    activeTrackColor: context.primary,
+                    activeThumbColor: context.onPrimary,
+                    onChanged: (value) {
+                      AppHaptics.lightImpact();
+                      context.read<SettingsCubit>().toggleHaptics(value);
+                    },
+                  ),
+                );
+              },
+            ),
+            _buildDivider(),
+            BlocBuilder<SettingsCubit, SettingsState>(
+              buildWhen: (previous, current) =>
+                  previous.reducedMotion != current.reducedMotion,
+              builder: (context, settingsState) {
+                return _SettingsTile(
+                  icon: Icons.motion_photos_off_outlined,
+                  title: 'Reduce motion',
+                  trailing: Switch.adaptive(
+                    value: settingsState.reducedMotion,
+                    activeTrackColor: context.primary,
+                    activeThumbColor: context.onPrimary,
+                    onChanged: (value) {
+                      AppHaptics.lightImpact();
+                      context.read<SettingsCubit>().toggleReducedMotion(value);
+                    },
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+
+        // 2. NOTIFICATIONS SECTION
+        _buildSectionHeader('NOTIFICATIONS'),
+        _buildSectionCard(
+          children: [
+            BlocBuilder<SettingsCubit, SettingsState>(
+              builder: (context, settingsState) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.notifications_none_rounded,
+                      title: 'Push notifications',
+                      subtitle: settingsState.notificationsBlocked
+                          ? 'Blocked in your phone settings'
+                          : '1 hour before releases',
+                      trailing: Switch.adaptive(
+                        value: settingsState.alertsOn,
+                        activeTrackColor: context.primary,
+                        activeThumbColor: context.onPrimary,
+                        onChanged: _toggleNotifications,
+                      ),
+                    ),
+                    if (settingsState.alertsOn) ...[
+                      _buildDivider(),
                       _SettingsTile(
-                        icon: Icons.notifications_none_rounded,
-                        title: 'Push notifications',
-                        subtitle: '1 hour before releases',
+                        icon: Icons.calendar_today_outlined,
+                        title: 'Extra reminder',
+                        subtitle: '1 day before releases',
                         trailing: Switch.adaptive(
-                          value: settingsState.notificationsEnabled,
+                          value: settingsState.notify1DayBefore,
                           activeTrackColor: context.primary,
                           activeThumbColor: context.onPrimary,
                           onChanged: (value) {
                             AppHaptics.lightImpact();
-                            context.read<SettingsCubit>().toggleNotifications(value);
+                            context.read<SettingsCubit>().toggleNotify1DayBefore(value);
                           },
                         ),
                       ),
-                      if (settingsState.notificationsEnabled) ...[
-                        _buildDivider(),
-                        _SettingsTile(
-                          icon: Icons.calendar_today_outlined,
-                          title: 'Extra reminder',
-                          subtitle: '1 day before releases',
-                          trailing: Switch.adaptive(
-                            value: settingsState.notify1DayBefore,
-                            activeTrackColor: context.primary,
-                            activeThumbColor: context.onPrimary,
-                            onChanged: (value) {
-                              AppHaptics.lightImpact();
-                              context.read<SettingsCubit>().toggleNotify1DayBefore(value);
-                            },
-                          ),
-                        ),
-                      ],
                     ],
-                  );
-                },
-              ),
-            ],
-          ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
 
-          // 3. ACHIEVEMENTS SECTION
-          _buildSectionHeader('ACHIEVEMENTS'),
-          _buildSectionCard(
-            children: [
-              Builder(
-                builder: (context) {
-                  AchievementsState? achievementsState;
-                  try {
-                    achievementsState = context.watch<AchievementsCubit>().state;
-                  } catch (_) {
-                    achievementsState = null;
-                  }
-                  final int unlocked;
-                  final int total;
-                  if (achievementsState is AchievementsLoaded) {
-                    unlocked = achievementsState.unlockedCount;
-                    total = achievementsState.totalCount;
-                  } else {
-                    final movieState = context.watch<MovieWatchlistCubit>().state;
-                    final showState = context.watch<TvShowWatchlistCubit>().state;
-                    final movies = movieState is MovieWatchlistSuccess ? movieState.movies : <Map<String, dynamic>>[];
-                    final shows = showState is TvShowWatchlistSuccess ? showState.shows : <Map<String, dynamic>>[];
-                    final evaluated = AchievementsService.evaluate(movies: movies, shows: shows);
-                    unlocked = evaluated.where((a) => a.isUnlocked).length;
-                    total = evaluated.length;
-                  }
+        // 3. ACHIEVEMENTS SECTION
+        _buildSectionHeader('ACHIEVEMENTS'),
+        _buildSectionCard(
+          children: [
+            Builder(
+              builder: (context) {
+                AchievementsState? achievementsState;
+                try {
+                  achievementsState = context.watch<AchievementsCubit>().state;
+                } catch (_) {
+                  achievementsState = null;
+                }
+                final int unlocked;
+                final int total;
+                if (achievementsState is AchievementsLoaded) {
+                  unlocked = achievementsState.unlockedCount;
+                  total = achievementsState.totalCount;
+                } else {
+                  final movieState = context.watch<MovieWatchlistCubit>().state;
+                  final showState = context.watch<TvShowWatchlistCubit>().state;
+                  final movies = movieState is MovieWatchlistSuccess ? movieState.movies : <Map<String, dynamic>>[];
+                  final shows = showState is TvShowWatchlistSuccess ? showState.shows : <Map<String, dynamic>>[];
+                  final evaluated = AchievementsService.evaluate(movies: movies, shows: shows);
+                  unlocked = evaluated.where((a) => a.isUnlocked).length;
+                  total = evaluated.length;
+                }
 
-                  return _SettingsTile(
-                    icon: Icons.emoji_events_rounded,
-                    iconColor: AppColors.gold,
-                    iconBgColor: AppColors.gold.withValues(alpha: 0.14),
-                    title: 'Achievements',
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
-                          decoration: BoxDecoration(
-                            color: context.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                          ),
-                          child: Text(
-                            '$unlocked / $total',
-                            style: AppTextStyles.xsMedium.copyWith(color: context.primary),
-                          ),
-                        ),
-                        AppSpacing.gapW4,
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: context.textTertiary,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                    onTap: () {
-                      AppHaptics.lightImpact();
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const AchievementsPage()));
-                    },
-                  );
-                },
-              ),
-            ],
-          ),
-
-          // 4. DATA & STORAGE SECTION
-          _buildSectionHeader('DATA & STORAGE'),
-          _buildSectionCard(
-            children: [
-              _SettingsTile(
-                icon: Icons.storage_rounded,
-                iconColor: AppColors.skyBlue,
-                iconBgColor: AppColors.skyBlue.withValues(alpha: 0.14),
-                title: 'Clear cache',
-                subtitle: _isClearingCache
-                    ? 'Clearing cache...'
-                    : _cacheSizeBytes != null
-                    ? 'Images & metadata — ${_formatCacheSize(_cacheSizeBytes!)}'
-                    : 'Calculating...',
-                trailing: _isClearingCache
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator.adaptive(strokeWidth: 2.0))
-                    : _cacheSizeBytes != null && _cacheSizeBytes! > 0
-                    ? Container(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+                return _SettingsTile(
+                  icon: Icons.emoji_events_rounded,
+                  iconColor: AppColors.gold,
+                  iconBgColor: AppColors.gold.withValues(alpha: 0.14),
+                  title: 'Achievements',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
                         decoration: BoxDecoration(
                           color: context.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
-                        child: Text('Clear', style: AppTextStyles.xsMedium.copyWith(color: context.primary)),
-                      )
-                    : Icon(
-                        Icons.check_circle_outline_rounded,
+                        child: Text(
+                          '$unlocked / $total',
+                          style: AppTextStyles.xsMedium.copyWith(color: context.primary),
+                        ),
+                      ),
+                      AppSpacing.gapW4,
+                      Icon(
+                        Icons.chevron_right_rounded,
                         color: context.textTertiary,
                         size: 20,
                       ),
-                onTap: _cacheSizeBytes != null && _cacheSizeBytes! > 0 && !_isClearingCache
-                    ? () => _clearCache(context)
-                    : null,
-              ),
-            ],
-          ),
-
-          // 5. HELP & SUPPORT SECTION
-          _buildSectionHeader('HELP & SUPPORT'),
-          _buildSectionCard(
-            children: [
-              _SettingsTile(
-                icon: Icons.forum_outlined,
-                title: 'Feedback & requests',
-                subtitle: 'Report bugs, suggest features and vote on ideas',
-                onTap: () {
-                  AppHaptics.lightImpact();
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackBoardPage()));
-                },
-              ),
-              _buildDivider(),
-              _SettingsTile(
-                icon: Icons.headphones_outlined,
-                title: 'Contact support',
-                subtitle: 'Opens your email app',
-                onTap: () => _launchSupportEmail(context),
-              ),
-              _buildDivider(),
-              ValueListenableBuilder<bool>(
-                valueListenable: AppUpdateService.instance.manualCheckInProgress,
-                builder: (context, checking, _) => _SettingsTile(
-                  icon: Icons.system_update_rounded,
-                  title: 'Check for updates',
-                  trailing: checking
-                      ? Semantics(
-                          label: 'Checking for updates',
-                          child: SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.primary,
-                            ),
-                          ),
-                        )
-                      : null,
-                  onTap: checking
-                      ? null
-                      : () => AppUpdateService.instance.checkForUpdatesManual(context),
-                ),
-              ),
-              // Hidden for now until app is published on stores; flip to true when ready
-              if (_isAppRatingEnabled) ...[
-                _buildDivider(),
-                _SettingsTile(
-                  icon: Icons.star_outline_rounded,
-                  title: 'Rate PopVerse',
-                  trailing: Icon(Icons.open_in_new_rounded, color: context.primary, size: 18),
-                  onTap: () => _launchAppRating(context),
-                ),
-              ],
-            ],
-          ),
-
-          // 6. LEGAL & PRIVACY SECTION
-          _buildSectionHeader('LEGAL & PRIVACY'),
-          _buildSectionCard(
-            children: [
-              _SettingsTile(
-                icon: Icons.description_outlined,
-                title: 'Terms & Conditions',
-                onTap: () {
-                  AppHaptics.lightImpact();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const TermsAndConditionsPage(),
-                    ),
-                  );
-                },
-              ),
-              _buildDivider(),
-              _SettingsTile(
-                icon: Icons.shield_outlined,
-                title: 'Privacy Policy',
-                onTap: () {
-                  AppHaptics.lightImpact();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const PrivacyPolicyPage(),
-                    ),
-                  );
-                },
-              ),
-              _buildDivider(),
-              _SettingsTile(
-                customIcon: _buildTmdbBadge(),
-                title: 'TMDB',
-                subtitle: 'Our movie and TV data source',
-                onTap: () => _showTmdbAttributionSheet(context),
-              ),
-              _buildDivider(),
-              _SettingsTile(
-                icon: Icons.code_rounded,
-                title: 'Open source licenses',
-                onTap: () {
-                  AppHaptics.lightImpact();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          AppLicensesPage(version: _packageInfo?.version),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-
-          // 7. ACCOUNT SECTION
-          if (isAuthenticated) ...[
-            _buildSectionHeader('ACCOUNT'),
-            _buildSectionCard(
-              children: [
-                _SettingsTile(
-                  icon: Icons.delete_outline_rounded,
-                  iconColor: AppColors.error,
-                  iconBgColor: AppColors.error.withValues(alpha: 0.12),
-                  title: 'Delete account',
-                  subtitle: 'You can\'t undo this',
-                  onTap: () => _showDeleteAccountSheet(context),
-                ),
-              ],
+                    ],
+                  ),
+                  onTap: () {
+                    AppHaptics.lightImpact();
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AchievementsPage()));
+                  },
+                );
+              },
             ),
           ],
+        ),
 
-          const SizedBox(height: AppSpacing.lg),
-          MWStudioFooter(
-            appVersion: _packageInfo?.version,
-            buildNumber: _packageInfo?.buildNumber,
+        // 4. DATA & STORAGE SECTION
+        _buildSectionHeader('DATA & STORAGE'),
+        _buildSectionCard(
+          children: [
+            _SettingsTile(
+              icon: Icons.storage_rounded,
+              iconColor: AppColors.skyBlue,
+              iconBgColor: AppColors.skyBlue.withValues(alpha: 0.14),
+              title: 'Clear cache',
+              subtitle: _isClearingCache
+                  ? 'Clearing cache...'
+                  : _cacheSizeBytes != null
+                  ? 'Images & metadata — ${_formatCacheSize(_cacheSizeBytes!)}'
+                  : 'Calculating...',
+              trailing: _isClearingCache
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator.adaptive(strokeWidth: 2.0))
+                  : _cacheSizeBytes != null && _cacheSizeBytes! > 0
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+                      decoration: BoxDecoration(
+                        color: context.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Text('Clear', style: AppTextStyles.xsMedium.copyWith(color: context.primary)),
+                    )
+                  : Icon(
+                      Icons.check_circle_outline_rounded,
+                      color: context.textTertiary,
+                      size: 20,
+                    ),
+              onTap: _cacheSizeBytes != null && _cacheSizeBytes! > 0 && !_isClearingCache
+                  ? () => _clearCache(context)
+                  : null,
+            ),
+          ],
+        ),
+
+        // 5. HELP & SUPPORT SECTION
+        _buildSectionHeader('HELP & SUPPORT'),
+        _buildSectionCard(
+          children: [
+            _SettingsTile(
+              icon: Icons.forum_outlined,
+              title: 'Feedback & requests',
+              subtitle: 'Report bugs, suggest features and vote on ideas',
+              onTap: () {
+                AppHaptics.lightImpact();
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackBoardPage()));
+              },
+            ),
+            _buildDivider(),
+            _SettingsTile(
+              icon: Icons.headphones_outlined,
+              title: 'Contact support',
+              subtitle: 'Opens your email app',
+              onTap: () => _launchSupportEmail(context),
+            ),
+            _buildDivider(),
+            ValueListenableBuilder<bool>(
+              valueListenable: AppUpdateService.instance.manualCheckInProgress,
+              builder: (context, checking, _) => _SettingsTile(
+                icon: Icons.system_update_rounded,
+                title: 'Check for updates',
+                trailing: checking
+                    ? Semantics(
+                        label: 'Checking for updates',
+                        child: SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: context.primary,
+                          ),
+                        ),
+                      )
+                    : null,
+                onTap: checking
+                    ? null
+                    : () => AppUpdateService.instance.checkForUpdatesManual(context),
+              ),
+            ),
+            // Hidden for now until app is published on stores; flip to true when ready
+            if (_isAppRatingEnabled) ...[
+              _buildDivider(),
+              _SettingsTile(
+                icon: Icons.star_outline_rounded,
+                title: 'Rate PopVerse',
+                trailing: Icon(Icons.open_in_new_rounded, color: context.primary, size: 18),
+                onTap: () => _launchAppRating(context),
+              ),
+            ],
+          ],
+        ),
+
+        // 6. LEGAL & PRIVACY SECTION
+        _buildSectionHeader('LEGAL & PRIVACY'),
+        _buildSectionCard(
+          children: [
+            _SettingsTile(
+              icon: Icons.description_outlined,
+              title: 'Terms & Conditions',
+              onTap: () {
+                AppHaptics.lightImpact();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TermsAndConditionsPage(),
+                  ),
+                );
+              },
+            ),
+            _buildDivider(),
+            _SettingsTile(
+              icon: Icons.shield_outlined,
+              title: 'Privacy Policy',
+              onTap: () {
+                AppHaptics.lightImpact();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PrivacyPolicyPage(),
+                  ),
+                );
+              },
+            ),
+            _buildDivider(),
+            _SettingsTile(
+              customIcon: _buildTmdbBadge(),
+              title: 'TMDB',
+              subtitle: 'Our movie and TV data source',
+              onTap: () => _showTmdbAttributionSheet(context),
+            ),
+            _buildDivider(),
+            _SettingsTile(
+              icon: Icons.code_rounded,
+              title: 'Open source licenses',
+              onTap: () {
+                AppHaptics.lightImpact();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        AppLicensesPage(version: _packageInfo?.version),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+
+        // 7. ACCOUNT SECTION
+        if (isAuthenticated) ...[
+          _buildSectionHeader('ACCOUNT'),
+          _buildSectionCard(
+            children: [
+              _SettingsTile(
+                icon: Icons.delete_outline_rounded,
+                iconColor: AppColors.error,
+                iconBgColor: AppColors.error.withValues(alpha: 0.12),
+                title: 'Delete account',
+                subtitle: 'You can\'t undo this',
+                onTap: () => _showDeleteAccountSheet(context),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.xl),
         ],
-      ),
+
+        const SizedBox(height: AppSpacing.lg),
+        MWStudioFooter(
+          appVersion: _packageInfo?.version,
+          buildNumber: _packageInfo?.buildNumber,
+        ),
+        const SizedBox(height: AppSpacing.xl),
+      ],
     );
   }
 

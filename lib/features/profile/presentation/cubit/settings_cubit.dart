@@ -13,7 +13,11 @@ import '../../../onboarding/data/onboarding_storage.dart';
 
 class SettingsState extends Equatable {
   final bool allowAdultContent;
+  /// The user wants alerts. Only [alertsOn] says whether they can arrive.
   final bool notificationsEnabled;
+
+  /// The phone refuses this app's notifications, so no alert can arrive.
+  final bool notificationsBlocked;
   final bool notify1HourBefore;
   final bool notify1DayBefore;
   final bool resetOnboarding;
@@ -24,6 +28,7 @@ class SettingsState extends Equatable {
   const SettingsState({
     this.allowAdultContent = false,
     this.notificationsEnabled = false,
+    this.notificationsBlocked = false,
     this.notify1HourBefore = false,
     this.notify1DayBefore = false,
     this.resetOnboarding = false,
@@ -32,9 +37,12 @@ class SettingsState extends Equatable {
     this.preferredGenres = const [],
   });
 
+  bool get alertsOn => notificationsEnabled && !notificationsBlocked;
+
   SettingsState copyWith({
     bool? allowAdultContent,
     bool? notificationsEnabled,
+    bool? notificationsBlocked,
     bool? notify1HourBefore,
     bool? notify1DayBefore,
     bool? resetOnboarding,
@@ -45,6 +53,7 @@ class SettingsState extends Equatable {
     return SettingsState(
       allowAdultContent: allowAdultContent ?? this.allowAdultContent,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      notificationsBlocked: notificationsBlocked ?? this.notificationsBlocked,
       notify1HourBefore: notify1HourBefore ?? this.notify1HourBefore,
       notify1DayBefore: notify1DayBefore ?? this.notify1DayBefore,
       resetOnboarding: resetOnboarding ?? this.resetOnboarding,
@@ -58,6 +67,7 @@ class SettingsState extends Equatable {
   List<Object> get props => [
     allowAdultContent,
     notificationsEnabled,
+    notificationsBlocked,
     notify1HourBefore,
     notify1DayBefore,
     resetOnboarding,
@@ -85,13 +95,19 @@ class SettingsCubit extends Cubit<SettingsState> {
       AppStorageKeys.preferredGenres;
   final FirebaseFirestore? firestore;
   final FirebaseAuth? firebaseAuth;
+  final NotificationService _notifications;
+
+  /// True while the system permission dialog is up.
+  bool _isAskingPermission = false;
 
   SettingsCubit({
     required this.prefs,
     required this.tmdbClient,
     this.firestore,
     this.firebaseAuth,
-  }) : super(const SettingsState()) {
+    NotificationService? notificationService,
+  }) : _notifications = notificationService ?? NotificationService(),
+       super(const SettingsState()) {
     _loadSettings();
   }
 
@@ -142,24 +158,71 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> toggleNotifications(bool value) async {
     if (value) {
-      // If the OS refuses, don't leave a switch claiming notifications are on
-      // while reconcile silently blocks every schedule.
-      final granted = await NotificationService().requestPermissions();
+      if (_isAskingPermission) return;
+      _isAskingPermission = true;
+      final bool granted;
+      try {
+        granted = await _notifications.requestPermissions();
+      } finally {
+        _isAskingPermission = false;
+      }
       if (!granted) {
-        await prefs.setBool(_notificationsEnabledKey, false);
-        emit(state.copyWith(notificationsEnabled: false));
-        await NotificationService().reconcile(force: true);
+        // The saved choice stays as it was: off stays off, and alerts turned
+        // on before the phone blocked them come back once it allows them.
+        emit(state.copyWith(notificationsBlocked: true));
+        await _notifications.reconcile(force: true);
         return;
       }
     }
     await prefs.setBool(_notificationsEnabledKey, value);
-    emit(state.copyWith(notificationsEnabled: value));
+    emit(
+      state.copyWith(notificationsEnabled: value, notificationsBlocked: false),
+    );
     // Reconcile either way: switching off cancels everything, switching back on
     // rebuilds from the watchlists already submitted. Without this, re-enabling
     // left the user with nothing pending until a watchlist stream happened to
     // emit. Forced because the desired titles haven't changed — only what they
     // expand into has.
-    await NotificationService().reconcile(force: true);
+    await _notifications.reconcile(force: true);
+  }
+
+  /// Compares the saved choice with what the phone allows, which the user can
+  /// change there at any time. Allowing alerts again turns them back on.
+  Future<void> refreshNotificationAccess() async {
+    // With alerts simply off, a missing permission isn't a block: the phone may
+    // never have asked.
+    bool isRelevant() =>
+        !isClosed &&
+        !_isAskingPermission &&
+        (state.notificationsEnabled || state.notificationsBlocked);
+
+    if (!isRelevant()) return;
+    final bool allowed;
+    try {
+      allowed = await _notifications.hasSystemPermission();
+    } catch (_) {
+      return;
+    }
+    if (!isRelevant() || allowed != state.notificationsBlocked) return;
+
+    if (allowed) await prefs.setBool(_notificationsEnabledKey, true);
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        notificationsEnabled: allowed ? true : null,
+        notificationsBlocked: !allowed,
+      ),
+    );
+    await _notifications.reconcile(force: true);
+  }
+
+  /// Returns false if the phone's notification settings couldn't be opened.
+  Future<bool> openPhoneNotificationSettings() async {
+    try {
+      return await _notifications.openSystemSettings();
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> toggleNotify1HourBefore(bool value) async {
@@ -167,13 +230,13 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(notify1HourBefore: value));
     // Turning this off has to actively cancel the hour-before alerts already
     // scheduled, not just stop creating new ones.
-    await NotificationService().reconcile(force: true);
+    await _notifications.reconcile(force: true);
   }
 
   Future<void> toggleNotify1DayBefore(bool value) async {
     await prefs.setBool(_notify1DayBeforeKey, value);
     emit(state.copyWith(notify1DayBefore: value));
-    await NotificationService().reconcile(force: true);
+    await _notifications.reconcile(force: true);
   }
 
   Future<void> toggleResetOnboarding(bool value) async {

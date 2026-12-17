@@ -182,7 +182,7 @@ class QuickActionsService {
           nav.popUntil((route) => route.isFirst);
           AuthRequiredBottomSheet.show(
             context,
-            title: 'Sign in for Feedback',
+            title: 'Sign in to share feedback',
             subtitle: 'Sign in to view, vote, and submit community feature requests.',
             icon: Icons.feedback_outlined,
           );

@@ -95,7 +95,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     }
     if (!mounted) return;
     setState(() => _isAskingToNotify = false);
-    if (!settings.state.notificationsEnabled && _index == _releasesSlideIndex) {
+    if (!settings.state.alertsOn && _index == _releasesSlideIndex) {
       await _next();
     }
   }
@@ -120,7 +120,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final notificationsOn = context.select<SettingsCubit, bool>(
-      (cubit) => cubit.state.notificationsEnabled,
+      (cubit) => cubit.state.alertsOn,
     );
     final isReleasesSlide = _index == _releasesSlideIndex;
     final askToNotify = isReleasesSlide && !notificationsOn;

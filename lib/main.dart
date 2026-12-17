@@ -32,6 +32,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/cubit/theme_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/profile/presentation/cubit/settings_cubit.dart';
+import 'features/profile/presentation/widgets/notification_alerts.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
@@ -468,7 +469,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   },
                 );
               },
-              home: const AuthGate(),
+              home: const NotificationAccessWatcher(child: AuthGate()),
               onGenerateRoute: (settings) {
                 final path = settings.name;
                 if (path != null && path.length > 1) {
