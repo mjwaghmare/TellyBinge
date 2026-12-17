@@ -285,7 +285,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
         show.rawShowData['posterAsset'] as String? ??
         (imagePath.isEmpty
             ? ''
-            : AppConstants.tmdbImageUrl(imagePath, size: 'w500'));
+            : AppConstants.tmdbImageUrl(imagePath, size: 'w342'));
 
     bool isWatched = show.isUpToDate;
     // At most one badge: a premiere outranks a just-aired episode.

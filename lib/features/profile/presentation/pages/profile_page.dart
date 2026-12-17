@@ -11,7 +11,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/services/notification_service.dart';
-import '../../../../core/services/widget_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -39,6 +38,7 @@ import '../cubit/achievements_state.dart';
 import 'achievements_page.dart';
 import '../cubit/profile_heatmap_cubit.dart';
 import '../cubit/profile_heatmap_state.dart';
+import '../utils/profile_stats.dart';
 import '../widgets/library_filter_bar.dart';
 import '../widgets/library_filter_sheet.dart';
 import '../widgets/library_poster_badges.dart';
@@ -83,14 +83,6 @@ class HorizontalItem {
   });
 }
 
-typedef _ProfileStats = ({
-  int watchedMoviesCount,
-  int totalMovieMinutes,
-  int watchedShowsCount,
-  int totalEpisodesCount,
-  int totalShowMinutes,
-});
-
 class ProfilePage extends StatefulWidget {
   final ValueListenable<int>? tabNotifier;
   final VoidCallback? onNavigateToShowsExplore;
@@ -127,11 +119,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   bool _isLocalLoading = false;
   Timer? _shimmerTimer;
 
-  String? _lastPublishedStatsKey;
-  int _lastWatchedMoviesCount = 0;
-  int _lastTotalMinutes = 0;
-  int _lastWatchedShowsCount = 0;
-  int _lastTotalEpisodesCount = 0;
   int _profileVisitCount = 0;
 
   void _navigateToExploreFromPushedPage(BuildContext pushedContext) {
@@ -143,26 +130,14 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     }
   }
 
-  String _formatTime(int mins) {
-    if (mins == 0) return '0m';
-    final d = mins ~/ (24 * 60);
-    final h = (mins % (24 * 60)) ~/ 60;
-    final m = mins % 60;
-    List<String> parts = [];
-    if (d > 0) parts.add('${d}d');
-    if (h > 0) parts.add('${h}h');
-    if (m > 0 || parts.isEmpty) parts.add('${m}m');
-    return parts.join(' ');
-  }
-
   // Derived data is cached per cubit state: this page stays mounted in the
   // shell's IndexedStack and rebuilds on every watchlist emission.
   MovieWatchlistState? _statsMovieState;
   TvShowWatchlistState? _statsShowState;
-  _ProfileStats? _stats;
+  ProfileStats? _stats;
   final Map<String, DateTime?> _parsedDates = {};
 
-  _ProfileStats _calculateProfileStats(MovieWatchlistState watchlistState, TvShowWatchlistState showWatchlistState) {
+  ProfileStats _calculateProfileStats(MovieWatchlistState watchlistState, TvShowWatchlistState showWatchlistState) {
     final cached = _stats;
     if (cached != null &&
         identical(watchlistState, _statsMovieState) &&
@@ -174,79 +149,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     // New watchlist data: drop dates parsed for the old lists so the cache
     // only ever holds the current items' dates.
     _parsedDates.clear();
-    return _stats = _computeProfileStats(watchlistState, showWatchlistState);
-  }
-
-  // Returns cached stats if inputs haven't changed.
-
-  static _ProfileStats _computeProfileStats(
-    MovieWatchlistState watchlistState,
-    TvShowWatchlistState showWatchlistState,
-  ) {
-    int watchedMoviesCount = 0;
-    int totalMovieMinutes = 0;
-    if (watchlistState is MovieWatchlistSuccess) {
-      final watchedMovies = watchlistState.movies.where((m) => m['isWatched'] as bool? ?? false);
-      watchedMoviesCount = watchedMovies.length;
-      totalMovieMinutes = watchedMovies
-          .map((m) => (m['runtime'] as num?)?.toInt() ?? 0)
-          .fold<int>(0, (sum, element) => sum + element);
-    }
-
-    int watchedShowsCount = 0;
-    int totalEpisodesCount = 0;
-    if (showWatchlistState is TvShowWatchlistSuccess) {
-      watchedShowsCount = showWatchlistState.shows.length;
-      totalEpisodesCount = showWatchlistState.shows
-          .map((s) => (List<dynamic>.from(s['watchedEpisodes'] ?? [])).length)
-          .fold<int>(0, (sum, element) => sum + element);
-    }
-
-    final totalShowMinutes = estimatedEpisodeMinutes(totalEpisodesCount);
-
-    return (
-      watchedMoviesCount: watchedMoviesCount,
-      totalMovieMinutes: totalMovieMinutes,
-      watchedShowsCount: watchedShowsCount,
-      totalEpisodesCount: totalEpisodesCount,
-      totalShowMinutes: totalShowMinutes,
-    );
-  }
-
-  void _checkAndUpdateWidgetStats(
-    String displayName,
-    MovieWatchlistState watchlistState,
-    TvShowWatchlistState showWatchlistState,
-  ) {
-    final stats = _calculateProfileStats(watchlistState, showWatchlistState);
-
-    if (watchlistState is MovieWatchlistSuccess) {
-      _lastWatchedMoviesCount = stats.watchedMoviesCount;
-      _lastTotalMinutes = stats.totalMovieMinutes;
-    }
-
-    if (showWatchlistState is TvShowWatchlistSuccess) {
-      _lastWatchedShowsCount = stats.watchedShowsCount;
-      _lastTotalEpisodesCount = stats.totalEpisodesCount;
-    }
-
-    final userName = displayName.isNotEmpty ? displayName : 'User';
-    final showsFormattedTime = estimatedEpisodeTime(_lastTotalEpisodesCount);
-    final moviesFormattedTime = _formatTime(_lastTotalMinutes);
-
-    final newKey =
-        '$userName|$_lastWatchedShowsCount|$_lastTotalEpisodesCount|$showsFormattedTime|$_lastWatchedMoviesCount|$moviesFormattedTime';
-    if (_lastPublishedStatsKey != newKey) {
-      _lastPublishedStatsKey = newKey;
-      WidgetService.updateProfileStatsWidget(
-        userName: userName,
-        showsCount: _lastWatchedShowsCount,
-        episodesCount: _lastTotalEpisodesCount,
-        showsFormattedTime: showsFormattedTime,
-        moviesCount: _lastWatchedMoviesCount,
-        moviesFormattedTime: moviesFormattedTime,
-      );
-    }
+    return _stats = computeProfileStats(watchlistState, showWatchlistState);
   }
 
   // Lets a new filter reset the grid's scroll position through NestedScrollView's
@@ -283,19 +186,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     if (user != null) {
       context.read<ProfileHeatmapCubit>().loadMonthActivity(user.uid, _heatmapMonth);
     }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        final movieState = context.read<MovieWatchlistCubit>().state;
-        final showState = context.read<TvShowWatchlistCubit>().state;
-        final currentAuthState = context.read<AuthCubit>().state;
-        final currentUser = currentAuthState is Authenticated ? currentAuthState.user : null;
-        final displayName = currentUser?.displayName.isNotEmpty == true
-            ? currentUser!.displayName
-            : (currentUser?.email.split('@').first ?? '');
-        _checkAndUpdateWidgetStats(displayName, movieState, showState);
-      }
-    });
   }
 
   void _onAppTabChanged() {
@@ -496,22 +386,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
-      body: MultiBlocListener(
-        listeners: [
-          BlocListener<MovieWatchlistCubit, MovieWatchlistState>(
-            listener: (context, movieState) {
-              final showState = context.read<TvShowWatchlistCubit>().state;
-              _checkAndUpdateWidgetStats(displayName, movieState, showState);
-            },
-          ),
-          BlocListener<TvShowWatchlistCubit, TvShowWatchlistState>(
-            listener: (context, showState) {
-              final movieState = context.read<MovieWatchlistCubit>().state;
-              _checkAndUpdateWidgetStats(displayName, movieState, showState);
-            },
-          ),
-        ],
-        child: BlocBuilder<MovieWatchlistCubit, MovieWatchlistState>(
+      body: BlocBuilder<MovieWatchlistCubit, MovieWatchlistState>(
           builder: (context, watchlistState) {
             return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
               builder: (context, showWatchlistState) {
@@ -856,7 +731,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                       icon: Icon(Icons.movie_rounded, color: context.primary, size: 18),
                                       count: '${watchedMovies.length}',
                                       label: 'Movies watched',
-                                      timeSpent: _formatTime(totalMinutes),
+                                      timeSpent: formatWatchTime(totalMinutes),
                                       isSelected: _isHeatmapExpanded && _heatmapPageIndex == 1,
                                       isExpanded: _isHeatmapExpanded && _heatmapPageIndex == 1,
                                       onTap: () {
@@ -961,7 +836,6 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
             );
           },
         ),
-      ),
     );
   }
 

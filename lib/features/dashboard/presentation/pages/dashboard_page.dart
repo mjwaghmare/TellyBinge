@@ -764,7 +764,7 @@ class DashboardPageState extends State<DashboardPage>
           children: [
             posterPath != null && posterPath.isNotEmpty
                 ? CachedNetworkImage(
-                    imageUrl: AppConstants.tmdbImageUrl(posterPath, size: 'w500'),
+                    imageUrl: AppConstants.tmdbImageUrl(posterPath, size: 'w342'),
                     fit: BoxFit.cover,
                     memCacheWidth: 360,
                     placeholder: (context, url) => Container(

@@ -7,6 +7,7 @@ import '../core/constants/app_assets.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_motion.dart';
 import '../core/widgets/app_snackbar.dart';
+import '../core/widgets/lazy_indexed_stack.dart';
 import '../core/widgets/offline_sync_banner.dart';
 import '../core/sync/sync_status_cubit.dart';
 import 'guest_tab_previews.dart';
@@ -22,6 +23,7 @@ import '../features/search/presentation/pages/search_page.dart';
 import '../features/search/presentation/widgets/surprise_me_sheet.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/profile/presentation/cubit/achievements_cubit.dart';
+import '../features/profile/presentation/utils/profile_stats.dart';
 import '../features/custom_lists/presentation/cubit/custom_lists_cubit.dart';
 
 import '../core/services/app_update_service.dart';
@@ -66,6 +68,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
   final GlobalKey<DashboardPageState> _dashboardKey =
       GlobalKey<DashboardPageState>();
   final GlobalKey<MoviesPageState> _moviesKey = GlobalKey<MoviesPageState>();
+  final StatsWidgetPublisher _statsWidget = StatsWidgetPublisher();
   bool _hasStartedWatchers = false;
   StreamSubscription? _movieFailureSub;
   StreamSubscription? _tvFailureSub;
@@ -124,6 +127,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
+        _publishStats();
         QuickActionsService.instance.consumePendingAction();
         AppUpdateService.instance.checkAndShowUpdate(context);
       }
@@ -139,8 +143,19 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
     context.read<SyncStatusCubit>().startMonitoring(uid);
   }
 
-  void _evaluateAchievements() {
+  void _onWatchlistLoaded() {
     AchievementsCubit.evaluateFromContext(context, notify: true);
+    _publishStats();
+  }
+
+  void _publishStats() {
+    final authState = context.read<AuthCubit>().state;
+    if (authState is! Authenticated) return;
+    _statsWidget.publish(
+      authState.user,
+      context.read<MovieWatchlistCubit>().state,
+      context.read<TvShowWatchlistCubit>().state,
+    );
   }
 
   @override
@@ -190,8 +205,10 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
           listener: (context, authState) {
             if (authState is Authenticated) {
               _startWatchers(authState.user.uid);
+              _publishStats();
             } else {
               _hasStartedWatchers = false;
+              _statsWidget.reset();
               context.read<MovieWatchlistCubit>().clearWatchlist();
               context.read<TvShowWatchlistCubit>().clearWatchlist();
               context.read<CustomListsCubit>().clearLists();
@@ -201,11 +218,11 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
         ),
         BlocListener<MovieWatchlistCubit, MovieWatchlistState>(
           listenWhen: (previous, current) => current is MovieWatchlistSuccess,
-          listener: (context, state) => _evaluateAchievements(),
+          listener: (context, state) => _onWatchlistLoaded(),
         ),
         BlocListener<TvShowWatchlistCubit, TvShowWatchlistState>(
           listenWhen: (previous, current) => current is TvShowWatchlistSuccess,
-          listener: (context, state) => _evaluateAchievements(),
+          listener: (context, state) => _onWatchlistLoaded(),
         ),
       ],
       child: BlocBuilder<AuthCubit, AuthState>(
@@ -299,7 +316,13 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
             resizeToAvoidBottomInset: false,
             body: Stack(
               children: [
-                IndexedStack(index: _tabNotifier.value, children: pages),
+                LazyIndexedStack(
+                  index: _tabNotifier.value,
+                  // Shows fills in episode details and the Up Next widget as
+                  // the watchlist changes, whichever tab is open.
+                  eager: {if (isAuthenticated) 0},
+                  children: pages,
+                ),
                 const Positioned(
                   top: 0,
                   left: 0,

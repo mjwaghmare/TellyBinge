@@ -135,6 +135,12 @@ follows the finger. After every tear, set `isLoading` for
 `TicketCard.shimmerDuration` before saving: only that card shimmers, and it
 never moves or leaves the list before the shimmer has played.
 
+### Image sizes
+Ask TMDB for an image close to the size it is drawn at. Posters in lists and
+grids use `w342` on every screen, so a poster is downloaded once and shared.
+`w780` is for full-width art. Bundled pictures are WebP, at most about four
+times the size they are shown at.
+
 ### Dates
 Format every date with [`DateFormats`](lib/core/utils/date_formats.dart).
 Dates are day-first, use a short month, never use all caps, and have no leading zeros.

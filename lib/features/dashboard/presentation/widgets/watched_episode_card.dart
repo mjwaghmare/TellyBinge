@@ -67,7 +67,7 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
     return TicketCard(
       imageUrl: posterPath.isEmpty
           ? ''
-          : AppConstants.tmdbImageUrl(posterPath, size: 'w500'),
+          : AppConstants.tmdbImageUrl(posterPath, size: 'w342'),
       fallbackIcon: Icons.tv_outlined,
       dimPoster: true,
       title: item.showName.isNotEmpty ? item.showName : 'Unknown',

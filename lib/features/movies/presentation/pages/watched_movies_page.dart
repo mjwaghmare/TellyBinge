@@ -116,7 +116,7 @@ class WatchedMoviesPage extends StatelessWidget {
                           ? CachedNetworkImage(
                               imageUrl: AppConstants.tmdbImageUrl(
                                 posterPath,
-                                size: 'w500',
+                                size: 'w342',
                               ),
                               fit: BoxFit.cover,
                               memCacheWidth: 360,

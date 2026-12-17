@@ -24,6 +24,7 @@ import 'core/services/notification_service.dart';
 import 'core/services/background_sync_service.dart';
 import 'core/services/quick_actions_service.dart';
 import 'core/widgets/app_snackbar.dart';
+import 'core/widgets/page_not_found.dart';
 import 'features/show_details/presentation/pages/show_details_page.dart';
 import 'features/explore/presentation/pages/movie_details_page.dart';
 import 'core/storage/settings_storage.dart';
@@ -502,7 +503,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               onUnknownRoute: (settings) {
                 return MaterialPageRoute(
                   settings: settings,
-                  builder: (_) => const Scaffold(backgroundColor: Colors.black),
+                  builder: (_) => const PageNotFound(),
                 );
               },
             );

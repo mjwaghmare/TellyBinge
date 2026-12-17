@@ -39,7 +39,7 @@ class UpcomingEpisodeCard extends StatelessWidget {
         show.rawShowData['posterAsset'] as String? ??
         (imagePath.isEmpty
             ? ''
-            : AppConstants.tmdbImageUrl(imagePath, size: 'w500'));
+            : AppConstants.tmdbImageUrl(imagePath, size: 'w342'));
 
     final daysLeft = show.upcomingDaysLeft;
     final episode = [

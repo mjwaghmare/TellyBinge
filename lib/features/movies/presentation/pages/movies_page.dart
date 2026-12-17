@@ -90,7 +90,7 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
     }
   }
 
-  String _getImageUrl(String? path, {String size = 'w500'}) {
+  String _getImageUrl(String? path, {String size = 'w342'}) {
     return AppConstants.tmdbImageUrl(path ?? '', size: size);
   }
 
