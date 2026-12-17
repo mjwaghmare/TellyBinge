@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_empty_state.dart';
-import 'profile_page.dart'; // For HorizontalItem
-import '../../../../features/explore/presentation/pages/movie_details_page.dart';
+import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
 import '../../../../core/utils/rating_format.dart';
 import '../../../../core/widgets/meta_dot.dart';
+import '../cubit/movie_watchlist_cubit.dart';
+import '../cubit/movie_watchlist_state.dart';
+import '../models/movie_sections.dart';
 
+/// Every watched movie, most recently watched first. Opened by "See all" under
+/// the history on the Movies tab. Reads the live watchlist, so a movie marked
+/// unwatched on its own page is gone when the user comes back.
 class WatchedMoviesPage extends StatelessWidget {
-  final List<HorizontalItem> watchedMovies;
-  final String title;
-
-  const WatchedMoviesPage({
-    super.key,
-    required this.watchedMovies,
-    this.title = 'Watched movies',
-  });
+  const WatchedMoviesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class WatchedMoviesPage extends StatelessWidget {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         title: Text(
-          title,
+          'Watched movies',
           style: AppTextStyles.lg.copyWith(
             color: Theme.of(context).textTheme.bodyLarge?.color,
             fontWeight: FontWeight.bold,
@@ -38,7 +38,24 @@ class WatchedMoviesPage extends StatelessWidget {
         ),
         leading: const AppBackButton(),
       ),
-      body: watchedMovies.isEmpty
+      body: BlocBuilder<MovieWatchlistCubit, MovieWatchlistState>(
+        // Keep the list on screen while the watchlist reloads.
+        buildWhen: (previous, current) => current is MovieWatchlistSuccess,
+        builder: (context, state) => _buildBody(
+          context,
+          state is MovieWatchlistSuccess
+              ? MovieSections.from(state.movies, now: DateTime.now()).history
+              : const [],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    List<Map<String, dynamic>> watchedMovies,
+  ) {
+    return watchedMovies.isEmpty
           ? Center(
               child: AppEmptyState(
                 icon: Icons.movie_filter_outlined,
@@ -65,13 +82,24 @@ class WatchedMoviesPage extends StatelessWidget {
         itemCount: watchedMovies.length,
         itemBuilder: (context, index) {
           final movie = watchedMovies[index];
-          return GestureDetector(
+          final movieId = (movie['id'] as num?)?.toInt() ?? 0;
+          final title = movie['title'] as String? ?? 'Movie';
+          final posterPath = movie['posterPath'] as String?;
+          final voteAverage = (movie['voteAverage'] as num?)?.toDouble() ?? 0.0;
+          final year = MovieSections.releaseDateOf(movie)?.year.toString() ?? '';
+          return MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: GestureDetector(
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      MovieDetailsPage(movieId: movie.movieId),
+                  builder: (context) => MovieDetailsPage(
+                    movieId: movieId,
+                    title: title,
+                    posterPath: posterPath,
+                  ),
                 ),
               );
             },
@@ -84,9 +112,12 @@ class WatchedMoviesPage extends StatelessWidget {
                     child: Container(
                       color: context.palette.surfaceElevated,
                       width: double.infinity,
-                      child: movie.imageUrl.isNotEmpty
+                      child: posterPath != null && posterPath.isNotEmpty
                           ? CachedNetworkImage(
-                              imageUrl: movie.imageUrl,
+                              imageUrl: AppConstants.tmdbImageUrl(
+                                posterPath,
+                                size: 'w500',
+                              ),
                               fit: BoxFit.cover,
                               memCacheWidth: 360,
                               errorWidget: (context, url, error) => Center(
@@ -110,7 +141,7 @@ class WatchedMoviesPage extends StatelessWidget {
                 const SizedBox(height: 6),
                 // Title
                 Text(
-                  movie.title,
+                  title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.xsMedium.copyWith(
@@ -122,9 +153,9 @@ class WatchedMoviesPage extends StatelessWidget {
                 // Rating & Year row
                 Row(
                   children: [
-                    if (RatingFormat.isMeaningful(movie.voteAverage, null)) ...[
-                      RatingLabel(movie.voteAverage),
-                      if (_getYear(movie.releaseDate).isNotEmpty) ...[
+                    if (RatingFormat.isMeaningful(voteAverage, null)) ...[
+                      RatingLabel(voteAverage),
+                      if (year.isNotEmpty) ...[
                         AppSpacing.gapW4,
                         MetaDot(
                           style: AppTextStyles.xxs.copyWith(
@@ -135,7 +166,7 @@ class WatchedMoviesPage extends StatelessWidget {
                         ),
                         AppSpacing.gapW4,
                         Text(
-                          _getYear(movie.releaseDate),
+                          year,
                           style: AppTextStyles.xxs.copyWith(
                             color:
                                 Theme.of(context).textTheme.bodyMedium?.color ??
@@ -143,9 +174,9 @@ class WatchedMoviesPage extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ] else if (_getYear(movie.releaseDate).isNotEmpty) ...[
+                    ] else if (year.isNotEmpty) ...[
                       Text(
-                        _getYear(movie.releaseDate),
+                        year,
                         style: AppTextStyles.xxs.copyWith(
                           color:
                               Theme.of(context).textTheme.bodyMedium?.color ??
@@ -157,21 +188,10 @@ class WatchedMoviesPage extends StatelessWidget {
                 ),
               ],
             ),
+              ),
+            ),
           );
         },
-      ),
-    );
-  }
-
-  String _getYear(String dateStr) {
-    if (dateStr.isEmpty) return '';
-    try {
-      return DateTime.parse(dateStr).year.toString();
-    } catch (_) {
-      if (dateStr.length >= 4) {
-        return dateStr.substring(0, 4);
-      }
-      return '';
-    }
+      );
   }
 }

@@ -28,6 +28,14 @@ class WatchHistoryItem extends Equatable {
     return 'S$s | E$e';
   }
 
+  /// The episode for screen readers: "season 3 episode 1".
+  String get spokenCode {
+    final parts = episodeKey.split('-');
+    final s = int.tryParse(parts.first);
+    final e = parts.length == 2 ? int.tryParse(parts[1]) : null;
+    return s == null || e == null ? episodeKey : 'season $s episode $e';
+  }
+
   factory WatchHistoryItem.fromMap(Map<String, dynamic> map) {
     return WatchHistoryItem(
       id: map['id']?.toString() ?? '',

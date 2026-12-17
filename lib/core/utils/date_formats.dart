@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 /// | [dayMonth]    | `19 Jul`         | Space-tight spots where the year is obvious |
 /// | [monthYear]   | `Jul 2026`       | Poster captions, month-level precision   |
 /// | [monthTitle]  | `July 2026`      | Calendar / month headings                |
+/// | [monthName]   | `July`          | A month whose year is obvious            |
 /// | [spoken]      | `19 July 2026`   | Screen-reader labels (no abbreviations)  |
 /// | [weekdayDayMonth] | `Sun 19 Jul` | Upcoming air dates                       |
 /// | [weekdayTitle] | `Sunday, 19 Jul` | Day group headings                      |
@@ -20,6 +21,7 @@ abstract final class DateFormats {
   static final DateFormat _dayMonth = DateFormat('d MMM');
   static final DateFormat _monthYear = DateFormat('MMM yyyy');
   static final DateFormat _monthTitle = DateFormat('MMMM yyyy');
+  static final DateFormat _monthName = DateFormat('MMMM');
   static final DateFormat _spoken = DateFormat('d MMMM yyyy');
   static final DateFormat _weekdayDayMonth = DateFormat('EEE d MMM');
   static final DateFormat _weekdayTitle = DateFormat('EEEE, d MMM');
@@ -34,6 +36,7 @@ abstract final class DateFormats {
   static String dayMonth(DateTime date) => _dayMonth.format(date);
   static String monthYear(DateTime date) => _monthYear.format(date);
   static String monthTitle(DateTime date) => _monthTitle.format(date);
+  static String monthName(DateTime date) => _monthName.format(date);
   static String spoken(DateTime date) => _spoken.format(date);
 
   /// Parses an API date string; null when missing or invalid.

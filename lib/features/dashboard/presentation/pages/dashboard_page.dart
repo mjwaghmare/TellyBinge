@@ -19,6 +19,7 @@ import '../cubit/watch_history_cubit.dart';
 import '../cubit/watch_history_state.dart';
 import '../widgets/episode_progress_card.dart';
 import '../widgets/watched_episode_card.dart';
+import '../widgets/watched_episode_grid_card.dart';
 import '../widgets/upcoming_episode_card.dart';
 import '../models/enriched_show.dart';
 import '../../domain/models/watch_history_item.dart';
@@ -28,6 +29,7 @@ import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/utils/date_formats.dart';
+import '../../../../core/utils/upcoming_groups.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/theme/app_radius.dart';
 
@@ -407,7 +409,14 @@ class DashboardPageState extends State<DashboardPage>
       builder: (context, historyState) {
             List<WatchHistoryItem> history = [];
             if (historyState is WatchHistoryLoaded) {
-              history = List.of(historyState.history);
+              // The stream's cutoff is set when it starts; check again here so
+              // the heading stays true if the app is left open for days.
+              final weekAgo = DateTime.now()
+                  .subtract(const Duration(days: 7))
+                  .toIso8601String();
+              history = historyState.history
+                  .where((h) => h.watchedAt.compareTo(weekAgo) > 0)
+                  .toList();
               // Defensive sort: latest watched first
               history.sort((a, b) => b.watchedAt.compareTo(a.watchedAt));
             }
@@ -530,24 +539,42 @@ class DashboardPageState extends State<DashboardPage>
                   if (history.isNotEmpty)
                     SliverMainAxisGroup(
                       slivers: [
-                        _buildStickyHeader('WATCHED HISTORY'),
+                        _buildStickyHeader('Watched in the last 7 days'),
                         SliverPadding(
-                          padding: const EdgeInsets.only(
+                          padding: EdgeInsets.only(
                             bottom: AppSpacing.xl,
                             top: AppSpacing.xxs,
+                            left: _isGridView ? AppSpacing.sm : 0,
+                            right: _isGridView ? AppSpacing.sm : 0,
                           ),
-                          sliver: SliverList(
-                            delegate: SliverChildBuilderDelegate((
-                              context,
-                              index,
-                            ) {
-                              final item = history[index];
-                              return WatchedEpisodeCard(
-                                key: ValueKey('history_${item.id}'),
-                                item: item,
-                              );
-                            }, childCount: history.length),
-                          ),
+                          sliver: _isGridView
+                              ? SliverGrid(
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 3,
+                                        childAspectRatio: 2 / 3,
+                                      ),
+                                  delegate: SliverChildBuilderDelegate(
+                                    (context, index) => WatchedEpisodeGridCard(
+                                      key: ValueKey(
+                                        'history_${history[index].id}',
+                                      ),
+                                      item: history[index],
+                                    ),
+                                    childCount: history.length,
+                                  ),
+                                )
+                              : SliverList(
+                                  delegate: SliverChildBuilderDelegate(
+                                    (context, index) => WatchedEpisodeCard(
+                                      key: ValueKey(
+                                        'history_${history[index].id}',
+                                      ),
+                                      item: history[index],
+                                    ),
+                                    childCount: history.length,
+                                  ),
+                                ),
                         ),
                       ],
                     ),
@@ -569,55 +596,21 @@ class DashboardPageState extends State<DashboardPage>
     List<Map<String, dynamic>>? rawShows,
     String? uid,
   ]) {
-    final Map<String, List<EnrichedShow>> groupedShows = {'TOMORROW': []};
-    final Map<String, List<EnrichedShow>> weekdayGroups = {};
-    final List<EnrichedShow> laterShows = [];
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    const weekdays = [
-      'MONDAY',
-      'TUESDAY',
-      'WEDNESDAY',
-      'THURSDAY',
-      'FRIDAY',
-      'SATURDAY',
-      'SUNDAY',
-    ];
-
-    for (var show in shows) {
-      if ((show.rawShowData['status'] as String?) == 'STOPPED') continue;
-      if (!show.hasUpcoming || show.upcomingAirDate == null) {
-        // Show doesn't have upcoming info — skip from upcoming tab
-        continue;
-      }
-
-      final airDate = show.upcomingAirDate!;
-      final targetDate = DateTime(airDate.year, airDate.month, airDate.day);
-      final daysLeft = targetDate.difference(today).inDays;
-
-      if (daysLeft < 0) {
-        continue;
-      } else if (daysLeft == 0) {
-        continue;
-      } else if (daysLeft == 1) {
-        groupedShows['TOMORROW']!.add(show);
-      } else if (daysLeft < 7) {
-        final weekdayName = weekdays[targetDate.weekday - 1];
-        weekdayGroups.putIfAbsent(weekdayName, () => []).add(show);
-      } else {
-        laterShows.add(show);
-      }
-    }
-
-    // Sort LATER shows by upcoming air date ascending (earliest/soonest first)
-    laterShows.sort((a, b) => a.upcomingAirDate!.compareTo(b.upcomingAirDate!));
+    final groups = groupUpcoming(
+      // Shows without a dated next episode don't belong on this tab.
+      shows.where(
+        (show) =>
+            (show.rawShowData['status'] as String?) != 'STOPPED' &&
+            show.hasUpcoming &&
+            show.upcomingAirDate != null,
+      ),
+      dateOf: (show) => show.upcomingAirDate,
+      now: DateTime.now(),
+    );
 
     final List<Widget> slivers = [];
 
     void addGroup(String title, List<EnrichedShow> items) {
-      if (items.isEmpty) return;
-
       final List<Widget> groupSlivers = [_buildStickyHeader(title)];
 
       if (_isGridView) {
@@ -660,24 +653,9 @@ class DashboardPageState extends State<DashboardPage>
       slivers.add(SliverMainAxisGroup(slivers: groupSlivers));
     }
 
-    // Day headers carry the date, not just the weekday ("Friday, 19 Dec").
-    addGroup(
-      'Tomorrow · ${DateFormats.weekdayDayMonth(today.add(const Duration(days: 1)))}',
-      groupedShows['TOMORROW']!,
-    );
-
-    for (int i = 2; i < 7; i++) {
-      final targetDate = today.add(Duration(days: i));
-      final weekdayName = weekdays[targetDate.weekday - 1];
-      if (weekdayGroups.containsKey(weekdayName)) {
-        addGroup(
-          DateFormats.weekdayTitle(targetDate),
-          weekdayGroups[weekdayName]!,
-        );
-      }
+    for (final group in groups) {
+      addGroup(group.title, group.items);
     }
-
-    addGroup('Later', laterShows);
 
     if (slivers.isEmpty) {
       return AppEmptyState(
@@ -881,14 +859,10 @@ class DashboardPageState extends State<DashboardPage>
                 child: Builder(
                   builder: (context) {
                     final airDate = show.upcomingAirDate!;
-                    final now = DateTime.now();
-                    final today = DateTime(now.year, now.month, now.day);
-                    final targetDate = DateTime(
-                      airDate.year,
-                      airDate.month,
-                      airDate.day,
+                    final daysLeft = calendarDaysBetween(
+                      DateTime.now(),
+                      airDate,
                     );
-                    final daysLeft = targetDate.difference(today).inDays;
 
                     // Upcoming tab: Just show days left
                     return Column(
@@ -924,7 +898,7 @@ class DashboardPageState extends State<DashboardPage>
                           ),
                         ),
                         Text(
-                          DateFormats.weekdayDayMonth(targetDate),
+                          DateFormats.weekdayDayMonth(airDate),
                           style: AppTextStyles.xsBold.copyWith(
                             color: AppColors.textOnPrimary,
                             shadows: const [

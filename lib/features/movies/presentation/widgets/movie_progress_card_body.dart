@@ -105,7 +105,11 @@ class MovieProgressCardBody extends StatelessWidget {
           top: 0,
           bottom: 0,
           width: posterWidth,
-          child: _poster(context),
+          // Only the artwork is dimmed once watched; text keeps its contrast.
+          child: Opacity(
+            opacity: isWatched ? 0.6 : 1.0,
+            child: _poster(context),
+          ),
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: height),

@@ -118,7 +118,7 @@ Both are announced as headings by screen readers.
 | Widget | Look | Use for |
 | :--- | :--- | :--- |
 | `SectionHeader` / `SectionTitle` | 20pt bold, sentence case, primary text | Page sections: Explore rows (with "See all"), "Cast & crew", "More like this", "Where to watch", "Known for" |
-| `GroupLabel` | Small centred pill, upper case, secondary text | Groups inside a list: Shows / Movies "Watch next", "Tomorrow", weekdays |
+| `GroupLabel` | Small centred pill, upper case, secondary text | Groups inside a list: Shows / Movies "Watch next", "Tomorrow", days, months. Upcoming headings come from `groupUpcoming`, so both tabs match |
 
 Write section titles in sentence case ("More like this", not "MORE LIKE THIS").
 Profile's collapsible groups (dot + count + chevron) are a separate pattern.

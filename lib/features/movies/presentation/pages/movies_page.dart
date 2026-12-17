@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -19,11 +20,14 @@ import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../cubit/movie_watchlist_cubit.dart';
 import '../cubit/movie_watchlist_state.dart';
+import '../models/movie_sections.dart';
 import '../widgets/movie_progress_card_body.dart';
+import 'watched_movies_page.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/utils/date_formats.dart';
+import '../../../../core/utils/upcoming_groups.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
@@ -38,14 +42,34 @@ class MoviesPage extends StatefulWidget {
   State<MoviesPage> createState() => MoviesPageState();
 }
 
-class MoviesPageState extends State<MoviesPage> {
+class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
+  /// How much history the tab lists before "See all": four rows of posters.
+  static const int _historyPreviewCount = 12;
+
   final ScrollController watchlistScrollController = ScrollController();
   final ScrollController upcomingScrollController = ScrollController();
 
   bool _isGridView = true;
+  DateTime _shownDay = DateUtils.dateOnly(DateTime.now());
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Both tabs depend on today's date. If the app was left open overnight,
+  /// rebuild so "Tomorrow" and the day headings stay right.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (today != _shownDay) setState(() => _shownDay = today);
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     watchlistScrollController.dispose();
     upcomingScrollController.dispose();
     super.dispose();
@@ -130,20 +154,6 @@ class MoviesPageState extends State<MoviesPage> {
     return difference > 0 ? difference.toString() : null;
   }
 
-  String _getUpcomingGroup(String releaseDateStr) {
-    final releaseDate = _parseDateCached(releaseDateStr);
-    if (releaseDate == null) return 'LATER';
-    final now = DateTime.now();
-    final today = DateTime.utc(now.year, now.month, now.day);
-    final targetDate = DateTime.utc(
-      releaseDate.year,
-      releaseDate.month,
-      releaseDate.day,
-    );
-    final diff = targetDate.difference(today).inDays;
-    return diff <= 7 ? 'THIS WEEK' : 'LATER';
-  }
-
   String _formatReleaseDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '';
     return _formattedDateCache.putIfAbsent(dateStr, () {
@@ -159,61 +169,12 @@ class MoviesPageState extends State<MoviesPage> {
 
     return BlocBuilder<MovieWatchlistCubit, MovieWatchlistState>(
       builder: (context, state) {
-        List<Map<String, dynamic>> watchlist = [];
-        List<Map<String, dynamic>> upcoming = [];
+        var sections = const MovieSections();
         bool isLoading =
             state is MovieWatchlistLoading || state is MovieWatchlistInitial;
 
         if (state is MovieWatchlistSuccess) {
-          final now = DateTime.now();
-
-          String getMovieReleaseDate(Map<String, dynamic> movie) {
-            return (movie['releaseDate'] ??
-                        movie['release_date'] ??
-                        movie['firstAirDate'] ??
-                        movie['first_air_date'])
-                    as String? ??
-                '';
-          }
-
-          for (final movie in state.movies) {
-            final releaseDateStr = getMovieReleaseDate(movie);
-            final releaseDate = _parseDateCached(releaseDateStr);
-            bool released = false;
-            if (releaseDate != null) {
-              final today = DateTime.utc(now.year, now.month, now.day);
-              final relDay = DateTime.utc(
-                releaseDate.year,
-                releaseDate.month,
-                releaseDate.day,
-              );
-              released = !relDay.isAfter(today);
-            }
-
-            if (released) {
-              watchlist.add(movie);
-            } else {
-              upcoming.add(movie);
-            }
-          }
-
-          // Sort watchlist by release date descending (newest released first)
-          watchlist.sort((a, b) {
-            final aDate = _parseDateCached(getMovieReleaseDate(a));
-            final bDate = _parseDateCached(getMovieReleaseDate(b));
-            if (aDate == null) return 1;
-            if (bDate == null) return -1;
-            return bDate.compareTo(aDate);
-          });
-
-          // Sort upcoming by release date ascending (soonest to release first)
-          upcoming.sort((a, b) {
-            final aDate = _parseDateCached(getMovieReleaseDate(a));
-            final bDate = _parseDateCached(getMovieReleaseDate(b));
-            if (aDate == null) return 1;
-            if (bDate == null) return -1;
-            return aDate.compareTo(bDate);
-          });
+          sections = MovieSections.from(state.movies, now: DateTime.now());
         } else if (state is MovieWatchlistError) {
           return Scaffold(
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -286,8 +247,8 @@ class MoviesPageState extends State<MoviesPage> {
             ),
             body: TabBarView(
               children: [
-                _buildWatchListView(watchlist, isLoading, uid),
-                _buildUpcomingView(upcoming, isLoading, uid),
+                _buildWatchListView(sections, isLoading, uid),
+                _buildUpcomingView(sections.upcoming, isLoading, uid),
               ],
             ),
           ),
@@ -297,11 +258,11 @@ class MoviesPageState extends State<MoviesPage> {
   }
 
   Widget _buildWatchListView(
-    List<Map<String, dynamic>> items,
+    MovieSections sections,
     bool isLoading,
     String? uid,
   ) {
-    if (!isLoading && items.isEmpty) {
+    if (!isLoading && sections.watchNext.isEmpty && sections.history.isEmpty) {
       return AppEmptyState(
         icon: Icons.movie_filter_outlined,
         title: 'Your movie list is empty',
@@ -311,53 +272,10 @@ class MoviesPageState extends State<MoviesPage> {
       );
     }
 
-    final watchedHistory = items.where((i) => i['isWatched'] == true).toList();
-
-    // Sort watchedHistory by watchedAt descending (newest first)
-    watchedHistory.sort((a, b) {
-      try {
-        DateTime? normalize(Object? raw) {
-          if (raw == null) return null;
-          if (raw is DateTime) return raw;
-          if (raw is String) {
-            final trimmed = raw.trim();
-            if (trimmed.isEmpty || trimmed == 'null') return null;
-            return DateTime.tryParse(trimmed);
-          }
-          if (raw is num) {
-            final intVal = raw.toInt();
-            if (intVal < 10000000000) {
-              return DateTime.fromMillisecondsSinceEpoch(intVal * 1000);
-            }
-            return DateTime.fromMillisecondsSinceEpoch(intVal);
-          }
-          try {
-            final dynamic dyn = raw;
-            if (dyn.toDate is Function) {
-              return (dyn.toDate() as DateTime);
-            }
-          } catch (_) {}
-          return null;
-        }
-
-        final aDate = normalize(a['watchedAt']);
-        final bDate = normalize(b['watchedAt']);
-
-        if (aDate == null && bDate == null) return 0;
-        if (aDate == null) return 1;
-        if (bDate == null) return -1;
-        return bDate.compareTo(aDate);
-      } catch (_) {
-        return 0;
-      }
-    });
-
-    final watchNext = items.where((i) => i['isWatched'] != true).toList();
-
     // Generate dummy skeleton data if loading
     final displayWatchedHistory = isLoading
         ? <Map<String, dynamic>>[]
-        : watchedHistory;
+        : sections.history.take(_historyPreviewCount).toList();
     final displayWatchNext = isLoading
         ? List.generate(
             4,
@@ -370,7 +288,7 @@ class MoviesPageState extends State<MoviesPage> {
               'isWatched': false,
             },
           )
-        : watchNext;
+        : sections.watchNext;
 
     final watchedHistoryIndexMap = _buildIndexMap(displayWatchedHistory);
     final watchNextIndexMap = _buildIndexMap(displayWatchNext);
@@ -452,64 +370,61 @@ class MoviesPageState extends State<MoviesPage> {
               ),
             ],
             if (displayWatchedHistory.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: Opacity(
-                  opacity: 0.5,
-                  child: _buildCenteredHeaderRow('WATCHED HISTORY'),
-                ),
-              ),
-              if (_isGridView)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          childAspectRatio: 2 / 3,
+              SliverMainAxisGroup(
+                slivers: [
+                  _buildStickyHeader('Watched history'),
+                  if (_isGridView)
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                      sliver: SliverGrid(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              childAspectRatio: 2 / 3,
+                            ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => RepaintBoundary(
+                            key: ValueKey(
+                              'history_${displayWatchedHistory[index]['id']}',
+                            ),
+                            child: _buildMovieGridCard(
+                              displayWatchedHistory[index],
+                              uid,
+                            ),
+                          ),
+                          childCount: displayWatchedHistory.length,
+                          findChildIndexCallback: _findChildIndex(
+                            'history_',
+                            watchedHistoryIndexMap,
+                          ),
                         ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) => RepaintBoundary(
-                        key: ValueKey(
-                          'history_${displayWatchedHistory[index]['id']}',
-                        ),
-                        child: Opacity(
-                          opacity: 0.5,
-                          child: _buildMovieGridCard(
+                      ),
+                    )
+                  else
+                    SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) => RepaintBoundary(
+                          key: ValueKey(
+                            'history_${displayWatchedHistory[index]['id']}',
+                          ),
+                          child: _buildMovieProgressCard(
                             displayWatchedHistory[index],
                             uid,
                           ),
                         ),
-                      ),
-                      childCount: displayWatchedHistory.length,
-                      findChildIndexCallback: _findChildIndex(
-                        'history_',
-                        watchedHistoryIndexMap,
-                      ),
-                    ),
-                  ),
-                )
-              else
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) => RepaintBoundary(
-                      key: ValueKey(
-                        'history_${displayWatchedHistory[index]['id']}',
-                      ),
-                      child: Opacity(
-                        opacity: 0.5,
-                        child: _buildMovieProgressCard(
-                          displayWatchedHistory[index],
-                          uid,
+                        childCount: displayWatchedHistory.length,
+                        findChildIndexCallback: _findChildIndex(
+                          'history_',
+                          watchedHistoryIndexMap,
                         ),
                       ),
                     ),
-                    childCount: displayWatchedHistory.length,
-                    findChildIndexCallback: _findChildIndex(
-                      'history_',
-                      watchedHistoryIndexMap,
+                  if (sections.history.length > displayWatchedHistory.length)
+                    SliverToBoxAdapter(
+                      child: _buildSeeAllHistory(sections.history.length),
                     ),
-                  ),
-                ),
+                ],
+              ),
               const SliverToBoxAdapter(child: AppSpacing.gapH16),
             ],
             const SliverPadding(
@@ -538,8 +453,6 @@ class MoviesPageState extends State<MoviesPage> {
       );
     }
 
-    final groups = ['THIS WEEK', 'LATER'];
-
     // Skeleton placeholder items
     final displayItems = isLoading
         ? List.generate(
@@ -555,6 +468,11 @@ class MoviesPageState extends State<MoviesPage> {
             },
           )
         : items;
+    final groups = groupUpcoming(
+      displayItems,
+      dateOf: MovieSections.releaseDateOf,
+      now: DateTime.now(),
+    );
 
     return Stack(
       children: [
@@ -580,19 +498,13 @@ class MoviesPageState extends State<MoviesPage> {
         slivers: [
           const SliverPadding(padding: EdgeInsets.only(top: AppSpacing.xs)),
           ...groups.expand((group) {
-            final grouped = displayItems.where((i) {
-              final relDate = i['releaseDate'] as String? ?? '';
-              return _getUpcomingGroup(relDate) == group;
-            }).toList();
-
-            if (grouped.isEmpty) return <Widget>[];
-
+            final grouped = group.items;
             final groupedIndexMap = _buildIndexMap(grouped);
 
             return [
               SliverMainAxisGroup(
                 slivers: [
-                  _buildStickyHeader(group),
+                  _buildStickyHeader(group.title),
                   if (_isGridView)
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -665,10 +577,31 @@ class MoviesPageState extends State<MoviesPage> {
     );
   }
 
-  Widget _buildCenteredHeaderRow(String title) {
+  Widget _buildSeeAllHistory(int total) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Center(child: GroupLabel(title)),
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Center(
+        child: TextButton(
+          onPressed: () {
+            AppHaptics.lightImpact();
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const WatchedMoviesPage()),
+            );
+          },
+          style: TextButton.styleFrom(foregroundColor: context.primary),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'See all ${NumberFormat.decimalPattern().format(total)}',
+                style: AppTextStyles.smBold,
+              ),
+              const Icon(Icons.chevron_right_rounded, size: 18),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -1214,13 +1147,16 @@ class MoviesPageState extends State<MoviesPage> {
     final movieId = (item['id'] as num?)?.toInt() ?? 0;
 
     final title = item['title'] as String? ?? 'Movie';
+    final isWatched = item['isWatched'] == true;
 
     // One node per poster: title plus what the date overlay means, instead
     // of the overlay alone ("04 Dec").
     return Semantics(
       container: true,
       button: true,
-      label: _movieGridSemanticLabel(title, item['releaseDate'] as String?),
+      label:
+          _movieGridSemanticLabel(title, item['releaseDate'] as String?) +
+          (isWatched ? ', watched' : ''),
       child: GestureDetector(
       onTap: () {
         Navigator.push(
@@ -1245,41 +1181,45 @@ class MoviesPageState extends State<MoviesPage> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            posterPath != null && posterPath.isNotEmpty
-                ? CachedNetworkImage(
-                    imageUrl: _getImageUrl(posterPath),
-                    fit: BoxFit.cover,
-                    memCacheWidth: 360,
-                    placeholder: (context, url) => Container(
-                      color: context.palette.surfaceElevated,
-                      child: Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator.adaptive(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation(
-                              context.primary,
+            // Only the artwork is dimmed once watched.
+            Opacity(
+              opacity: isWatched ? 0.6 : 1.0,
+              child: posterPath != null && posterPath.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: _getImageUrl(posterPath),
+                        fit: BoxFit.cover,
+                        memCacheWidth: 360,
+                        placeholder: (context, url) => Container(
+                          color: context.palette.surfaceElevated,
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator.adaptive(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation(
+                                  context.primary,
+                                ),
+                              ),
                             ),
                           ),
                         ),
+                        errorWidget: (context, url, error) => Container(
+                          color: context.palette.surfaceElevated,
+                          child: Icon(
+                            Icons.movie_outlined,
+                            color: context.textTertiary,
+                          ),
+                        ),
+                      )
+                    : Container(
+                        color: context.palette.surfaceElevated,
+                        child: Icon(
+                          Icons.movie_creation_outlined,
+                          color: context.textTertiary,
+                        ),
                       ),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: context.palette.surfaceElevated,
-                      child: Icon(
-                        Icons.movie_outlined,
-                        color: context.textTertiary,
-                      ),
-                    ),
-                  )
-                : Container(
-                    color: context.palette.surfaceElevated,
-                    child: Icon(
-                      Icons.movie_creation_outlined,
-                      color: context.textTertiary,
-                    ),
-                  ),
+            ),
             if (item['releaseDate'] != null) ...[
               Positioned(
                 bottom: 0,

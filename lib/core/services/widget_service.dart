@@ -11,6 +11,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../features/dashboard/presentation/cubit/watchlist_enrichment_cubit.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/network/tmdb_client.dart';
+import '../../core/utils/upcoming_groups.dart';
 import '../../features/dashboard/presentation/models/enriched_show.dart';
 
 class WidgetService {
@@ -250,13 +251,7 @@ class WidgetService {
         String upcomingDetail = show.upcomingEpisodeTitle;
         if (show.upcomingAirDate != null) {
           final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
-          final targetDate = DateTime(
-            show.upcomingAirDate!.year,
-            show.upcomingAirDate!.month,
-            show.upcomingAirDate!.day,
-          );
-          final days = targetDate.difference(today).inDays;
+          final days = calendarDaysBetween(now, show.upcomingAirDate!);
 
           if (days > 0) {
             upcomingDetail = 'In $days days • $upcomingDetail';
