@@ -12,7 +12,7 @@ import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../domain/models/achievement.dart';
 import '../../domain/repositories/achievements_repository.dart';
 import '../../domain/services/achievements_service.dart';
-import '../widgets/achievement_unlock_banner.dart';
+import '../widgets/achievement_unlock_message.dart';
 import 'achievements_state.dart';
 
 class AchievementsCubit extends Cubit<AchievementsState> {
@@ -247,13 +247,9 @@ class AchievementsCubit extends Cubit<AchievementsState> {
       if (_loadedUid != uid) return;
       _unlockedMap.addAll(pendingUnlocksMap);
 
-      if (notify) {
-        final context = navigatorKey?.currentContext;
-        if (context != null && context.mounted) {
-          for (final achievement in newlyUnlocked) {
-            AchievementUnlockBanner.show(context, achievement);
-          }
-        }
+      final key = navigatorKey;
+      if (notify && key != null) {
+        AchievementUnlockMessage.show(key, newlyUnlocked);
       }
     }
   }

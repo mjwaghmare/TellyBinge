@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature, lerpDouble;
 import 'package:flutter/material.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -7,587 +6,161 @@ import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/date_formats.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../domain/models/achievement.dart';
 import '../../../../core/theme/app_radius.dart';
 
-/// A bottom sheet that shows detailed information about a single or stacked set of achievements.
+/// Shows one achievement: its badge, what it is for and how far along it is.
 class AchievementDetailBottomSheet extends StatelessWidget {
   final Achievement achievement;
-  final bool isCelebration;
 
-  const AchievementDetailBottomSheet({
-    super.key,
-    required this.achievement,
-    this.isCelebration = false,
-  });
+  const AchievementDetailBottomSheet({super.key, required this.achievement});
 
-  /// Calculates responsive sheet height ensuring proper breathing room and zero overflow.
-  static double calculateSheetHeight(
-    BuildContext context,
-    Achievement achievement, {
-    bool isCelebration = false,
-  }) {
-    final screenH = MediaQuery.of(context).size.height;
-    if (achievement.hasTiers) {
-      final ratio = isCelebration ? 0.32 : 0.37;
-      return (screenH * ratio).clamp(310.0, 350.0);
-    } else {
-      final hasProgress = !achievement.isUnlocked && !isCelebration;
-      final ratio = hasProgress ? 0.32 : 0.28;
-      return (screenH * ratio).clamp(250.0, 305.0);
-    }
-  }
-
-  /// Shows a single achievement bottom sheet.
-  static Future<void> show(
-    BuildContext context,
-    Achievement achievement, {
-    bool isCelebration = false,
-  }) {
-    return showStack(context, [achievement], isCelebration: isCelebration);
-  }
-
-  /// Shows a stacked set of achievements with a subtle ~4px-6px lip height and swipe transitions.
-  static Future<void> showStack(
-    BuildContext context,
-    List<Achievement> achievements, {
-    bool isCelebration = false,
-  }) {
-    if (achievements.isEmpty) return Future.value();
-
-    return showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
+  static Future<void> show(BuildContext context, Achievement achievement) {
+    return AppBottomSheet.show<void>(
+      context,
       isScrollControlled: true,
-      useRootNavigator: true,
-      builder: (_) => _AchievementStackBottomSheet(
-        achievements: achievements,
-        isCelebration: isCelebration,
-      ),
+      useSafeArea: true,
+      builder: (_) => AchievementDetailBottomSheet(achievement: achievement),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    final bottomMargin = (bottomPadding * 0.35).clamp(8.0, 12.0);
-    final sheetHeight = calculateSheetHeight(
-      context,
-      achievement,
-      isCelebration: isCelebration,
-    );
+    final tier = achievement.tier;
+    final isUnlocked = achievement.isUnlocked;
+    final tierColor = _tierColor(context, tier, isUnlocked);
+    final tierText = _tierTextColor(context, tier, isUnlocked);
 
-    return Container(
-      width: double.infinity,
-      height: sheetHeight,
-      margin: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        bottomMargin,
-      ),
-      decoration: BoxDecoration(
-        color: context.palette.surfaceOverlay,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: context.palette.border,
-          width: 1,
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.lg,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.4),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: _AchievementCardContent(
-        achievement: achievement,
-        isCelebration: isCelebration,
-      ),
-    );
-  }
-
-  static String _tierLabel(AchievementTier tier) {
-    return switch (tier) {
-      AchievementTier.none => '',
-      AchievementTier.bronze => 'BRONZE',
-      AchievementTier.silver => 'SILVER',
-      AchievementTier.gold => 'GOLD',
-      AchievementTier.diamond => 'DIAMOND',
-    };
-  }
-
-  static List<Color> _tierGradient(AchievementTier tier, bool isUnlocked) {
-    if (!isUnlocked) {
-      return const [AppColors.textTertiary, AppColors.borderDark];
-    }
-    return switch (tier) {
-      AchievementTier.none => [AppColors.primary, AppColors.primaryDark],
-      AchievementTier.bronze => const [AppColors.bronze, AppColors.bronzeDark],
-      AchievementTier.silver => const [AppColors.silver, AppColors.silverDark],
-      AchievementTier.gold => const [AppColors.gold, AppColors.goldDark],
-      AchievementTier.diamond => const [AppColors.diamond, AppColors.diamondDark],
-    };
-  }
-}
-
-class _AchievementStackBottomSheet extends StatefulWidget {
-  final List<Achievement> achievements;
-  final bool isCelebration;
-
-  const _AchievementStackBottomSheet({
-    required this.achievements,
-    this.isCelebration = false,
-  });
-
-  @override
-  State<_AchievementStackBottomSheet> createState() =>
-      _AchievementStackBottomSheetState();
-}
-
-class _AchievementStackBottomSheetState
-    extends State<_AchievementStackBottomSheet>
-    with SingleTickerProviderStateMixin {
-  int _currentIndex = 0;
-  double _dragOffset = 0.0;
-  late AnimationController _animController;
-  late Animation<double> _dismissAnimation;
-  bool _isDismissing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 260),
-    );
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
-  void _onDragUpdate(DragUpdateDetails details) {
-    if (_isDismissing) return;
-    setState(() {
-      _dragOffset = (_dragOffset + details.delta.dy).clamp(0.0, 400.0);
-    });
-  }
-
-  void _onDragEnd(DragEndDetails details) {
-    if (_isDismissing) return;
-    final velocity = details.primaryVelocity ?? 0.0;
-    if (_dragOffset > 60.0 || velocity > 320.0) {
-      _dismissCurrentCard();
-    } else {
-      // Spring back to 0 smoothly
-      final startOffset = _dragOffset;
-      _dismissAnimation =
-          Tween<double>(begin: startOffset, end: 0.0).animate(
-            CurvedAnimation(
-              parent: _animController,
-              curve: Curves.easeOutCubic,
-            ),
-          )..addListener(() {
-            setState(() {
-              _dragOffset = _dismissAnimation.value;
-            });
-          });
-      _animController.forward(from: 0.0);
-    }
-  }
-
-  void _dismissCurrentCard() {
-    _isDismissing = true;
-    AppHaptics.mediumImpact();
-    final currentAchievement = widget.achievements[_currentIndex];
-    final sheetHeight = AchievementDetailBottomSheet.calculateSheetHeight(
-      context,
-      currentAchievement,
-      isCelebration: widget.isCelebration,
-    );
-    final startOffset = _dragOffset;
-    _dismissAnimation =
-        Tween<double>(begin: startOffset, end: sheetHeight + 60.0).animate(
-          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
-        )..addListener(() {
-          setState(() {
-            _dragOffset = _dismissAnimation.value;
-          });
-        });
-
-    _animController.forward(from: 0.0).then((_) {
-      if (!mounted) return;
-      if (_currentIndex + 1 < widget.achievements.length) {
-        setState(() {
-          _currentIndex++;
-          _dragOffset = 0.0;
-          _isDismissing = false;
-        });
-      } else {
-        Navigator.of(context).pop();
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isLight = context.isLight;
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    final remaining = widget.achievements.length - _currentIndex;
-
-    if (remaining <= 0) return const SizedBox.shrink();
-
-    final activeAchievement = widget.achievements[_currentIndex];
-    final sheetHeight = AchievementDetailBottomSheet.calculateSheetHeight(
-      context,
-      activeAchievement,
-      isCelebration: widget.isCelebration,
-    );
-    const lipHeight = 5.0;
-    final totalStackHeight =
-        sheetHeight +
-        (remaining >= 3 ? lipHeight * 2 : (remaining == 2 ? lipHeight : 0));
-
-    // Progress fraction of the swipe dismissal from 0.0 to 1.0
-    final t = (_dragOffset / 110.0).clamp(0.0, 1.0);
-
-    // Color definitions for card layers
-    final topCardColor = context.palette.surfaceOverlay;
-    final card1Color = isLight
-        ? AppColors.lightSurfaceElevated
-        : AppColors.surfaceStackedDark;
-    final card2Color = isLight
-        ? AppColors.borderLight
-        : AppColors.surfaceStackedDarkElevated;
-
-    // Interpolated values for Background Card 1 promoting to Top Card
-    final card1Top = lerpDouble(lipHeight, lipHeight * 2, t) ?? lipHeight;
-    final card1Margin =
-        lerpDouble(AppSpacing.md + 4, AppSpacing.md, t) ?? AppSpacing.md;
-    final card1CurrentColor =
-        Color.lerp(card1Color, topCardColor, t) ?? card1Color;
-
-    // Interpolated values for Background Card 2 promoting to Card 1
-    final card2Top = lerpDouble(0, lipHeight, t) ?? 0;
-    final card2Margin =
-        lerpDouble(AppSpacing.md + 8, AppSpacing.md + 4, t) ??
-        (AppSpacing.md + 4);
-    final card2CurrentColor =
-        Color.lerp(card2Color, card1Color, t) ?? card2Color;
-
-    final bottomMargin = (bottomPadding * 0.35).clamp(8.0, 12.0);
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomMargin),
-      child: SizedBox(
-        width: double.infinity,
-        height: totalStackHeight,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.bottomCenter,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Background Card 3 (fades in as card 2 promotes if remaining >= 4)
-            if (remaining >= 4 && t > 0.0)
-              Positioned(
-                top: 0,
-                left: AppSpacing.md + 8,
-                right: AppSpacing.md + 8,
-                height: sheetHeight,
-                child: Opacity(
-                  opacity: t,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: card2Color,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                      border: Border.all(
-                        color: context.palette.border,
-                        width: 1,
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                      child: _AchievementCardContent(
-                        achievement: widget.achievements[_currentIndex + 3],
-                        isCelebration: widget.isCelebration,
-                      ),
-                    ),
+            const AppSheetHandle(),
+            AppSpacing.gapH24,
+            _BadgeEmblem(
+              achievement: achievement,
+              tierColor: tierColor,
+              size: 100,
+            ),
+            AppSpacing.gapH16,
+            if (tier != AchievementTier.none) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xxs,
+                ),
+                decoration: BoxDecoration(
+                  color: tierColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                  border: Border.all(color: tierText.withValues(alpha: 0.45)),
+                ),
+                child: Text(
+                  '${tier.label.toUpperCase()} TIER'
+                  '${achievement.isMaxTier ? ' (MAX)' : ''}',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.xxsBold.copyWith(
+                    color: tierText,
+                    letterSpacing: 1.0,
                   ),
                 ),
               ),
-
-            // Background Card 2 (3rd card in stack if remaining >= 3)
-            if (remaining >= 3)
-              Positioned(
-                top: card2Top,
-                left: card2Margin,
-                right: card2Margin,
-                height: sheetHeight,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: card2CurrentColor,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    border: Border.all(
-                      color: context.palette.border,
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: isLight ? 0.05 : 0.25,
-                        ),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    child: _AchievementCardContent(
-                      achievement: widget.achievements[_currentIndex + 2],
-                      isCelebration: widget.isCelebration,
-                    ),
-                  ),
-                ),
-              ),
-
-            // Background Card 1 (2nd card in stack if remaining >= 2)
-            if (remaining >= 2)
-              Positioned(
-                top: card1Top,
-                left: card1Margin,
-                right: card1Margin,
-                height: sheetHeight,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: card1CurrentColor,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    border: Border.all(
-                      color: context.palette.border,
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: isLight ? 0.06 : 0.3,
-                        ),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    child: _AchievementCardContent(
-                      achievement: widget.achievements[_currentIndex + 1],
-                      isCelebration: widget.isCelebration,
-                    ),
-                  ),
-                ),
-              ),
-
-            // Top / Active Card
-            Positioned(
-              bottom: 0,
-              left: AppSpacing.md,
-              right: AppSpacing.md,
-              height: sheetHeight,
-              child: GestureDetector(
-                onVerticalDragUpdate: _onDragUpdate,
-                onVerticalDragEnd: _onDragEnd,
-                child: Transform.translate(
-                  offset: Offset(0, _dragOffset),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: topCardColor,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                      border: Border.all(
-                        color: context.palette.border,
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isLight ? 0.1 : 0.45,
-                          ),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: _AchievementCardContent(
-                      achievement: activeAchievement,
-                      isCelebration: widget.isCelebration,
-                    ),
-                  ),
-                ),
+              AppSpacing.gapH12,
+            ],
+            Text(
+              achievement.title,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.lg.copyWith(
+                color: context.textPrimary,
+                fontWeight: FontWeight.bold,
               ),
             ),
+            AppSpacing.gapH8,
+            Text(
+              achievement.description,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.sm.copyWith(
+                color: context.textSecondary,
+                height: 1.4,
+              ),
+            ),
+            if (achievement.hasTiers) ...[
+              AppSpacing.gapH24,
+              _TierMilestoneStepper(achievement: achievement),
+              AppSpacing.gapH16,
+              _TierNextProgress(achievement: achievement),
+            ] else if (!isUnlocked) ...[
+              AppSpacing.gapH24,
+              _AchievementProgress(achievement: achievement),
+            ],
+            if (isUnlocked && achievement.unlockedAt != null) ...[
+              AppSpacing.gapH16,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.verified_rounded, size: 14, color: tierText),
+                  AppSpacing.gapW4,
+                  Flexible(
+                    child: Text(
+                      'Unlocked ${DateFormats.full(achievement.unlockedAt!)}',
+                      style: AppTextStyles.xs.copyWith(
+                        color: context.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
   }
-}
 
-/// Renders the complete centered achievement card content with generous breathing room.
-class _AchievementCardContent extends StatelessWidget {
-  final Achievement achievement;
-  final bool isCelebration;
+  /// The metal itself: badge, tints and outlines.
+  static Color _tierColor(
+    BuildContext context,
+    AchievementTier tier,
+    bool isUnlocked,
+  ) {
+    if (!isUnlocked) return AppColors.textTertiary;
+    return switch (tier) {
+      AchievementTier.none => context.primary,
+      AchievementTier.bronze => AppColors.bronze,
+      AchievementTier.silver => AppColors.silver,
+      AchievementTier.gold => AppColors.gold,
+      AchievementTier.diamond => AppColors.diamond,
+    };
+  }
 
-  const _AchievementCardContent({
-    required this.achievement,
-    this.isCelebration = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  /// The same tier, readable as text or a small icon on the sheet.
+  static Color _tierTextColor(
+    BuildContext context,
+    AchievementTier tier,
+    bool isUnlocked,
+  ) {
+    if (!isUnlocked) return context.textSecondary;
     final isLight = context.isLight;
-    final tierColors = AchievementDetailBottomSheet._tierGradient(
-      achievement.tier,
-      achievement.isUnlocked,
-    );
-
-    final showStepper = achievement.hasTiers;
-    final showTierProgress = achievement.hasTiers && !isCelebration;
-    final showSingleProgress =
-        !achievement.hasTiers && !achievement.isUnlocked && !isCelebration;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: Column(
-        children: [
-          // 1. Drag handle positioned at the top rim
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: isLight
-                  ? Colors.black.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(AppRadius.full),
-            ),
-          ),
-
-          // 2. Content below drag handle
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Centered Tier Pill (Placed ABOVE badge medallion)
-                if (achievement.tier != AchievementTier.none)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xxs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tierColors.first.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      border: Border.all(
-                        color: tierColors.first.withValues(alpha: 0.45),
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      '${AchievementDetailBottomSheet._tierLabel(achievement.tier)} TIER${achievement.isMaxTier ? ' (MAX)' : ''}',
-                      style: AppTextStyles.xxsBold.copyWith(
-                        color: tierColors.first,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ),
-
-                // Centered Badge Emblem
-                _BadgeEmblem(
-                  achievement: achievement,
-                  tierColors: tierColors,
-                  size: achievement.hasTiers
-                      ? 84
-                      : (achievement.isUnlocked ? 108 : 100),
-                ),
-
-                // Centered Title
-                Text(
-                  achievement.title,
-                  style: AppTextStyles.lg.copyWith(
-                    color: context.textPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-
-                // Centered Description
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
-                  child: Text(
-                    achievement.description,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.sm.copyWith(
-                      color: context.textSecondary,
-                      height: 1.35,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-
-                // Stepper for multi-tier badges
-                if (showStepper)
-                  _TierMilestoneStepper(achievement: achievement),
-
-                // Progress for multi-tier badges
-                if (showTierProgress)
-                  _TierNextProgress(achievement: achievement),
-
-                // Progress indicator for pending single-tier achievements
-                if (showSingleProgress)
-                  _AchievementProgress(achievement: achievement),
-
-                // Unlocked date tag for unlocked achievements
-                if (achievement.isUnlocked && achievement.unlockedAt != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.verified_rounded,
-                          size: 13,
-                          color: tierColors.first,
-                        ),
-                        AppSpacing.gapW4,
-                        Text(
-                          'Unlocked ${DateFormats.full(achievement.unlockedAt!)}',
-                          style: AppTextStyles.xs.copyWith(
-                            color: context.textTertiary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    return switch (tier) {
+      AchievementTier.none => context.primary,
+      AchievementTier.bronze =>
+        isLight ? AppColors.lightBronzeText : AppColors.bronzeText,
+      AchievementTier.silver =>
+        isLight ? AppColors.lightSilverText : AppColors.silver,
+      AchievementTier.gold =>
+        isLight ? AppColors.lightGoldText : AppColors.gold,
+      AchievementTier.diamond =>
+        isLight ? AppColors.lightDiamondText : AppColors.diamond,
+    };
   }
 }
 
@@ -606,47 +179,58 @@ class _TierMilestoneStepper extends StatelessWidget {
     final entries = tiers.entries.toList();
     final currentVal = achievement.currentValue;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (int i = 0; i < entries.length; i++) ...[
-            _buildMilestoneNode(context, entries[i], currentVal, isLight),
-            if (i < entries.length - 1)
-              Expanded(
-                child: Container(
-                  height: 24,
-                  alignment: Alignment.center,
-                  child: Container(
-                    height: 2.5,
-                    decoration: BoxDecoration(
-                      color: currentVal >= entries[i + 1].value
-                          ? (context.palette.accentText)
-                          : (context.palette.border),
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ],
+    Widget line(int index) => Expanded(
+      child: Container(
+        height: 2.5,
+        // The line into tier [index]; none before the first or after the last.
+        color: index <= 0 || index >= entries.length
+            ? Colors.transparent
+            : currentVal >= entries[index].value
+            ? context.palette.accentText
+            : context.palette.border,
       ),
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < entries.length; i++)
+          Expanded(
+            child: _buildMilestone(
+              context,
+              entries[i],
+              currentVal,
+              isLight,
+              before: line(i),
+              after: line(i + 1),
+            ),
+          ),
+      ],
     );
   }
 
-  Widget _buildMilestoneNode(
+  Widget _buildMilestone(
     BuildContext context,
     MapEntry<AchievementTier, int> entry,
     int currentVal,
-    bool isLight,
-  ) {
+    bool isLight, {
+    required Widget before,
+    required Widget after,
+  }) {
     final tier = entry.key;
     final target = entry.value;
     final isReached = currentVal >= target;
     final isNext = achievement.nextTier == tier;
-    final tierColors = AchievementDetailBottomSheet._tierGradient(tier, true);
-    final tierColor = tierColors.first;
+    final tierColor = AchievementDetailBottomSheet._tierColor(
+      context,
+      tier,
+      true,
+    );
+    final tierText = AchievementDetailBottomSheet._tierTextColor(
+      context,
+      tier,
+      true,
+    );
 
     final Color nodeBg;
     final Color nodeBorder;
@@ -654,11 +238,11 @@ class _TierMilestoneStepper extends StatelessWidget {
 
     if (isReached) {
       nodeBg = tierColor.withValues(alpha: isLight ? 0.16 : 0.26);
-      nodeBorder = tierColor;
+      nodeBorder = isLight ? tierText : tierColor;
       nodeContent = Icon(
         Icons.check_rounded,
         size: 13,
-        color: isLight ? tierColor : AppColors.textOnPrimary,
+        color: isLight ? tierText : AppColors.textOnPrimary,
       );
     } else if (isNext) {
       nodeBg = context.primary.withValues(alpha: isLight ? 0.14 : 0.22);
@@ -681,10 +265,6 @@ class _TierMilestoneStepper extends StatelessWidget {
       );
     }
 
-    final rawTier = AchievementDetailBottomSheet._tierLabel(tier);
-    final tierTitle = rawTier.isNotEmpty
-        ? '${rawTier[0]}${rawTier.substring(1).toLowerCase()}'
-        : '';
     final targetLabel = target >= 1000
         ? '${(target / 1000).toStringAsFixed(target % 1000 == 0 ? 0 : 1)}k'
         : '$target';
@@ -692,28 +272,27 @@ class _TierMilestoneStepper extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: nodeBg,
-            border: Border.all(color: nodeBorder, width: 1.5),
-            boxShadow: isReached
-                ? [
-                    BoxShadow(
-                      color: tierColor.withValues(alpha: 0.25),
-                      blurRadius: 6,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Center(child: nodeContent),
+        Row(
+          children: [
+            before,
+            Container(
+              width: 24,
+              height: 24,
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: nodeBg,
+                border: Border.all(color: nodeBorder, width: 1.5),
+              ),
+              child: Center(child: nodeContent),
+            ),
+            after,
+          ],
         ),
         const SizedBox(height: 4),
-        Text(
-          tierTitle,
-          style: AppTextStyles.xxs.copyWith(
+        _fit(
+          tier.label,
+          AppTextStyles.xxs.copyWith(
             fontWeight: isNext
                 ? FontWeight.bold
                 : (isReached ? FontWeight.w600 : FontWeight.normal),
@@ -724,12 +303,12 @@ class _TierMilestoneStepper extends StatelessWidget {
                     : (context.textTertiary)),
           ),
         ),
-        Text(
+        _fit(
           targetLabel,
-          style: AppTextStyles.xxs.copyWith(
+          AppTextStyles.xxs.copyWith(
             fontWeight: FontWeight.w500,
             color: isReached
-                ? (isLight ? tierColor : AppColors.primaryLight)
+                ? (isLight ? tierText : AppColors.primaryLight)
                 : (context.textTertiary),
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -737,6 +316,15 @@ class _TierMilestoneStepper extends StatelessWidget {
       ],
     );
   }
+
+  /// Four names share the row, so a long one shrinks rather than being cut.
+  Widget _fit(String text, TextStyle style) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, style: style),
+    ),
+  );
 }
 
 /// Renders the next tier milestone goal and progress indicator.
@@ -748,7 +336,10 @@ class _TierNextProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    if (achievement.isMaxTier) {
+    if (achievement.isMaxTier || achievement.nextTier == null) {
+      final color = context.isLight
+          ? AppColors.lightOnSuccessContainer
+          : AppColors.success;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
         decoration: BoxDecoration(
@@ -762,17 +353,15 @@ class _TierNextProgress extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.stars_rounded,
-              color: AppColors.success,
-              size: 15,
-            ),
+            Icon(Icons.stars_rounded, color: color, size: 15),
             const SizedBox(width: 5),
-            Text(
-              'ALL TIERS COMPLETED',
-              style: AppTextStyles.xxsBold.copyWith(
-                color: AppColors.success,
-                letterSpacing: 0.6,
+            Flexible(
+              child: Text(
+                'ALL TIERS COMPLETED',
+                style: AppTextStyles.xxsBold.copyWith(
+                  color: color,
+                  letterSpacing: 0.6,
+                ),
               ),
             ),
           ],
@@ -786,52 +375,11 @@ class _TierNextProgress extends StatelessWidget {
     final remaining = (nextTarget - current).clamp(0, nextTarget);
     final progress =
         nextTarget > 0 ? (current / nextTarget).clamp(0.0, 1.0) : 0.0;
-    final rawTier = nextTier != null
-        ? AchievementDetailBottomSheet._tierLabel(nextTier)
-        : '';
-    final nextTierTitle = rawTier.isNotEmpty
-        ? '${rawTier[0]}${rawTier.substring(1).toLowerCase()} Tier'
-        : 'Next Tier';
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Next: $nextTierTitle ($current / $nextTarget)',
-                style: AppTextStyles.xsMedium.copyWith(
-                  color: context.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              Text(
-                '$remaining remaining',
-                style: AppTextStyles.xsMedium.copyWith(
-                  color: context.palette.accentText,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: context.palette.border,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                context.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return _LabelledProgress(
+      label: 'Next: ${nextTier?.label} ($current / $nextTarget)',
+      remaining: remaining,
+      value: progress,
     );
   }
 }
@@ -848,45 +396,61 @@ class _AchievementProgress extends StatelessWidget {
     final target = achievement.targetValue;
     final remaining = (target - current).clamp(0, target);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$current / $target completed',
-                style: AppTextStyles.xsMedium.copyWith(
-                  color: context.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              Text(
-                '$remaining remaining',
-                style: AppTextStyles.xsMedium.copyWith(
-                  color: context.palette.accentText,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            child: LinearProgressIndicator(
-              value: achievement.progress,
-              minHeight: 6,
-              backgroundColor: context.palette.border,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                context.primary,
+    return _LabelledProgress(
+      label: '$current / $target completed',
+      remaining: remaining,
+      value: achievement.progress,
+    );
+  }
+}
+
+/// A progress bar under "how far" on the left and "how many left" on the
+/// right, which wraps below when the text is large.
+class _LabelledProgress extends StatelessWidget {
+  final String label;
+  final int remaining;
+  final double value;
+
+  const _LabelledProgress({
+    required this.label,
+    required this.remaining,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyles.xsMedium.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: AppSpacing.sm,
+          children: [
+            Text(label, style: style.copyWith(color: context.textSecondary)),
+            Text(
+              '$remaining remaining',
+              style: style.copyWith(
+                color: context.palette.accentText,
+                fontWeight: FontWeight.w600,
               ),
             ),
+          ],
+        ),
+        AppSpacing.gapH8,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 6,
+            backgroundColor: context.palette.border,
+            valueColor: AlwaysStoppedAnimation<Color>(context.primary),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -896,12 +460,12 @@ class _AchievementProgress extends StatelessWidget {
 /// dynamic specular lighting, and metallic gleam shimmer).
 class _BadgeEmblem extends StatefulWidget {
   final Achievement achievement;
-  final List<Color> tierColors;
+  final Color tierColor;
   final double size;
 
   const _BadgeEmblem({
     required this.achievement,
-    required this.tierColors,
+    required this.tierColor,
     required this.size,
   });
 
@@ -949,14 +513,6 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
   }
 
   @override
-  void didUpdateWidget(_BadgeEmblem oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.achievement != oldWidget.achievement) {
-      _controller.forward(from: 0.0);
-    }
-  }
-
-  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -972,8 +528,7 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
   Widget build(BuildContext context) {
     final size = widget.size;
     final achievement = widget.achievement;
-    final tierColors = widget.tierColors;
-    final primaryTierColor = tierColors.first;
+    final primaryTierColor = widget.tierColor;
 
     return RepaintBoundary(
       child: GestureDetector(
@@ -1002,23 +557,9 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
                   ..setEntry(3, 2, 0.0018) // realistic camera perspective
                   ..rotateX(-0.14) // pitch tilt down so circular disc shows 3D elliptical depth
                   ..rotateY(flipVal), // 3D spin
-                child: Container(
+                child: SizedBox(
                   width: size,
                   height: size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: achievement.isUnlocked
-                        ? [
-                            BoxShadow(
-                              color: primaryTierColor.withValues(
-                                alpha: 0.35 * _controller.value,
-                              ),
-                              blurRadius: 28,
-                              spreadRadius: 4,
-                            ),
-                          ]
-                        : null,
-                  ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -1140,7 +681,6 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
 
   Widget _buildFrontFace(BuildContext context, double size) {
     final achievement = widget.achievement;
-    final tierColors = widget.tierColors;
 
     final imageContent = Image.asset(
       achievement.assetPath,
@@ -1154,7 +694,7 @@ class _BadgeEmblemState extends State<_BadgeEmblem>
         child: Icon(
           achievement.icon,
           size: size * 0.4,
-          color: tierColors.first,
+          color: widget.tierColor,
         ),
       ),
     );

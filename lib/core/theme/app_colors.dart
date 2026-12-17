@@ -72,21 +72,19 @@ class AppColors {
 
   // 4b. Achievement Tier Tokens
   static const Color bronze = Color(0xFFCD7F32);
-  static const Color bronzeDark = Color(0xFFA0522D);
   static const Color silver = Color(0xFFC0C0C0);
-  static const Color silverDark = Color(0xFF808080);
   static const Color gold = Color(0xFFFFD700);
-  static const Color goldDark = Color(0xFFDAA520);
   static const Color diamond = Color(0xFFB9F2FF);
-  static const Color diamondDark = Color(0xFF4FC3F7);
+  // Tier names and ticks: at least 4.5:1 on sheets and on their own tint.
+  static const Color bronzeText = Color(0xFFE3A064); // Dark mode
+  static const Color lightBronzeText = Color(0xFF874A12);
+  static const Color lightSilverText = Color(0xFF565A60);
+  static const Color lightGoldText = Color(0xFF6E5200);
+  static const Color lightDiamondText = Color(0xFF00596B);
 
   // 4c. Partner & Service Tokens
   static const Color tmdbDarkBlue = Color(0xFF032541);
   static const Color tmdbLightBlue = Color(0xFF01B4E4);
-
-  // 4d. Stacked Surface Tokens
-  static const Color surfaceStackedDark = Color(0xFF2E2E2E);
-  static const Color surfaceStackedDarkElevated = Color(0xFF383838);
 
   // 5. Text Tokens (Dark Mode)
   static const Color textPrimary = Color(

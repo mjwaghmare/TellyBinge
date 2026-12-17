@@ -440,7 +440,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   onTap: () {
                     AppHaptics.lightImpact();
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AchievementsPage()));
+                    Navigator.push(context, AchievementsPage.route());
                   },
                 );
               },

@@ -877,7 +877,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                         AppHaptics.lightImpact();
                                         Navigator.push(
                                           context,
-                                          MaterialPageRoute(builder: (_) => const AchievementsPage()),
+                                          AchievementsPage.route(),
                                         );
                                       },
                                     ),

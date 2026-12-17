@@ -19,6 +19,13 @@ import '../../../../core/theme/app_radius.dart';
 class AchievementsPage extends StatelessWidget {
   const AchievementsPage({super.key});
 
+  static const String routeName = 'achievements';
+
+  static Route<void> route() => MaterialPageRoute<void>(
+    settings: const RouteSettings(name: routeName),
+    builder: (_) => const AchievementsPage(),
+  );
+
   @override
   Widget build(BuildContext context) {
     return const _AchievementsView();

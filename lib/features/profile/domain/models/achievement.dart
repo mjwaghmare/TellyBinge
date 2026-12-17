@@ -5,7 +5,18 @@ import 'package:flutter/material.dart';
 enum AchievementCategory { volume, habits, genres, streaks, special }
 
 /// Visual tier for multi-level achievements.
-enum AchievementTier { none, bronze, silver, gold, diamond }
+enum AchievementTier {
+  none(''),
+  bronze('Bronze'),
+  silver('Silver'),
+  gold('Gold'),
+  diamond('Diamond');
+
+  const AchievementTier(this.label);
+
+  /// Name shown to the user; empty for [none].
+  final String label;
+}
 
 /// A single achievement definition with its current progress state.
 class Achievement extends Equatable {

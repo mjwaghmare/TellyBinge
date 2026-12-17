@@ -290,6 +290,9 @@ The tick is always `Icons.check_rounded`.
   padding, `AppSheetIcon` (56px circle, violet or red tint), `lg` bold title,
   `sm` secondary message, then 48pt buttons. Spacing: handle → 24 → icon →
   16 → title → 8 → message → 24 → buttons.
+- **Good news that isn't an answer to a tap** (achievement unlocked) never opens
+  a sheet by itself: use an `AppSnackbar` with a "View" button. Wait with
+  `AppSnackbar.whenClosed` so it can't cut an Undo short.
 - **Inputs inside a sheet**: fill with `lightBackground` / `surface` so they
   stand out from the sheet background.
 - **Exceptions**: full-screen browsing sheets (Surprise Me) keep a Level 1

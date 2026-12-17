@@ -22,12 +22,24 @@ class AppSnackbar {
           ? const Duration(minutes: 10)
           : actionDuration + const Duration(seconds: 2);
 
+  static ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _current;
+  static ScaffoldMessengerState? _currentMessenger;
+  static final List<VoidCallback> _whenClosed = [];
+
+  static bool get isShowing =>
+      _current != null && (_currentMessenger?.mounted ?? false);
+
+  /// Runs [callback] once the snackbar on screen, and any that replaces it,
+  /// has closed. For messages that must not cut an Undo short.
+  static void whenClosed(VoidCallback callback) => _whenClosed.add(callback);
+
   /// [onDismissed] runs when a snackbar with an action closes without the
   /// action being used (timeout, swipe, Dismiss, or replaced by another).
   static void show(
     BuildContext context, {
     required String message,
     required AppSnackbarType type,
+    IconData? icon,
     Duration duration = const Duration(seconds: 3),
     String? actionLabel,
     VoidCallback? onAction,
@@ -45,6 +57,7 @@ class AppSnackbar {
         context,
         message: message,
         type: type,
+        icon: icon,
         duration: duration,
         actionLabel: actionLabel,
         persist: persist,
@@ -58,6 +71,18 @@ class AppSnackbar {
         onClose: persist ? messenger.hideCurrentSnackBar : null,
       ),
     );
+    _current = controller;
+    _currentMessenger = messenger;
+    controller.closed.then((_) {
+      // A newer snackbar has taken its place: wait for that one instead.
+      if (!identical(_current, controller)) return;
+      _current = null;
+      final waiting = List.of(_whenClosed);
+      _whenClosed.clear();
+      for (final callback in waiting) {
+        callback();
+      }
+    });
     if (onDismissed != null) {
       controller.closed.then((_) {
         if (!actionTaken) onDismissed();
@@ -140,6 +165,7 @@ class AppSnackbar {
     BuildContext context, {
     required String message,
     required AppSnackbarType type,
+    IconData? icon,
     Duration duration = const Duration(seconds: 3),
     String? actionLabel,
     VoidCallback? onAction,
@@ -149,7 +175,7 @@ class AppSnackbar {
     final isLight = AppColors.isLight(context);
     final hasAction = actionLabel != null && onAction != null;
 
-    final (Color accentColor, IconData icon) = switch (type) {
+    final (Color accentColor, IconData typeIcon) = switch (type) {
       AppSnackbarType.info => (context.primary, Icons.info_outline_rounded),
       AppSnackbarType.success => (
         AppColors.success,
@@ -207,7 +233,7 @@ class AppSnackbar {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Icon(icon, color: accentColor, size: 18),
+              child: Icon(icon ?? typeIcon, color: accentColor, size: 18),
             ),
             AppSpacing.gapW12,
             Expanded(

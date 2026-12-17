@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:popverse/core/theme/app_theme.dart';
 import 'package:popverse/features/profile/domain/models/achievement.dart';
 import 'package:popverse/features/profile/presentation/widgets/achievement_detail_bottom_sheet.dart';
 
@@ -66,7 +68,7 @@ void main() {
     },
   );
 
-  Widget createTestWidget(Achievement achievement, {bool isCelebration = false}) {
+  Widget createTestWidget(Achievement achievement) {
     return MaterialApp(
       home: Scaffold(
         body: Builder(
@@ -74,7 +76,6 @@ void main() {
             onPressed: () => AchievementDetailBottomSheet.show(
               context,
               achievement,
-              isCelebration: isCelebration,
             ),
             child: const Text('Open Sheet'),
           ),
@@ -121,7 +122,7 @@ void main() {
     expect(find.text('Diamond'), findsOneWidget);
 
     // Verify next tier progress towards Gold
-    expect(find.text('Next: Gold Tier (100 / 250)'), findsOneWidget);
+    expect(find.text('Next: Gold (100 / 250)'), findsOneWidget);
     expect(find.text('150 remaining'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
@@ -137,15 +138,67 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
-  testWidgets('celebration mode does NOT show progress indicator for multi-tier achievements', (tester) async {
-    await tester.pumpWidget(createTestWidget(multiTierSilver, isCelebration: true));
-    await tester.tap(find.text('Open Sheet'));
-    await tester.pumpAndSettle();
+  testWidgets('nothing is cut off on small screens or with large text', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final loader = FontLoader('PlusJakartaSans');
+      for (final weight in const [
+        'Regular',
+        'Medium',
+        'SemiBold',
+        'Bold',
+        'ExtraBold',
+      ]) {
+        loader.addFont(
+          rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'),
+        );
+      }
+      await loader.load();
+    });
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final unlockedAt = DateTime(2026, 12, 30);
 
-    expect(find.text('Movie Buff'), findsOneWidget);
-    expect(find.text('SILVER TIER'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(find.textContaining('remaining'), findsNothing);
+    for (final size in const [Size(320, 640), Size(360, 780), Size(640, 320)]) {
+      tester.view.physicalSize = size;
+      for (final scale in const [1.0, 1.3, 2.0]) {
+        for (final achievement in [
+          singleTierPending,
+          singleTierCompleted.copyWith(unlockedAt: unlockedAt),
+          multiTierSilver.copyWith(unlockedAt: unlockedAt),
+          multiTierDiamond.copyWith(unlockedAt: unlockedAt),
+        ]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              key: UniqueKey(),
+              theme: AppTheme.darkTheme(),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () =>
+                      AchievementDetailBottomSheet.show(context, achievement),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          );
+          await tester.tap(find.text('Open'));
+          await tester.pumpAndSettle();
+          expect(find.text(achievement.title), findsOneWidget);
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '${achievement.id} at $size, text x$scale',
+          );
+        }
+      }
+    }
   });
 
   testWidgets('badge emblem plays entrance animation and can be tapped to re-spin', (tester) async {
