@@ -135,6 +135,11 @@ follows the finger. After every tear, set `isLoading` for
 `TicketCard.shimmerDuration` before saving: only that card shimmers, and it
 never moves or leaves the list before the shimmer has played.
 
+### Watch progress on posters
+Use [`PosterProgressBar`](lib/core/widgets/poster_progress_bar.dart), 4pt in from
+the poster's edges. Don't put a bare bar on the edge: white disappears into the
+page in light mode.
+
 ### Image sizes
 Ask TMDB for an image close to the size it is drawn at. Posters in lists and
 grids use `w342` on every screen, so a poster is downloaded once and shared.

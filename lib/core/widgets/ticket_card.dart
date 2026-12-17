@@ -666,8 +666,8 @@ class TicketStubCountdown extends StatelessWidget {
 enum _TicketSide { details, stub }
 
 /// Half of a ticket: rounded outer corners, quarter-circle notches where it
-/// meets the other half. Light mode adds an outline, since a white card on a
-/// near-white page would hide the shape.
+/// meets the other half. Outlined, because the card and the page are too close
+/// in colour, in light and dark alike, to show the shape on their own.
 class _TicketPiece extends StatelessWidget {
   const _TicketPiece({
     required this.side,
@@ -687,11 +687,10 @@ class _TicketPiece extends StatelessWidget {
       clipper: _TicketClipper(side, ripped),
       child: ColoredBox(color: color, child: child),
     );
-    if (!context.isLight) return clipped;
     return CustomPaint(
       foregroundPainter: _OutlinePainter(
         side,
-        context.textTertiary.withValues(alpha: 0.35),
+        context.textTertiary.withValues(alpha: context.isLight ? 0.35 : 0.5),
         ripped,
       ),
       child: clipped,

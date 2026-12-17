@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/status_colors.dart';
+import '../../../../core/widgets/poster_progress_bar.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/theme/app_radius.dart';
 
@@ -32,7 +33,6 @@ class LibraryPosterBadges extends StatelessWidget {
   final bool showStopped;
 
   static const double _inset = 4.0;
-  static const double _progressHeight = 5.0;
 
   @override
   Widget build(BuildContext context) {
@@ -54,15 +54,10 @@ class LibraryPosterBadges extends StatelessWidget {
           ),
         if (hasProgress) ...[
           Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: LinearProgressIndicator(
-              value: (watchedCount / totalEpisodes).clamp(0.0, 1.0),
-              minHeight: _progressHeight,
-              backgroundColor: Colors.black.withValues(alpha: 0.45),
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
-            ),
+            bottom: _inset,
+            left: _inset,
+            right: _inset,
+            child: PosterProgressBar(value: watchedCount / totalEpisodes),
           ),
           Positioned(
             top: _inset,
@@ -84,7 +79,7 @@ class LibraryPosterBadges extends StatelessWidget {
           Positioned(
             left: _inset,
             right: _inset,
-            bottom: _inset + (hasProgress ? _progressHeight : 0),
+            bottom: _inset + (hasProgress ? PosterProgressBar.height + _inset : 0),
             // Shrinks rather than overflows with a large system font.
             child: const FittedBox(
               fit: BoxFit.scaleDown,

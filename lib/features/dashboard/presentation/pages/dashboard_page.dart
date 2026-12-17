@@ -25,6 +25,7 @@ import '../models/enriched_show.dart';
 import '../../domain/models/watch_history_item.dart';
 import '../../../../core/services/widget_service.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/widgets/poster_progress_bar.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
@@ -799,17 +800,10 @@ class DashboardPageState extends State<DashboardPage>
                   ),
             if (showProgress && totalEpisodes > 0) ...[
               Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 5.0,
-                  backgroundColor: Colors.black.withValues(alpha: 0.45),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.primary,
-                  ),
-                ),
+                bottom: 4,
+                left: 4,
+                right: 4,
+                child: PosterProgressBar(value: progress),
               ),
               Positioned(
                 top: 4,
