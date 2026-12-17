@@ -9,7 +9,8 @@ import '../../data/explore_sources.dart';
 import '../../../../core/widgets/selection_mark.dart';
 import '../../../../core/theme/app_radius.dart';
 
-/// Reusable pill filter button and bottom sheet for language selection.
+/// Plain "All ▾" text button and bottom sheet for language selection. A picked
+/// language shows as its letter ("हि"), so a long name never takes more room.
 ///
 /// Used across Explore and Surprise Me sections.
 class ExploreLanguageFilterButton extends StatelessWidget {
@@ -17,7 +18,6 @@ class ExploreLanguageFilterButton extends StatelessWidget {
     super.key,
     required this.selectedLanguage,
     required this.onLanguageChanged,
-    this.height = 44.0,
     this.sheetTitle = 'Filter by Language',
     this.sheetSubtitle,
     this.languages = kExploreLanguages,
@@ -28,9 +28,6 @@ class ExploreLanguageFilterButton extends StatelessWidget {
 
   /// Callback when a language is selected (or `null` when 'All' is picked).
   final ValueChanged<String?> onLanguageChanged;
-
-  /// Height of the pill button.
-  final double height;
 
   /// Title displayed in the language bottom sheet.
   final String sheetTitle;
@@ -116,7 +113,6 @@ class ExploreLanguageFilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final selected = selectedLanguage != null
         ? languages.cast<ExploreLanguageOption?>().firstWhere(
             (l) => l?.code == selectedLanguage,
@@ -124,9 +120,12 @@ class ExploreLanguageFilterButton extends StatelessWidget {
           )
         : null;
     final isFiltered = selected != null;
+    final color = isFiltered ? context.textPrimary : context.textSecondary;
 
     return Semantics(
       button: true,
+      excludeSemantics: true,
+      onTap: () => _showSheet(context),
       label: isFiltered
           ? 'Language filter, currently ${selected.label}'
           : 'Language filter, currently all languages',
@@ -137,63 +136,27 @@ class ExploreLanguageFilterButton extends StatelessWidget {
           child: InkWell(
             onTap: () => _showSheet(context),
             borderRadius: BorderRadius.circular(AppRadius.md),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: height,
-              padding: const EdgeInsets.symmetric(horizontal: 10.0),
-              decoration: BoxDecoration(
-                color: isFiltered
-                    ? (isLight
-                          ? AppColors.lightPrimaryContainer
-                          : AppColors.primaryDark.withValues(alpha: 0.35))
-                    : (context.palette.surfaceElevated),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: isFiltered
-                      ? (context.primary)
-                      : (context.palette.border),
-                  width: isFiltered ? 1.5 : 1.0,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.xs,
+                  right: AppSpacing.xxs,
                 ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isFiltered) ...[
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                     Text(
-                      selected.label,
-                      style: AppTextStyles.xsBold.copyWith(
-                        color: context.palette.accentText,
-                      ),
+                      selected?.glyph ?? 'All',
+                      style: (isFiltered
+                              ? AppTextStyles.mdBold
+                              : AppTextStyles.xsBold)
+                          .copyWith(color: color),
                     ),
-                    AppSpacing.gapW4,
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.success,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ] else ...[
-                    Icon(
-                      Icons.translate_rounded,
-                      size: 16,
-                      color: context.textSecondary,
-                    ),
-                    AppSpacing.gapW4,
-                    Text(
-                      'All',
-                      style: AppTextStyles.xsBold.copyWith(
-                        color: context.textSecondary,
-                      ),
-                    ),
-                    Icon(
-                      Icons.arrow_drop_down_rounded,
-                      size: 18,
-                      color: context.textTertiary,
-                    ),
+                    Icon(Icons.arrow_drop_down_rounded, size: 20, color: color),
                   ],
-                ],
+                ),
               ),
             ),
           ),

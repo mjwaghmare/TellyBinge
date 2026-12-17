@@ -17,11 +17,10 @@ void main() {
       );
 
       expect(find.text('All'), findsOneWidget);
-      expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
       expect(find.byIcon(Icons.arrow_drop_down_rounded), findsOneWidget);
     });
 
-    testWidgets('renders filtered state with the full language name', (tester) async {
+    testWidgets('shows a picked language as its letter, read out in full', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -33,8 +32,13 @@ void main() {
         ),
       );
 
-      expect(find.text('Japanese'), findsOneWidget);
+      expect(find.text('日'), findsOneWidget);
+      expect(find.text('Japanese'), findsNothing);
       expect(find.text('All'), findsNothing);
+      expect(
+        find.bySemanticsLabel('Language filter, currently Japanese'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tapping button opens action sheet and selecting language fires callback', (
@@ -57,7 +61,7 @@ void main() {
         ),
       );
 
-      // Tap on the pill button
+      // Tap on the button
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
 
@@ -75,7 +79,7 @@ void main() {
 
       // Callback received 'hi'
       expect(changed, 'hi');
-      expect(find.text('Hindi'), findsOneWidget);
+      expect(find.text('हि'), findsOneWidget);
     });
 
     testWidgets('selecting All fires callback with null', (tester) async {
@@ -97,10 +101,10 @@ void main() {
       );
 
       // Initial state is Hindi
-      expect(find.text('Hindi'), findsOneWidget);
+      expect(find.text('हि'), findsOneWidget);
 
       // Tap to open sheet
-      await tester.tap(find.text('Hindi'));
+      await tester.tap(find.text('हि'));
       await tester.pumpAndSettle();
 
       // Tap All

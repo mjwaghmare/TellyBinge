@@ -407,7 +407,6 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
     return ExploreLanguageFilterButton(
       selectedLanguage: _language,
       onLanguageChanged: (lang) => _applyLanguage(lang ?? 'all'),
-      height: 34.0,
       sheetSubtitle: _tabController.index == 0
           ? 'Discover surprise TV shows in your preferred language'
           : 'Discover surprise movies in your preferred language',
@@ -439,8 +438,8 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // The title shrinks a little on narrow phones so the longest
-                  // language name ("Malayalam") still fits beside it.
+                  // The title shrinks a little on narrow phones so the language
+                  // button still fits beside it.
                   Expanded(
                     child: Row(
                       children: [
@@ -456,7 +455,7 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                             ),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        AppSpacing.gapW4,
                         _buildLanguageFilterButton(),
                       ],
                     ),

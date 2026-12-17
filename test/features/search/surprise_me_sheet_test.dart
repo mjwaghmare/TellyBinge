@@ -165,7 +165,6 @@ void main() {
 
     expect(find.text('Surprise Me'), findsOneWidget);
     expect(find.text('All'), findsOneWidget);
-    expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
   });
 
   testWidgets('renders SurpriseMeSheet with initial language active', (
@@ -175,10 +174,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.text('Surprise Me'), findsOneWidget);
-    expect(find.text('Korean'), findsOneWidget);
+    expect(find.text('한'), findsOneWidget);
+    expect(find.text('Korean'), findsNothing);
   });
 
-  testWidgets('the longest language name fits the header on a 320 dp phone', (
+  testWidgets('a picked language fits the header on a 320 dp phone', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 640);
@@ -190,7 +190,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(
-      tester.getRect(find.text('Malayalam')).right,
+      tester.getRect(find.text('മ')).right,
       lessThan(tester.getRect(find.byType(AppCloseButton)).left),
     );
   });
@@ -203,7 +203,6 @@ void main() {
 
     expect(find.text('Surprise Me'), findsOneWidget);
     expect(find.text('All'), findsOneWidget);
-    expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
   });
 
   testWidgets('tapping language button opens bottom sheet with all options', (
@@ -251,7 +250,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Filter button now reflects Hindi
-    expect(find.text('Hindi'), findsOneWidget);
+    expect(find.text('हि'), findsOneWidget);
   });
 
   testWidgets('hides a score from too few votes on the results', (tester) async {

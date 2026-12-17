@@ -396,102 +396,111 @@ class _SearchPageState extends State<SearchPage>
         top: AppSpacing.xs,
         bottom: AppSpacing.xs,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: SizedBox(
-              height: 44.0,
-              child: TextField(
-                controller: controller,
-                onChanged: _searchCubitFor(isTv).onSearchTextChanged,
-                style: AppTextStyles.smMedium.copyWith(
-                  color: context.textPrimary,
+      child: SizedBox(
+        height: 44.0,
+        child: TextField(
+          controller: controller,
+          onChanged: _searchCubitFor(isTv).onSearchTextChanged,
+          style: AppTextStyles.smMedium.copyWith(
+            color: context.textPrimary,
+          ),
+          cursorColor: context.primary,
+          textAlignVertical: TextAlignVertical.center,
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: isTv ? 'Search shows...' : 'Search movies...',
+            hintStyle: AppTextStyles.sm.copyWith(
+              color: context.textTertiary,
+            ),
+            filled: true,
+            fillColor: context.palette.surfaceElevated,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: 10.0,
+            ),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 12.0, right: 8.0),
+              child: Icon(
+                Icons.search_rounded,
+                size: 20,
+                color: context.textTertiary,
+              ),
+            ),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 40,
+              minHeight: 40,
+            ),
+            suffixIconConstraints: const BoxConstraints(minHeight: 44),
+            suffixIcon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: controller,
+                  builder: (context, value, child) {
+                    if (value.text.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return IconButton(
+                      tooltip: 'Clear search',
+                      icon: Icon(
+                        Icons.cancel_rounded,
+                        size: 18,
+                        color: context.textTertiary,
+                      ),
+                      splashRadius: 18,
+                      onPressed: () {
+                        AppHaptics.lightImpact();
+                        controller.clear();
+                        _searchCubitFor(isTv).clear();
+                      },
+                    );
+                  },
                 ),
-                cursorColor: context.primary,
-                textAlignVertical: TextAlignVertical.center,
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: isTv ? 'Search shows...' : 'Search movies...',
-                  hintStyle: AppTextStyles.sm.copyWith(
-                    color: context.textTertiary,
-                  ),
-                  filled: true,
-                  fillColor: context.palette.surfaceElevated,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: 10.0,
-                  ),
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.only(left: 12.0, right: 8.0),
-                    child: Icon(
-                      Icons.search_rounded,
-                      size: 20,
-                      color: context.textTertiary,
-                    ),
-                  ),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 40,
-                    minHeight: 40,
-                  ),
-                  suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: controller,
-                    builder: (context, value, child) {
-                      if (value.text.isEmpty) return const SizedBox.shrink();
-                      return IconButton(
-                        tooltip: 'Clear search',
-                        icon: Icon(
-                          Icons.cancel_rounded,
-                          size: 18,
-                          color: context.textTertiary,
-                        ),
-                        splashRadius: 18,
-                        onPressed: () {
-                          AppHaptics.lightImpact();
-                          controller.clear();
-                          _searchCubitFor(isTv).clear();
-                        },
-                      );
-                    },
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    borderSide: BorderSide(
-                      color: context.palette.border,
-                      width: 1.0,
-                    ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    borderSide: BorderSide(
-                      color: context.palette.border,
-                      width: 1.0,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    borderSide: BorderSide(
-                      color: context.primary,
-                      width: 1.5,
-                    ),
-                  ),
+                Container(
+                  width: 1,
+                  height: 20,
+                  margin: const EdgeInsets.only(right: AppSpacing.xxs),
+                  color: context.textTertiary.withValues(alpha: 0.4),
                 ),
+                BlocSelector<ExploreFeedCubit, ExploreFeedState, String?>(
+                  selector: (state) =>
+                      state.feedFor(_typeOf(isTv)).language,
+                  builder: (context, language) =>
+                      ExploreLanguageFilterButton(
+                        selectedLanguage: language,
+                        onLanguageChanged: (lang) =>
+                            _applyLanguage(isTv, lang),
+                        sheetSubtitle: isTv
+                            ? 'Discover TV shows in your preferred language'
+                            : 'Discover movies in your preferred language',
+                      ),
+                ),
+                AppSpacing.gapW4,
+              ],
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderSide: BorderSide(
+                color: context.palette.border,
+                width: 1.0,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderSide: BorderSide(
+                color: context.palette.border,
+                width: 1.0,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderSide: BorderSide(
+                color: context.primary,
+                width: 1.5,
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          BlocSelector<ExploreFeedCubit, ExploreFeedState, String?>(
-            selector: (state) => state.feedFor(_typeOf(isTv)).language,
-            builder: (context, language) {
-              return ExploreLanguageFilterButton(
-                selectedLanguage: language,
-                onLanguageChanged: (lang) => _applyLanguage(isTv, lang),
-                sheetSubtitle: isTv
-                    ? 'Discover TV shows in your preferred language'
-                    : 'Discover movies in your preferred language',
-              );
-            },
-          ),
-        ],
+        ),
       ),
     );
   }
