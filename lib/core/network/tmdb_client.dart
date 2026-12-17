@@ -202,24 +202,6 @@ class TmdbClient {
     }
   }
 
-  /// Find TV show by TVDB ID
-  Future<Map<String, dynamic>?> findByTvdbId(String tvdbId) async {
-    try {
-      final response = await _getWithRetry(
-        '/find/$tvdbId',
-        queryParameters: {'external_source': 'tvdb_id'},
-      );
-      final tvResults = response.data['tv_results'] as List<dynamic>? ?? [];
-      if (tvResults.isNotEmpty) {
-        return tvResults.first as Map<String, dynamic>;
-      }
-      return null;
-    } catch (e) {
-      debugPrint('Error finding TV show by TVDB ID: $e');
-      return null;
-    }
-  }
-
   /// Search movies specifically
   Future<List<dynamic>> searchMovie(String query, {int page = 1}) async {
     try {

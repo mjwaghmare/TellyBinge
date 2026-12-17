@@ -69,8 +69,6 @@ class AppConstants {
       'https://api.cloudinary.com/v1_1/';
   static const String web3FormsSubmitUrl =
       'https://api.web3forms.com/submit';
-  static const String defaultAvatarUrl =
-      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
 
   /// Builds a full TMDB image URL given a relative path and optional size.
   static String tmdbImageUrl(String path, {String size = 'w500'}) {

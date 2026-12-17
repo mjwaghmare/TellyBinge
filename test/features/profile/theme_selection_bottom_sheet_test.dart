@@ -27,7 +27,6 @@ void main() {
       themeCubit = ThemeCubit(
         storage: fakeStorage,
         initialThemeMode: ThemeMode.system,
-        isOledInitial: false,
       );
     });
 

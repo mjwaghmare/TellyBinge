@@ -7,14 +7,11 @@ import '../../storage/settings_storage.dart';
 
 class ThemeState extends Equatable {
   final ThemeMode themeMode;
-  final bool isOledDarkMode;
 
-  const ThemeState({required this.themeMode, required this.isOledDarkMode});
-
-  bool get isDarkMode => themeMode == ThemeMode.dark;
+  const ThemeState({required this.themeMode});
 
   @override
-  List<Object?> get props => [themeMode, isOledDarkMode];
+  List<Object?> get props => [themeMode];
 }
 
 class ThemeCubit extends Cubit<ThemeState> {
@@ -23,16 +20,13 @@ class ThemeCubit extends Cubit<ThemeState> {
   ThemeCubit({
     required this.storage,
     required ThemeMode initialThemeMode,
-    required bool isOledInitial,
-  }) : super(
-         ThemeState(themeMode: initialThemeMode, isOledDarkMode: isOledInitial),
-       );
+  }) : super(ThemeState(themeMode: initialThemeMode));
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (state.themeMode == mode) return;
 
     // Optimistic UI update: emit immediately for instant theme switch.
-    emit(ThemeState(themeMode: mode, isOledDarkMode: state.isOledDarkMode));
+    emit(ThemeState(themeMode: mode));
 
     // Persist in background without blocking the UI.
     unawaited(_persistThemeMode(mode));
@@ -46,15 +40,5 @@ class ThemeCubit extends Cubit<ThemeState> {
     };
     await storage.writeSetting('theme_mode', modeString);
     await storage.writeSetting('dark_mode', mode == ThemeMode.dark);
-  }
-
-  Future<void> toggleDarkMode(bool value) async {
-    final mode = value ? ThemeMode.dark : ThemeMode.light;
-    await setThemeMode(mode);
-  }
-
-  Future<void> toggleOledDarkMode(bool value) async {
-    await storage.writeSetting('oled_dark_mode', value);
-    emit(ThemeState(themeMode: state.themeMode, isOledDarkMode: value));
   }
 }

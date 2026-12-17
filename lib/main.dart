@@ -132,7 +132,6 @@ void main() async {
         ? ThemeMode.system
         : (isDarkLegacy ? ThemeMode.dark : ThemeMode.light);
   }
-  final isOledInitial = settings['oled_dark_mode'] as bool? ?? false;
 
   final prefs = await SharedPreferences.getInstance();
   AppHaptics.isEnabled = prefs.getBool(AppStorageKeys.hapticsEnabled) ?? true;
@@ -142,7 +141,6 @@ void main() async {
     MyApp(
       settingsStorage: settingsStorage,
       initialThemeMode: initialThemeMode,
-      isOledInitial: isOledInitial,
       prefs: prefs,
     ),
   );
@@ -151,14 +149,12 @@ void main() async {
 class MyApp extends StatefulWidget {
   final SettingsStorage settingsStorage;
   final ThemeMode initialThemeMode;
-  final bool isOledInitial;
   final SharedPreferences prefs;
 
   const MyApp({
     super.key,
     required this.settingsStorage,
     required this.initialThemeMode,
-    required this.isOledInitial,
     required this.prefs,
   });
 
@@ -387,7 +383,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             create: (context) => ThemeCubit(
               storage: context.read<SettingsStorage>(),
               initialThemeMode: widget.initialThemeMode,
-              isOledInitial: widget.isOledInitial,
             ),
           ),
           BlocProvider<AuthCubit>(
