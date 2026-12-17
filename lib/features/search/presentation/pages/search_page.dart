@@ -20,6 +20,8 @@ import '../cubit/search_state.dart';
 import '../widgets/explore_poster_grid.dart';
 import '../widgets/explore_section_row.dart';
 import '../widgets/search_empty_state.dart';
+import '../widgets/surprise_me_card.dart';
+import '../widgets/surprise_me_sheet.dart';
 import '../widgets/watchlisted_ids_builder.dart';
 import '../../data/explore_genres.dart';
 import '../widgets/explore_genre_pills_row.dart';
@@ -565,6 +567,16 @@ class _SearchPageState extends State<SearchPage>
           isLoading: trendingRow.isLoading,
         ),
       );
+      rows.add(
+        SurpriseMeCard(
+          key: const ValueKey('surprise_me'),
+          onTap: () => SurpriseMeSheet.show(
+            context,
+            language: feed.language,
+            startOnMovies: type == ExploreMediaType.movie,
+          ),
+        ),
+      );
     }
 
     final hasPreferredGenres =
@@ -868,9 +880,13 @@ class _ExploreGenreNudgeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
       child: Container(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.sm,

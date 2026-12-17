@@ -31,7 +31,34 @@ import '../../../../core/widgets/meta_dot.dart';
 
 class SurpriseMeSheet extends StatefulWidget {
   final String? initialLanguage;
-  const SurpriseMeSheet({super.key, this.initialLanguage});
+
+  /// Opens on Movies instead of Shows.
+  final bool startOnMovies;
+
+  const SurpriseMeSheet({
+    super.key,
+    this.initialLanguage,
+    this.startOnMovies = false,
+  });
+
+  // Open to guests too: it only shows public titles. Signed in, it also
+  // hides what is already on your lists.
+  static void show(
+    BuildContext context, {
+    String? language,
+    bool startOnMovies = false,
+  }) {
+    AppHaptics.heavyImpact();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SurpriseMeSheet(
+        initialLanguage: language,
+        startOnMovies: startOnMovies,
+      ),
+    );
+  }
 
   @override
   State<SurpriseMeSheet> createState() => _SurpriseMeSheetState();
@@ -73,7 +100,11 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
     super.initState();
     final initial = widget.initialLanguage;
     _language = (initial == null || initial == 'all') ? null : initial;
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+      length: 2,
+      initialIndex: widget.startOnMovies ? 1 : 0,
+      vsync: this,
+    );
     _tabController.addListener(_handleTabChange);
 
     _shakeDetector = ShakeDetector.autoStart(
@@ -417,25 +448,15 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Row(
-                              children: [
-                                Text(
-                                  'Surprise Me',
-                                  style: AppTextStyles.xl.copyWith(
-                                    color: context.textPrimary,
-                                  ),
-                                ),
-                                AppSpacing.gapW8,
-                                Icon(
-                                  Icons.casino_outlined,
-                                  size: 24,
-                                  color: context.textPrimary,
-                                ),
-                              ],
+                            child: Text(
+                              'Surprise Me',
+                              style: AppTextStyles.xl.copyWith(
+                                color: context.textPrimary,
+                              ),
                             ),
                           ),
                         ),
-                        AppSpacing.gapW8,
+                        const SizedBox(width: AppSpacing.sm),
                         _buildLanguageFilterButton(),
                       ],
                     ),

@@ -139,6 +139,9 @@ never moves or leaves the list before the shimmer has played.
 
 `RankTicket`, from the same file, is the numbered poster in Explore's Top 5.
 
+`SurpriseMeCard`, under the Top 5, is the only way into Surprise Me inside the
+app. The bottom bar holds the four tabs and nothing else.
+
 ### Watch progress on posters
 Use [`PosterProgressBar`](lib/core/widgets/poster_progress_bar.dart), 4pt in from
 the poster's edges. Don't put a bare bar on the edge: white disappears into the

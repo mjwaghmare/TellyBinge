@@ -14,6 +14,8 @@ import 'package:popverse/features/search/presentation/cubit/explore_feed_cubit.d
 import 'package:popverse/features/search/presentation/cubit/tv_status_cubit.dart';
 import 'package:popverse/features/search/presentation/pages/search_page.dart';
 import 'package:popverse/features/search/presentation/widgets/explore_poster_grid.dart';
+import 'package:popverse/features/search/presentation/widgets/surprise_me_card.dart';
+import 'package:popverse/features/search/presentation/widgets/surprise_me_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_explore_tmdb_client.dart';
@@ -149,6 +151,32 @@ void main() {
     expect(client.calls.where((c) => c.method == 'searchMovie'), hasLength(1));
     expect(find.byType(ExplorePosterGrid).hitTestable(), findsOneWidget);
     expect(find.text('oppenheimer').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('the dice card opens Surprise Me on the tab and language shown', (
+    tester,
+  ) async {
+    client.respond = (call) async => titles(1, 20);
+    await pumpPage(tester);
+    final card = find.byType(SurpriseMeCard).hitTestable();
+    await tester.tap(card);
+    await settle(tester);
+    var sheet = tester.widget<SurpriseMeSheet>(find.byType(SurpriseMeSheet));
+    expect(sheet.startOnMovies, isFalse);
+    expect(sheet.initialLanguage, isNull);
+    Navigator.of(tester.element(find.byType(SurpriseMeSheet))).pop();
+    await settle(tester);
+
+    await tester.tap(find.text('MOVIES').first);
+    await settle(tester);
+    feed.setLanguage(ExploreMediaType.movie, 'hi');
+    await settle(tester);
+    await tester.tap(card);
+    await settle(tester);
+    sheet = tester.widget<SurpriseMeSheet>(find.byType(SurpriseMeSheet));
+    expect(sheet.startOnMovies, isTrue);
+    expect(sheet.initialLanguage, 'hi');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a language filter is named and can be dropped', (tester) async {

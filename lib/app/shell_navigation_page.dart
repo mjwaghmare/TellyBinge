@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/services/app_haptics.dart';
-import '../core/constants/app_assets.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_motion.dart';
 import '../core/widgets/app_snackbar.dart';
@@ -29,7 +28,6 @@ import '../features/custom_lists/presentation/cubit/custom_lists_cubit.dart';
 import '../core/services/app_update_service.dart';
 import '../features/profile/presentation/cubit/profile_heatmap_cubit.dart';
 import '../features/auth/presentation/widgets/auth_required_view.dart';
-import 'package:lottie/lottie.dart';
 
 import '../core/services/quick_actions_service.dart';
 import '../core/theme/app_text_styles.dart';
@@ -117,7 +115,7 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
 
     ShellNavigationController.onShowSurpriseMe = () {
       if (mounted) {
-        _showSurpriseMeSheet();
+        SurpriseMeSheet.show(context);
       }
     };
 
@@ -183,18 +181,6 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
         _tabNotifier.value = index;
       });
     }
-  }
-
-  // Open to guests too: it only shows public titles. Signed in, it also
-  // hides what is already on your lists.
-  void _showSurpriseMeSheet() {
-    AppHaptics.heavyImpact();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => const SurpriseMeSheet(),
-    );
   }
 
   @override
@@ -331,25 +317,6 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
                 ),
               ],
             ),
-            floatingActionButton: FloatingActionButton(
-              onPressed: _showSurpriseMeSheet,
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              highlightElevation: 0,
-              tooltip: 'Surprise Me',
-              child: Transform.scale(
-                scale: 1.7,
-                child: Lottie.asset(
-                  AppAssets.diceLottie,
-                  fit: BoxFit.contain,
-                  animate: false,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const Icon(Icons.casino, color: Colors.black, size: 32),
-                ),
-              ),
-            ),
-            floatingActionButtonLocation:
-                FloatingActionButtonLocation.centerDocked,
             bottomNavigationBar: _CustomGlowBottomBar(
               currentIndex: _tabNotifier.value,
               onTap: _onItemTapped,
@@ -419,7 +386,6 @@ class _CustomGlowBottomBar extends StatelessWidget {
                     unselectedColor: unselectedColor,
                     isLight: isLight,
                   ),
-                  const SizedBox(width: 60), // Space for central FAB
                   _buildNavItem(
                     context,
                     2,

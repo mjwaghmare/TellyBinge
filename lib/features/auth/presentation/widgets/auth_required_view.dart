@@ -197,7 +197,7 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
                               AppSpacing.xl,
                               AppSpacing.md,
                               AppSpacing.xl,
-                              128.0, // Clearance for elevated center dice and bottom bar
+                              128.0, // Clearance for the bottom bar
                             ),
                             child: FadeTransition(
                               opacity: _fadeAnimation,
