@@ -230,6 +230,7 @@ class TvWatchlistRepositoryImpl implements TvWatchlistRepository {
     String? showName,
     String? showPoster,
     String? episodeTitle,
+    Map<String, dynamic>? nextEpisode,
   }) async {
     final batch = _firestore.batch();
 
@@ -239,6 +240,7 @@ class TvWatchlistRepositoryImpl implements TvWatchlistRepository {
     if (isWatched) {
       final now = DateTime.now().toIso8601String();
       batch.update(docRef, {
+        ...?nextEpisode,
         'watchedEpisodes': FieldValue.arrayUnion([episodeKey]),
         'episodeWatchedDates.$episodeKey': now,
       });

@@ -9,11 +9,12 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/ticket_card.dart';
+import '../../../../core/widgets/ticket_swipe.dart';
 import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
@@ -21,7 +22,7 @@ import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../cubit/movie_watchlist_cubit.dart';
 import '../cubit/movie_watchlist_state.dart';
 import '../models/movie_sections.dart';
-import '../widgets/movie_progress_card_body.dart';
+import '../widgets/movie_ticket_card.dart';
 import 'watched_movies_page.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/app_empty_state.dart';
@@ -30,9 +31,6 @@ import '../../../../core/utils/date_formats.dart';
 import '../../../../core/utils/upcoming_groups.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/widgets/rating_label.dart';
-import '../../../../core/utils/rating_format.dart';
-import '../../../../core/widgets/meta_dot.dart';
 
 class MoviesPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
@@ -96,6 +94,9 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
     return AppConstants.tmdbImageUrl(path ?? '', size: size);
   }
 
+  String _getImageUrlOrEmpty(String? path) =>
+      path == null || path.isEmpty ? '' : _getImageUrl(path);
+
   Map<int, int> _buildIndexMap(List<Map<String, dynamic>> items) {
     final map = <int, int>{};
     for (int i = 0; i < items.length; i++) {
@@ -118,19 +119,6 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
     };
   }
 
-  static final Map<String, DateTime?> _dateCache = {};
-  static final Map<String, String> _formattedDateCache = {};
-
-  static DateTime? _parseDateCached(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) return null;
-    return _dateCache.putIfAbsent(dateStr, () {
-      try {
-        return DateTime.parse(dateStr);
-      } catch (_) {
-        return null;
-      }
-    });
-  }
 
   String _formatRuntime(int? minutes) {
     if (minutes == null || minutes == 0) return '';
@@ -138,28 +126,6 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
     final m = minutes % 60;
     if (h == 0) return '${m}m';
     return '${h}h ${m}m';
-  }
-
-  String? _calculateDaysLeft(String releaseDateStr) {
-    final releaseDate = _parseDateCached(releaseDateStr);
-    if (releaseDate == null) return null;
-    final now = DateTime.now();
-    final today = DateTime.utc(now.year, now.month, now.day);
-    final targetDate = DateTime.utc(
-      releaseDate.year,
-      releaseDate.month,
-      releaseDate.day,
-    );
-    final difference = targetDate.difference(today).inDays;
-    return difference > 0 ? difference.toString() : null;
-  }
-
-  String _formatReleaseDate(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) return '';
-    return _formattedDateCache.putIfAbsent(dateStr, () {
-      final date = _parseDateCached(dateStr);
-      return date == null ? dateStr : DateFormats.full(date);
-    });
   }
 
   @override
@@ -536,7 +502,7 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
                       delegate: SliverChildBuilderDelegate(
                         (context, index) => RepaintBoundary(
                           key: ValueKey('upcoming_${grouped[index]['id']}'),
-                          child: _buildUpcomingMovieCard(grouped[index], uid),
+                          child: _buildUpcomingMovieCard(grouped[index]),
                         ),
                         childCount: grouped.length,
                         findChildIndexCallback: _findChildIndex(
@@ -642,62 +608,75 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
     );
   }
 
+  /// Movies whose stub is tearing off, and those shimmering after it. Kept
+  /// here so a list update in the middle doesn't cut either short.
+  final Set<int> _tearingMovies = {};
+  final Set<int> _shimmeringMovies = {};
+
+  /// Tears the ticket, lets it shimmer, then saves, which moves the movie to
+  /// the history.
+  Future<void> _markMovieWatched(
+    Map<String, dynamic> item,
+    String uid,
+    Duration tearTime,
+  ) async {
+    final movieId = (item['id'] as num?)?.toInt() ?? 0;
+    final title = item['title'] as String? ?? '';
+    final cubit = context.read<MovieWatchlistCubit>();
+
+    setState(() => _tearingMovies.add(movieId));
+    await Future.delayed(tearTime);
+    _tearingMovies.remove(movieId);
+    if (mounted) {
+      setState(() => _shimmeringMovies.add(movieId));
+      await Future.delayed(TicketCard.shimmerDuration);
+    }
+    _shimmeringMovies.remove(movieId);
+    if (mounted) setState(() {});
+    try {
+      await cubit.toggleWatched(uid: uid, movieId: movieId, isWatched: true);
+      if (!mounted) return;
+      _showWatchedMovieCardBanner(
+        context,
+        rootContext: Navigator.of(context, rootNavigator: true).context,
+        movieId: movieId,
+        title: title,
+        backdropPath: item['backdropPath'] as String?,
+        posterPath: item['posterPath'] as String?,
+        voteAverage: (item['voteAverage'] as num?)?.toDouble() ?? 0.0,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.showError(context, 'Failed to mark "$title" as watched.');
+    }
+  }
+
   Widget _buildMovieProgressCard(Map<String, dynamic> item, String? uid) {
     final title = item['title'] as String? ?? '';
     final posterPath = item['posterPath'] as String?;
-    final backdropPath = item['backdropPath'] as String?;
     final runtime = (item['runtime'] as num?)?.toInt();
     final isWatched = item['isWatched'] as bool? ?? false;
     final movieId = (item['id'] as num?)?.toInt() ?? 0;
-    final releaseDate = item['releaseDate'] as String? ?? '';
     final voteAverage = (item['voteAverage'] as num?)?.toDouble() ?? 0.0;
     final genres = item['genres'] as String? ?? '';
 
-    bool hasFiredSlideHaptic = false;
-    bool isMarkingAsWatched = false;
+    final isTearing = _tearingMovies.contains(movieId);
+    final isShimmering = _shimmeringMovies.contains(movieId);
+    final isMarkingAsWatched = isTearing || isShimmering;
     bool isRemoving = false;
 
     return StatefulBuilder(
       builder: (context, setState) {
-        void executeAction(DismissDirection direction) async {
+        Future<void> executeAction(
+          DismissDirection direction, {
+          Duration tearTime = TicketCard.tearDuration,
+        }) async {
           if (uid == null) return;
           if (direction == DismissDirection.endToStart) {
-            if (!isWatched) {
-              unawaited(AppHaptics.heavyImpact());
-              setState(() => isMarkingAsWatched = true);
-              await Future.delayed(const Duration(milliseconds: 400));
-              if (context.mounted) {
-                try {
-                  final rootContext =
-                      Navigator.of(context, rootNavigator: true).context;
-                  await context.read<MovieWatchlistCubit>().toggleWatched(
-                    uid: uid,
-                    movieId: movieId,
-                    isWatched: true,
-                  );
-                  if (context.mounted) {
-                    _showWatchedMovieCardBanner(
-                      context,
-                      rootContext: rootContext,
-                      movieId: movieId,
-                      title: title,
-                      backdropPath: backdropPath,
-                      posterPath: posterPath,
-                      voteAverage: voteAverage,
-                    );
-                  }
-                } catch (_) {
-                  if (context.mounted) {
-                    setState(() => isMarkingAsWatched = false);
-                    AppSnackbar.showError(
-                      context,
-                      'Failed to mark "$title" as watched.',
-                    );
-                  }
-                }
-              }
+            if (!isWatched && !isMarkingAsWatched && !isRemoving) {
+              await _markMovieWatched(item, uid, tearTime);
             }
-          } else {
+          } else if (!isMarkingAsWatched) {
             setState(() => isRemoving = true);
             await Future.delayed(const Duration(milliseconds: 300));
             if (context.mounted) {
@@ -732,70 +711,29 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
             const CustomSemanticsAction(label: 'Remove from watchlist'): () =>
                 executeAction(DismissDirection.startToEnd),
           },
-          child: Dismissible(
+          child: TicketSwipe(
             key: ValueKey('movie_swipe_$movieId'),
-            direction: DismissDirection.horizontal,
-            confirmDismiss: (direction) async {
-              executeAction(direction);
-              return false;
-            },
-            onUpdate: (details) {
-              if (details.progress > 0.05 && !hasFiredSlideHaptic) {
-                setState(() => hasFiredSlideHaptic = true);
-              }
-              if (details.progress < 0.05 && hasFiredSlideHaptic) {
-                setState(() => hasFiredSlideHaptic = false);
-              }
-            },
-            background: Container(
-              margin: AppSpacing.cardMargin,
-              decoration: BoxDecoration(
-                color: AppColors.error,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.only(left: AppSpacing.xl),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.delete_outline, color: AppColors.textOnPrimary, size: 28),
-                  AppSpacing.gapW8,
-                  Text(
-                    'Remove',
-                    style: AppTextStyles.xsBold.copyWith(
-                      color: AppColors.textOnPrimary,
-                    ),
-                  ),
-                ],
-              ),
+            canMark:
+                uid != null && !isWatched && !isMarkingAsWatched && !isRemoving,
+            onMark: (tearTime) => unawaited(
+              executeAction(DismissDirection.endToStart, tearTime: tearTime),
             ),
-            secondaryBackground: Container(
-              margin: AppSpacing.cardMargin,
-              decoration: BoxDecoration(
-                color: context.statusColors.completeFill,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: AppSpacing.xl),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Watched',
-                    style: AppTextStyles.xsBold.copyWith(
-                      color: AppColors.textOnPrimary,
-                    ),
-                  ),
-                  AppSpacing.gapW8,
-                  const Icon(
-                    Icons.check_circle_outline_rounded,
-                    color: AppColors.textOnPrimary,
-                    size: 28,
-                  ),
-                ],
-              ),
-            ),
-            child: GestureDetector(
+            onSwipeRight: () => executeAction(DismissDirection.startToEnd),
+            rightLabel: 'Remove',
+            rightIcon: Icons.delete_outline,
+            builder: (context, swipe) => MovieTicketCard(
+              swipe: swipe,
+              title: title,
+              poster: _getImageUrlOrEmpty(posterPath),
+              voteAverage: voteAverage,
+              runtimeLabel: _formatRuntime(runtime),
+              releaseLabel:
+                  MovieSections.releaseDateOf(item)?.year.toString() ?? '',
+              genres: genres,
+              isWatched: isWatched,
+              isMarking: isTearing,
+              isShimmering: isShimmering,
+              isLoading: isRemoving,
               onTap: () {
                 Navigator.push(
                   context,
@@ -808,123 +746,68 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
                   ),
                 );
               },
-              child: Container(
-                margin: AppSpacing.cardMargin,
-                clipBehavior: Clip.antiAlias,
-                constraints: const BoxConstraints(minHeight: 96.0),
-              decoration: BoxDecoration(
-                color: (isMarkingAsWatched || isRemoving)
-                    ? context.palette.surfaceInset
-                    : Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: MovieProgressCardBody(
-                title: title,
-                posterUrl: (posterPath != null && posterPath.isNotEmpty)
-                    ? _getImageUrl(posterPath)
-                    : '',
-                voteAverage: voteAverage,
-                runtimeLabel: _formatRuntime(runtime),
-                releaseLabel: _formatReleaseDate(releaseDate),
-                genres: genres,
-                isWatched: isWatched,
-                isLoading: isMarkingAsWatched || isRemoving,
-                onCheckTap: () async {
-                  if (uid != null && !isMarkingAsWatched && !isRemoving) {
-                    if (!isWatched) {
-                      setState(() => isMarkingAsWatched = true);
-                      await Future.delayed(
-                        const Duration(milliseconds: 400),
-                      );
-                      if (context.mounted) {
-                        try {
-                          final rootContext = Navigator.of(
-                            context,
-                            rootNavigator: true,
-                          ).context;
-                          await context
-                              .read<MovieWatchlistCubit>()
-                              .toggleWatched(
-                                uid: uid,
-                                movieId: movieId,
-                                isWatched: true,
-                              );
-                          if (context.mounted) {
-                            _showWatchedMovieCardBanner(
-                              context,
-                              rootContext: rootContext,
+              onCheckTap: () async {
+                if (uid != null && !isMarkingAsWatched && !isRemoving) {
+                  if (!isWatched) {
+                    await _markMovieWatched(
+                      item,
+                      uid,
+                      TicketCard.tearDuration,
+                    );
+                  } else {
+                    setState(() => isRemoving = true);
+                    await Future.delayed(
+                      const Duration(milliseconds: 300),
+                    );
+                    if (context.mounted) {
+                      try {
+                        await context
+                            .read<MovieWatchlistCubit>()
+                            .toggleWatched(
+                              uid: uid,
                               movieId: movieId,
-                              title: title,
-                              backdropPath: backdropPath,
-                              posterPath: posterPath,
-                              voteAverage: voteAverage,
+                              isWatched: false,
                             );
-                          }
-                        } catch (_) {
-                          if (context.mounted) {
-                            setState(() => isMarkingAsWatched = false);
-                            AppSnackbar.showError(
-                              context,
-                              'Failed to mark "$title" as watched.',
-                            );
-                          }
+                        if (context.mounted) {
+                          AppSnackbar.showInfo(
+                            context,
+                            'Moved "$title" back to Watch Next',
+                          );
                         }
-                      }
-                    } else {
-                      setState(() => isRemoving = true);
-                      await Future.delayed(
-                        const Duration(milliseconds: 300),
-                      );
-                      if (context.mounted) {
-                        try {
-                          await context
-                              .read<MovieWatchlistCubit>()
-                              .toggleWatched(
-                                uid: uid,
-                                movieId: movieId,
-                                isWatched: false,
-                              );
-                          if (context.mounted) {
-                            AppSnackbar.showInfo(
-                              context,
-                              'Moved "$title" back to Watch Next',
-                            );
-                          }
-                        } catch (_) {
-                          if (context.mounted) {
-                            setState(() => isRemoving = false);
-                            AppSnackbar.showError(
-                              context,
-                              'Failed to update "$title".',
-                            );
-                          }
+                      } catch (_) {
+                        if (context.mounted) {
+                          setState(() => isRemoving = false);
+                          AppSnackbar.showError(
+                            context,
+                            'Failed to update "$title".',
+                          );
                         }
                       }
                     }
                   }
-                },
-              ),
+                }
+              },
             ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
   }
 
-  Widget _buildUpcomingMovieCard(Map<String, dynamic> item, String? uid) {
+  Widget _buildUpcomingMovieCard(Map<String, dynamic> item) {
     final title = item['title'] as String? ?? '';
     final posterPath = item['posterPath'] as String?;
-    final releaseDate = item['releaseDate'] as String? ?? '';
-    final isTBA = releaseDate.isEmpty || releaseDate.toUpperCase() == 'TBA';
-    final daysLeft = _calculateDaysLeft(releaseDate);
+    final releaseDate = MovieSections.releaseDateOf(item);
     final movieId = (item['id'] as num?)?.toInt() ?? 0;
-    final hasImage = posterPath != null && posterPath.isNotEmpty;
-    final runtime = (item['runtime'] as num?)?.toInt();
-    final voteAverage = (item['voteAverage'] as num?)?.toDouble() ?? 0.0;
-    final genres = item['genres'] as String? ?? '';
 
-    return GestureDetector(
+    return MovieTicketCard.upcoming(
+      title: title,
+      poster: _getImageUrlOrEmpty(posterPath),
+      releaseLabel: releaseDate == null ? '' : DateFormats.full(releaseDate),
+      genres: item['genres'] as String? ?? '',
+      daysLeft: releaseDate == null
+          ? null
+          : calendarDaysBetween(DateTime.now(), releaseDate),
       onTap: () {
         Navigator.push(
           context,
@@ -937,204 +820,6 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
           ),
         );
       },
-      child: Container(
-        margin: AppSpacing.cardMargin,
-        clipBehavior: Clip.antiAlias,
-        constraints: const BoxConstraints(minHeight: 96.0),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            // Fills the card's full height, whatever the text needs.
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 130,
-              child: hasImage
-                  ? CachedNetworkImage(
-                      imageUrl: _getImageUrl(posterPath),
-                      fit: BoxFit.cover,
-                      memCacheWidth: 390,
-                      errorWidget: (context, url, error) =>
-                          _buildBlueClapperboardPlaceholder(),
-                      placeholder: (context, url) => Container(
-                        color: context.palette.surfaceElevated,
-                        child: Center(
-                          child: SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator.adaptive(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation(
-                                context.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : _buildBlueClapperboardPlaceholder(),
-            ),
-            Row(
-              children: [
-                const SizedBox(width: 130 + AppSpacing.sm),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.xs,
-                      AppSpacing.xxs,
-                      AppSpacing.xs,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.mdBold.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                          ),
-                        ),
-                        AppSpacing.gapH4,
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            if (RatingFormat.isMeaningful(voteAverage, null)) ...[
-                              RatingLabel(voteAverage),
-                              if (runtime != null && runtime > 0)
-                                MetaDot(
-                                  spaced: true,
-                                  style: AppTextStyles.xs.copyWith(
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.color
-                                        ?.withValues(alpha: 0.6),
-                                  ),
-                                ),
-                            ],
-                            if (runtime != null && runtime > 0)
-                              Flexible(
-                                child: Text(
-                                  _formatRuntime(runtime),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.xs.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium?.color,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (releaseDate.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            _formatReleaseDate(releaseDate),
-                            style: AppTextStyles.xs.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                            ),
-                          ),
-                        ],
-                        if (genres.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            genres,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.xs.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.md),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (isTBA) ...[
-                        Text(
-                          'TBA',
-                          textAlign: TextAlign.right,
-                          style: AppTextStyles.lg.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ] else if (daysLeft != null) ...[
-                        Text(
-                          daysLeft,
-                          textAlign: TextAlign.right,
-                          style: AppTextStyles.xl.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontWeight: FontWeight.bold,
-                            height: 1.0,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          daysLeft == '1' ? 'DAY' : 'DAYS',
-                          textAlign: TextAlign.right,
-                          style: AppTextStyles.xs.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ] else ...[
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: context.adaptiveColor(
-                              light: Colors.transparent,
-                              dark: AppColors.surface,
-                            ),
-                            border: Border.all(
-                              color: context.adaptiveColor(
-                                light: AppColors.lightTextTertiary,
-                                dark: Colors.transparent,
-                              ),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.check_rounded,
-                              size: 20,
-                              color: context.textTertiary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1373,20 +1058,6 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
     return '$title, released ${DateFormats.spoken(relDate)}';
   }
 
-  Widget _buildBlueClapperboardPlaceholder() {
-    return Container(
-      color: AppColors.accentBlue.withValues(alpha: 0.85),
-      child: Center(
-        child: Skeleton.ignore(
-          child: Icon(
-            Icons.movie_creation_outlined,
-            color: AppColors.textOnPrimary.withValues(alpha: 0.7),
-            size: 32,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _MovieStickyHeaderDelegate extends SliverPersistentHeaderDelegate {

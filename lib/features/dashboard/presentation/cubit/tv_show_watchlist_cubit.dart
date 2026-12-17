@@ -482,6 +482,8 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
     }
   }
 
+  /// [nextEpisode] holds the show's fields once this episode is watched, so
+  /// the next one shows at once instead of after the next TMDB check.
   Future<void> toggleEpisodeWatched({
     required String uid,
     required int showId,
@@ -490,6 +492,7 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
     String? showName,
     String? showPoster,
     String? episodeTitle,
+    Map<String, dynamic>? nextEpisode,
   }) async {
     final previousState = state;
     if (state is TvShowWatchlistSuccess) {
@@ -512,6 +515,7 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
           }
           copy['watchedEpisodes'] = watched;
           copy['episodeWatchedDates'] = dates;
+          if (nextEpisode != null) copy.addAll(nextEpisode);
           return copy;
         }
         return s;
@@ -528,6 +532,7 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
         showName: showName,
         showPoster: showPoster,
         episodeTitle: episodeTitle,
+        nextEpisode: nextEpisode,
       );
     } catch (e) {
       debugPrint('Error in TvShowWatchlistCubit.toggleEpisodeWatched: $e');

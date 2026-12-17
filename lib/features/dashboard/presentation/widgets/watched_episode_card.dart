@@ -2,12 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../../../features/auth/presentation/cubit/auth_state.dart';
 import '../../domain/models/watch_history_item.dart';
@@ -16,7 +12,7 @@ import '../cubit/tv_show_watchlist_cubit.dart';
 import '../cubit/watch_history_cubit.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/ticket_card.dart';
 
 class WatchedEpisodeCard extends StatefulWidget {
   final WatchHistoryItem item;
@@ -28,8 +24,6 @@ class WatchedEpisodeCard extends StatefulWidget {
 }
 
 class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
-  static const double _posterWidth = 100;
-
   /// Hides the card and shows an UNDO snackbar; the episode is only marked
   /// unwatched once the undo window passes (see [WatchHistoryCubit]).
   void _handleUnwatch() {
@@ -67,161 +61,26 @@ class _WatchedEpisodeCardState extends State<WatchedEpisodeCard> {
 
   @override
   Widget build(BuildContext context) {
-    final posterPath = widget.item.showPoster;
-    final imageUrl = (posterPath != null && posterPath.isNotEmpty)
-        ? AppConstants.tmdbImageUrl(posterPath, size: 'w500')
-        : null;
+    final item = widget.item;
+    final posterPath = item.showPoster ?? '';
 
-    final showName = widget.item.showName.isNotEmpty
-        ? widget.item.showName.toUpperCase()
-        : 'UNKNOWN';
-
-    final displayCode = widget.item.displayCode;
-    final episodeTitle = widget.item.episodeTitle;
-
-    return Container(
-      margin: AppSpacing.cardMargin,
-      clipBehavior: Clip.antiAlias,
-      // A minimum, not a fixed height: the card grows with the system font.
-      constraints: const BoxConstraints(minHeight: 96.0),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          // Poster: only the artwork is dimmed to mark the episode as done;
-          // text stays at full contrast (WCAG 1.4.3).
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: _posterWidth,
-            child: Opacity(
-              opacity: 0.6,
-              child: ClipRRect(
-                borderRadius: BorderRadius.zero,
-                child: SizedBox(
-                  width: _posterWidth,
-                  child: imageUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: imageUrl,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 300,
-                          placeholder: (context, url) => Container(
-                            color: context.palette.surfaceElevated,
-                          ),
-                          errorWidget: (context, url, error) => Container(
-                            color: context.palette.surfaceElevated,
-                            child: Icon(
-                              Icons.tv,
-                              color: context.textTertiary,
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: context.palette.surfaceElevated,
-                          child: Icon(
-                            Icons.tv,
-                            color: context.textTertiary,
-                          ),
-                        ),
-                ),
-              ),
-            ),
-          ),
-          Row(
-            children: [
-              const SizedBox(width: _posterWidth + AppSpacing.sm),
-
-              // Info
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    top: AppSpacing.sm,
-                    right: AppSpacing.md,
-                    bottom: AppSpacing.sm,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Show Name Badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                          vertical: AppSpacing.xxs,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: context.palette.border,
-                            width: 1.0,
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadius.lg),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                showName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.xxsBold.copyWith(
-                                  color:
-                                      context.textPrimary,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                            AppSpacing.gapW4,
-                            Icon(
-                              Icons.chevron_right,
-                              size: 14,
-                              color: context.textSecondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                      AppSpacing.gapH4,
-
-                      // Episode Code
-                      Text(
-                        displayCode,
-                        style: AppTextStyles.smMedium.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-
-                      // Episode Title
-                      Text(
-                        episodeTitle.isNotEmpty ? episodeTitle : 'TBA',
-                        style: AppTextStyles.xxs.copyWith(
-                          color: context.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Checkmark
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
-                child: AnimatedCheckButton(
-                  isWatched: true,
-                  size: 40.0,
-                  onTap: _handleUnwatch,
-                ),
-              ),
-            ],
-          ),
-        ],
+    return TicketCard(
+      imageUrl: posterPath.isEmpty
+          ? ''
+          : AppConstants.tmdbImageUrl(posterPath, size: 'w500'),
+      fallbackIcon: Icons.tv_outlined,
+      dimPoster: true,
+      title: item.showName.isNotEmpty ? item.showName : 'Unknown',
+      lines: [
+        TicketLine(item.episodeTitle.isNotEmpty ? item.episodeTitle : 'TBA'),
+      ],
+      stub: TicketStubFact.episode(
+        item.displayCode,
+        action: AnimatedCheckButton(
+          isWatched: true,
+          size: 36.0,
+          onTap: _handleUnwatch,
+        ),
       ),
     );
   }

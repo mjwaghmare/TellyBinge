@@ -6,21 +6,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/app_haptics.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/status_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/animated_check_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/ticket_card.dart';
+import '../../../../core/widgets/ticket_swipe.dart';
 import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../cubit/tv_show_watchlist_cubit.dart';
+import '../cubit/watchlist_enrichment_cubit.dart';
 import '../models/enriched_show.dart';
-import 'episode_card_layout.dart';
-import '../../../../core/theme/app_radius.dart';
 
 class EpisodeProgressCard extends StatefulWidget {
   final EnrichedShow enrichedShow;
@@ -38,11 +35,23 @@ class EpisodeProgressCard extends StatefulWidget {
 
 class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
   bool _isMarkingAsWatched = false;
-  bool _isSwipeMarking = false;
-  bool _hasFiredSlideHaptic = false;
+
+  /// The card's next state, looked up while the stub tears so the next
+  /// episode can slide in right behind it. Belongs to [_nextFor].
+  Future<Map<String, dynamic>?>? _next;
+  String? _nextFor;
+
+  /// The card shimmers between the tear and the next episode: for one full
+  /// sweep, or longer while waiting for [_next], up to this long.
+  static const Duration _maxLookup = Duration(milliseconds: 1500);
+
   String? _lastMarkedEpisodeCode;
   Timer? _markingSafetyTimer;
-  DateTime? _markStartTime;
+  /// Torn off; the card shimmers until the next episode is in.
+  bool _isLoadingNext = false;
+
+  /// The shimmer has played; the next update brings the next episode.
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -53,41 +62,42 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
   @override
   void didUpdateWidget(EpisodeProgressCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_isMarkingAsWatched) {
-      final hasAdvanced =
-          widget.enrichedShow.episodeCode != _lastMarkedEpisodeCode ||
-          widget.enrichedShow.isUpToDate;
-      if (hasAdvanced) {
-        _markingSafetyTimer?.cancel();
-        final elapsed = _markStartTime != null
-            ? DateTime.now().difference(_markStartTime!)
-            : const Duration(milliseconds: 500);
-        const minDuration = Duration(milliseconds: 500);
-        if (elapsed < minDuration) {
-          final remaining = minDuration - elapsed;
-          _markingSafetyTimer = Timer(remaining, () {
-            if (mounted) {
-              setState(() {
-                _isMarkingAsWatched = false;
-                _isSwipeMarking = false;
-                _lastMarkedEpisodeCode = null;
-                _markStartTime = null;
-              });
-            }
-          });
-        } else {
-          setState(() {
-            _isMarkingAsWatched = false;
-            _isSwipeMarking = false;
-            _lastMarkedEpisodeCode = null;
-            _markStartTime = null;
-          });
-        }
-      }
-    }
+    _showNextIfReady();
   }
 
-  Future<void> _markAsWatched({bool fromSwipe = false}) async {
+  /// Ends the shimmer once the next episode has arrived, but never before the
+  /// shimmer has played in full.
+  void _showNextIfReady() {
+    if (!_isLoadingNext || !_isSaving) return;
+    final hasAdvanced =
+        widget.enrichedShow.episodeCode != _lastMarkedEpisodeCode ||
+        widget.enrichedShow.isUpToDate;
+    if (hasAdvanced) _resetMarking();
+  }
+
+  void _resetMarking() {
+    _markingSafetyTimer?.cancel();
+    setState(() {
+      _isMarkingAsWatched = false;
+      _isLoadingNext = false;
+      _isSaving = false;
+      _lastMarkedEpisodeCode = null;
+    });
+  }
+
+  void _prepareNext() {
+    final show = widget.enrichedShow;
+    final episodeKey = '${show.targetSeason}-${show.targetEpisode}';
+    if (_nextFor == episodeKey) return;
+    // Null in the guest preview, which has nothing to look up.
+    final enrichment = context.read<WatchlistEnrichmentCubit?>();
+    _nextFor = episodeKey;
+    _next = enrichment?.previewAfterWatching(show.rawShowData, episodeKey);
+  }
+
+  Future<void> _markAsWatched({
+    Duration tearTime = TicketCard.tearDuration,
+  }) async {
     final show = widget.enrichedShow;
     if (show.isUpToDate ||
         show.targetSeason <= 0 ||
@@ -101,36 +111,46 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
     final showName = (show.rawShowData['name'] ?? 'Show').toString();
 
     _lastMarkedEpisodeCode = show.episodeCode;
-    _markStartTime = DateTime.now();
+    _prepareNext();
+    final next = _next;
     setState(() {
       _isMarkingAsWatched = true;
-      _isSwipeMarking = fromSwipe;
     });
 
     _markingSafetyTimer?.cancel();
     _markingSafetyTimer = Timer(const Duration(seconds: 4), () {
-      if (mounted && _isMarkingAsWatched) {
-        setState(() {
-          _isMarkingAsWatched = false;
-          _isSwipeMarking = false;
-          _lastMarkedEpisodeCode = null;
-          _markStartTime = null;
-        });
-      }
+      if (mounted && _isMarkingAsWatched) _resetMarking();
     });
 
-    await Future.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
-
+    // Read now: the mark is saved even if the card is gone by then.
     final authState = context.read<AuthCubit>().state;
+    final watchlist = context.read<TvShowWatchlistCubit>();
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
+
+    await Future.delayed(tearTime);
     if (authState is Authenticated) {
+      Future<void>? shimmer;
+      if (mounted) {
+        setState(() => _isLoadingNext = true);
+        shimmer = Future.delayed(TicketCard.shimmerDuration);
+      }
+      final nextEpisode = await next?.timeout(
+        _maxLookup,
+        onTimeout: () => null,
+      );
+      // Saving can move the card to another section or off the list, so the
+      // shimmer always plays in full first.
+      await shimmer;
+      _isSaving = true;
+      _next = null;
+      _nextFor = null;
+
       final uid = authState.user.uid;
       final showId = show.rawShowData['id'];
       final episodeKey = '${show.targetSeason}-${show.targetEpisode}';
 
-      final rootContext = Navigator.of(context, rootNavigator: true).context;
       try {
-        await context.read<TvShowWatchlistCubit>().toggleEpisodeWatched(
+        await watchlist.toggleEpisodeWatched(
           uid: uid,
           showId: showId,
           episodeKey: episodeKey,
@@ -138,6 +158,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
           showName: show.rawShowData['name']?.toString(),
           showPoster: show.rawShowData['posterPath']?.toString(),
           episodeTitle: show.episodeTitle,
+          nextEpisode: nextEpisode,
         );
 
         if (mounted && (isSeries || isFinale)) {
@@ -183,12 +204,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
       } catch (e) {
         _markingSafetyTimer?.cancel();
         if (mounted) {
-          setState(() {
-            _isMarkingAsWatched = false;
-            _isSwipeMarking = false;
-            _lastMarkedEpisodeCode = null;
-            _markStartTime = null;
-          });
+          _resetMarking();
           AppSnackbar.showError(
             context,
             'Failed to mark episode as watched. Please try again.',
@@ -198,12 +214,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
     } else {
       _markingSafetyTimer?.cancel();
       if (mounted) {
-        setState(() {
-          _isMarkingAsWatched = false;
-          _isSwipeMarking = false;
-          _lastMarkedEpisodeCode = null;
-          _markStartTime = null;
-        });
+        _resetMarking();
         AppSnackbar.showInfo(context, 'Sign in to track episodes');
       }
     }
@@ -214,7 +225,7 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
         .toString();
     final showId = widget.enrichedShow.rawShowData['id'] as int;
 
-    if (!mounted) return;
+    if (!mounted || _isMarkingAsWatched) return;
 
     final confirmed = await AppConfirmSheet.show(
       context,
@@ -262,21 +273,19 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
   @override
   Widget build(BuildContext context) {
     final show = widget.enrichedShow;
-    final dismissibleKey = ValueKey(
-      'swipe_${show.rawShowData['id']}_${show.episodeCode}',
-    );
     final String showTitle = show.rawShowData['name'] ?? 'Unknown';
 
-    final String rawBackdrop = show.rawShowData['backdropPath']?.toString() ?? '';
+    // A bundled poster (guest preview) wins over the TMDB paths. The slot is
+    // upright, so the poster comes before the wide backdrop.
     final String rawPoster = show.rawShowData['posterPath']?.toString() ?? '';
-    // A bundled poster (guest preview) wins over the TMDB paths.
-    final String? posterAsset = show.rawShowData['posterAsset'] as String?;
-    final imageUrl = posterAsset ??
-        (rawBackdrop.isNotEmpty
-        ? AppConstants.tmdbImageUrl(rawBackdrop, size: 'w500')
-        : (rawPoster.isNotEmpty
-            ? AppConstants.tmdbImageUrl(rawPoster, size: 'w500')
-            : ''));
+    final String rawBackdrop =
+        show.rawShowData['backdropPath']?.toString() ?? '';
+    final String imagePath = rawPoster.isNotEmpty ? rawPoster : rawBackdrop;
+    final imageUrl =
+        show.rawShowData['posterAsset'] as String? ??
+        (imagePath.isEmpty
+            ? ''
+            : AppConstants.tmdbImageUrl(imagePath, size: 'w500'));
 
     bool isWatched = show.isUpToDate;
     // At most one badge: a premiere outranks a just-aired episode.
@@ -299,84 +308,54 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
           label: isWatched ? 'Mark up to date' : 'Mark next episode watched',
         ): () {
           if (!isWatched && !isDummy && !_isMarkingAsWatched) {
-            unawaited(_markAsWatched(fromSwipe: true));
+            unawaited(_markAsWatched());
           }
         },
         const CustomSemanticsAction(label: 'Stop watching show'): () {
           _showStopWatchingSheet();
         },
       },
-      child: Dismissible(
-        key: dismissibleKey,
-        direction: DismissDirection.horizontal,
-        confirmDismiss: (direction) async {
-          if (direction == DismissDirection.endToStart) {
-            if (!isWatched && !isDummy && !_isMarkingAsWatched) {
-              unawaited(_markAsWatched(fromSwipe: true));
-            }
-          } else {
-            await _showStopWatchingSheet();
-          }
-          return false;
-        },
-        onUpdate: (details) {
-          if (details.progress > 0.05 && !_hasFiredSlideHaptic) {
-            _hasFiredSlideHaptic = true;
-          }
-          if (details.progress < 0.05) {
-            _hasFiredSlideHaptic = false;
-          }
-        },
-        background: Container(
-          margin: AppSpacing.cardMargin,
-          decoration: BoxDecoration(
-            color: AppColors.error,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: TicketSwipe(
+        canMark: !isWatched && !isDummy && !_isMarkingAsWatched,
+        onMarkSwipeStart: _prepareNext,
+        onMark: (tearTime) => unawaited(_markAsWatched(tearTime: tearTime)),
+        onSwipeRight: _showStopWatchingSheet,
+        rightLabel: 'Stop watching',
+        rightIcon: Icons.stop_circle_outlined,
+        builder: (context, swipe) => TicketCard(
+          swipe: swipe,
+          imageUrl: imageUrl,
+          fallbackIcon: Icons.tv_outlined,
+          title: showTitle,
+          badgeLabel: isDummy ? null : badgeLabel,
+          isTearing: _isMarkingAsWatched && !_isLoadingNext,
+          isLoading: _isLoadingNext,
+          lines: [
+            TicketLine(show.episodeTitle.isNotEmpty ? show.episodeTitle : 'TBA'),
+            if (!isWatched && (show.extraCount ?? '').isNotEmpty)
+              TicketLine('${show.extraCount} more to watch', strong: true),
+          ],
+          stub: TicketStubFact.episode(
+            show.episodeCode,
+            action: Opacity(
+              opacity: isDummy ? 0.0 : 1.0,
+              // In the card's own shimmer the check is a plain circle.
+              child: _isLoadingNext
+                  ? const TicketCheckBone()
+                  : Skeleton.ignore(
+                      child: AnimatedCheckButton(
+                        isWatched: isWatched || _isMarkingAsWatched,
+                        isFinale: show.isSeasonFinale || show.isSeriesFinale,
+                        size: 36.0,
+                        onTap: () {
+                          if (!isWatched && !isDummy && !_isMarkingAsWatched) {
+                            _markAsWatched();
+                          }
+                        },
+                      ),
+                    ),
+            ),
           ),
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.only(left: AppSpacing.xl),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.stop_circle_outlined, color: AppColors.textOnPrimary, size: 28),
-              AppSpacing.gapW8,
-              Text(
-                'Stop watching',
-                style: AppTextStyles.smBold.copyWith(
-                  color: AppColors.textOnPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        secondaryBackground: Container(
-          margin: AppSpacing.cardMargin,
-          decoration: BoxDecoration(
-            color: context.statusColors.completeFill,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: AppSpacing.xl),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(
-                'Watched',
-                style: AppTextStyles.smBold.copyWith(
-                  color: AppColors.textOnPrimary,
-                ),
-              ),
-              AppSpacing.gapW8,
-              const Icon(
-                Icons.check_circle_outline_rounded,
-                color: AppColors.textOnPrimary,
-                size: 28,
-              ),
-            ],
-          ),
-        ),
-        child: GestureDetector(
           onTap: () {
             if (isDummy) return;
             final showId = show.rawShowData['id'];
@@ -391,56 +370,8 @@ class _EpisodeProgressCardState extends State<EpisodeProgressCard> {
               ),
             );
           },
-          child: Container(
-            margin: AppSpacing.cardMargin,
-            clipBehavior: Clip.antiAlias,
-            constraints: const BoxConstraints(
-              minHeight: EpisodeCardLayout.minHeight,
-            ),
-            decoration: BoxDecoration(
-            color: _isSwipeMarking
-                ? context.palette.surfaceInset
-                : Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: _isSwipeMarking
-              ? Center(
-                  child: CircularProgressIndicator.adaptive(
-                    strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation(
-                      context.statusColors.complete,
-                    ),
-                  ),
-                )
-              : EpisodeCardLayout(
-                  imageUrl: imageUrl,
-                  imageWidth: 100,
-                  showTitle: showTitle,
-                  episodeCode: show.episodeCode,
-                  extraCount: isWatched ? null : show.extraCount,
-                  episodeTitle: show.episodeTitle,
-                  badgeLabel: badgeLabel,
-                  isDummy: isDummy,
-                  trailing: Opacity(
-                    opacity: isDummy ? 0.0 : 1.0,
-                    child: Skeleton.ignore(
-                      child: AnimatedCheckButton(
-                        isWatched: isWatched,
-                        isLoading: _isMarkingAsWatched,
-                        isFinale: show.isSeasonFinale || show.isSeriesFinale,
-                        size: 40.0,
-                        onTap: () {
-                          if (!isWatched && !isDummy && !_isMarkingAsWatched) {
-                            _markAsWatched();
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

@@ -31,6 +31,7 @@ class MockTvWatchlistRepository implements TvWatchlistRepository {
     String? showName,
     String? showPoster,
     String? episodeTitle,
+    Map<String, dynamic>? nextEpisode,
   }) async {
     if (shouldThrow) {
       throw const SocketException('Network error');

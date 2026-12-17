@@ -13,6 +13,10 @@ enum StatusBadgeVariant {
   /// Dark scrim + colored dot + white text. For badges drawn on poster art,
   /// where a tinted fill can't guarantee contrast.
   overlay,
+
+  /// Near-white fill, dark text, no dot. For the corner of a small poster,
+  /// where the overlay chip is too wide.
+  solid,
 }
 
 /// The one status chip for show lifecycle and watch progress.
@@ -40,15 +44,25 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isOverlay = variant == StatusBadgeVariant.overlay;
+    final isSolid = variant == StatusBadgeVariant.solid;
     final colors = (isOverlay || onDarkBackdrop)
         ? StatusColors.dark
         : context.statusColors;
     final fg = colors.foreground(tone);
 
-    final background =
-        isOverlay ? Colors.black.withValues(alpha: 0.72) : colors.container(tone);
-    final textColor = isOverlay ? AppColors.textOnPrimary : fg;
-    final border = isOverlay ? null : Border.all(color: fg.withValues(alpha: 0.35));
+    final background = isSolid
+        ? AppColors.primary
+        : isOverlay
+        ? Colors.black.withValues(alpha: 0.72)
+        : colors.container(tone);
+    final textColor = isSolid
+        ? AppColors.darkBackground
+        : isOverlay
+        ? AppColors.textOnPrimary
+        : fg;
+    final border = isOverlay || isSolid
+        ? null
+        : Border.all(color: fg.withValues(alpha: 0.35));
 
     final text = label.toUpperCase();
 
@@ -56,9 +70,9 @@ class StatusBadge extends StatelessWidget {
       label: 'Status: ${label.toLowerCase()}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.xxs,
+        padding: EdgeInsets.symmetric(
+          horizontal: isSolid ? 6.0 : AppSpacing.xs,
+          vertical: isSolid ? AppSpacing.micro : AppSpacing.xxs,
         ),
         decoration: BoxDecoration(
           color: background,
@@ -68,12 +82,14 @@ class StatusBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 6.0,
-              height: 6.0,
-              decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
-            ),
-            AppSpacing.gapW4,
+            if (!isSolid) ...[
+              Container(
+                width: 6.0,
+                height: 6.0,
+                decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+              ),
+              AppSpacing.gapW4,
+            ],
             Text(
               text,
               style: AppTextStyles.xxsBold.copyWith(

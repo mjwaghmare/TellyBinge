@@ -123,6 +123,18 @@ Both are announced as headings by screen readers.
 Write section titles in sentence case ("More like this", not "MORE LIKE THIS").
 Profile's collapsible groups (dot + count + chevron) are a separate pattern.
 
+### List cards
+Every list-view row on the Shows and Movies tabs is a
+[`TicketCard`](lib/core/widgets/ticket_card.dart): poster, details, and a stub
+behind a dashed tear line. Put the one fact that list is about on the stub
+(`TicketStubFact` or `TicketStubCountdown`), never a second copy of it in the
+details. Only the watched action tears the stub. `TicketCard` plays the tear's
+vibration itself, so callers don't add their own. Wrap it in
+[`TicketSwipe`](lib/core/widgets/ticket_swipe.dart) for swipe actions: the rip
+follows the finger. After every tear, set `isLoading` for
+`TicketCard.shimmerDuration` before saving: only that card shimmers, and it
+never moves or leaves the list before the shimmer has played.
+
 ### Dates
 Format every date with [`DateFormats`](lib/core/utils/date_formats.dart).
 Dates are day-first, use a short month, never use all caps, and have no leading zeros.

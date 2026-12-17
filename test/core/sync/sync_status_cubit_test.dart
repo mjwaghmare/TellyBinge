@@ -105,7 +105,7 @@ class FakeTvWatchlistRepository implements TvWatchlistRepository {
   Future<void> stopWatchingShow({required String uid, required int showId}) async {}
 
   @override
-  Future<void> toggleEpisodeWatched({required String uid, required int showId, required String episodeKey, required bool isWatched, String? showName, String? showPoster, String? episodeTitle}) async {}
+  Future<void> toggleEpisodeWatched({required String uid, required int showId, required String episodeKey, required bool isWatched, String? showName, String? showPoster, String? episodeTitle, Map<String, dynamic>? nextEpisode}) async {}
 
   @override
   Future<void> toggleFavorite({required String uid, required int showId, required bool isFavorite}) async {}

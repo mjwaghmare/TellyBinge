@@ -304,12 +304,355 @@ class WatchlistEnrichmentCubit extends Cubit<WatchlistEnrichmentState> {
     }
   }
 
-  /// Enriches a single show from TMDB and writes the computed fields
-  /// back to the Firestore document.
+  /// What the show's card will say once [episodeKey] is watched, so the next
+  /// episode can be saved and shown together with the mark. Null if it can't
+  /// be worked out; the regular enrichment then fills it in afterwards.
+  Future<Map<String, dynamic>?> previewAfterWatching(
+    Map<String, dynamic> showData,
+    String episodeKey,
+  ) async {
+    final showId = (showData['id'] as num?)?.toInt();
+    if (showId == null || showId < 0) return null;
+    try {
+      final watched = List<String>.from(showData['watchedEpisodes'] ?? []);
+      return {
+        ...await _computeEnrichment(showId, {
+          ...showData,
+          'watchedEpisodes': [
+            ...watched,
+            if (!watched.contains(episodeKey)) episodeKey,
+          ],
+        }, strict: true),
+        'lastEnrichedAt': DateTime.now().toIso8601String(),
+      };
+    } catch (e) {
+      debugPrint('WatchlistEnrichmentCubit: no preview for show $showId: $e');
+      return null;
+    }
+  }
+
+  /// Works out a show's next and upcoming episode from TMDB, as the fields
+  /// stored on its Firestore document.
   ///
   /// Optimized to:
   /// - Only fetch season details for seasons with unwatched episodes
   /// - Cache fetched season details locally to avoid redundant calls
+  ///
+  /// With [strict] a season that can't be loaded is an error, rather than
+  /// counting as having nothing left to watch.
+  Future<Map<String, dynamic>> _computeEnrichment(
+    int showId,
+    Map<String, dynamic> showData, {
+    bool strict = false,
+  }) async {
+    final details = await tmdbClient.getTvShowDetails(showId);
+    final watchedEpisodes = List<String>.from(
+      showData['watchedEpisodes'] ?? [],
+    );
+    final seasons = details['seasons'] as List<dynamic>? ?? [];
+
+    // Build a set of watched episodes for O(1) lookups
+    final watchedSet = watchedEpisodes.toSet();
+
+    // --- Pre-compute which seasons have unwatched episodes ---
+    // Uses episode_count from show metadata (no API call needed).
+    final seasonsWithUnwatched = <int>[];
+    for (var season in seasons) {
+      final seasonNum = (season['season_number'] as num?)?.toInt() ?? 0;
+      if (seasonNum == 0) continue;
+      final episodeCount = (season['episode_count'] as num?)?.toInt() ?? 0;
+
+      bool hasUnwatched = false;
+      for (int epNum = 1; epNum <= episodeCount; epNum++) {
+        if (!watchedSet.contains('$seasonNum-$epNum')) {
+          hasUnwatched = true;
+          break;
+        }
+      }
+      if (hasUnwatched) {
+        seasonsWithUnwatched.add(seasonNum);
+      }
+    }
+
+    // --- Find next unwatched episode ---
+    String nextCode = '';
+    String nextTitle = '';
+    bool foundNext = false;
+    bool isSeriesPremiere = false;
+    bool isSeasonPremiere = false;
+    int tempTargetSeason = 0;
+    int tempTargetEpisode = 0;
+
+    for (var season in seasons) {
+      if (foundNext) break;
+      final seasonNum = (season['season_number'] as num?)?.toInt() ?? 0;
+      if (seasonNum == 0) continue;
+      final episodeCount = (season['episode_count'] as num?)?.toInt() ?? 0;
+
+      for (int epNum = 1; epNum <= episodeCount; epNum++) {
+        if (!watchedSet.contains('$seasonNum-$epNum')) {
+          foundNext = true;
+          final sStr = seasonNum.toString().padLeft(2, '0');
+          final eStr = epNum.toString().padLeft(2, '0');
+          nextCode = 'S$sStr | E$eStr';
+          nextTitle = 'Episode $epNum';
+          tempTargetSeason = seasonNum;
+          tempTargetEpisode = epNum;
+
+          if (seasonNum == 1 && epNum == 1) {
+            isSeriesPremiere = true;
+          } else if (epNum == 1) {
+            isSeasonPremiere = true;
+          }
+          break;
+        }
+      }
+    }
+
+    int airedUnwatchedCount = 0;
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+
+    // Local cache to avoid fetching the same season twice
+    final fetchedSeasons = <int, Map<String, dynamic>>{};
+
+    if (foundNext) {
+      // Fetch the target season for the next episode title
+      try {
+        final seasonDetails = await tmdbClient.getTvSeasonDetails(
+          showId,
+          tempTargetSeason,
+        );
+        fetchedSeasons[tempTargetSeason] = seasonDetails;
+
+        final episodes = seasonDetails['episodes'] as List<dynamic>? ?? [];
+        final epObj = episodes.firstWhere(
+          (e) => e['episode_number'] == tempTargetEpisode,
+          orElse: () => <String, dynamic>{},
+        );
+        if (epObj.isNotEmpty &&
+            epObj['name'] != null &&
+            epObj['name'].toString().isNotEmpty) {
+          nextTitle = epObj['name'];
+        }
+      } catch (_) {
+        final nextToAir = details['next_episode_to_air'];
+        if (nextToAir != null &&
+            nextTitle == 'Episode ${nextToAir['episode_number']}') {
+          if (nextToAir['season_number'].toString().padLeft(2, '0') ==
+              nextCode.substring(1, 3)) {
+            nextTitle = nextToAir['name'] ?? nextTitle;
+          }
+        }
+      }
+
+      // Count aired unwatched episodes — ONLY for seasons with unwatched eps
+      for (var seasonNum in seasonsWithUnwatched) {
+        try {
+          // Reuse already-fetched season data
+          if (!fetchedSeasons.containsKey(seasonNum)) {
+            await Future.delayed(
+              const Duration(milliseconds: 100),
+            ); // Slight delay between season fetches
+            fetchedSeasons[seasonNum] = await tmdbClient.getTvSeasonDetails(
+              showId,
+              seasonNum,
+            );
+          }
+          final seasonDetails = fetchedSeasons[seasonNum]!;
+
+          final episodes = seasonDetails['episodes'] as List<dynamic>? ?? [];
+
+          for (var ep in episodes) {
+            final epNum = (ep['episode_number'] as num?)?.toInt() ?? 0;
+            if (!watchedSet.contains('$seasonNum-$epNum')) {
+              final airDateStr = ep['air_date'] as String?;
+              if (airDateStr != null && airDateStr.isNotEmpty) {
+                try {
+                  final airDate = DateTime.parse(airDateStr);
+                  final airDay = DateTime.utc(
+                    airDate.year,
+                    airDate.month,
+                    airDate.day,
+                  );
+                  if (!airDay.isAfter(today)) {
+                    airedUnwatchedCount++;
+                  }
+                } catch (_) {}
+              }
+            }
+          }
+        } catch (_) {
+          if (strict) rethrow;
+        }
+      }
+    }
+
+    if (nextTitle.startsWith('Episode ')) {
+      nextTitle = '';
+    }
+
+    // Determine category and display fields
+    String category;
+    String episodeCode;
+    String episodeTitle;
+    String? extraCount;
+    bool isPremiere = false;
+    bool isNewEpisode = false;
+
+    if (!foundNext || airedUnwatchedCount == 0) {
+      if (watchedEpisodes.isEmpty) {
+        final isEnded =
+            details['status'] == 'Ended' || details['status'] == 'Canceled';
+        category = isEnded ? 'HAVENT_STARTED' : 'UPCOMING_ONLY';
+        episodeCode = nextCode.isNotEmpty ? nextCode : 'TBA';
+        episodeTitle = nextTitle.isNotEmpty
+            ? nextTitle
+            : (isEnded ? "Haven't started" : 'Waiting for premiere');
+      } else {
+        category =
+            (details['status'] == 'Ended' || details['status'] == 'Canceled')
+            ? 'FINISHED'
+            : 'UP_TO_DATE';
+        episodeCode = 'Up to date';
+        episodeTitle = 'Waiting for new episodes';
+      }
+    } else {
+      episodeCode = nextCode;
+      episodeTitle = nextTitle;
+      if (airedUnwatchedCount > 1) {
+        extraCount = '+${airedUnwatchedCount - 1}';
+      }
+
+      if (isSeriesPremiere || isSeasonPremiere) {
+        try {
+          final seasonObj = seasons.firstWhere(
+            (s) => s['season_number'] == tempTargetSeason,
+            orElse: () => <String, dynamic>{},
+          );
+          if (seasonObj.isNotEmpty &&
+              _isRecentlyAired(seasonObj['air_date'])) {
+            isPremiere = true;
+          }
+        } catch (_) {}
+      }
+
+      final lastToAir = details['last_episode_to_air'];
+      if (lastToAir != null) {
+        final lastS = lastToAir['season_number'].toString().padLeft(2, '0');
+        final lastE = lastToAir['episode_number'].toString().padLeft(2, '0');
+        if (nextCode == 'S$lastS | E$lastE' &&
+            _isRecentlyAired(lastToAir['air_date'])) {
+          isNewEpisode = true;
+        }
+      }
+      if (watchedEpisodes.isEmpty) {
+        category = 'HAVENT_STARTED';
+      } else {
+        category = 'WATCH_NEXT';
+      }
+    }
+
+    // --- Upcoming Logic ---
+    String upcomingEpisodeCode = 'TBA';
+    String upcomingEpisodeTitle = 'No upcoming episodes';
+    bool upcomingIsPremiere = false;
+    bool upcomingIsNew = false;
+    String? upcomingAirDateStr;
+    String? upcomingNetworkName;
+    bool hasUpcoming = false;
+
+    final nextToAir = details['next_episode_to_air'];
+    if (nextToAir != null) {
+      hasUpcoming = true;
+      final sStr = nextToAir['season_number'].toString().padLeft(2, '0');
+      final eStr = nextToAir['episode_number'].toString().padLeft(2, '0');
+      upcomingEpisodeCode = 'S$sStr | E$eStr';
+
+      upcomingEpisodeTitle =
+          nextToAir['name'] ?? 'Episode ${nextToAir['episode_number']}';
+      if (upcomingEpisodeTitle.isEmpty) {
+        upcomingEpisodeTitle = 'Episode ${nextToAir['episode_number']}';
+      }
+
+      if (upcomingEpisodeTitle.startsWith('Episode ')) {
+        try {
+          final seasonNumInt = nextToAir['season_number'] as int;
+          // Reuse already-fetched season data
+          final seasonDetails =
+              fetchedSeasons[seasonNumInt] ??
+              await tmdbClient.getTvSeasonDetails(showId, seasonNumInt);
+          fetchedSeasons[seasonNumInt] = seasonDetails;
+
+          final episodes = seasonDetails['episodes'] as List<dynamic>? ?? [];
+          final epNumInt = nextToAir['episode_number'] as int;
+          final specificEp = episodes.firstWhere(
+            (e) => e['episode_number'] == epNumInt,
+            orElse: () => null,
+          );
+          if (specificEp != null &&
+              specificEp['name'] != null &&
+              specificEp['name'].toString().isNotEmpty) {
+            upcomingEpisodeTitle = specificEp['name'];
+          }
+        } catch (_) {}
+      }
+
+      if (upcomingEpisodeTitle.startsWith('Episode ')) {
+        upcomingEpisodeTitle = 'TBA';
+      }
+
+      bool uIsSeriesPremiere = false;
+      bool uIsSeasonPremiere = false;
+      final int uSeasonNumInt = nextToAir['season_number'] as int;
+      final int uEpNumInt = nextToAir['episode_number'] as int;
+      if (uSeasonNumInt == 1 && uEpNumInt == 1) {
+        uIsSeriesPremiere = true;
+      } else if (uEpNumInt == 1 && uSeasonNumInt > 1) {
+        uIsSeasonPremiere = true;
+      }
+
+      upcomingAirDateStr = nextToAir['air_date'] as String?;
+
+      if (_isUpcomingSoon(upcomingAirDateStr)) {
+        if (uIsSeriesPremiere || uIsSeasonPremiere) {
+          upcomingIsPremiere = true;
+        } else {
+          upcomingIsNew = true;
+        }
+      }
+
+      final networks = details['networks'] as List<dynamic>?;
+      if (networks != null && networks.isNotEmpty) {
+        upcomingNetworkName = networks[0]['name'] as String?;
+      }
+    }
+
+    return <String, dynamic>{
+      'category': category,
+      'nextEpisodeCode': episodeCode,
+      'nextEpisodeTitle': episodeTitle,
+      'targetSeason': tempTargetSeason,
+      'targetEpisode': tempTargetEpisode,
+      'extraCount': extraCount,
+      'isPremiere': isPremiere,
+      'isNewEpisode': isNewEpisode,
+      'upcomingEpisodeCode': upcomingEpisodeCode,
+      'upcomingEpisodeTitle': upcomingEpisodeTitle,
+      'upcomingAirDate': upcomingAirDateStr,
+      'upcomingNetworkName': upcomingNetworkName,
+      'hasUpcoming': hasUpcoming,
+      'upcomingIsPremiere': upcomingIsPremiere,
+      'upcomingIsNew': upcomingIsNew,
+      'totalEpisodes': details['number_of_episodes'] ?? 0,
+      if (details['origin_country'] != null)
+        'origin_country': details['origin_country'],
+      if (details['original_language'] != null)
+        'original_language': details['original_language'],
+    };
+  }
+
+  /// Enriches a single show and writes the fields back if any changed.
   Future<void> _enrichAndWriteBack(
     Map<String, dynamic> showData,
     String uid,
@@ -318,286 +661,10 @@ class WatchlistEnrichmentCubit extends Cubit<WatchlistEnrichmentState> {
     if (showId == null) return;
 
     try {
-      final details = await tmdbClient.getTvShowDetails(showId);
+      final candidateData = await _computeEnrichment(showId, showData);
       final watchedEpisodes = List<String>.from(
         showData['watchedEpisodes'] ?? [],
       );
-      final seasons = details['seasons'] as List<dynamic>? ?? [];
-
-      // Build a set of watched episodes for O(1) lookups
-      final watchedSet = watchedEpisodes.toSet();
-
-      // --- Pre-compute which seasons have unwatched episodes ---
-      // Uses episode_count from show metadata (no API call needed).
-      final seasonsWithUnwatched = <int>[];
-      for (var season in seasons) {
-        final seasonNum = (season['season_number'] as num?)?.toInt() ?? 0;
-        if (seasonNum == 0) continue;
-        final episodeCount = (season['episode_count'] as num?)?.toInt() ?? 0;
-
-        bool hasUnwatched = false;
-        for (int epNum = 1; epNum <= episodeCount; epNum++) {
-          if (!watchedSet.contains('$seasonNum-$epNum')) {
-            hasUnwatched = true;
-            break;
-          }
-        }
-        if (hasUnwatched) {
-          seasonsWithUnwatched.add(seasonNum);
-        }
-      }
-
-      // --- Find next unwatched episode ---
-      String nextCode = '';
-      String nextTitle = '';
-      bool foundNext = false;
-      bool isSeriesPremiere = false;
-      bool isSeasonPremiere = false;
-      int tempTargetSeason = 0;
-      int tempTargetEpisode = 0;
-
-      for (var season in seasons) {
-        if (foundNext) break;
-        final seasonNum = (season['season_number'] as num?)?.toInt() ?? 0;
-        if (seasonNum == 0) continue;
-        final episodeCount = (season['episode_count'] as num?)?.toInt() ?? 0;
-
-        for (int epNum = 1; epNum <= episodeCount; epNum++) {
-          if (!watchedSet.contains('$seasonNum-$epNum')) {
-            foundNext = true;
-            final sStr = seasonNum.toString().padLeft(2, '0');
-            final eStr = epNum.toString().padLeft(2, '0');
-            nextCode = 'S$sStr | E$eStr';
-            nextTitle = 'Episode $epNum';
-            tempTargetSeason = seasonNum;
-            tempTargetEpisode = epNum;
-
-            if (seasonNum == 1 && epNum == 1) {
-              isSeriesPremiere = true;
-            } else if (epNum == 1) {
-              isSeasonPremiere = true;
-            }
-            break;
-          }
-        }
-      }
-
-      int airedUnwatchedCount = 0;
-      final now = DateTime.now();
-      final today = DateTime.utc(now.year, now.month, now.day);
-
-      // Local cache to avoid fetching the same season twice
-      final fetchedSeasons = <int, Map<String, dynamic>>{};
-
-      if (foundNext) {
-        // Fetch the target season for the next episode title
-        try {
-          final seasonDetails = await tmdbClient.getTvSeasonDetails(
-            showId,
-            tempTargetSeason,
-          );
-          fetchedSeasons[tempTargetSeason] = seasonDetails;
-
-          final episodes = seasonDetails['episodes'] as List<dynamic>? ?? [];
-          final epObj = episodes.firstWhere(
-            (e) => e['episode_number'] == tempTargetEpisode,
-            orElse: () => <String, dynamic>{},
-          );
-          if (epObj.isNotEmpty &&
-              epObj['name'] != null &&
-              epObj['name'].toString().isNotEmpty) {
-            nextTitle = epObj['name'];
-          }
-        } catch (_) {
-          final nextToAir = details['next_episode_to_air'];
-          if (nextToAir != null &&
-              nextTitle == 'Episode ${nextToAir['episode_number']}') {
-            if (nextToAir['season_number'].toString().padLeft(2, '0') ==
-                nextCode.substring(1, 3)) {
-              nextTitle = nextToAir['name'] ?? nextTitle;
-            }
-          }
-        }
-
-        // Count aired unwatched episodes — ONLY for seasons with unwatched eps
-        for (var seasonNum in seasonsWithUnwatched) {
-          try {
-            // Reuse already-fetched season data
-            if (!fetchedSeasons.containsKey(seasonNum)) {
-              await Future.delayed(
-                const Duration(milliseconds: 100),
-              ); // Slight delay between season fetches
-              fetchedSeasons[seasonNum] = await tmdbClient.getTvSeasonDetails(
-                showId,
-                seasonNum,
-              );
-            }
-            final seasonDetails = fetchedSeasons[seasonNum]!;
-
-            final episodes = seasonDetails['episodes'] as List<dynamic>? ?? [];
-
-            for (var ep in episodes) {
-              final epNum = (ep['episode_number'] as num?)?.toInt() ?? 0;
-              if (!watchedSet.contains('$seasonNum-$epNum')) {
-                final airDateStr = ep['air_date'] as String?;
-                if (airDateStr != null && airDateStr.isNotEmpty) {
-                  try {
-                    final airDate = DateTime.parse(airDateStr);
-                    final airDay = DateTime.utc(
-                      airDate.year,
-                      airDate.month,
-                      airDate.day,
-                    );
-                    if (!airDay.isAfter(today)) {
-                      airedUnwatchedCount++;
-                    }
-                  } catch (_) {}
-                }
-              }
-            }
-          } catch (_) {}
-        }
-      }
-
-      if (nextTitle.startsWith('Episode ')) {
-        nextTitle = '';
-      }
-
-      // Determine category and display fields
-      String category;
-      String episodeCode;
-      String episodeTitle;
-      String? extraCount;
-      bool isPremiere = false;
-      bool isNewEpisode = false;
-
-      if (!foundNext || airedUnwatchedCount == 0) {
-        if (watchedEpisodes.isEmpty) {
-          final isEnded =
-              details['status'] == 'Ended' || details['status'] == 'Canceled';
-          category = isEnded ? 'HAVENT_STARTED' : 'UPCOMING_ONLY';
-          episodeCode = nextCode.isNotEmpty ? nextCode : 'TBA';
-          episodeTitle = nextTitle.isNotEmpty
-              ? nextTitle
-              : (isEnded ? "Haven't started" : 'Waiting for premiere');
-        } else {
-          category =
-              (details['status'] == 'Ended' || details['status'] == 'Canceled')
-              ? 'FINISHED'
-              : 'UP_TO_DATE';
-          episodeCode = 'Up to date';
-          episodeTitle = 'Waiting for new episodes';
-        }
-      } else {
-        episodeCode = nextCode;
-        episodeTitle = nextTitle;
-        if (airedUnwatchedCount > 1) {
-          extraCount = '+${airedUnwatchedCount - 1}';
-        }
-
-        if (isSeriesPremiere || isSeasonPremiere) {
-          try {
-            final seasonObj = seasons.firstWhere(
-              (s) => s['season_number'] == tempTargetSeason,
-              orElse: () => <String, dynamic>{},
-            );
-            if (seasonObj.isNotEmpty &&
-                _isRecentlyAired(seasonObj['air_date'])) {
-              isPremiere = true;
-            }
-          } catch (_) {}
-        }
-
-        final lastToAir = details['last_episode_to_air'];
-        if (lastToAir != null) {
-          final lastS = lastToAir['season_number'].toString().padLeft(2, '0');
-          final lastE = lastToAir['episode_number'].toString().padLeft(2, '0');
-          if (nextCode == 'S$lastS | E$lastE' &&
-              _isRecentlyAired(lastToAir['air_date'])) {
-            isNewEpisode = true;
-          }
-        }
-        if (watchedEpisodes.isEmpty) {
-          category = 'HAVENT_STARTED';
-        } else {
-          category = 'WATCH_NEXT';
-        }
-      }
-
-      // --- Upcoming Logic ---
-      String upcomingEpisodeCode = 'TBA';
-      String upcomingEpisodeTitle = 'No upcoming episodes';
-      bool upcomingIsPremiere = false;
-      bool upcomingIsNew = false;
-      String? upcomingAirDateStr;
-      String? upcomingNetworkName;
-      bool hasUpcoming = false;
-
-      final nextToAir = details['next_episode_to_air'];
-      if (nextToAir != null) {
-        hasUpcoming = true;
-        final sStr = nextToAir['season_number'].toString().padLeft(2, '0');
-        final eStr = nextToAir['episode_number'].toString().padLeft(2, '0');
-        upcomingEpisodeCode = 'S$sStr | E$eStr';
-
-        upcomingEpisodeTitle =
-            nextToAir['name'] ?? 'Episode ${nextToAir['episode_number']}';
-        if (upcomingEpisodeTitle.isEmpty) {
-          upcomingEpisodeTitle = 'Episode ${nextToAir['episode_number']}';
-        }
-
-        if (upcomingEpisodeTitle.startsWith('Episode ')) {
-          try {
-            final seasonNumInt = nextToAir['season_number'] as int;
-            // Reuse already-fetched season data
-            final seasonDetails =
-                fetchedSeasons[seasonNumInt] ??
-                await tmdbClient.getTvSeasonDetails(showId, seasonNumInt);
-            fetchedSeasons[seasonNumInt] = seasonDetails;
-
-            final episodes = seasonDetails['episodes'] as List<dynamic>? ?? [];
-            final epNumInt = nextToAir['episode_number'] as int;
-            final specificEp = episodes.firstWhere(
-              (e) => e['episode_number'] == epNumInt,
-              orElse: () => null,
-            );
-            if (specificEp != null &&
-                specificEp['name'] != null &&
-                specificEp['name'].toString().isNotEmpty) {
-              upcomingEpisodeTitle = specificEp['name'];
-            }
-          } catch (_) {}
-        }
-
-        if (upcomingEpisodeTitle.startsWith('Episode ')) {
-          upcomingEpisodeTitle = 'TBA';
-        }
-
-        bool uIsSeriesPremiere = false;
-        bool uIsSeasonPremiere = false;
-        final int uSeasonNumInt = nextToAir['season_number'] as int;
-        final int uEpNumInt = nextToAir['episode_number'] as int;
-        if (uSeasonNumInt == 1 && uEpNumInt == 1) {
-          uIsSeriesPremiere = true;
-        } else if (uEpNumInt == 1 && uSeasonNumInt > 1) {
-          uIsSeasonPremiere = true;
-        }
-
-        upcomingAirDateStr = nextToAir['air_date'] as String?;
-
-        if (_isUpcomingSoon(upcomingAirDateStr)) {
-          if (uIsSeriesPremiere || uIsSeasonPremiere) {
-            upcomingIsPremiere = true;
-          } else {
-            upcomingIsNew = true;
-          }
-        }
-
-        final networks = details['networks'] as List<dynamic>?;
-        if (networks != null && networks.isNotEmpty) {
-          upcomingNetworkName = networks[0]['name'] as String?;
-        }
-      }
 
       // --- Write enrichment results back to Firestore only if fields changed ---
       final fieldsToCheck = [
@@ -620,29 +687,6 @@ class WatchlistEnrichmentCubit extends Cubit<WatchlistEnrichmentState> {
         'origin_country',
         'original_language',
       ];
-
-      final candidateData = <String, dynamic>{
-        'category': category,
-        'nextEpisodeCode': episodeCode,
-        'nextEpisodeTitle': episodeTitle,
-        'targetSeason': tempTargetSeason,
-        'targetEpisode': tempTargetEpisode,
-        'extraCount': extraCount,
-        'isPremiere': isPremiere,
-        'isNewEpisode': isNewEpisode,
-        'upcomingEpisodeCode': upcomingEpisodeCode,
-        'upcomingEpisodeTitle': upcomingEpisodeTitle,
-        'upcomingAirDate': upcomingAirDateStr,
-        'upcomingNetworkName': upcomingNetworkName,
-        'hasUpcoming': hasUpcoming,
-        'upcomingIsPremiere': upcomingIsPremiere,
-        'upcomingIsNew': upcomingIsNew,
-        'totalEpisodes': details['number_of_episodes'] ?? 0,
-        if (details['origin_country'] != null)
-          'origin_country': details['origin_country'],
-        if (details['original_language'] != null)
-          'original_language': details['original_language'],
-      };
 
       bool hasChanges = false;
       for (final key in fieldsToCheck) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popverse/core/theme/app_theme.dart';
+import 'package:popverse/core/widgets/ticket_card.dart';
 import 'package:popverse/features/dashboard/domain/models/watch_history_item.dart';
 import 'package:popverse/features/dashboard/presentation/widgets/watched_episode_card.dart';
 
@@ -48,14 +49,14 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    return tester.getSize(find.byType(ClipPath).first).height;
+    return tester.getSize(find.byType(IntrinsicHeight)).height;
   }
 
   testWidgets('text fits the card at normal size', (tester) async {
-    expect(await cardHeight(tester, 1.0), 96.0);
+    expect(await cardHeight(tester, 1.0), TicketCard.minHeight);
   });
 
   testWidgets('card grows with 2x system font', (tester) async {
-    expect(await cardHeight(tester, 2.0), greaterThan(96.0));
+    expect(await cardHeight(tester, 2.0), greaterThan(TicketCard.minHeight));
   });
 }

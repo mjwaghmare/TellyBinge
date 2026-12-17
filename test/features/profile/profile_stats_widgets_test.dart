@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popverse/core/theme/app_theme.dart';
-import 'package:popverse/features/movies/presentation/widgets/movie_progress_card_body.dart';
+import 'package:popverse/features/movies/presentation/widgets/movie_ticket_card.dart';
 import 'package:popverse/features/profile/presentation/widgets/profile_stats_widgets.dart';
 
 void main() {
@@ -59,7 +59,7 @@ void main() {
   testWidgets('movie card body shows the formatted details', (tester) async {
     await tester.pumpWidget(host(const SizedBox(
       width: 390,
-      child: MovieProgressCardBody(
+      child: MovieTicketCard(
         title: 'Inception',
         voteAverage: 8.4,
         runtimeLabel: '2h 28m',

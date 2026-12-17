@@ -26,6 +26,7 @@ abstract class TvWatchlistRepository {
     String? showName,
     String? showPoster,
     String? episodeTitle,
+    Map<String, dynamic>? nextEpisode,
   });
   Future<void> markMultipleEpisodesWatched({
     required String uid,
