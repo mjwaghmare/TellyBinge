@@ -18,7 +18,7 @@ String themeModeLabel(ThemeMode mode) => switch (mode) {
 };
 
 /// Modal bottom sheet for choosing the app theme: a short list of
-/// cinema-style options (Lights on, Lights off, Match phone).
+/// cinema-style options (Lights on, Lights off).
 class ThemeSelectionBottomSheet extends StatelessWidget {
   const ThemeSelectionBottomSheet({super.key});
 
@@ -40,7 +40,6 @@ class ThemeSelectionBottomSheet extends StatelessWidget {
   static const _options = [
     (ThemeMode.light, Icons.lightbulb_outline_rounded),
     (ThemeMode.dark, Icons.movie_outlined),
-    (ThemeMode.system, Icons.smartphone_rounded),
   ];
 
   @override

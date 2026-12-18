@@ -2,22 +2,19 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/theme/status_colors.dart';
-import '../../../../core/utils/username_helper.dart';
-import '../../../../core/widgets/app_action_sheet.dart';
-import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
@@ -25,28 +22,18 @@ import '../../../custom_lists/domain/models/custom_list_model.dart';
 import '../../../custom_lists/presentation/cubit/custom_lists_cubit.dart';
 import '../../../custom_lists/presentation/cubit/custom_lists_state.dart';
 import '../../../custom_lists/presentation/pages/custom_list_details_page.dart';
-import '../../../custom_lists/presentation/widgets/create_list_bottom_sheet.dart';
+import '../../../custom_lists/presentation/pages/create_list_page.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
 import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
 import '../../../explore/presentation/pages/movie_details_page.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../show_details/presentation/pages/show_details_page.dart';
-import '../../domain/services/achievements_service.dart';
-import '../cubit/achievements_cubit.dart';
-import '../cubit/achievements_state.dart';
-import 'achievements_page.dart';
-import '../cubit/profile_heatmap_cubit.dart';
-import '../cubit/profile_heatmap_state.dart';
-import '../utils/profile_stats.dart';
-import '../widgets/library_filter_bar.dart';
-import '../widgets/library_filter_sheet.dart';
+import 'profile_overview_page.dart';
+import '../widgets/library_status_chips.dart';
+import '../widgets/library_sort_sheet.dart';
 import '../widgets/library_poster_badges.dart';
-import '../widgets/profile_expiration_indicator.dart';
 import '../widgets/profile_quick_actions_sheet.dart';
-import '../widgets/profile_stats_widgets.dart';
-import 'notifications_page.dart';
-import 'settings_page.dart';
 import '../../../../core/theme/app_radius.dart';
 
 class HorizontalItem {
@@ -88,7 +75,12 @@ class ProfilePage extends StatefulWidget {
   final VoidCallback? onNavigateToShowsExplore;
   final VoidCallback? onNavigateToMoviesExplore;
 
-  const ProfilePage({super.key, this.tabNotifier, this.onNavigateToShowsExplore, this.onNavigateToMoviesExplore});
+  const ProfilePage({
+    super.key,
+    this.tabNotifier,
+    this.onNavigateToShowsExplore,
+    this.onNavigateToMoviesExplore,
+  });
 
   @visibleForTesting
   static String normalizeShowCategory(Map<String, dynamic> s) =>
@@ -98,64 +90,51 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStateMixin {
-  String _movieSortOption = 'Last added';
-  String _movieProgressOption = 'All';
-  String _showSortOption = 'Last added';
-  String _showProgressOption = 'All';
+class _ProfilePageState extends State<ProfilePage>
+    with SingleTickerProviderStateMixin {
+  // Remembered between visits (see [_loadFilters]); a first visit opens on
+  // what is being watched now.
+  static const String _defaultShowProgress = 'Watching';
+  static const String _defaultMovieProgress = 'Not watched';
+
+  String _movieSortOption = LibrarySortSheet.defaultSort;
+  String _movieProgressOption = _defaultMovieProgress;
+  String _showSortOption = LibrarySortSheet.defaultSort;
+  String _showProgressOption = _defaultShowProgress;
 
   bool _isFilteringMovies = false;
   bool _isFilteringShows = false;
 
-  final Set<String> _expandedMovieSections = {'Not Watched'};
-  final Set<String> _expandedShowSections = {'WATCH_NEXT'};
-
   late TabController _tabController;
   int _previousTabIndex = 0;
-  DateTime _heatmapMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
 
-  int _heatmapPageIndex = 0;
-  bool _isHeatmapExpanded = false;
-  bool _isLocalLoading = false;
-  Timer? _shimmerTimer;
-
-  int _profileVisitCount = 0;
-
-  void _navigateToExploreFromPushedPage(BuildContext pushedContext) {
-    Navigator.of(pushedContext).pop();
-    if (widget.onNavigateToShowsExplore != null) {
-      widget.onNavigateToShowsExplore!();
-    } else if (widget.tabNotifier is ValueNotifier<int>) {
-      (widget.tabNotifier as ValueNotifier<int>).value = 2;
-    }
-  }
-
-  // Derived data is cached per cubit state: this page stays mounted in the
-  // shell's IndexedStack and rebuilds on every watchlist emission.
-  MovieWatchlistState? _statsMovieState;
-  TvShowWatchlistState? _statsShowState;
-  ProfileStats? _stats;
+  // Dates parsed for the sort comparators, kept per watchlist state: this
+  // page stays mounted in the shell's IndexedStack and rebuilds often.
+  MovieWatchlistState? _datesMovieState;
+  TvShowWatchlistState? _datesShowState;
   final Map<String, DateTime?> _parsedDates = {};
 
-  ProfileStats _calculateProfileStats(MovieWatchlistState watchlistState, TvShowWatchlistState showWatchlistState) {
-    final cached = _stats;
-    if (cached != null &&
-        identical(watchlistState, _statsMovieState) &&
-        identical(showWatchlistState, _statsShowState)) {
-      return cached;
+  void _keepDatesForShows(TvShowWatchlistState shows) {
+    if (identical(shows, _datesShowState)) {
+      return;
     }
-    _statsMovieState = watchlistState;
-    _statsShowState = showWatchlistState;
-    // New watchlist data: drop dates parsed for the old lists so the cache
-    // only ever holds the current items' dates.
+    _datesShowState = shows;
     _parsedDates.clear();
-    return _stats = computeProfileStats(watchlistState, showWatchlistState);
+  }
+
+  void _keepDatesForMovies(MovieWatchlistState movies) {
+    if (identical(movies, _datesMovieState)) {
+      return;
+    }
+    _datesMovieState = movies;
+    _parsedDates.clear();
   }
 
   // Lets a new filter reset the grid's scroll position through NestedScrollView's
   // own coordinated inner controller (the grids must not own a controller,
-  // or they scroll independently of the profile header).
-  final GlobalKey<NestedScrollViewState> _nestedScrollKey = GlobalKey<NestedScrollViewState>();
+  // or they scroll independently of the header).
+  final GlobalKey<NestedScrollViewState> _nestedScrollKey =
+      GlobalKey<NestedScrollViewState>();
 
   void _scrollGridToTop() {
     final inner = _nestedScrollKey.currentState?.innerController;
@@ -163,13 +142,82 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     if (inner.positions.any((p) => p.pixels > 0)) inner.jumpTo(0);
   }
 
+  SharedPreferences? get _prefs {
+    try {
+      return context.read<SharedPreferences>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _loadFilters() {
+    final prefs = _prefs;
+    if (prefs == null) return;
+    String pick(String key, List<String> allowed, String fallback) {
+      final saved = prefs.getString(key);
+      return saved != null && allowed.contains(saved) ? saved : fallback;
+    }
+
+    const sorts = LibrarySortSheet.options;
+    _showProgressOption = pick(
+      AppStorageKeys.libraryShowProgress,
+      libraryShowStatuses,
+      _defaultShowProgress,
+    );
+    _showSortOption = pick(
+      AppStorageKeys.libraryShowSort,
+      sorts,
+      LibrarySortSheet.defaultSort,
+    );
+    _movieProgressOption = pick(
+      AppStorageKeys.libraryMovieProgress,
+      libraryMovieStatuses,
+      _defaultMovieProgress,
+    );
+    _movieSortOption = pick(
+      AppStorageKeys.libraryMovieSort,
+      sorts,
+      LibrarySortSheet.defaultSort,
+    );
+  }
+
+  Future<void> _saveFilters({required bool isShows}) async {
+    final prefs = _prefs;
+    if (prefs == null) return;
+    final progressKey = isShows
+        ? AppStorageKeys.libraryShowProgress
+        : AppStorageKeys.libraryMovieProgress;
+    final sortKey = isShows
+        ? AppStorageKeys.libraryShowSort
+        : AppStorageKeys.libraryMovieSort;
+
+    Future<bool> writeLatestPair() async {
+      final progress = isShows ? _showProgressOption : _movieProgressOption;
+      final sort = isShows ? _showSortOption : _movieSortOption;
+      final results = await Future.wait([
+        prefs.setString(progressKey, progress),
+        prefs.setString(sortKey, sort),
+      ]);
+      return results.every((ok) => ok);
+    }
+
+    try {
+      final ok = await writeLatestPair();
+      if (!ok) {
+        await writeLatestPair();
+      }
+    } catch (e) {
+      debugPrint('Failed to save library filters: $e');
+      try {
+        await writeLatestPair();
+      } catch (_) {}
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    final isCurrentTab = widget.tabNotifier == null || widget.tabNotifier?.value == 3;
-    if (isCurrentTab) {
-      _profileVisitCount = 1;
-    }
+    _loadFilters();
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
       if (_tabController.index != _previousTabIndex) {
@@ -178,129 +226,33 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         });
       }
     });
-    widget.tabNotifier?.addListener(_onAppTabChanged);
-
-    // Fetch heatmap watch history for current month
-    final authState = context.read<AuthCubit>().state;
-    final user = authState is Authenticated ? authState.user : null;
-    if (user != null) {
-      context.read<ProfileHeatmapCubit>().loadMonthActivity(user.uid, _heatmapMonth);
-    }
-  }
-
-  void _onAppTabChanged() {
-    if (widget.tabNotifier != null) {
-      if (widget.tabNotifier!.value == 3) {
-        // 3 is the index of ProfilePage in ShellNavigationPage
-        setState(() {
-          _profileVisitCount++;
-        });
-      } else {
-        setState(() {
-          _movieSortOption = 'Last added';
-          _movieProgressOption = 'All';
-          _showSortOption = 'Last added';
-          _showProgressOption = 'All';
-          _isHeatmapExpanded = false;
-          _isLocalLoading = false;
-          _shimmerTimer?.cancel();
-        });
-      }
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant ProfilePage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.tabNotifier != widget.tabNotifier) {
-      oldWidget.tabNotifier?.removeListener(_onAppTabChanged);
-      widget.tabNotifier?.addListener(_onAppTabChanged);
-      if (widget.tabNotifier == null || widget.tabNotifier?.value == 3) {
-        _profileVisitCount++;
-      }
-    }
   }
 
   @override
   void dispose() {
-    _shimmerTimer?.cancel();
-    widget.tabNotifier?.removeListener(_onAppTabChanged);
     _tabController.dispose();
-
     super.dispose();
   }
 
-  void _showSettingsMenu() {
-    AppHaptics.lightImpact();
-    AppActionSheet.show(
-      context,
-      actions: [
-        AppActionSheetAction(
-          label: 'Settings',
-          subtitle: 'Preferences, appearance and account',
-          icon: Icons.settings_rounded,
-          onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsPage()));
-          },
-        ),
-        AppActionSheetAction(
-          label: 'Sign out',
-          subtitle: 'Sign out of your PopVerse account',
-          icon: Icons.logout_rounded,
-          isDestructive: true,
-          onTap: () => _showSignOutSheet(context),
-        ),
-      ],
-    );
+  void _goToExplore() {
+    if (widget.onNavigateToShowsExplore != null) {
+      widget.onNavigateToShowsExplore!();
+    } else if (widget.tabNotifier is ValueNotifier<int>) {
+      (widget.tabNotifier as ValueNotifier<int>).value = 2;
+    }
   }
 
-  void _showSignOutSheet(BuildContext context) {
-    AppHaptics.mediumImpact();
-    AppConfirmSheet.show(
+  void _openProfile() {
+    AppHaptics.lightImpact();
+    Navigator.push(
       context,
-      icon: Icons.logout_rounded,
-      title: 'Sign out?',
-      message: 'Are you sure you want to sign out from your PopVerse account?',
-      confirmLabel: 'Sign out',
-    ).then((confirmed) async {
-      if (confirmed && context.mounted) {
-        final authCubit = context.read<AuthCubit>();
-        await authCubit.signOut();
-        if (context.mounted && authCubit.state is Unauthenticated) {
-          if (Navigator.of(context).canPop()) {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          }
-        }
-      }
-    });
+      ProfileOverviewPage.route(context, onBrowseExplore: _goToExplore),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.watch<AuthCubit>().state;
-    final user = authState is Authenticated ? authState.user : null;
-    final displayName = (user?.displayName.isNotEmpty == true) ? user!.displayName : 'User';
-
-    final movieWatchlistState = context.watch<MovieWatchlistCubit>().state;
-    final showWatchlistState = context.watch<TvShowWatchlistCubit>().state;
-    final profileStats = _calculateProfileStats(movieWatchlistState, showWatchlistState);
-    final rawMovies = movieWatchlistState is MovieWatchlistSuccess
-        ? movieWatchlistState.movies
-        : const <Map<String, dynamic>>[];
-    final rawShows = showWatchlistState is TvShowWatchlistSuccess
-        ? showWatchlistState.shows
-        : const <Map<String, dynamic>>[];
-    final profileTag = _calculateProfileTag(
-      watchedMoviesCount: profileStats.watchedMoviesCount,
-      watchedShowsCount: profileStats.watchedShowsCount,
-      totalEpisodesCount: profileStats.totalEpisodesCount,
-      totalMovieMinutes: profileStats.totalMovieMinutes,
-      totalShowMinutes: profileStats.totalShowMinutes,
-      rawMovies: rawMovies,
-      rawShows: rawShows,
-    );
-
-    final username = generateUsername(displayName);
+    final isListsTab = _tabController.index == 2;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -308,785 +260,393 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
-        toolbarHeight: 68,
+        toolbarHeight: 64,
         titleSpacing: AppSpacing.md,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    username,
-                    style: AppTextStyles.lg.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: -0.2,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            _buildProfileTag(profileTag),
-          ],
+        title: Text(
+          'Library',
+          style: AppTextStyles.xl.copyWith(
+            color: context.textPrimary,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
         ),
         actions: [
-          if (defaultTargetPlatform == TargetPlatform.iOS && (user?.isAdmin ?? false))
-            const ProfileExpirationIndicator(),
-          IconButton(
-            tooltip: 'Notifications',
-            icon: ValueListenableBuilder<bool>(
-              valueListenable: NotificationService().hasUnreadNotifier,
-              builder: (context, hasUnread, child) {
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(Icons.notifications_outlined, color: Theme.of(context).textTheme.bodyLarge?.color, size: 26),
-                    if (hasUnread)
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        child: Semantics(
-                          label: 'Unread',
-                          child: Container(
-                          padding: const EdgeInsets.all(AppSpacing.xxs),
-                          decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
-                          constraints: const BoxConstraints(minWidth: 8, minHeight: 8),
-                        ),
-                        ),
-                      ),
-                  ],
-                );
-              },
+          if (!isListsTab)
+            _HeaderButton(
+              tooltip: 'Sort and filter',
+              icon: Icons.tune_rounded,
+              onPressed: () =>
+                  _openLibraryFilter(isShows: _tabController.index == 0),
             ),
-            onPressed: () async {
-              await NotificationService().markNotificationsAsRead();
-              if (context.mounted) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (pushedContext) => NotificationsPage(
-                      onBrowseExplore: () =>
-                          _navigateToExploreFromPushedPage(pushedContext),
-                    ),
-                  ),
-                );
-              }
-            },
+          ValueListenableBuilder<bool>(
+            valueListenable: NotificationService().hasUnreadNotifier,
+            builder: (context, hasUnread, _) => _HeaderButton(
+              tooltip: hasUnread ? 'Profile, unread notifications' : 'Profile',
+              icon: Icons.person_outline_rounded,
+              showDot: hasUnread,
+              onPressed: _openProfile,
+            ),
           ),
-          IconButton(
-            tooltip: 'Menu',
-            icon: Icon(Icons.menu, color: Theme.of(context).textTheme.bodyLarge?.color, size: 28),
-            onPressed: _showSettingsMenu,
-          ),
-          const SizedBox(width: AppSpacing.xs),
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
-      body: BlocBuilder<MovieWatchlistCubit, MovieWatchlistState>(
-          builder: (context, watchlistState) {
-            return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
-              builder: (context, showWatchlistState) {
-                List<HorizontalItem> watchedMovies = [];
-                List<HorizontalItem> displayedMovies = [];
-                List<HorizontalItem> displayedShows = [];
-                bool isLoadingMovies =
-                    watchlistState is MovieWatchlistLoading || watchlistState is MovieWatchlistInitial;
-                bool isLoadingShows =
-                    showWatchlistState is TvShowWatchlistLoading || showWatchlistState is TvShowWatchlistInitial;
-
-                if (watchlistState is MovieWatchlistSuccess) {
-                  watchedMovies = watchlistState.movies
-                      .where((m) => m['isWatched'] as bool? ?? false)
-                      .map(
-                        (m) => HorizontalItem(
-                          movieId: (m['id'] as num?)?.toInt() ?? 0,
-                          title: m['title'] as String? ?? '',
-                          imageUrl: _getImageUrl(m['posterPath'] as String?),
-                          voteAverage: (m['voteAverage'] as num?)?.toDouble() ?? 0.0,
-                          releaseDate: m['releaseDate'] as String? ?? '',
-                          isFavorite: m['isFavorite'] as bool? ?? false,
-                          isWatched: m['isWatched'] as bool? ?? false,
-                          isMovie: true,
-                          addedAt: m['addedAt'] as String?,
-                          watchedAt: m['watchedAt'] as String?,
-                        ),
-                      )
-                      .toList();
-
-                  var filteredMovies = watchlistState.movies;
-
-                  if (_movieProgressOption == 'Favorites') {
-                    filteredMovies = filteredMovies.where((m) => m['isFavorite'] as bool? ?? false).toList();
-                  } else if (_movieProgressOption == 'Watched') {
-                    filteredMovies = filteredMovies.where((m) => m['isWatched'] as bool? ?? false).toList();
-                  } else if (_movieProgressOption == 'Not watched') {
-                    filteredMovies = filteredMovies.where((m) {
-                      final isWatched = m['isWatched'] as bool? ?? false;
-                      if (isWatched) return false;
-                      final dateStr = m['releaseDate'] as String? ?? '';
-                      final date = _parseDate(dateStr);
-                      if (date == null) return false;
-                      return !date.isAfter(DateTime.now());
-                    }).toList();
-                  } else if (_movieProgressOption == 'Upcoming') {
-                    filteredMovies = filteredMovies.where((m) {
-                      final isWatched = m['isWatched'] as bool? ?? false;
-                      if (isWatched) return false;
-                      final dateStr = m['releaseDate'] as String? ?? '';
-                      final date = _parseDate(dateStr);
-                      if (date == null) return true;
-                      return date.isAfter(DateTime.now());
-                    }).toList();
-                  }
-
-                  displayedMovies = filteredMovies
-                      .map(
-                        (m) => HorizontalItem(
-                          movieId: (m['id'] as num?)?.toInt() ?? 0,
-                          title: m['title'] as String? ?? '',
-                          imageUrl: _getImageUrl(m['posterPath'] as String?),
-                          voteAverage: (m['voteAverage'] as num?)?.toDouble() ?? 0.0,
-                          releaseDate: m['releaseDate'] as String? ?? '',
-                          isFavorite: m['isFavorite'] as bool? ?? false,
-                          isWatched: m['isWatched'] as bool? ?? false,
-                          isMovie: true,
-                          addedAt: m['addedAt'] as String?,
-                          watchedAt: m['watchedAt'] as String?,
-                        ),
-                      )
-                      .toList();
-                }
-
-                if (isLoadingMovies) {
-                  displayedMovies = List.generate(
-                    9,
-                    (index) => HorizontalItem(
-                      movieId: index,
-                      title: 'Loading Movie',
-                      imageUrl: '',
-                      voteAverage: 9.9,
-                      releaseDate: '',
-                    ),
-                  );
-                }
-
-                if (showWatchlistState is TvShowWatchlistSuccess) {
-                  // Normalize categories (0 episodes watched can never be FINISHED or UP_TO_DATE)
-                  // before filtering, sorting, and grouping.
-                  var filteredShows = showWatchlistState.shows.map((s) {
-                    final normalized = _normalizeShowCategory(s);
-                    return Map<String, dynamic>.from(s)..['category'] = normalized;
-                  }).toList();
-
-                  // 1. Progress Filter
-                  if (_showProgressOption == 'Favorites') {
-                    filteredShows = filteredShows.where((s) => s['isFavorite'] as bool? ?? false).toList();
-                  } else if (_showProgressOption == 'Stopped') {
-                    filteredShows = filteredShows.where((s) => s['status'] == 'STOPPED').toList();
-                  } else {
-                    if (_showProgressOption != 'All') {
-                      // Exclude stopped shows from specific categories
-                      filteredShows = filteredShows.where((s) => s['status'] != 'STOPPED').toList();
-                    }
-
-                    if (_showProgressOption == 'Watching') {
-                      filteredShows = filteredShows.where((s) => s['category'] == 'WATCH_NEXT').toList();
-                    } else if (_showProgressOption == 'Haven\'t started') {
-                      filteredShows = filteredShows.where((s) => s['category'] == 'HAVENT_STARTED').toList();
-                    } else if (_showProgressOption == 'Up to date') {
-                      filteredShows = filteredShows.where((s) => s['category'] == 'UP_TO_DATE').toList();
-                    } else if (_showProgressOption == 'Finished') {
-                      filteredShows = filteredShows.where((s) => s['category'] == 'FINISHED').toList();
-                    }
-                  }
-
-                  displayedShows = filteredShows
-                      .map((s) => _showToHorizontalItem(s, watchedAt: s['watchedAt'] as String?))
-                      .toList();
-                }
-
-                if (isLoadingShows) {
-                  displayedShows = List.generate(
-                    9,
-                    (index) => HorizontalItem(
-                      movieId: index,
-                      title: 'Loading Show',
-                      imageUrl: '',
-                      voteAverage: 9.9,
-                      releaseDate: '',
-                    ),
-                  );
-                }
-
-                // Sort movies: status priority (when All: Not Watched -> Upcoming -> Watched) + user sort option
-                final bool groupMoviesByStatus = _movieProgressOption == 'All';
-
-                displayedMovies.sort((a, b) {
-                  // Primary: group by status when showing all (Not Watched first, then Upcoming, then Watched)
-                  if (groupMoviesByStatus) {
-                    final priorityA = _getMovieCategoryRank(a);
-                    final priorityB = _getMovieCategoryRank(b);
-                    final cmp = priorityA.compareTo(priorityB);
-                    if (cmp != 0) return cmp;
-                  }
-
-                  // Secondary: user-chosen sort option
-                  final movieSortMode = _movieSortOption.toLowerCase();
-                  if (movieSortMode == 'alphabetical') {
-                    return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-                  } else if (movieSortMode == 'last added') {
-                    final dateA = _parseDate(a.addedAt ?? '');
-                    final dateB = _parseDate(b.addedAt ?? '');
-                    if (dateA == null && dateB == null) return 0;
-                    if (dateA == null) return 1;
-                    if (dateB == null) return -1;
-                    return dateB.compareTo(dateA);
-                  } else if (movieSortMode == 'last watched') {
-                    final dateA = _parseDate(a.watchedAt ?? a.addedAt ?? '');
-                    final dateB = _parseDate(b.watchedAt ?? b.addedAt ?? '');
-                    if (dateA == null && dateB == null) return 0;
-                    if (dateA == null) return 1;
-                    if (dateB == null) return -1;
-                    return dateB.compareTo(dateA);
-                  }
-                  return 0;
-                });
-
-                // Sort shows: category priority (when All) + user sort option
-                const categoryPriority = <String, int>{
-                  'WATCH_NEXT': 0,
-                  'HAVENT_STARTED': 1,
-                  'UP_TO_DATE': 2,
-                  'STOPPED': 3,
-                  'FINISHED': 4,
-                };
-                final bool groupByCategory = _showProgressOption == 'All';
-
-                displayedShows.sort((a, b) {
-                  // Primary: group by category priority when showing all
-                  if (groupByCategory) {
-                    final catA = a.isStopped ? 'STOPPED' : (a.category ?? '');
-                    final catB = b.isStopped ? 'STOPPED' : (b.category ?? '');
-                    final priorityA = categoryPriority[catA] ?? 5;
-                    final priorityB = categoryPriority[catB] ?? 5;
-                    final cmp = priorityA.compareTo(priorityB);
-                    if (cmp != 0) return cmp;
-                  }
-
-                  // Secondary: user-chosen sort option
-                  final showSortMode = _showSortOption.toLowerCase();
-                  if (showSortMode == 'alphabetical') {
-                    return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-                  } else if (showSortMode == 'last added') {
-                    final dateA = _parseDate(a.addedAt ?? '');
-                    final dateB = _parseDate(b.addedAt ?? '');
-                    if (dateA == null && dateB == null) return 0;
-                    if (dateA == null) return 1;
-                    if (dateB == null) return -1;
-                    return dateB.compareTo(dateA);
-                  } else if (showSortMode == 'last watched') {
-                    final dateA = _parseDate(a.watchedAt ?? a.addedAt ?? '');
-                    final dateB = _parseDate(b.watchedAt ?? b.addedAt ?? '');
-                    if (dateA == null && dateB == null) return 0;
-                    if (dateA == null) return 1;
-                    if (dateB == null) return -1;
-                    return dateB.compareTo(dateA);
-                  }
-                  return 0;
-                });
-
-                final stats = _calculateProfileStats(watchlistState, showWatchlistState);
-                final totalMinutes = stats.totalMovieMinutes;
-                AchievementsState? achievementsState;
-                try {
-                  achievementsState = context.watch<AchievementsCubit>().state;
-                } catch (_) {
-                  achievementsState = null;
-                }
-                final achievements = achievementsState is AchievementsLoaded
-                    ? achievementsState.achievements
-                    : AchievementsService.evaluate(movies: rawMovies, shows: rawShows);
-                final unlockedAchievements = achievements.where((a) => a.isUnlocked).length;
-                final totalAchievements = achievements.length;
-
-                final hasNoShows = showWatchlistState is TvShowWatchlistSuccess && showWatchlistState.shows.isEmpty;
-                final Widget showsEmptyWidget = hasNoShows
-                    ? AppEmptyState(
-                        icon: Icons.live_tv_outlined,
-                        title: 'No shows yet',
-                        body:
-                            'Add a show you\'re watching and your collection will build from there.',
-                        primaryLabel: 'Browse shows',
-                        onPrimary:
-                            widget.onNavigateToShowsExplore ??
-                            () {
-                              if (widget.tabNotifier is ValueNotifier<int>) {
-                                (widget.tabNotifier as ValueNotifier<int>).value = 2;
-                              }
-                            },
-                        compact: true,
-                      )
-                    : (_showProgressOption == 'Favorites'
-                          ? AppEmptyState(
-                              icon: Icons.favorite_border_rounded,
-                              title: 'No favorite shows yet',
-                              body: 'Heart the shows you love to keep them pinned here.',
-                              primaryLabel: 'Reset filters',
-                              onPrimary: () {
-                                setState(() {
-                                  _showProgressOption = 'All';
-                                });
-                              },
-                              compact: true,
-                            )
-                          : AppEmptyState.noResults(
-                              title: 'No shows match',
-                              body: 'Try loosening your sort or progress filter.',
-                              onClearFilters: () {
-                                setState(() {
-                                  _showSortOption = 'Last added';
-                                  _showProgressOption = 'All';
-                                  _expandedShowSections.add('WATCH_NEXT');
-                                });
-                              },
-                              compact: true,
-                            ));
-
-                final hasNoMovies = watchlistState is MovieWatchlistSuccess && watchlistState.movies.isEmpty;
-                final Widget moviesEmptyWidget = hasNoMovies
-                    ? AppEmptyState(
-                        icon: Icons.movie_creation_outlined,
-                        title: 'No movies yet',
-                        body: 'Save films to your watchlist and they\'ll show up here.',
-                        primaryLabel: 'Browse movies',
-                        onPrimary:
-                            widget.onNavigateToMoviesExplore ??
-                            () {
-                              if (widget.tabNotifier is ValueNotifier<int>) {
-                                (widget.tabNotifier as ValueNotifier<int>).value = 2;
-                              }
-                            },
-                        compact: true,
-                      )
-                    : (_movieProgressOption == 'Favorites'
-                          ? AppEmptyState(
-                              icon: Icons.favorite_border_rounded,
-                              title: 'No favorite movies yet',
-                              body: 'Heart the films you love to keep them pinned here.',
-                              primaryLabel: 'Reset filters',
-                              onPrimary: () {
-                                setState(() {
-                                  _movieProgressOption = 'All';
-                                  _expandedMovieSections.add('Not Watched');
-                                });
-                              },
-                              compact: true,
-                            )
-                          : AppEmptyState.noResults(
-                              title: 'No movies match',
-                              body: 'Try loosening your sort or progress filter.',
-                              onClearFilters: () {
-                                setState(() {
-                                  _movieSortOption = 'Last added';
-                                  _movieProgressOption = 'All';
-                                  _expandedMovieSections.add('Not Watched');
-                                });
-                              },
-                              compact: true,
-                            ));
-
-                return NestedScrollView(
-                  key: _nestedScrollKey,
-                  headerSliverBuilder: (context, innerBoxIsScrolled) {
-                    return [
-                      SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Stats Section (Episodes watched & Movies watched)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildStatColumn(
-                                      icon: Icon(Icons.tv_rounded, color: context.primary, size: 18),
-                                      count: '${stats.totalEpisodesCount}',
-                                      label: 'Episodes watched',
-                                      timeSpent: estimatedEpisodeTime(stats.totalEpisodesCount),
-                                      isSelected: _isHeatmapExpanded && _heatmapPageIndex == 0,
-                                      isExpanded: _isHeatmapExpanded && _heatmapPageIndex == 0,
-                                      onTap: () {
-                                        _toggleHeatmap(0);
-                                      },
-                                    ),
-                                  ),
-                                  const ProfileStatDivider(),
-                                  Expanded(
-                                    child: _buildStatColumn(
-                                      icon: Icon(Icons.movie_rounded, color: context.primary, size: 18),
-                                      count: '${watchedMovies.length}',
-                                      label: 'Movies watched',
-                                      timeSpent: formatWatchTime(totalMinutes),
-                                      isSelected: _isHeatmapExpanded && _heatmapPageIndex == 1,
-                                      isExpanded: _isHeatmapExpanded && _heatmapPageIndex == 1,
-                                      onTap: () {
-                                        _toggleHeatmap(1);
-                                      },
-                                    ),
-                                  ),
-                                  const ProfileStatDivider(),
-                                  Expanded(
-                                    child: _buildStatColumn(
-                                      icon: const Icon(Icons.emoji_events_rounded, color: AppColors.gold, size: 18),
-                                      count: '$unlockedAchievements',
-                                      label: 'Achievements',
-                                      timeSpent: '$unlockedAchievements of $totalAchievements',
-                                      accentColor: AppColors.gold,
-                                      isSelected: false,
-                                      onTap: () {
-                                        AppHaptics.lightImpact();
-                                        Navigator.push(
-                                          context,
-                                          AchievementsPage.route(),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            AnimatedSize(
-                              alignment: Alignment.topCenter,
-                              duration: const Duration(milliseconds: 500),
-                              curve: Curves.easeInOut,
-                              child: _isHeatmapExpanded
-                                  ? _buildHeatmapSection(
-                                      context,
-                                      user?.uid ?? '',
-                                      username: username,
-                                      rankTitle: profileTag.label,
-                                    )
-                                  : const SizedBox(width: double.infinity, height: 0),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Absorbs the pinned tab bar's overlap; each tab's scroll view
-                      // injects it so its first row isn't hidden under the bar.
-                      SliverOverlapAbsorber(
-                        handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-                        sliver: SliverPersistentHeader(
-                          pinned: true,
-                          delegate: _SliverAppBarDelegate(
-                            TabBar(
-                              controller: _tabController,
-                              labelColor: context.textPrimary,
-                              unselectedLabelColor: context.textSecondary,
-                              labelStyle: AppTextStyles.smBold.copyWith(letterSpacing: 0.5, fontWeight: FontWeight.w800),
-                              unselectedLabelStyle: AppTextStyles.smBold.copyWith(
-                                letterSpacing: 0.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              indicatorColor: context.primary,
-                              indicatorWeight: 3.0,
-                              indicatorSize: TabBarIndicatorSize.tab,
-                              dividerColor: context.palette.border,
-                              tabs: const [
-                                Tab(text: 'SHOWS'),
-                                Tab(text: 'MOVIES'),
-                                Tab(text: 'LISTS'),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ];
-                  },
-                  body: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      Skeletonizer(
-                        enabled: isLoadingShows || _isFilteringShows,
-                        child: _buildGroupedShowsGrid(
-                          displayedShows,
-                          showsEmptyWidget,
-                          isLoading: isLoadingShows || _isFilteringShows,
-                          showFilterBar: !hasNoShows && !isLoadingShows,
-                        ),
-                      ),
-                      Skeletonizer(
-                        enabled: isLoadingMovies || _isFilteringMovies,
-                        child: _buildGroupedMoviesGrid(
-                          displayedMovies,
-                          moviesEmptyWidget,
-                          isLoading: isLoadingMovies || _isFilteringMovies,
-                          showFilterBar: !hasNoMovies && !isLoadingMovies,
-                        ),
-                      ),
-                      _buildCustomListsTab(),
-                    ],
-                  ),
-                );
-              },
-            );
-          },
+      body: NestedScrollView(
+        key: _nestedScrollKey,
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
+            // Absorbs the pinned tab bar's overlap; each tab's scroll view
+            // injects it so its first row isn't hidden under the bar.
+            SliverOverlapAbsorber(
+              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+              sliver: SliverPersistentHeader(
+                pinned: true,
+                delegate: _PinnedHeaderDelegate(
+                  height: _LibrarySwitch.height,
+                  child: _LibrarySwitch(controller: _tabController),
+                ),
+              ),
+            ),
+          ];
+        },
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            _buildShowsTab(),
+            _buildMoviesTab(),
+            _buildCustomListsTab(),
+          ],
         ),
-    );
-  }
-
-  Widget _buildProfileTag(ProfileTag tag) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final accentColor = context.palette.accentText;
-
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.xxs),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
-      decoration: BoxDecoration(
-        color: isLight ? AppColors.lightPrimary.withValues(alpha: 0.08) : AppColors.primary.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-        border: Border.all(
-          color: isLight ? AppColors.lightPrimary.withValues(alpha: 0.22) : AppColors.primary.withValues(alpha: 0.35),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(tag.icon, size: 12, color: accentColor),
-          AppSpacing.gapW4,
-          Text(tag.label, style: AppTextStyles.xsBold.copyWith(color: accentColor, letterSpacing: 0.1, height: 1.1)),
-        ],
       ),
     );
   }
 
-  ProfileTag _calculateProfileTag({
-    required int watchedMoviesCount,
-    required int watchedShowsCount,
-    required int totalEpisodesCount,
-    required int totalMovieMinutes,
-    required int totalShowMinutes,
-    required List<Map<String, dynamic>> rawMovies,
-    required List<Map<String, dynamic>> rawShows,
-  }) {
-    // 1. On a Streak overrides other tags when user has an active qualifying streak (>= 3 days)
-    final streak = _calculateViewingStreak(rawMovies, rawShows);
-    if (streak >= 3) {
-      return ProfileTag.onAStreak;
-    }
+  Widget _buildShowsTab() {
+    return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
+      builder: (context, showWatchlistState) {
+        _keepDatesForShows(showWatchlistState);
+        List<HorizontalItem> displayedShows = [];
+        final isLoadingShows =
+            showWatchlistState is TvShowWatchlistLoading ||
+            showWatchlistState is TvShowWatchlistInitial;
 
-    final totalTitles = watchedMoviesCount + watchedShowsCount;
-    final totalMinutes = totalMovieMinutes + totalShowMinutes;
+        if (showWatchlistState is TvShowWatchlistSuccess) {
+          // Normalize categories (0 episodes watched can never be FINISHED or UP_TO_DATE)
+          // before filtering and sorting.
+          var filteredShows = showWatchlistState.shows.map((s) {
+            final normalized = _normalizeShowCategory(s);
+            return Map<String, dynamic>.from(s)..['category'] = normalized;
+          }).toList();
 
-    // 4. Fresh Watcher used for new or low-activity users
-    if (totalTitles < 5 && totalEpisodesCount < 10 && totalMinutes < 300) {
-      return ProfileTag.freshWatcher;
-    }
+          // The chosen status chip. Stopped shows only appear under
+          // Stopped (and Favorites).
+          if (_showProgressOption == 'Favorites') {
+            filteredShows = filteredShows
+                .where((s) => s['isFavorite'] as bool? ?? false)
+                .toList();
+          } else if (_showProgressOption == 'Stopped') {
+            filteredShows = filteredShows
+                .where((s) => s['status'] == 'STOPPED')
+                .toList();
+          } else {
+            final category = _showCategoryForProgress[_showProgressOption];
+            filteredShows = filteredShows
+                .where(
+                  (s) =>
+                      s['status'] != 'STOPPED' && s['category'] == category,
+                )
+                .toList();
+          }
 
-    // 2. Screen Veteran applies to highly experienced users
-    if (totalTitles >= 60 || totalEpisodesCount >= 150 || totalMinutes >= 20 * 24 * 60) {
-      return ProfileTag.screenVeteran;
-    }
+          displayedShows = filteredShows
+              .map(
+                (s) => _showToHorizontalItem(
+                  s,
+                  watchedAt: s['watchedAt'] as String?,
+                ),
+              )
+              .toList();
+        }
 
-    // 3. Viewing balance between movies and TV shows
-    final effectiveMovieWeight = watchedMoviesCount * 1.5 + (totalMovieMinutes / 60);
-    final effectiveShowWeight = watchedShowsCount * 1.5 + totalEpisodesCount + (totalShowMinutes / 60);
+        if (isLoadingShows) {
+          displayedShows = List.generate(
+            9,
+            (index) => HorizontalItem(
+              movieId: index,
+              title: 'Loading Show',
+              imageUrl: '',
+              voteAverage: 9.9,
+              releaseDate: '',
+            ),
+          );
+        }
 
-    if (effectiveMovieWeight >= 2.0 * (effectiveShowWeight == 0 ? 1 : effectiveShowWeight)) {
-      return ProfileTag.movieBuff;
-    } else if (effectiveShowWeight >= 2.0 * (effectiveMovieWeight == 0 ? 1 : effectiveMovieWeight)) {
-      return ProfileTag.seriesExplorer;
-    } else {
-      return ProfileTag.screenExplorer;
-    }
+        _sortItems(displayedShows, _showSortOption);
+
+        final authState = context.read<AuthCubit>().state;
+        final uid = authState is Authenticated ? authState.user.uid : null;
+        final hasShowError = showWatchlistState is TvShowWatchlistError;
+        final hasNoShows =
+            showWatchlistState is TvShowWatchlistSuccess &&
+            showWatchlistState.shows.isEmpty;
+        final Widget showsEmptyWidget = hasShowError
+            ? AppEmptyState(
+                icon: Icons.error_outline_rounded,
+                title: 'Couldn\'t load shows',
+                body: showWatchlistState.message,
+                primaryLabel: uid == null ? null : 'Try again',
+                onPrimary: uid == null
+                    ? null
+                    : () => context.read<TvShowWatchlistCubit>().watchWatchlist(
+                        uid,
+                      ),
+                compact: true,
+              )
+            : hasNoShows
+                ? AppEmptyState(
+                    icon: Icons.live_tv_outlined,
+                    title: 'No shows yet',
+                    body: 'Add a show you\'re watching and your collection will build from there.',
+                    primaryLabel: 'Browse shows',
+                    onPrimary:
+                        widget.onNavigateToShowsExplore ??
+                        () {
+                          if (widget.tabNotifier is ValueNotifier<int>) {
+                            (widget.tabNotifier as ValueNotifier<int>).value =
+                                2;
+                          }
+                        },
+                    compact: true,
+                  )
+                : AppEmptyState(
+                    icon: _showProgressOption == 'Favorites'
+                        ? Icons.favorite_border_rounded
+                        : Icons.live_tv_outlined,
+                    title: _showProgressOption == 'Favorites'
+                        ? 'No favorite shows yet'
+                        : 'No shows here',
+                    body: _showProgressOption == 'Favorites'
+                        ? 'Heart the shows you love to keep them pinned here.'
+                        : 'None of your shows are in $_showProgressOption right now.',
+                    compact: true,
+                  );
+
+        return Skeletonizer(
+          enabled: isLoadingShows || _isFilteringShows,
+          child: _buildShowsGrid(
+            displayedShows,
+            showsEmptyWidget,
+            isLoading: isLoadingShows || _isFilteringShows,
+            showFilterBar: !hasShowError && !hasNoShows && !isLoadingShows,
+          ),
+        );
+      },
+    );
   }
 
-  int _calculateViewingStreak(List<Map<String, dynamic>> rawMovies, List<Map<String, dynamic>> rawShows) {
-    final activeDates = <DateTime>{};
+  Widget _buildMoviesTab() {
+    return BlocBuilder<MovieWatchlistCubit, MovieWatchlistState>(
+      builder: (context, watchlistState) {
+        _keepDatesForMovies(watchlistState);
+        List<HorizontalItem> displayedMovies = [];
+        final isLoadingMovies =
+            watchlistState is MovieWatchlistLoading ||
+            watchlistState is MovieWatchlistInitial;
 
-    for (final movie in rawMovies) {
-      final isWatched = movie['isWatched'] as bool? ?? false;
-      if (!isWatched) continue;
-      final dateStr = movie['watchedAt'] as String? ?? movie['addedAt'] as String?;
-      if (dateStr != null && dateStr.isNotEmpty) {
-        final dt = DateTime.tryParse(dateStr);
-        if (dt != null) {
-          activeDates.add(DateTime(dt.year, dt.month, dt.day));
+        if (watchlistState is MovieWatchlistSuccess) {
+          var filteredMovies = watchlistState.movies;
+
+          if (_movieProgressOption == 'Favorites') {
+            filteredMovies = filteredMovies
+                .where((m) => m['isFavorite'] as bool? ?? false)
+                .toList();
+          } else if (_movieProgressOption == 'Watched') {
+            filteredMovies = filteredMovies
+                .where((m) => m['isWatched'] as bool? ?? false)
+                .toList();
+          } else if (_movieProgressOption == 'Not watched') {
+            filteredMovies = filteredMovies.where((m) {
+              final isWatched = m['isWatched'] as bool? ?? false;
+              if (isWatched) return false;
+              final dateStr = m['releaseDate'] as String? ?? '';
+              final date = _parseDate(dateStr);
+              if (date == null) return false;
+              return !date.isAfter(DateTime.now());
+            }).toList();
+          } else if (_movieProgressOption == 'Upcoming') {
+            filteredMovies = filteredMovies.where((m) {
+              final isWatched = m['isWatched'] as bool? ?? false;
+              if (isWatched) return false;
+              final dateStr = m['releaseDate'] as String? ?? '';
+              final date = _parseDate(dateStr);
+              if (date == null) return true;
+              return date.isAfter(DateTime.now());
+            }).toList();
+          }
+
+          displayedMovies = filteredMovies
+              .map(
+                (m) => HorizontalItem(
+                  movieId: (m['id'] as num?)?.toInt() ?? 0,
+                  title: m['title'] as String? ?? '',
+                  imageUrl: _getImageUrl(m['posterPath'] as String?),
+                  voteAverage: (m['voteAverage'] as num?)?.toDouble() ?? 0.0,
+                  releaseDate: m['releaseDate'] as String? ?? '',
+                  isFavorite: m['isFavorite'] as bool? ?? false,
+                  isWatched: m['isWatched'] as bool? ?? false,
+                  isMovie: true,
+                  addedAt: m['addedAt'] as String?,
+                  watchedAt: m['watchedAt'] as String?,
+                ),
+              )
+              .toList();
         }
-      }
-    }
 
-    for (final show in rawShows) {
-      final watchedEps = show['watchedEpisodes'] as List?;
-      if (watchedEps == null || watchedEps.isEmpty) continue;
-      final dateStr = show['watchedAt'] as String? ?? show['addedAt'] as String?;
-      if (dateStr != null && dateStr.isNotEmpty) {
-        final dt = DateTime.tryParse(dateStr);
-        if (dt != null) {
-          activeDates.add(DateTime(dt.year, dt.month, dt.day));
+        if (isLoadingMovies) {
+          displayedMovies = List.generate(
+            9,
+            (index) => HorizontalItem(
+              movieId: index,
+              title: 'Loading Movie',
+              imageUrl: '',
+              voteAverage: 9.9,
+              releaseDate: '',
+            ),
+          );
         }
+
+        _sortItems(displayedMovies, _movieSortOption);
+
+        final authState = context.read<AuthCubit>().state;
+        final uid = authState is Authenticated ? authState.user.uid : null;
+        final hasMovieError = watchlistState is MovieWatchlistError;
+        final hasNoMovies =
+            watchlistState is MovieWatchlistSuccess &&
+            watchlistState.movies.isEmpty;
+        final Widget moviesEmptyWidget = hasMovieError
+            ? AppEmptyState(
+                icon: Icons.error_outline_rounded,
+                title: 'Couldn\'t load movies',
+                body: watchlistState.message,
+                primaryLabel: uid == null ? null : 'Try again',
+                onPrimary: uid == null
+                    ? null
+                    : () => context.read<MovieWatchlistCubit>().watchWatchlist(
+                        uid,
+                      ),
+                compact: true,
+              )
+            : hasNoMovies
+                ? AppEmptyState(
+                    icon: Icons.movie_creation_outlined,
+                    title: 'No movies yet',
+                    body: 'Save films to your watchlist and they\'ll show up here.',
+                    primaryLabel: 'Browse movies',
+                    onPrimary:
+                        widget.onNavigateToMoviesExplore ??
+                        () {
+                          if (widget.tabNotifier is ValueNotifier<int>) {
+                            (widget.tabNotifier as ValueNotifier<int>).value =
+                                2;
+                          }
+                        },
+                    compact: true,
+                  )
+                : AppEmptyState(
+                    icon: _movieProgressOption == 'Favorites'
+                        ? Icons.favorite_border_rounded
+                        : Icons.movie_creation_outlined,
+                    title: _movieProgressOption == 'Favorites'
+                        ? 'No favorite movies yet'
+                        : 'No movies here',
+                    body: _movieProgressOption == 'Favorites'
+                        ? 'Heart the films you love to keep them pinned here.'
+                        : 'None of your movies are in $_movieProgressOption right now.',
+                    compact: true,
+                  );
+
+        return Skeletonizer(
+          enabled: isLoadingMovies || _isFilteringMovies,
+          child: _buildMoviesGrid(
+            displayedMovies,
+            moviesEmptyWidget,
+            isLoading: isLoadingMovies || _isFilteringMovies,
+            showFilterBar: !hasMovieError && !hasNoMovies && !isLoadingMovies,
+          ),
+        );
+      },
+    );
+  }
+
+  void _sortItems(List<HorizontalItem> items, String sortOption) {
+    final mode = sortOption.toLowerCase();
+    items.sort((a, b) {
+      if (mode == 'alphabetical') {
+        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      } else if (mode == 'last added') {
+        final dateA = _parseDate(a.addedAt ?? '');
+        final dateB = _parseDate(b.addedAt ?? '');
+        if (dateA == null && dateB == null) return 0;
+        if (dateA == null) return 1;
+        if (dateB == null) return -1;
+        return dateB.compareTo(dateA);
+      } else if (mode == 'last watched') {
+        return _compareLastWatched(a, b);
       }
-    }
-
-    if (activeDates.isEmpty) return 0;
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-
-    DateTime checkDate;
-    if (activeDates.contains(today)) {
-      checkDate = today;
-    } else if (activeDates.contains(yesterday)) {
-      checkDate = yesterday;
-    } else {
       return 0;
-    }
-
-    int streak = 0;
-    while (activeDates.contains(checkDate)) {
-      streak++;
-      checkDate = checkDate.subtract(const Duration(days: 1));
-    }
-
-    return streak;
-  }
-
-  Widget _buildStatColumn({
-    required Widget icon,
-    required String count,
-    required String label,
-    required String timeSpent,
-    required VoidCallback onTap,
-    bool isSelected = false,
-    bool? isExpanded,
-    Color? accentColor,
-  }) {
-    return ProfileStatColumn(
-      icon: icon,
-      count: count,
-      label: label,
-      timeSpent: timeSpent,
-      onTap: onTap,
-      isSelected: isSelected,
-      isExpanded: isExpanded,
-      accentColor: accentColor,
-      animationTrigger: _profileVisitCount,
-    );
-  }
-
-  Widget _buildSectionHeader({
-    required String label,
-    required Color dotColor,
-    required int count,
-    bool? isExpanded,
-    VoidCallback? onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
-          child: Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                label,
-                style: AppTextStyles.smBold.copyWith(
-                  color: context.textPrimary,
-                  letterSpacing: 0.2,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
-                decoration: BoxDecoration(
-                  color: dotColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                ),
-                child: Text('$count', style: AppTextStyles.xsBold.copyWith(color: dotColor)),
-              ),
-              if (isExpanded != null && onTap != null) ...[
-                const Spacer(),
-                AnimatedRotation(
-                  turns: isExpanded ? 0.25 : 0.0,
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  child: Icon(
-                    Icons.chevron_right,
-                    size: 20,
-                    color: Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
+    });
   }
 
   /// [showStopped] marks stopped shows on the poster. Only needed where no
   /// "Stopped Watching" header already says so.
-  List<Widget> _buildGridRows(List<HorizontalItem> items, {bool showStopped = false}) {
-    final rows = <Widget>[];
-    for (int i = 0; i < items.length; i += 3) {
-      final rowItems = items.sublist(i, min(i + 3, items.length));
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro, vertical: 1.0),
-          child: Row(
-            children: [
-              for (int j = 0; j < 3; j++)
-                Expanded(
-                  child: j < rowItems.length
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 1.0),
-                          child: AspectRatio(
-                            aspectRatio: 2 / 3,
-                            child: _buildGridItem(rowItems[j], showStopped: showStopped),
-                          ),
-                        )
-                      : const SizedBox(),
-                ),
-            ],
-          ),
-        ),
-      );
-    }
-    return rows;
+  Widget _buildGridRow(
+    List<HorizontalItem> items,
+    int rowIndex, {
+    bool showStopped = false,
+  }) {
+    final start = rowIndex * 3;
+    final rowItems = items.sublist(start, min(start + 3, items.length));
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.micro,
+        vertical: 1.0,
+      ),
+      child: Row(
+        children: [
+          for (int j = 0; j < 3; j++)
+            Expanded(
+              child: j < rowItems.length
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 1.0),
+                      child: AspectRatio(
+                        aspectRatio: 2 / 3,
+                        child: _buildGridItem(
+                          rowItems[j],
+                          showStopped: showStopped,
+                        ),
+                      ),
+                    )
+                  : const SizedBox(),
+            ),
+        ],
+      ),
+    );
   }
 
-  bool _isUpcomingMovie(HorizontalItem m) {
-    if (m.isWatched) return false;
-    final date = _parseDate(m.releaseDate);
-    if (date == null) return true;
-    return date.isAfter(DateTime.now());
-  }
-
-  int _getMovieCategoryRank(HorizontalItem m) {
-    if (m.isWatched) return 2;
-    if (_isUpcomingMovie(m)) return 1;
-    return 0;
-  }
-
-  /// An empty library fills the tab; a filter that matches nothing keeps the
-  /// filter bar above the message.
-  Widget _buildEmptyTab(Widget emptyWidget, Widget? filterBar) {
-    if (filterBar == null) {
+  /// Posters for the chosen chip, three to a row, or [emptyWidget] below the
+  /// filter bar when the chosen status has no matches. Keeping the same scroll
+  /// view structure prevents the chip bar from remounting and jumping to 0.
+  Widget _buildStatusTabContent({
+    required List<HorizontalItem> items,
+    required Widget emptyWidget,
+    required bool isShows,
+    required bool isLoading,
+    required bool showFilterBar,
+    bool showStopped = false,
+  }) {
+    final filterBar = showFilterBar
+        ? _buildFilterBar(isShows: isShows, count: isLoading ? 0 : items.length)
+        : null;
+    if (items.isEmpty && filterBar == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.bottomTabPadding),
@@ -1094,25 +654,59 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         ),
       );
     }
-    return _buildTabScrollView(
-      padding: const EdgeInsets.only(top: AppSpacing.micro, bottom: AppSpacing.bottomTabPadding),
-      children: [filterBar, AppSpacing.gapH16, emptyWidget],
+    final rowCount = (items.length / 3).ceil();
+    return Builder(
+      builder: (context) => CustomScrollView(
+        slivers: [
+          SliverOverlapInjector(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.only(top: AppSpacing.micro),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ?filterBar,
+                  AppSpacing.gapH16,
+                ],
+              ),
+            ),
+          ),
+          if (items.isEmpty)
+            SliverToBoxAdapter(child: emptyWidget)
+          else
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, rowIndex) =>
+                    _buildGridRow(items, rowIndex, showStopped: showStopped),
+                childCount: rowCount,
+              ),
+            ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.bottomTabPadding),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildFilterBar({required bool isShows}) {
-    // Kept as it is while the posters below shimmer.
+  /// One chip per status; the chosen one carries its count. Sort stays in
+  /// the sheet behind the header's filter button.
+  Widget _buildFilterBar({required bool isShows, required int count}) {
+    final options = isShows ? libraryShowStatuses : libraryMovieStatuses;
+    final selected = isShows ? _showProgressOption : _movieProgressOption;
     return Skeleton.keep(
-      child: LibraryFilterBar(
-        progress: isShows ? _showProgressOption : _movieProgressOption,
-        sort: isShows ? _showSortOption : _movieSortOption,
-        onTap: () => _openLibraryFilter(isShows: isShows),
-        onClear: () {
-          AppHaptics.lightImpact();
+      child: LibraryStatusChips(
+        options: options,
+        selected: selected,
+        selectedCount: count,
+        onSelected: (progress) {
+          if (progress == selected) return;
           _applyLibraryFilter(
             isShows: isShows,
-            sort: LibraryFilterSheet.defaultSort,
-            progress: LibraryFilterSheet.defaultProgress,
+            sort: isShows ? _showSortOption : _movieSortOption,
+            progress: progress,
           );
         },
       ),
@@ -1120,42 +714,27 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   }
 
   Future<void> _openLibraryFilter({required bool isShows}) async {
-    final result = await showModalBottomSheet<Map<String, String>>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => isShows
-          ? LibraryFilterSheet.shows(
-              initialSort: _showSortOption,
-              initialProgress: _showProgressOption,
-            )
-          : LibraryFilterSheet.movies(
-              initialSort: _movieSortOption,
-              initialProgress: _movieProgressOption,
-            ),
+    final result = await LibrarySortSheet.show(
+      context,
+      selectedSort: isShows ? _showSortOption : _movieSortOption,
+      selectedProgress: isShows ? _showProgressOption : _movieProgressOption,
+      defaultProgress: isShows ? _defaultShowProgress : _defaultMovieProgress,
+      progressOptions: isShows ? libraryShowStatuses : libraryMovieStatuses,
     );
     if (result == null || !mounted) return;
     await _applyLibraryFilter(
       isShows: isShows,
-      sort: result['sort'] ?? LibraryFilterSheet.defaultSort,
-      progress: result['progress'] ?? LibraryFilterSheet.defaultProgress,
+      sort: result.sort,
+      progress: result.progress,
     );
   }
 
-  /// Sections a filter opens, so its matches aren't left folded away.
-  static const _showSectionForProgress = <String, String>{
-    'All': 'WATCH_NEXT',
+  /// The watchlist category each show status chip stands for.
+  static const _showCategoryForProgress = <String, String>{
     'Watching': 'WATCH_NEXT',
     "Haven't started": 'HAVENT_STARTED',
     'Up to date': 'UP_TO_DATE',
     'Finished': 'FINISHED',
-    'Stopped': 'STOPPED',
-  };
-  static const _movieSectionForProgress = <String, String>{
-    'All': 'Not Watched',
-    'Not watched': 'Not Watched',
-    'Upcoming': 'Upcoming',
-    'Watched': 'Watched',
   };
 
   Future<void> _applyLibraryFilter({
@@ -1168,16 +747,13 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         _showSortOption = sort;
         _showProgressOption = progress;
         _isFilteringShows = true;
-        final section = _showSectionForProgress[progress];
-        if (section != null) _expandedShowSections.add(section);
       } else {
         _movieSortOption = sort;
         _movieProgressOption = progress;
         _isFilteringMovies = true;
-        final section = _movieSectionForProgress[progress];
-        if (section != null) _expandedMovieSections.add(section);
       }
     });
+    unawaited(_saveFilters(isShows: isShows));
     _scrollGridToTop();
     await Future<void>.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
@@ -1190,235 +766,35 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     });
   }
 
-  Widget _buildGroupedMoviesGrid(
+  /// Posters for the chosen chip, three to a row. The chip names the group,
+  /// so there are no section headers.
+  Widget _buildMoviesGrid(
     List<HorizontalItem> items,
     Widget emptyWidget, {
     bool isLoading = false,
     bool showFilterBar = false,
-  }) {
-    final filterBar = showFilterBar ? _buildFilterBar(isShows: false) : null;
-    if (items.isEmpty) return _buildEmptyTab(emptyWidget, filterBar);
+  }) => _buildStatusTabContent(
+    items: items,
+    emptyWidget: emptyWidget,
+    isShows: false,
+    isLoading: isLoading,
+    showFilterBar: showFilterBar,
+  );
 
-    final notWatched = items.where((m) => !m.isWatched && !_isUpcomingMovie(m)).toList();
-    final upcoming = items.where((m) => !m.isWatched && _isUpcomingMovie(m)).toList();
-    final watched = items.where((m) => m.isWatched).toList();
-
-    final children = <Widget>[?filterBar];
-
-    if (_movieProgressOption == 'Favorites') {
-      children.add(_buildSectionHeader(label: 'Favorites', dotColor: AppColors.errorSoft, count: items.length));
-      children.addAll(_buildGridRows(items));
-    } else {
-      if (notWatched.isNotEmpty) {
-        final isExpanded = _expandedMovieSections.contains('Not Watched');
-        children.add(
-          _buildSectionHeader(
-            label: 'Not Watched',
-            dotColor: context.primary,
-            count: notWatched.length,
-            isExpanded: isExpanded,
-            onTap: () {
-              AppHaptics.selectionClick();
-              setState(() {
-                if (isExpanded) {
-                  _expandedMovieSections.remove('Not Watched');
-                } else {
-                  _expandedMovieSections.add('Not Watched');
-                }
-              });
-            },
-          ),
-        );
-        if (isExpanded || isLoading) {
-          children.addAll(_buildGridRows(notWatched));
-        }
-      }
-
-      if (upcoming.isNotEmpty) {
-        final isExpanded = _expandedMovieSections.contains('Upcoming');
-        children.add(
-          _buildSectionHeader(
-            label: 'Upcoming',
-            dotColor: context.statusColors.airing,
-            count: upcoming.length,
-            isExpanded: isExpanded,
-            onTap: () {
-              AppHaptics.selectionClick();
-              setState(() {
-                if (isExpanded) {
-                  _expandedMovieSections.remove('Upcoming');
-                } else {
-                  _expandedMovieSections.add('Upcoming');
-                }
-              });
-            },
-          ),
-        );
-        if (isExpanded || isLoading) {
-          children.addAll(_buildGridRows(upcoming));
-        }
-      }
-
-      if (watched.isNotEmpty) {
-        final isExpanded = _expandedMovieSections.contains('Watched');
-        children.add(
-          _buildSectionHeader(
-            label: 'Watched',
-            dotColor: context.statusColors.complete,
-            count: watched.length,
-            isExpanded: isExpanded,
-            onTap: () {
-              AppHaptics.selectionClick();
-              setState(() {
-                if (isExpanded) {
-                  _expandedMovieSections.remove('Watched');
-                } else {
-                  _expandedMovieSections.add('Watched');
-                }
-              });
-            },
-          ),
-        );
-        if (isExpanded || isLoading) {
-          children.addAll(_buildGridRows(watched));
-        }
-      }
-    }
-
-    children.add(const SizedBox(height: AppSpacing.bottomTabPadding));
-
-    return _buildTabScrollView(
-      padding: const EdgeInsets.only(top: AppSpacing.micro),
-      children: children,
-    );
-  }
-
-  /// Section dots use the shared status tones (see [StatusTone]):
-  /// caught up / finished = complete green, stopped = paused amber (a choice,
-  /// not an error), not started = neutral grey.
-  Color _categoryDotColor(String category) {
-    final status = context.statusColors;
-    switch (category) {
-      case 'HAVENT_STARTED':
-        return status.inactive;
-      case 'UP_TO_DATE':
-      case 'FINISHED':
-        return status.complete;
-      case 'STOPPED':
-        return status.paused;
-      case 'WATCH_NEXT':
-      default:
-        return context.primary;
-    }
-  }
-
-  static const _categoryLabels = <String, String>{
-    'WATCH_NEXT': 'In Progress',
-    'HAVENT_STARTED': 'Haven\'t Started',
-    'UP_TO_DATE': 'Up to Date',
-    'STOPPED': 'Stopped Watching',
-    'FINISHED': 'Finished',
-  };
-
-  static const _categoryOrder = <String>['WATCH_NEXT', 'HAVENT_STARTED', 'UP_TO_DATE', 'STOPPED', 'FINISHED'];
-
-  Widget _buildGroupedShowsGrid(
+  Widget _buildShowsGrid(
     List<HorizontalItem> items,
     Widget emptyWidget, {
     bool isLoading = false,
     bool showFilterBar = false,
-  }) {
-    final filterBar = showFilterBar ? _buildFilterBar(isShows: true) : null;
-    if (items.isEmpty) return _buildEmptyTab(emptyWidget, filterBar);
-
-    // Group items by category (stopped shows override to STOPPED, legacy COMPLETED -> FINISHED)
-    final grouped = <String, List<HorizontalItem>>{};
-    for (final item in items) {
-      String key;
-      if (item.isStopped) {
-        key = 'STOPPED';
-      } else {
-        final cat = item.category ?? '';
-        key = (cat == 'COMPLETED') ? 'FINISHED' : cat;
-      }
-      (grouped[key] ??= []).add(item);
-    }
-
-    final children = <Widget>[?filterBar];
-
-    if (_showProgressOption == 'Favorites') {
-      children.add(_buildSectionHeader(label: 'Favorites', dotColor: AppColors.errorSoft, count: items.length));
-      children.addAll(_buildGridRows(items, showStopped: true));
-    } else {
-      for (final category in _categoryOrder) {
-        final group = grouped[category];
-        if (group == null || group.isEmpty) continue;
-
-        final label = _categoryLabels[category] ?? category;
-        final isExpanded = _expandedShowSections.contains(category);
-
-        // Section header
-        children.add(
-          _buildSectionHeader(
-            label: label,
-            dotColor: _categoryDotColor(category),
-            count: group.length,
-            isExpanded: isExpanded,
-            onTap: () {
-              AppHaptics.selectionClick();
-              setState(() {
-                if (isExpanded) {
-                  _expandedShowSections.remove(category);
-                } else {
-                  _expandedShowSections.add(category);
-                }
-              });
-            },
-          ),
-        );
-
-        // Lazily virtualized 3-item rows if expanded or loading
-        if (isExpanded || isLoading) {
-          children.addAll(_buildGridRows(group));
-        }
-      }
-
-      // Handle items with unknown categories under Other/Uncategorised accordion (default closed)
-      final uncategorised = grouped.entries.where((e) => !_categoryOrder.contains(e.key)).expand((e) => e.value).toList();
-      if (uncategorised.isNotEmpty) {
-        final isExpanded = _expandedShowSections.contains('OTHER');
-        children.add(
-          _buildSectionHeader(
-            label: 'Other',
-            dotColor: AppColors.textTertiary,
-            count: uncategorised.length,
-            isExpanded: isExpanded,
-            onTap: () {
-              AppHaptics.selectionClick();
-              setState(() {
-                if (isExpanded) {
-                  _expandedShowSections.remove('OTHER');
-                } else {
-                  _expandedShowSections.add('OTHER');
-                }
-              });
-            },
-          ),
-        );
-        if (isExpanded || isLoading) {
-          children.addAll(_buildGridRows(uncategorised));
-        }
-      }
-    }
-
-    children.add(const SizedBox(height: AppSpacing.bottomTabPadding));
-
-    return _buildTabScrollView(
-      padding: const EdgeInsets.only(top: AppSpacing.micro),
-      children: children,
-    );
-  }
-
+  }) => _buildStatusTabContent(
+    items: items,
+    emptyWidget: emptyWidget,
+    isShows: true,
+    isLoading: isLoading,
+    showFilterBar: showFilterBar,
+    // Stopped shows only appear among Favorites without their own chip.
+    showStopped: _showProgressOption == 'Favorites',
+  );
 
   /// Screen-reader label for a Profile grid poster: the title plus the state
   /// the badges show visually (progress, stopped, watched, favorite).
@@ -1445,68 +821,76 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       button: true,
       label: _gridItemSemanticLabel(item),
       child: GestureDetector(
-      onTap: () {
-        if (item.movieId <= 0) return;
-        if (item.isMovie) {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => MovieDetailsPage(movieId: item.movieId)));
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ShowDetailsPage(mediaId: item.movieId, mediaType: 'tv', title: item.title),
-            ),
-          );
-        }
-      },
-      onLongPress: () {
-        if (item.movieId <= 0) return;
-        showProfileQuickActions(context, item: item);
-      },
-      child: ExcludeSemantics(
-        child: SizedBox(
-        width: 150,
-        height: 225,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            item.imageUrl.isNotEmpty
-                ? CachedNetworkImage(
-                    imageUrl: item.imageUrl,
-                    fit: BoxFit.cover,
-                    memCacheWidth: 360,
-                    placeholder: (context, url) => Container(
-                      color: context.palette.surfaceInset,
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: context.palette.surfaceInset,
-                      child: Center(
-                        child: Icon(
-                          Icons.movie_outlined,
-                          color: context.textTertiary,
+        onTap: () {
+          if (item.movieId <= 0) return;
+          if (item.isMovie) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => MovieDetailsPage(movieId: item.movieId),
+              ),
+            );
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ShowDetailsPage(
+                  mediaId: item.movieId,
+                  mediaType: 'tv',
+                  title: item.title,
+                ),
+              ),
+            );
+          }
+        },
+        onLongPress: () {
+          if (item.movieId <= 0) return;
+          showProfileQuickActions(context, item: item);
+        },
+        child: ExcludeSemantics(
+          child: SizedBox(
+            width: 150,
+            height: 225,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                item.imageUrl.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: item.imageUrl,
+                        fit: BoxFit.cover,
+                        memCacheWidth: 360,
+                        placeholder: (context, url) =>
+                            Container(color: context.palette.surfaceInset),
+                        errorWidget: (context, url, error) => Container(
+                          color: context.palette.surfaceInset,
+                          child: Center(
+                            child: Icon(
+                              Icons.movie_outlined,
+                              color: context.textTertiary,
+                            ),
+                          ),
+                        ),
+                      )
+                    : Container(
+                        color: context.palette.surfaceInset,
+                        child: Center(
+                          child: Icon(
+                            Icons.movie_outlined,
+                            color: context.textTertiary,
+                          ),
                         ),
                       ),
-                    ),
-                  )
-                : Container(
-                    color: context.palette.surfaceInset,
-                    child: Center(
-                      child: Icon(
-                        Icons.movie_outlined,
-                        color: context.textTertiary,
-                      ),
-                    ),
-                  ),
-            LibraryPosterBadges(
-              isMovie: item.isMovie,
-              isFavorite: item.isFavorite,
-              watchedCount: item.watchedCount,
-              totalEpisodes: item.totalEpisodes,
-              showStopped: showStopped && item.isStopped,
+                LibraryPosterBadges(
+                  isMovie: item.isMovie,
+                  isFavorite: item.isFavorite,
+                  watchedCount: item.watchedCount,
+                  totalEpisodes: item.totalEpisodes,
+                  showStopped: showStopped && item.isStopped,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-      ),
       ),
     );
   }
@@ -1565,23 +949,27 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
 
     final nextParsed = _parseSeasonEpisode(nextCode);
     final upcomingParsed = _parseSeasonEpisode(upcomingCode);
-    final bool codesMatch = (nextParsed != null &&
+    final bool codesMatch =
+        (nextParsed != null &&
             upcomingParsed != null &&
             nextParsed.$1 == upcomingParsed.$1 &&
             nextParsed.$2 == upcomingParsed.$2) ||
         (upcomingCode.isNotEmpty && upcomingCode == nextCode);
 
-    final bool isNextUpcoming = hasUpcoming &&
+    final bool isNextUpcoming =
+        hasUpcoming &&
         upcomingDaysLeft != null &&
         upcomingDaysLeft > 0 &&
         codesMatch;
 
-    final bool isAlreadyWatched = nextParsed != null &&
+    final bool isAlreadyWatched =
+        nextParsed != null &&
         (watchedEps.contains('${nextParsed.$1}-${nextParsed.$2}') ||
             watchedEps.contains(nextCode));
 
     final String nextCodeNormalized = nextCode.trim().toUpperCase();
-    final bool hasAiredUnwatched = nextCode.isNotEmpty &&
+    final bool hasAiredUnwatched =
+        nextCode.isNotEmpty &&
         nextCodeNormalized != 'UP TO DATE' &&
         nextCodeNormalized != 'TBA' &&
         nextParsed != null &&
@@ -1596,8 +984,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       return 'FINISHED';
     }
 
-    if (rawCategory == 'UP_TO_DATE' && !hasAiredUnwatched) {
-      return 'UP_TO_DATE';
+    if (rawCategory == 'UP_TO_DATE') {
+      return hasAiredUnwatched ? 'WATCH_NEXT' : 'UP_TO_DATE';
     }
 
     if (rawCategory == 'UPCOMING_ONLY' ||
@@ -1617,7 +1005,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     return rawCategory;
   }
 
-  HorizontalItem _showToHorizontalItem(Map<String, dynamic> s, {String? watchedAt}) {
+  HorizontalItem _showToHorizontalItem(
+    Map<String, dynamic> s, {
+    String? watchedAt,
+  }) {
     return HorizontalItem(
       movieId: (s['id'] as num?)?.toInt() ?? 0,
       title: s['name'] as String? ?? '',
@@ -1636,6 +1027,23 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     );
   }
 
+  /// Orders watched titles by `watchedAt` (newest first) ahead of unwatched
+  /// titles, which fall back to `addedAt` (newest first, nulls last).
+  int _compareLastWatched(HorizontalItem a, HorizontalItem b) {
+    final watchA = _parseDate(a.watchedAt ?? '');
+    final watchB = _parseDate(b.watchedAt ?? '');
+    if (watchA != null && watchB != null) return watchB.compareTo(watchA);
+    if (watchA != null) return -1;
+    if (watchB != null) return 1;
+
+    final addedA = _parseDate(a.addedAt ?? '');
+    final addedB = _parseDate(b.addedAt ?? '');
+    if (addedA == null && addedB == null) return 0;
+    if (addedA == null) return 1;
+    if (addedB == null) return -1;
+    return addedB.compareTo(addedA);
+  }
+
   // Cached: the sort comparators call this O(n log n) times per build.
   DateTime? _parseDate(String dateStr) => _parsedDates.putIfAbsent(dateStr, () {
     if (dateStr.isEmpty || dateStr.toUpperCase() == 'TBA') return null;
@@ -1646,137 +1054,19 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     }
   });
 
-  Widget _buildHeatmapSection(
-    BuildContext context,
-    String uid, {
-    required String username,
-    required String rankTitle,
-  }) {
-    return BlocBuilder<ProfileHeatmapCubit, ProfileHeatmapState>(
-      builder: (context, state) {
-        if (state is ProfileHeatmapError) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            child: AppEmptyState(
-              icon: Icons.error_outline_rounded,
-              title: 'Couldn\'t load activity',
-              body: 'Your watch history heatmap didn\'t come through.',
-              primaryLabel: 'Try again',
-              onPrimary: () => context.read<ProfileHeatmapCubit>().loadMonthActivity(uid, _heatmapMonth),
-              compact: true,
-            ),
-          );
-        }
-
-        DateTime currentMonth = _heatmapMonth;
-        Map<DateTime, int> tvCounts = const {};
-        Map<DateTime, int> movieCounts = const {};
-        bool isLoading = state is ProfileHeatmapLoading;
-
-        if (state is ProfileHeatmapLoaded) {
-          currentMonth = state.selectedMonth;
-          tvCounts = state.tvCounts;
-          movieCounts = state.movieCounts;
-        }
-
-        final int totalSlots = HeatmapMonthPage.totalSlots(currentMonth);
-
-        final showShimmer = isLoading || _isLocalLoading;
-
-        return Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.md,
-            right: AppSpacing.md,
-            top: AppSpacing.xs,
-            bottom: AppSpacing.xxs,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              HeatmapMonthHeader(
-                month: currentMonth,
-                hasPrevious: !_isSignUpMonthOrPast(currentMonth),
-                hasNext: !_isCurrentMonthOrFuture(currentMonth),
-                onPrevious: isLoading ? null : () => _showHeatmapMonth(uid, currentMonth, -1),
-                onNext: isLoading ? null : () => _showHeatmapMonth(uid, currentMonth, 1),
-              ),
-              const SizedBox(height: 12),
-              HeatmapMonthPage(
-                month: currentMonth,
-                counts: _heatmapPageIndex == 0 ? tvCounts : movieCounts,
-                isMovies: _heatmapPageIndex != 0,
-                loading: showShimmer ? _RippleShimmerGrid(totalSlots: totalSlots) : null,
-              ),
-              AppSpacing.gapH4,
-              const HeatmapLegend(),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  /// Moves the calendar [step] months from [from].
-  void _showHeatmapMonth(String uid, DateTime from, int step) {
-    AppHaptics.lightImpact();
-    final month = DateTime(from.year, from.month + step);
-    setState(() => _heatmapMonth = month);
-    context.read<ProfileHeatmapCubit>().loadMonthActivity(uid, month);
-  }
-
-  bool _isCurrentMonthOrFuture(DateTime month) {
-    final now = DateTime.now();
-    final limit = DateTime(now.year, now.month, 1);
-    return month.isAtSameMomentAs(limit) || month.isAfter(limit);
-  }
-
-  bool _isSignUpMonthOrPast(DateTime month) {
-    final user = FirebaseAuth.instance.currentUser;
-    final creationTime = user?.metadata.creationTime;
-    if (creationTime == null) return true;
-
-    final limit = DateTime(creationTime.year, creationTime.month, 1);
-    return month.isAtSameMomentAs(limit) || month.isBefore(limit);
-  }
-
-  void _toggleHeatmap(int targetPage) {
-    final wasExpanded = _isHeatmapExpanded;
-    final isSamePage = _heatmapPageIndex == targetPage;
-
-    setState(() {
-      if (wasExpanded && isSamePage) {
-        _isHeatmapExpanded = false;
-        _isLocalLoading = false;
-        _shimmerTimer?.cancel();
-      } else {
-        _isHeatmapExpanded = true;
-        _isLocalLoading = true;
-        _heatmapPageIndex = targetPage;
-      }
-    });
-
-    if (_isHeatmapExpanded) {
-      _shimmerTimer?.cancel();
-      _shimmerTimer = Timer(const Duration(milliseconds: 700), () {
-        if (mounted) {
-          setState(() {
-            _isLocalLoading = false;
-          });
-        }
-      });
-    }
-
-    AppHaptics.mediumImpact();
-  }
-
   /// Scroll view for a Profile tab inside the NestedScrollView body. Uses the
   /// NestedScrollView's coordinated controller (no own controller) and injects
   /// the pinned tab bar's overlap.
-  Widget _buildTabScrollView({required EdgeInsetsGeometry padding, required List<Widget> children}) {
+  Widget _buildTabScrollView({
+    required EdgeInsetsGeometry padding,
+    required List<Widget> children,
+  }) {
     return Builder(
       builder: (context) => CustomScrollView(
         slivers: [
-          SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
+          SliverOverlapInjector(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+          ),
           SliverPadding(
             padding: padding,
             sliver: SliverList(delegate: SliverChildListDelegate(children)),
@@ -1798,20 +1088,24 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
           return const Center(child: CircularProgressIndicator.adaptive());
         }
 
-        final lists = state is CustomListsSuccess ? state.lists : <CustomListModel>[];
+        final lists = state is CustomListsSuccess
+            ? state.lists
+            : <CustomListModel>[];
 
         if (lists.isEmpty) {
           return Center(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.bottomTabPadding),
+              padding: const EdgeInsets.only(
+                bottom: AppSpacing.bottomTabPadding,
+              ),
               child: AppEmptyState(
                 icon: Icons.playlist_add_rounded,
-                title: 'No Custom Lists Yet',
-                body: 'Create themed lists to organize your favorite movies and TV shows together.',
+                title: 'No Lists Yet',
+                body: 'Group movies and shows your way.',
                 primaryLabel: 'Create first list',
                 onPrimary: () {
                   AppHaptics.lightImpact();
-                  CreateListBottomSheet.show(context);
+                  CreateListPage.show(context);
                 },
                 compact: true,
               ),
@@ -1820,17 +1114,25 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
         }
 
         return _buildTabScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.bottomTabPadding),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.bottomTabPadding,
+          ),
           children: [
             // Top "+ Create New List" banner card
             InkWell(
               borderRadius: BorderRadius.circular(AppRadius.md),
               onTap: () {
                 AppHaptics.lightImpact();
-                CreateListBottomSheet.show(context);
+                CreateListPage.show(context);
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
                 decoration: BoxDecoration(
                   color: context.palette.surface,
                   borderRadius: BorderRadius.circular(AppRadius.md),
@@ -1845,23 +1147,37 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                         color: context.primaryContainer,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: Icon(Icons.add_rounded, color: primaryColor, size: 24),
+                      child: Icon(
+                        Icons.add_rounded,
+                        color: primaryColor,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Create new list', style: AppTextStyles.smBold.copyWith(color: context.textPrimary)),
+                          Text(
+                            'Create new list',
+                            style: AppTextStyles.smBold.copyWith(
+                              color: context.textPrimary,
+                            ),
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             'Start a new collection for movies & shows',
-                            style: AppTextStyles.xs.copyWith(color: context.textSecondary),
+                            style: AppTextStyles.xs.copyWith(
+                              color: context.textSecondary,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: context.textTertiary),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: context.textTertiary,
+                    ),
                   ],
                 ),
               ),
@@ -1879,7 +1195,11 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildCustomListSection(BuildContext context, CustomListModel list, String? uid) {
+  Widget _buildCustomListSection(
+    BuildContext context,
+    CustomListModel list,
+    String? uid,
+  ) {
     final primaryColor = context.primary;
     final borderColor = context.palette.border;
 
@@ -1898,16 +1218,27 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                       list.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.mdBold.copyWith(color: context.textPrimary),
+                      style: AppTextStyles.mdBold.copyWith(
+                        color: context.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(color: context.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.full)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
                     child: Text(
                       '${list.itemCount}',
-                      style: AppTextStyles.xxs.copyWith(color: primaryColor, fontWeight: FontWeight.bold, ),
+                      style: AppTextStyles.xxs.copyWith(
+                        color: primaryColor,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -1921,8 +1252,10 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                   MaterialPageRoute(
                     builder: (pushedContext) => CustomListDetailsPage(
                       listId: list.id,
-                      onBrowseExplore: () =>
-                          _navigateToExploreFromPushedPage(pushedContext),
+                      onBrowseExplore: () {
+                        Navigator.of(pushedContext).pop();
+                        _goToExplore();
+                      },
                     ),
                   ),
                 );
@@ -1934,9 +1267,16 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('View all', style: AppTextStyles.xsMedium.copyWith(color: primaryColor)),
+                  Text(
+                    'View all',
+                    style: AppTextStyles.xsMedium.copyWith(color: primaryColor),
+                  ),
                   const SizedBox(width: 2),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 10, color: primaryColor),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 10,
+                    color: primaryColor,
+                  ),
                 ],
               ),
             ),
@@ -1966,16 +1306,27 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.add_to_photos_outlined, size: 22, color: context.textTertiary),
+                  Icon(
+                    Icons.add_to_photos_outlined,
+                    size: 22,
+                    color: context.textTertiary,
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('0 items added yet', style: AppTextStyles.smMedium.copyWith(color: context.textPrimary)),
+                      Text(
+                        '0 items added yet',
+                        style: AppTextStyles.smMedium.copyWith(
+                          color: context.textPrimary,
+                        ),
+                      ),
                       Text(
                         'Open any movie or show to add it here',
-                        style: AppTextStyles.xs.copyWith(color: context.textSecondary),
+                        style: AppTextStyles.xs.copyWith(
+                          color: context.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -1989,7 +1340,8 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: list.items.length,
-              separatorBuilder: (context, index) => const SizedBox(width: AppSpacing.xs),
+              separatorBuilder: (context, index) =>
+                  const SizedBox(width: AppSpacing.xs),
               itemBuilder: (context, index) {
                 final item = list.items[index];
                 final posterUrl = _getImageUrl(item.posterPath, size: 'w342');
@@ -2000,14 +1352,20 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                     if (item.isMovie) {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => MovieDetailsPage(movieId: item.id)),
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              MovieDetailsPage(movieId: item.id),
+                        ),
                       );
                     } else {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              ShowDetailsPage(mediaId: item.id, mediaType: item.mediaType, title: item.title),
+                          builder: (context) => ShowDetailsPage(
+                            mediaId: item.id,
+                            mediaType: item.mediaType,
+                            title: item.title,
+                          ),
                         ),
                       );
                     }
@@ -2029,9 +1387,12 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                         fit: BoxFit.cover,
                                         memCacheWidth: 300,
                                         errorWidget: (c, u, e) => Container(
-                                          color: context.palette.surfaceElevated,
+                                          color:
+                                              context.palette.surfaceElevated,
                                           child: Icon(
-                                            item.isMovie ? Icons.movie_outlined : Icons.tv_outlined,
+                                            item.isMovie
+                                                ? Icons.movie_outlined
+                                                : Icons.tv_outlined,
                                             color: context.textTertiary,
                                           ),
                                         ),
@@ -2039,7 +1400,9 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                     : Container(
                                         color: context.palette.surfaceElevated,
                                         child: Icon(
-                                          item.isMovie ? Icons.movie_outlined : Icons.tv_outlined,
+                                          item.isMovie
+                                              ? Icons.movie_outlined
+                                              : Icons.tv_outlined,
                                           color: context.textTertiary,
                                         ),
                                       ),
@@ -2047,10 +1410,17 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
                                   top: 3,
                                   left: 3,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 1.5,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.75),
-                                      borderRadius: BorderRadius.circular(AppRadius.xs),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.75,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.xs,
+                                      ),
                                     ),
                                     child: Text(
                                       item.isMovie ? 'MOVIE' : 'TV',
@@ -2087,128 +1457,139 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
   }
 }
 
-class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar _tabBar;
+class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _PinnedHeaderDelegate({required this.height, required this.child});
 
-  _SliverAppBarDelegate(this._tabBar);
-
-  @override
-  double get minExtent => _tabBar.preferredSize.height;
-  @override
-  double get maxExtent => _tabBar.preferredSize.height;
+  final double height;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Theme.of(context).scaffoldBackgroundColor, // Background color for TabBar
-      child: _tabBar,
+  double get minExtent => height;
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: child,
     );
   }
 
   @override
-  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
-    return true;
-  }
+  bool shouldRebuild(_PinnedHeaderDelegate oldDelegate) => true;
 }
 
-class _RippleShimmerGrid extends StatefulWidget {
-  final int totalSlots;
-  const _RippleShimmerGrid({required this.totalSlots});
+/// Shows, Movies and Lists as one pill-shaped switch.
+class _LibrarySwitch extends StatelessWidget {
+  const _LibrarySwitch({required this.controller});
 
-  @override
-  State<_RippleShimmerGrid> createState() => _RippleShimmerGridState();
-}
+  static const double height = 64.0; // 4 top + 44 switch + 16 gap
 
-class _RippleShimmerGridState extends State<_RippleShimmerGrid> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  final TabController controller;
 
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
-
-    return GridView.builder(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 7,
-        mainAxisSpacing: 6,
-        crossAxisSpacing: 6,
-        childAspectRatio: 1.85,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xxs,
+        AppSpacing.md,
+        AppSpacing.md,
       ),
-      itemCount: widget.totalSlots,
-      itemBuilder: (context, index) {
-        final row = index ~/ 7;
-        final col = index % 7;
-        final distance = (row + col) / 12.0;
-
-        return AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            final progress = _controller.value;
-            final phase = (progress - distance) * 2 * pi;
-            final wave = (cos(phase) + 1.0) / 2.0;
-
-            final scale = 1.0 + (0.08 * wave);
-            final translateY = -2.0 * wave;
-
-            final transform = Matrix4.translationValues(0.0, translateY, 0.0)
-              ..multiply(Matrix4.diagonal3Values(scale, scale, 1.0));
-
-            final Color cellColor = isLight
-                ? Color.lerp(AppColors.heatmapEmptyLight, AppColors.borderLight, wave)!
-                : Color.lerp(AppColors.heatmapEmptyDark, AppColors.borderDark, wave)!;
-
-            return Transform(
-              transform: transform,
-              alignment: Alignment.center,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: cellColor,
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
-                  boxShadow: wave > 0.15
-                      ? [
-                          BoxShadow(
-                            color: isLight
-                                ? Colors.black.withValues(alpha: 0.05 * wave)
-                                : Colors.black.withValues(alpha: 0.35 * wave),
-                            blurRadius: 3.0 * wave,
-                            offset: Offset(0, 1.5 * wave),
-                          ),
-                        ]
-                      : null,
-                ),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.xxs),
+        decoration: BoxDecoration(
+          color: context.palette.surfaceInset,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: context.palette.border.withValues(alpha: 0.7)),
+        ),
+        child: TabBar(
+          controller: controller,
+          indicator: BoxDecoration(
+            color: context.palette.surfaceOverlay,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
               ),
-            );
-          },
-        );
-      },
+            ],
+          ),
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          labelColor: context.textPrimary,
+          unselectedLabelColor: context.textPrimary.withValues(alpha: 0.72),
+          labelStyle: AppTextStyles.smBold,
+          unselectedLabelStyle: AppTextStyles.smMedium,
+          splashBorderRadius: BorderRadius.circular(AppRadius.md),
+          tabs: const [
+            Tab(text: 'Shows', height: 36),
+            Tab(text: 'Movies', height: 36),
+            Tab(text: 'Lists', height: 36),
+          ],
+        ),
+      ),
     );
   }
 }
 
-enum ProfileTag {
-  freshWatcher(icon: Icons.eco_rounded, label: 'Fresh Watcher'),
-  movieBuff(icon: Icons.movie_outlined, label: 'Movie Buff'),
-  seriesExplorer(icon: Icons.tv_rounded, label: 'Series Explorer'),
-  screenExplorer(icon: Icons.local_movies_outlined, label: 'Screen Explorer'),
-  onAStreak(icon: Icons.local_fire_department_rounded, label: 'On a Streak'),
-  screenVeteran(icon: Icons.emoji_events_outlined, label: 'Screen Veteran');
+/// Round button in the Library header, with an optional dot for news.
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.showDot = false,
+  });
 
+  final String tooltip;
   final IconData icon;
-  final String label;
+  final VoidCallback onPressed;
+  final bool showDot;
 
-  const ProfileTag({required this.icon, required this.label});
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: context.palette.surface,
+              border: Border.all(color: context.palette.border),
+            ),
+            child: Icon(icon, size: 20, color: context.textPrimary),
+          ),
+          if (showDot)
+            Positioned(
+              right: 2,
+              top: 2,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: AppColors.error,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

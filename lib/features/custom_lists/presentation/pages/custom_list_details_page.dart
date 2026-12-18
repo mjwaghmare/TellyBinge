@@ -19,7 +19,7 @@ import '../../domain/models/custom_list_item_model.dart';
 import '../../domain/models/custom_list_model.dart';
 import '../cubit/custom_lists_cubit.dart';
 import '../cubit/custom_lists_state.dart';
-import '../widgets/create_list_bottom_sheet.dart';
+import 'create_list_page.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/widgets/selection_mark.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -171,7 +171,7 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
           subtitle: 'Update list name and description',
           icon: Icons.edit_rounded,
           iconColor: context.primary,
-          onTap: () => CreateListBottomSheet.show(
+          onTap: () => CreateListPage.show(
             context,
             listId: list.id,
             initialName: list.name,

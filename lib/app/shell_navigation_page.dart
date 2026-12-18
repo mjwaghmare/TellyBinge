@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/services/app_haptics.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_motion.dart';
+import '../core/widgets/popcorn_icon.dart';
 import '../core/widgets/app_snackbar.dart';
 import '../core/widgets/lazy_indexed_stack.dart';
 import '../core/widgets/offline_sync_banner.dart';
@@ -399,9 +400,11 @@ class _CustomGlowBottomBar extends StatelessWidget {
                   _buildNavItem(
                     context,
                     3,
-                    'Profile',
-                    Icons.person_outline_rounded,
-                    Icons.person,
+                    'Library',
+                    Icons.video_library_outlined,
+                    Icons.video_library_rounded,
+                    iconBuilder: (color, isSelected) =>
+                        PopcornIcon(color: color, filled: isSelected),
                     selectedColor: selectedColor,
                     unselectedColor: unselectedColor,
                     isLight: isLight,
@@ -425,6 +428,7 @@ class _CustomGlowBottomBar extends StatelessWidget {
     required Color unselectedColor,
     required bool isLight,
     VoidCallback? onLongPress,
+    Widget Function(Color color, bool isSelected)? iconBuilder,
   }) {
     final isSelected = currentIndex == index;
     final isReduced = AppMotion.isReducedMotion(context);
@@ -474,11 +478,15 @@ class _CustomGlowBottomBar extends StatelessWidget {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  isSelected ? activeIcon : icon,
-                  color: isSelected ? selectedColor : unselectedColor,
-                  size: 24,
-                ),
+                iconBuilder?.call(
+                      isSelected ? selectedColor : unselectedColor,
+                      isSelected,
+                    ) ??
+                    Icon(
+                      isSelected ? activeIcon : icon,
+                      color: isSelected ? selectedColor : unselectedColor,
+                      size: 24,
+                    ),
                 const SizedBox(height: 4),
                 Text(
                   label,

@@ -12,8 +12,7 @@ import '../../domain/models/custom_list_item_model.dart';
 import '../../domain/models/custom_list_model.dart';
 import '../cubit/custom_lists_cubit.dart';
 import '../cubit/custom_lists_state.dart';
-import 'create_list_bottom_sheet.dart';
-import '../../../../core/widgets/app_nav_buttons.dart';
+import '../pages/create_list_page.dart';
 import '../../../../core/widgets/selection_mark.dart';
 import '../../../../core/theme/app_radius.dart';
 
@@ -115,7 +114,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
   Future<void> _handleCreateNewList(String? uid) async {
     if (_isClosing) return;
     unawaited(AppHaptics.lightImpact());
-    final newListId = await CreateListBottomSheet.show(context);
+    final newListId = await CreateListPage.show(context);
     if (!mounted || newListId == null) return;
 
     if (uid == null) {
@@ -177,8 +176,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final isLight = context.isLight;
-    final surfaceColor =
-        context.palette.surfaceElevated;
+    final surfaceColor = context.palette.surfaceOverlay;
     final borderColor = context.palette.border;
     final primaryColor = context.primary;
 
@@ -192,12 +190,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
       decoration: BoxDecoration(
         color: surfaceColor,
         borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.md),
-        ),
-        border: Border(
-          top: BorderSide(color: borderColor, width: 1),
-          left: BorderSide(color: borderColor, width: 1),
-          right: BorderSide(color: borderColor, width: 1),
+          top: Radius.circular(AppRadius.xl),
         ),
       ),
       child: SafeArea(
@@ -206,25 +199,24 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppSpacing.gapH8,
+            AppSpacing.gapH12,
             // Handle
             Center(
               child: Container(
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: context.palette.border,
+                  color: borderColor,
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
               ),
             ),
-            AppSpacing.gapH8,
+            AppSpacing.gapH12,
 
             // Header
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
-                vertical: AppSpacing.xs,
               ),
               child: Row(
                 children: [
@@ -236,7 +228,8 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                           'Add to list',
                           style: AppTextStyles.lg.copyWith(
                             color: context.textPrimary,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -251,20 +244,33 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                       ],
                     ),
                   ),
-                  AppCloseButton(enabled: !_isClosing),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: _isClosing ? null : () => Navigator.of(context).pop(),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                    icon: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: context.palette.surface,
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Icon(Icons.close_rounded, size: 20, color: context.textPrimary),
+                    ),
+                  ),
                 ],
               ),
             ),
-            AppSpacing.gapH4,
-            Divider(color: borderColor, height: 1),
 
             // Create new list action button
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
-                AppSpacing.sm,
                 AppSpacing.md,
-                AppSpacing.xs,
+                AppSpacing.md,
+                AppSpacing.sm,
               ),
               child: Material(
                 color: Colors.transparent,
@@ -277,39 +283,22 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: _isClosing ? null : () => _handleCreateNewList(uid),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.sm,
-                      ),
+                    child: SizedBox(
+                      height: 48,
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: context.primaryContainer,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                            ),
-                            child: Icon(
-                              Icons.add_rounded,
-                              color: primaryColor,
-                              size: 20,
-                            ),
-                          ),
-                          AppSpacing.gapW12,
-                          Expanded(
-                            child: Text(
-                              'Create new list',
-                              style: AppTextStyles.smBold.copyWith(
-                                color: primaryColor,
-                              ),
-                            ),
-                          ),
                           Icon(
-                            Icons.chevron_right_rounded,
-                            color: primaryColor.withValues(alpha: 0.6),
+                            Icons.add_rounded,
+                            color: context.textPrimary,
                             size: 20,
+                          ),
+                          AppSpacing.gapW8,
+                          Text(
+                            'Create new list',
+                            style: AppTextStyles.smBold.copyWith(
+                              color: context.textPrimary,
+                            ),
                           ),
                         ],
                       ),
@@ -327,6 +316,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
                       child: Center(
+                        heightFactor: 1,
                         child: SizedBox(
                           width: 24,
                           height: 24,
@@ -342,6 +332,7 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                     return Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Center(
+                        heightFactor: 1,
                         child: Text(
                           state.message,
                           style: AppTextStyles.sm.copyWith(
@@ -358,29 +349,24 @@ class _AddToListBottomSheetState extends State<AddToListBottomSheet> {
                       return Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.md,
+                          vertical: AppSpacing.lg,
                         ),
                         child: Center(
+                          heightFactor: 1,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.playlist_add_rounded,
-                                size: 36,
-                                color: context.textTertiary,
-                              ),
-                              AppSpacing.gapH8,
                               Text(
-                                'No custom lists yet',
-                                style: AppTextStyles.smBold.copyWith(
+                                'No lists yet',
+                                style: AppTextStyles.mdBold.copyWith(
                                   color: context.textPrimary,
                                 ),
                               ),
-                              AppSpacing.gapH4,
+                              AppSpacing.gapH8,
                               Text(
-                                'Create a list above to organize your titles.',
+                                'Create a list to organize your titles.',
                                 textAlign: TextAlign.center,
-                                style: AppTextStyles.xs.copyWith(
+                                style: AppTextStyles.sm.copyWith(
                                   color: context.textSecondary,
                                 ),
                               ),

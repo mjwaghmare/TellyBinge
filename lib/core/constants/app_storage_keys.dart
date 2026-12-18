@@ -41,4 +41,11 @@ class AppStorageKeys {
 
   // Achievements
   static const String unlockedAchievementsPrefix = 'unlocked_achievements_';
+
+  /// Library tab: the status chip and sort chosen for each kind, kept
+  /// between visits.
+  static const String libraryShowProgress = 'library_show_progress';
+  static const String libraryShowSort = 'library_show_sort';
+  static const String libraryMovieProgress = 'library_movie_progress';
+  static const String libraryMovieSort = 'library_movie_sort';
 }
