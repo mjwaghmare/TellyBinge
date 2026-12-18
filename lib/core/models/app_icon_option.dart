@@ -7,7 +7,7 @@ enum AppIconOption {
     iosIconName: null,
     androidAliasSuffix: null,
     androidAliasName: null,
-    previewAsset: 'assets/images/app_icons/preview_original.png',
+    previewAsset: 'assets/images/app_icons/preview_original.webp',
   ),
   cinemaGold(
     id: 'cinema_gold',
@@ -16,7 +16,7 @@ enum AppIconOption {
     iosIconName: 'cinema_gold',
     androidAliasSuffix: 'MainActivityCinemaGold',
     androidAliasName: 'com.mwstudio.popverse.MainActivityCinemaGold',
-    previewAsset: 'assets/images/app_icons/preview_cinema_gold.png',
+    previewAsset: 'assets/images/app_icons/preview_cinema_gold.webp',
   ),
   neon(
     id: 'neon',
@@ -25,7 +25,7 @@ enum AppIconOption {
     iosIconName: 'neon',
     androidAliasSuffix: 'MainActivityNeon',
     androidAliasName: 'com.mwstudio.popverse.MainActivityNeon',
-    previewAsset: 'assets/images/app_icons/preview_neon.png',
+    previewAsset: 'assets/images/app_icons/preview_neon.webp',
   ),
   purplePortal(
     id: 'purple_portal',
@@ -34,7 +34,7 @@ enum AppIconOption {
     iosIconName: 'purple_portal',
     androidAliasSuffix: 'MainActivityPurplePortal',
     androidAliasName: 'com.mwstudio.popverse.MainActivityPurplePortal',
-    previewAsset: 'assets/images/app_icons/preview_purple_portal.png',
+    previewAsset: 'assets/images/app_icons/preview_purple_portal.webp',
   ),
   midnight(
     id: 'midnight',
@@ -43,7 +43,7 @@ enum AppIconOption {
     iosIconName: 'midnight',
     androidAliasSuffix: 'MainActivityMidnight',
     androidAliasName: 'com.mwstudio.popverse.MainActivityMidnight',
-    previewAsset: 'assets/images/app_icons/preview_midnight.png',
+    previewAsset: 'assets/images/app_icons/preview_midnight.webp',
   ),
   retroFilm(
     id: 'retro_film',
@@ -52,7 +52,7 @@ enum AppIconOption {
     iosIconName: 'retro_film',
     androidAliasSuffix: 'MainActivityRetroFilm',
     androidAliasName: 'com.mwstudio.popverse.MainActivityRetroFilm',
-    previewAsset: 'assets/images/app_icons/preview_retro_film.png',
+    previewAsset: 'assets/images/app_icons/preview_retro_film.webp',
   ),
   silverScreen(
     id: 'silver_screen',
@@ -61,7 +61,7 @@ enum AppIconOption {
     iosIconName: 'silver_screen',
     androidAliasSuffix: 'MainActivitySilverScreen',
     androidAliasName: 'com.mwstudio.popverse.MainActivitySilverScreen',
-    previewAsset: 'assets/images/app_icons/preview_silver_screen.png',
+    previewAsset: 'assets/images/app_icons/preview_silver_screen.webp',
   ),
   popArt(
     id: 'pop_art',
@@ -70,7 +70,7 @@ enum AppIconOption {
     iosIconName: 'pop_art',
     androidAliasSuffix: 'MainActivityPopArt',
     androidAliasName: 'com.mwstudio.popverse.MainActivityPopArt',
-    previewAsset: 'assets/images/app_icons/preview_pop_art.png',
+    previewAsset: 'assets/images/app_icons/preview_pop_art.webp',
   ),
   minimal(
     id: 'minimal',
@@ -79,7 +79,7 @@ enum AppIconOption {
     iosIconName: 'minimal',
     androidAliasSuffix: 'MainActivityMinimal',
     androidAliasName: 'com.mwstudio.popverse.MainActivityMinimal',
-    previewAsset: 'assets/images/app_icons/preview_minimal.png',
+    previewAsset: 'assets/images/app_icons/preview_minimal.webp',
   ),
   rainbow(
     id: 'rainbow',
@@ -88,7 +88,7 @@ enum AppIconOption {
     iosIconName: 'rainbow',
     androidAliasSuffix: 'MainActivityRainbow',
     androidAliasName: 'com.mwstudio.popverse.MainActivityRainbow',
-    previewAsset: 'assets/images/app_icons/preview_rainbow.png',
+    previewAsset: 'assets/images/app_icons/preview_rainbow.webp',
   ),
   crimson(
     id: 'crimson',
@@ -97,7 +97,7 @@ enum AppIconOption {
     iosIconName: 'crimson',
     androidAliasSuffix: 'MainActivityCrimson',
     androidAliasName: 'com.mwstudio.popverse.MainActivityCrimson',
-    previewAsset: 'assets/images/app_icons/preview_crimson.png',
+    previewAsset: 'assets/images/app_icons/preview_crimson.webp',
   ),
   cosmic(
     id: 'cosmic',
@@ -106,7 +106,7 @@ enum AppIconOption {
     iosIconName: 'cosmic',
     androidAliasSuffix: 'MainActivityCosmic',
     androidAliasName: 'com.mwstudio.popverse.MainActivityCosmic',
-    previewAsset: 'assets/images/app_icons/preview_cosmic.png',
+    previewAsset: 'assets/images/app_icons/preview_cosmic.webp',
   );
 
   static const String defaultApplicationId = 'com.mwstudio.popverse';

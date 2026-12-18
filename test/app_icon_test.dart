@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:popverse/core/constants/app_storage_keys.dart';
@@ -30,7 +31,8 @@ void main() {
     test('all variants have valid preview assets and fully qualified androidAliasName', () {
       for (final option in AppIconOption.values) {
         expect(option.previewAsset, startsWith('assets/images/app_icons/preview_'));
-        expect(option.previewAsset, endsWith('.png'));
+        expect(option.previewAsset, endsWith('.webp'));
+        expect(File(option.previewAsset).existsSync(), isTrue);
         if (option != AppIconOption.defaultIcon) {
           expect(option.androidAliasName, startsWith('com.mwstudio.popverse.MainActivity'));
           expect(option.resolvedAndroidAlias('com.example.custom'), startsWith('com.example.custom.MainActivity'));
