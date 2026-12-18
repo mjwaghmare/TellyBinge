@@ -84,13 +84,11 @@ class AppConstants {
   static const String onboardingStartButton = 'Start tracking';
   static const String onboardingBuildFeedButton = 'Build my feed';
 
-  static const String onboardingSlide1Badge = 'Watchlist';
   static const String onboardingSlide1Title =
       'Every show and film, in one queue';
   static const String onboardingSlide1Body =
       'Check off episodes in one tap and always know what\'s up next.';
 
-  static const String onboardingSlide2Badge = 'Releases';
   static const String onboardingSlide2Title = 'Catch every premiere on time';
   static const String onboardingSlide2Body =
       'See upcoming air dates at a glance and get a heads-up before new '
@@ -99,7 +97,6 @@ class AppConstants {
   static const String onboardingNotifyLaterButton = 'Not now';
   static const String onboardingNotifyOnLabel = 'Notifications are on';
 
-  static const String onboardingSlide3Badge = 'Surprise Me';
   static const String onboardingSlide3Title = 'Stuck on what to watch?';
   static const String onboardingSlide3Body =
       'Roll the dice, or just shake your phone, for a random show or movie '

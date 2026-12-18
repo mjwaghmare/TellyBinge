@@ -20,7 +20,6 @@ class TrackingSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const OnboardingSlide(
-      badge: AppConstants.onboardingSlide1Badge,
       title: AppConstants.onboardingSlide1Title,
       body: AppConstants.onboardingSlide1Body,
       child: _TrackingPreview(),
@@ -148,15 +147,15 @@ class _EpisodeRow extends StatelessWidget {
               Text(
                 title,
                 style: isWatched
-                    ? AppTextStyles.smMedium.withColor(AppColors.textSecondary)
-                    : AppTextStyles.smBold,
+                    ? AppTextStyles.xsMedium.withColor(AppColors.textSecondary)
+                    : AppTextStyles.xsBold,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               AppSpacing.gapH4,
               Text(
                 subtitle,
-                style: AppTextStyles.xs.withColor(AppColors.textTertiary),
+                style: AppTextStyles.xxs.withColor(AppColors.textTertiary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -179,7 +178,6 @@ class ReleasesSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const OnboardingSlide(
-      badge: AppConstants.onboardingSlide2Badge,
       title: AppConstants.onboardingSlide2Title,
       body: AppConstants.onboardingSlide2Body,
       child: _ReleasesPreview(),
@@ -253,11 +251,11 @@ class _ReleasesPreviewState extends State<_ReleasesPreview>
                   children: [
                     Row(
                       children: [
-                        Text(AppConstants.appName, style: AppTextStyles.smBold),
+                        Text(AppConstants.appName, style: AppTextStyles.xsBold),
                         AppSpacing.gapW8,
                         Text(
                           'now',
-                          style: AppTextStyles.xs.withColor(
+                          style: AppTextStyles.xxs.withColor(
                             AppColors.textTertiary,
                           ),
                         ),
@@ -266,7 +264,7 @@ class _ReleasesPreviewState extends State<_ReleasesPreview>
                     AppSpacing.gapH4,
                     Text(
                       "Severance S2 finale airs tonight at 9 PM. You're up to date!",
-                      style: AppTextStyles.sm
+                      style: AppTextStyles.xs
                           .withColor(AppColors.textSecondary)
                           .copyWith(height: 1.4),
                     ),
@@ -292,7 +290,6 @@ class DiscoverSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const OnboardingSlide(
-      badge: AppConstants.onboardingSlide3Badge,
       title: AppConstants.onboardingSlide3Title,
       body: AppConstants.onboardingSlide3Body,
       child: _SurpriseMePreview(),
@@ -382,11 +379,11 @@ class _SurpriseMePreviewState extends State<_SurpriseMePreview>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Interstellar', style: AppTextStyles.smBold),
+                Text('La La Land', style: AppTextStyles.xsBold),
                 AppSpacing.gapH4,
                 Text(
                   'Movie · Picked at random',
-                  style: AppTextStyles.xs.withColor(AppColors.textSecondary),
+                  style: AppTextStyles.xxs.withColor(AppColors.textSecondary),
                 ),
               ],
             ),
@@ -395,7 +392,7 @@ class _SurpriseMePreviewState extends State<_SurpriseMePreview>
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.xs),
             child: Image.asset(
-              'assets/images/posters/interstellar.webp',
+              'assets/images/posters/la_la_land.webp',
               width: 32.0,
               height: 48.0,
               fit: BoxFit.cover,
@@ -445,16 +442,14 @@ class MatchingSlide extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const OnboardingBadge(label: AppConstants.onboardingSlide5Badge),
-                      AppSpacing.gapH12,
                       Text(
                         AppConstants.onboardingSlide5Title,
-                        style: AppTextStyles.xl.copyWith(height: 1.2),
+                        style: AppTextStyles.lg.copyWith(height: 1.2),
                       ),
                       AppSpacing.gapH8,
                       Text(
                         subtitle,
-                        style: AppTextStyles.sm
+                        style: AppTextStyles.xs
                             .withColor(AppColors.textSecondary)
                             .copyWith(height: 1.45),
                       ),
@@ -467,6 +462,7 @@ class MatchingSlide extends StatelessWidget {
                   child: GenrePosterCollage(
                     selectedIndices: selectedIndices,
                     onToggle: onToggle,
+                    posterIndices: kOnboardingPosters,
                   ),
                 ),
               ],

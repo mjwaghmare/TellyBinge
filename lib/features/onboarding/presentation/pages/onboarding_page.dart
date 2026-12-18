@@ -10,7 +10,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../profile/presentation/cubit/settings_cubit.dart';
 import '../widgets/genre_poster_collage.dart';
-import '../widgets/onboarding_poster_wall.dart';
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/widgets/poster_wall.dart';
 import '../widgets/onboarding_slides.dart';
 import '../../../../core/theme/app_radius.dart';
 
@@ -22,12 +23,8 @@ class OnboardingPage extends StatefulWidget {
 
   final VoidCallback onFinished;
 
-  @override
-  State<OnboardingPage> createState() => _OnboardingPageState();
-}
-
-class _OnboardingPageState extends State<OnboardingPage> {
-  static final LinearGradient _scrim = LinearGradient(
+  /// Fade over the poster wall.
+  static final LinearGradient scrim = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
@@ -39,6 +36,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
     stops: const [0.0, 0.34, 0.58, 1.0],
   );
 
+  @override
+  State<OnboardingPage> createState() => _OnboardingPageState();
+}
+
+class _OnboardingPageState extends State<OnboardingPage> {
   final PageController _controller = PageController();
   int _index = 0;
 
@@ -148,8 +150,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const OnboardingPosterWall(),
-            DecoratedBox(decoration: BoxDecoration(gradient: _scrim)),
+            const PosterWall(AppAssets.onboardingWall),
+            DecoratedBox(decoration: BoxDecoration(gradient: OnboardingPage.scrim)),
             // The genre slide's text starts high up, where the fade is thin.
             AnimatedOpacity(
               opacity: _isLastSlide ? 0.6 : 0.0,
@@ -189,7 +191,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           ),
                           child: Text(
                             AppConstants.onboardingSkipButton,
-                            style: AppTextStyles.smMedium.withColor(
+                            style: AppTextStyles.xsMedium.withColor(
                               AppColors.textPrimary,
                             ),
                           ),
@@ -206,7 +208,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   ),
                   AppSpacing.gapH16,
                   _PageDots(count: _totalSlideCount, activeIndex: _index),
-                  AppSpacing.gapH16,
+                  // Above the button, so the button never moves between slides.
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                    alignment: Alignment.bottomCenter,
+                    child: isReleasesSlide
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.xs,
+                            ),
+                            child: _NotifyLine(
+                              isOn: notificationsOn,
+                              onNotNow: _isAskingToNotify ? null : _next,
+                            ),
+                          )
+                        : const SizedBox(
+                            width: double.infinity,
+                            height: AppSpacing.md,
+                          ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.xl,
@@ -233,22 +254,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 ? AppConstants.onboardingBuildFeedButton
                                 : AppConstants.onboardingStartButton)
                             : AppConstants.onboardingNextButton,
-                        style: AppTextStyles.mdBold.withColor(
+                        style: AppTextStyles.smBold.withColor(
                           AppColors.darkBackground,
                         ),
                       ),
                     ),
-                  ),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOut,
-                    alignment: Alignment.topCenter,
-                    child: isReleasesSlide
-                        ? _NotifyFooter(
-                            isOn: notificationsOn,
-                            onNotNow: _isAskingToNotify ? null : _next,
-                          )
-                        : const SizedBox(width: double.infinity),
                   ),
                   AppSpacing.gapH16,
                 ],
@@ -261,17 +271,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 }
 
-/// Line under the main button on the Releases slide: a way past the question,
+/// Line above the main button on the Releases slide: a way past the question,
 /// or confirmation once notifications are on.
-class _NotifyFooter extends StatelessWidget {
-  const _NotifyFooter({required this.isOn, required this.onNotNow});
+class _NotifyLine extends StatelessWidget {
+  const _NotifyLine({required this.isOn, required this.onNotNow});
 
   final bool isOn;
   final VoidCallback? onNotNow;
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyles.smMedium.withColor(AppColors.textSecondary);
+    final style = AppTextStyles.xsMedium.withColor(AppColors.textSecondary);
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: AppSpacing.xxxl,

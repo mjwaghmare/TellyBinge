@@ -10,8 +10,8 @@ import '../auth_guest_mode_test.dart' show MockAuthRepository;
 
 void main() {
   final cases = <({String tab, Widget preview, String sample})>[
-    (tab: 'Shows', preview: const ShowsGuestPreview(), sample: 'Stranger Things'),
-    (tab: 'Movies', preview: const MoviesGuestPreview(), sample: 'Oppenheimer'),
+    (tab: 'Shows', preview: const ShowsGuestPreview(), sample: 'The Last of Us'),
+    (tab: 'Movies', preview: const MoviesGuestPreview(), sample: 'Ford v Ferrari'),
     (tab: 'Profile', preview: const ProfileGuestPreview(), sample: 'Episodes watched'),
   ];
 

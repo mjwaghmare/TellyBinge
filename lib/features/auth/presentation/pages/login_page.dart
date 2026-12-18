@@ -9,7 +9,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
-import '../widgets/login_poster_wall.dart';
+import '../../../../core/widgets/poster_wall.dart';
 import '../../../profile/presentation/pages/privacy_policy_page.dart';
 import '../../../profile/presentation/pages/terms_and_conditions_page.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -75,7 +75,7 @@ class _LoginPageState extends State<LoginPage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const LoginPosterWall(),
+            const PosterWall(AppAssets.loginWall),
             DecoratedBox(decoration: BoxDecoration(gradient: _scrim)),
             // With large text or a short screen the copy reaches up to where
             // the fade is thin, so the posters are dimmed further.
@@ -94,36 +94,22 @@ class _LoginPageState extends State<LoginPage> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // On most phones the fade is not solid this high up, so the
-                          // logo brings its own shade to stand clear of the posters.
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.background.withValues(alpha: 0.9),
-                                  blurRadius: AppSpacing.xl,
-                                  spreadRadius: AppSpacing.sm,
-                                ),
-                              ],
-                            ),
-                            child: Image.asset(
-                              AppAssets.splashLogo,
-                              width: AppSpacing.huge,
-                              height: AppSpacing.huge,
-                              excludeFromSemantics: true,
-                            ),
+                          Image.asset(
+                            AppAssets.splashLogo,
+                            width: AppSpacing.huge,
+                            height: AppSpacing.huge,
+                            excludeFromSemantics: true,
                           ),
                           AppSpacing.gapH12,
                           Text(
                             'Everything you watch, in one place.',
-                            style: AppTextStyles.display,
+                            style: AppTextStyles.lg,
                           ),
                           AppSpacing.gapH16,
                           Text(
                             "Track your progress, see what's coming out, and find "
                             'something new to watch.',
-                            style: AppTextStyles.md
+                            style: AppTextStyles.xs
                                 .withColor(AppColors.textSecondary)
                                 .copyWith(height: 1.5),
                           ),
@@ -142,7 +128,7 @@ class _LoginPageState extends State<LoginPage> {
                             child: Text(
                               'By continuing you agree to our',
                               textAlign: TextAlign.center,
-                              style: AppTextStyles.xs.withColor(
+                              style: AppTextStyles.xxs.withColor(
                                 AppColors.textTertiary,
                               ),
                             ),
@@ -156,7 +142,7 @@ class _LoginPageState extends State<LoginPage> {
                                 _LegalLink(label: 'Terms', onTap: _openTerms),
                                 Text(
                                   'and',
-                                  style: AppTextStyles.xs.withColor(
+                                  style: AppTextStyles.xxs.withColor(
                                     AppColors.textTertiary,
                                   ),
                                 ),
@@ -196,7 +182,7 @@ class _LegalLink extends StatelessWidget {
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        textStyle: AppTextStyles.xsBold,
+        textStyle: AppTextStyles.xxsBold,
       ),
       child: Text(label),
     );
@@ -259,7 +245,7 @@ class _GoogleSignInButton extends StatelessWidget {
                       child: Text(
                         'Continue with Google',
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.mdBold.withColor(
+                        style: AppTextStyles.smBold.withColor(
                           AppColors.darkBackground,
                         ),
                       ),
@@ -291,7 +277,7 @@ class _OrDivider extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Text(
             'OR',
-            style: AppTextStyles.xsMedium
+            style: AppTextStyles.xxsMedium
                 .withColor(AppColors.textTertiary)
                 .copyWith(letterSpacing: 1.2),
           ),
@@ -319,7 +305,7 @@ class _BrowseWithoutAccountButton extends StatelessWidget {
         ),
         child: Text(
           'Continue as guest',
-          style: AppTextStyles.mdMedium.withColor(AppColors.textSecondary),
+          style: AppTextStyles.smMedium.withColor(AppColors.textSecondary),
         ),
       ),
     );

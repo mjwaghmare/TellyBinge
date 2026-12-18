@@ -27,67 +27,67 @@ class MatchingPosterItem {
 const List<MatchingPosterItem> kMatchingPosters = [
   // Row 1
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/friends.webp',
-    title: 'Friends',
+    assetPath: 'assets/images/posters/brooklyn_nine_nine.webp',
+    title: 'Brooklyn Nine-Nine',
     genre: 'Comedy',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/off_campus.webp',
-    title: 'Off Campus',
+    assetPath: 'assets/images/posters/crash_landing_on_you.webp',
+    title: 'Crash Landing on You',
     genre: 'Romance',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/joker.webp',
-    title: 'Joker',
+    assetPath: 'assets/images/posters/the_shawshank_redemption.webp',
+    title: 'The Shawshank Redemption',
     genre: 'Drama',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/chernobyl.webp',
-    title: 'Chernobyl',
+    assetPath: 'assets/images/posters/the_crown.webp',
+    title: 'The Crown',
     genre: 'History',
   ),
 
   // Row 2
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/vincenzo.webp',
-    title: 'Vincenzo',
+    assetPath: 'assets/images/posters/breaking_bad.webp',
+    title: 'Breaking Bad',
     genre: 'Crime',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/from.webp',
-    title: 'From',
+    assetPath: 'assets/images/posters/the_conjuring.webp',
+    title: 'The Conjuring',
     genre: 'Horror',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/indias_best_dancer.webp',
-    title: "India's Best Dancer",
+    assetPath: 'assets/images/posters/masterchef_australia.webp',
+    title: 'MasterChef Australia',
     genre: 'Reality',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/reacher.webp',
-    title: 'Reacher',
+    assetPath: 'assets/images/posters/john_wick_chapter_4.webp',
+    title: 'John Wick: Chapter 4',
     genre: 'Action',
   ),
 
   // Row 3
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/dune.webp',
-    title: 'Dune',
+    assetPath: 'assets/images/posters/avatar.webp',
+    title: 'Avatar',
     genre: 'Adventure',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/when_life_gives_you_tangerines.webp',
-    title: 'When Life Gives You Tangerines',
+    assetPath: 'assets/images/posters/coco.webp',
+    title: 'Coco',
     genre: 'Family',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/stranger_things.webp',
-    title: 'Stranger Things',
+    assetPath: 'assets/images/posters/the_mandalorian.webp',
+    title: 'The Mandalorian',
     genre: 'Sci-Fi',
   ),
   MatchingPosterItem(
-    assetPath: 'assets/images/posters/the_dark_knight.webp',
-    title: 'The Dark Knight',
+    assetPath: 'assets/images/posters/squid_game.webp',
+    title: 'Squid Game',
     genre: 'Thriller',
   ),
 ];
@@ -142,72 +142,50 @@ Future<void> saveOnboardingGenres({
   await prefs.setBool(AppStorageKeys.pendingOnboardingGenresSync, true);
 }
 
-/// Card placement specifications in the 432 × 392 reference space.
-/// Vertical padding between rows is reduced to create a tight, seamless collage overlap.
-class PosterPlacement {
-  final int index;
-  final double cx;
-  final double cy;
-  final double rotation;
-
-  const PosterPlacement({
-    required this.index,
-    required this.cx,
-    required this.cy,
-    required this.rotation,
-  });
-}
-
-const List<PosterPlacement> kPosterPlacements = [
-  // Row 0 (Top row)
-  PosterPlacement(index: 0, cx: 50.0, cy: 68.0, rotation: -0.025), // Friends
-  PosterPlacement(index: 1, cx: 143.0, cy: 66.0, rotation: -0.008), // Off Campus
-  PosterPlacement(index: 2, cx: 237.0, cy: 66.0, rotation: 0.008), // Joker
-  PosterPlacement(index: 3, cx: 330.0, cy: 68.0, rotation: 0.025), // Chernobyl
-
-  // Row 1 (Middle row, clean ~4px separation from Row 0)
-  PosterPlacement(index: 4, cx: 48.0, cy: 200.0, rotation: -0.025), // Vincenzo
-  PosterPlacement(index: 5, cx: 142.0, cy: 198.0, rotation: -0.008), // From
-  PosterPlacement(index: 6, cx: 238.0, cy: 198.0, rotation: 0.008), // Dancer
-  PosterPlacement(index: 7, cx: 332.0, cy: 200.0, rotation: 0.025), // Reacher
-
-  // Row 2 (Bottom row, clean ~4px separation from Row 1)
-  PosterPlacement(index: 8, cx: 50.0, cy: 332.0, rotation: -0.025), // Dune
-  PosterPlacement(index: 9, cx: 143.0, cy: 330.0, rotation: -0.008), // Tangerines
-  PosterPlacement(index: 10, cx: 237.0, cy: 330.0, rotation: 0.008), // Stranger Things
-  PosterPlacement(index: 11, cx: 330.0, cy: 332.0, rotation: 0.025), // The Dark Knight
+/// The genres offered during onboarding, two rows of four, as indices into
+/// [kMatchingPosters]. Preferred genres in Settings offers all of them.
+const List<int> kOnboardingPosters = [
+  0, 1, 2, 7, // Comedy, Romance, Drama, Action
+  4, 5, 10, 11, // Crime, Horror, Sci-Fi, Thriller
 ];
 
-/// Painting order: Row 2 (back), then Row 1 (middle), then Row 0 (front).
-/// This ensures Row 0 and Row 1's genre badges at the bottom of their cards
-/// sit cleanly over the top headroom of the row below them.
-const List<int> kBasePaintOrder = [
-  // Row 2 (back)
-  8, 9, 10, 11,
-  // Row 1 (middle)
-  4, 5, 6, 7,
-  // Row 0 (front)
-  0, 1, 2, 3,
-];
-
-/// The 12-poster overlapping cluster widget.
+/// Slightly fanned rows of genre posters, four to a row.
 class GenrePosterCollage extends StatelessWidget {
   const GenrePosterCollage({
     super.key,
     required this.selectedIndices,
     required this.onToggle,
+    this.posterIndices,
     this.maxScale = 1.15,
   });
 
+  static const int _columns = 4;
+
+  /// Card centre and tilt for each column, at [referenceWidth].
+  static const List<double> _columnX = [50.0, 143.0, 237.0, 330.0];
+  static const List<double> _columnTilt = [-0.025, -0.008, 0.008, 0.025];
+
+  /// The outer cards of a row sit slightly lower than the inner ones.
+  static const List<double> _columnY = [62.0, 60.0, 60.0, 62.0];
+  static const double _rowStep = 119.0;
+  static const double _singleRowHeight = 124.0;
+
   final Set<int> selectedIndices;
   final ValueChanged<int> onToggle;
+
+  /// Which of [kMatchingPosters] to show, in order. All of them when null.
+  final List<int>? posterIndices;
   final double maxScale;
 
   static const double referenceWidth = 380.0;
-  static const double referenceHeight = 398.0;
 
   @override
   Widget build(BuildContext context) {
+    final posters = posterIndices ??
+        [for (var i = 0; i < kMatchingPosters.length; i++) i];
+    final rowCount = (posters.length / _columns).ceil();
+    final referenceHeight = _singleRowHeight + _rowStep * (rowCount - 1);
+
     return LayoutBuilder(
       builder: (context, box) {
         final scaleX = box.maxWidth / referenceWidth;
@@ -219,19 +197,19 @@ class GenrePosterCollage extends StatelessWidget {
         final collageHeight = referenceHeight * scale;
 
         final cardWidth = 92.0 * scale;
-        final cardHeight = cardWidth * 1.39;
+        final cardHeight = cardWidth * 1.25;
 
-        final sortedIndices = List<int>.from(kBasePaintOrder)
+        final paintOrder = [for (var i = 0; i < posters.length; i++) i]
           ..sort((a, b) {
-            final rowA = a ~/ 4;
-            final rowB = b ~/ 4;
+            final rowA = a ~/ _columns;
+            final rowB = b ~/ _columns;
             // Always keep upper rows painted in front of lower rows so genre badges are never occluded
             if (rowA != rowB) {
               return rowB.compareTo(rowA);
             }
             // Within the same row, bring selected card forward so its glow/border is unobstructed
-            final aSel = selectedIndices.contains(a);
-            final bSel = selectedIndices.contains(b);
+            final aSel = selectedIndices.contains(posters[a]);
+            final bSel = selectedIndices.contains(posters[b]);
             if (aSel != bSel) {
               return aSel ? 1 : -1;
             }
@@ -245,9 +223,10 @@ class GenrePosterCollage extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                for (final index in sortedIndices)
+                for (final slot in paintOrder)
                   _buildPosterCard(
-                    placement: kPosterPlacements[index],
+                    index: posters[slot],
+                    slot: slot,
                     cardWidth: cardWidth,
                     cardHeight: cardHeight,
                     scale: scale,
@@ -261,26 +240,28 @@ class GenrePosterCollage extends StatelessWidget {
   }
 
   Widget _buildPosterCard({
-    required PosterPlacement placement,
+    required int index,
+    required int slot,
     required double cardWidth,
     required double cardHeight,
     required double scale,
   }) {
-    final index = placement.index;
+    final column = slot % _columns;
+    final centerY = _columnY[column] + _rowStep * (slot ~/ _columns);
     final item = kMatchingPosters[index];
     final isSelected = selectedIndices.contains(index);
 
-    final left = (placement.cx * scale) - (cardWidth / 2.0);
-    final top = (placement.cy * scale) - (cardHeight / 2.0);
+    final left = (_columnX[column] * scale) - (cardWidth / 2.0);
+    final top = (centerY * scale) - (cardHeight / 2.0);
 
     return Positioned(
-      key: ValueKey(placement.index),
+      key: ValueKey(index),
       left: left,
       top: top,
       width: cardWidth,
       height: cardHeight,
       child: Transform.rotate(
-        angle: placement.rotation,
+        angle: _columnTilt[column],
         child: GestureDetector(
           onTap: () {
             unawaited(AppHaptics.selectionClick());

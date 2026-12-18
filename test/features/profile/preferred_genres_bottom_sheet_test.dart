@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:popverse/features/onboarding/presentation/widgets/genre_poster_collage.dart';
 import 'package:popverse/core/constants/app_constants.dart';
 import 'package:popverse/core/constants/app_storage_keys.dart';
 import 'package:popverse/features/profile/presentation/cubit/settings_cubit.dart';
@@ -55,7 +56,10 @@ void main() {
       findsOneWidget,
     );
 
-    // Verify genre options are rendered
+    // All twelve genres are offered, including those onboarding leaves out
+    for (final poster in kMatchingPosters) {
+      expect(find.text(poster.genre), findsOneWidget);
+    }
     expect(find.text('Action'), findsOneWidget);
     expect(find.text('Comedy'), findsOneWidget);
     expect(find.text('Drama'), findsOneWidget);

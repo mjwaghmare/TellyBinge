@@ -5,21 +5,19 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_radius.dart';
 
-/// Shared frame for a carousel slide: eyebrow badge, headline, body copy and a
-/// slide-specific illustration below them.
+/// Shared frame for a carousel slide: headline, body copy and a slide-specific
+/// illustration below them.
 ///
 /// Content is bottom-aligned so the poster wall stays visible above it, and
 /// scrolls when a tall slide meets a short screen rather than overflowing.
 class OnboardingSlide extends StatelessWidget {
   const OnboardingSlide({
     super.key,
-    required this.badge,
     required this.title,
     required this.body,
     required this.child,
   });
 
-  final String badge;
   final String title;
   final String body;
   final Widget child;
@@ -36,13 +34,11 @@ class OnboardingSlide extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                OnboardingBadge(label: badge),
-                AppSpacing.gapH12,
-                Text(title, style: AppTextStyles.xl.copyWith(height: 1.2)),
+                Text(title, style: AppTextStyles.lg.copyWith(height: 1.2)),
                 AppSpacing.gapH8,
                 Text(
                   body,
-                  style: AppTextStyles.sm
+                  style: AppTextStyles.xs
                       .withColor(AppColors.textSecondary)
                       .copyWith(height: 1.45),
                 ),

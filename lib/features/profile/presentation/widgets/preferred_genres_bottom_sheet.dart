@@ -154,7 +154,7 @@ class _PreferredGenresBottomSheetState
               const AppSheetHandle(),
               AppSpacing.gapH8,
 
-              // FOR YOU Eyebrow Badge matching OBS Screen
+              // FOR YOU Eyebrow Badge
               const OnboardingBadge(label: AppConstants.onboardingSlide5Badge),
               AppSpacing.gapH4,
 

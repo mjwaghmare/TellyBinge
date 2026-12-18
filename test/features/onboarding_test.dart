@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:popverse/core/constants/app_assets.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -15,7 +17,6 @@ import 'package:popverse/features/auth/presentation/pages/login_page.dart';
 import 'package:popverse/features/onboarding/data/onboarding_storage.dart';
 import 'package:popverse/features/onboarding/presentation/pages/onboarding_gate.dart';
 import 'package:popverse/features/onboarding/presentation/pages/onboarding_page.dart';
-import 'package:popverse/features/onboarding/presentation/widgets/onboarding_poster_wall.dart';
 import 'package:popverse/features/onboarding/presentation/widgets/onboarding_slides.dart';
 import 'package:popverse/features/profile/presentation/cubit/settings_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -115,7 +116,6 @@ void main() {
 
     // Slide 1: Tracking
     expect(find.byType(TrackingSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide1Badge.toUpperCase()), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide1Title), findsOneWidget);
     expect(find.text(AppConstants.onboardingNextButton), findsOneWidget);
     expect(find.text(AppConstants.onboardingSkipButton), findsOneWidget);
@@ -126,7 +126,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(ReleasesSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide2Badge.toUpperCase()), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide2Title), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 300)); // footer slides in
@@ -141,7 +140,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(DiscoverSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide3Badge.toUpperCase()), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide3Title), findsOneWidget);
 
     // Tap Next -> Slide 4 (MatchingSlide)
@@ -150,13 +148,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(MatchingSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsOneWidget);
+    expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsNothing);
     expect(find.text(AppConstants.onboardingSlide5Title), findsOneWidget);
+    // Eight genres here; the rest are only in Settings
+    for (final genre in [
+      'Comedy', 'Romance', 'Drama', 'Action', //
+      'Crime', 'Horror', 'Sci-Fi', 'Thriller',
+    ]) {
+      expect(find.text(genre), findsOneWidget);
+    }
+    for (final genre in ['History', 'Reality', 'Adventure', 'Family']) {
+      expect(find.text(genre), findsNothing);
+    }
     // Button on slide 4 is 'Start tracking' before any genre is selected
     expect(find.text(AppConstants.onboardingStartButton), findsOneWidget);
 
     // Selecting a genre switches CTA to 'Build my feed'
     await tester.tap(find.text('Comedy'));
+    await tester.tap(find.text('Sci-Fi'));
     await tester.pump();
     expect(find.text(AppConstants.onboardingBuildFeedButton), findsOneWidget);
 
@@ -174,7 +183,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(finished, isTrue);
-    expect(OnboardingStorage(prefs).preferredGenres, ['Comedy']);
+    expect(OnboardingStorage(prefs).preferredGenres, ['Comedy', 'Sci-Fi']);
     expect(prefs.getBool(AppStorageKeys.pendingOnboardingGenresSync), isTrue);
   });
 
@@ -270,22 +279,22 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('no poster appears twice on the wall', (tester) async {
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    for (final size in const [Size(1080, 1920), Size(1080, 2340), Size(1080, 2640)]) {
-      tester.view.physicalSize = size;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: OnboardingPosterWall(key: ValueKey(size)),
+  testWidgets('each poster wall reaches past where its fade turns solid', (
+    tester,
+  ) async {
+    for (final wall in [
+      AppAssets.onboardingWall,
+      AppAssets.loginWall,
+      AppAssets.signInWall,
+    ]) {
+      final image = await tester.runAsync(
+        () async => decodeImageFromList(
+          (await rootBundle.load(wall)).buffer.asUint8List(),
         ),
       );
-      final shown = tester
-          .widgetList<Image>(find.byType(Image))
-          .map((i) => ((i.image as ResizeImage).imageProvider as AssetImage).assetName)
-          .toList();
-      expect(shown, isNotEmpty);
-      expect(shown.toSet().length, shown.length, reason: '$size');
+      // The tallest phones are about 2.45 times as tall as they are wide, and
+      // the latest fade is solid at 58% of the height.
+      expect(image!.height / image.width, greaterThan(2.45 * 0.58), reason: wall);
     }
   });
 

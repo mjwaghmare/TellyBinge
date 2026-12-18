@@ -83,9 +83,16 @@ void main() async {
     return true;
   };
 
-  // Decodes while the services below start, so the logo is ready for Flutter's
-  // first frame and does not blink as the native launch screen goes away.
-  final splashLogoReady = _SplashScreen.loadLogo();
+  // The splash covers the service start-up below, which takes far longer than
+  // decoding its two pictures. Loading them first keeps the logo from blinking
+  // as the native launch screen goes away.
+  await _SplashScreen.loadImages();
+  runApp(
+    const Directionality(
+      textDirection: TextDirection.ltr,
+      child: _SplashScreen(),
+    ),
+  );
 
   // Initialize Firebase first — the WidgetService background interactivity callback
   // fires in a headless isolate that requires Firebase to already be ready.
@@ -136,7 +143,6 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   AppHaptics.isEnabled = prefs.getBool(AppStorageKeys.hapticsEnabled) ?? true;
-  await splashLogoReady;
 
   runApp(
     MyApp(
@@ -617,19 +623,27 @@ class _AuthGateState extends State<AuthGate> {
   }
 }
 
-/// Shown while sign-in resolves. Matches the native launch screen set up in
-/// flutter_native_splash.yaml (same colour, same logo size), so the two read as
-/// one; change them together.
+/// Shown while sign-in resolves: a screen full of the onboarding posters, dimmed,
+/// with the logo on top.
+///
+/// Before Android 12 the native launch screen shows the same thing as one
+/// picture, assets/images/splash_background.png (see flutter_native_splash.yaml),
+/// so the two read as one. Change them together. From Android 12 the native
+/// screen can only show the logo, on the background colour.
 class _SplashScreen extends StatelessWidget {
   const _SplashScreen();
 
   static const ImageProvider _logo = AssetImage(AppAssets.splashLogo);
+  static const ImageProvider _wall = AssetImage(AppAssets.splashWall);
 
-  /// Puts the logo in the image cache. Completes on failure too: a missing
-  /// logo must not stop the app from starting.
-  static Future<void> loadLogo() {
+  /// Puts the logo and the posters in the image cache.
+  static Future<void> loadImages() => Future.wait([_load(_logo), _load(_wall)]);
+
+  /// Completes on failure too: a missing picture must not stop the app from
+  /// starting.
+  static Future<void> _load(ImageProvider image) {
     final done = Completer<void>();
-    final stream = _logo.resolve(ImageConfiguration.empty);
+    final stream = image.resolve(ImageConfiguration.empty);
     late final ImageStreamListener listener;
     void finish() {
       if (!done.isCompleted) done.complete();
@@ -637,8 +651,8 @@ class _SplashScreen extends StatelessWidget {
     }
 
     listener = ImageStreamListener(
-      (image, _) {
-        image.dispose();
+      (info, _) {
+        info.dispose();
         finish();
       },
       onError: (_, _) => finish(),
@@ -659,8 +673,30 @@ class _SplashScreen extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: Center(
-          child: Image(image: _logo, width: 160, height: 160),
+        body: Builder(
+          builder: (context) {
+            // The wall is three columns of 2:3 posters with two 8px gaps. The
+            // logo file has clear space around it, so at a poster's height the
+            // visible logo is as wide as a poster.
+            final logoSize = (MediaQuery.sizeOf(context).width - 16) / 2;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                const Image(
+                  image: _wall,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  excludeFromSemantics: true,
+                ),
+                ColoredBox(
+                  color: AppColors.background.withValues(alpha: 0.6),
+                ),
+                Center(
+                  child: Image(image: _logo, width: logoSize, height: logoSize),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

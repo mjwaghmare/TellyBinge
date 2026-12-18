@@ -3,15 +3,13 @@ flutter_native_splash:
   # the hand-over from Android to Flutter is invisible. The Android 12 image is
   # used everywhere because its padding gives the size Android 12 enforces.
   color: "#0D0D0D"
-  color_dark: "#0D0D0D"
-  image: "assets/images/splash_logo_android12.png"
-  image_dark: "assets/images/splash_logo_android12.png"
+  # Before Android 12 the launch screen can show a whole picture: the same
+  # posters and logo the app's own splash draws (lib/main.dart).
+  background_image: "assets/images/splash_background.png"
 
   android_12:
     image: "assets/images/splash_logo_android12.png"
-    image_dark: "assets/images/splash_logo_android12.png"
     color: "#0D0D0D"
-    color_dark: "#0D0D0D"
 
   # Without this the generator removes the portrait lock from the manifest.
   android_screen_orientation: portrait

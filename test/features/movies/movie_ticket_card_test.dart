@@ -21,7 +21,7 @@ void main() {
       host(
         const MovieTicketCard(
           title: 'Golmaal 5',
-          poster: 'assets/images/posters/dune.webp',
+          poster: 'assets/images/posters/avatar.webp',
           voteAverage: 7.5,
           runtimeLabel: '2h 30m',
           releaseLabel: '2027',

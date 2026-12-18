@@ -10,7 +10,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
-import 'login_poster_wall.dart';
+import '../../../../core/widgets/poster_wall.dart';
 import '../../../../core/theme/app_radius.dart';
 
 /// Reusable full-tab prompt displayed when a guest user navigates to a tab
@@ -173,7 +173,7 @@ class _AuthRequiredViewState extends State<AuthRequiredView>
             _BlurredPreview(child: widget.preview!),
             DecoratedBox(decoration: BoxDecoration(gradient: scrimGradient)),
           ] else if (widget.showPosterWall) ...[
-            const LoginPosterWall(),
+            const PosterWall(AppAssets.signInWall),
             DecoratedBox(decoration: BoxDecoration(gradient: scrimGradient)),
           ],
           SafeArea(

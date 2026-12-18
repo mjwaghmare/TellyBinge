@@ -7,33 +7,13 @@ class AppAssets {
   static const String errorDevices = 'assets/images/error_devices.webp';
   static const String diceLottie = 'assets/lottie/dice.json';
 
-  /// Every bundled poster, for the backdrop grid (onboarding, login, sign-in
-  /// prompts). A phone shows 21 tiles, so a shorter list would repeat itself.
-  static const List<String> backdropPosters = [
-    'assets/images/posters/arrow.webp',
-    'assets/images/posters/avengers_infinity_war.webp',
-    'assets/images/posters/chernobyl.webp',
-    'assets/images/posters/dune.webp',
-    'assets/images/posters/friends.webp',
-    'assets/images/posters/from.webp',
-    'assets/images/posters/game_of_thrones.webp',
-    'assets/images/posters/inception.webp',
-    'assets/images/posters/indias_best_dancer.webp',
-    'assets/images/posters/interstellar.webp',
-    'assets/images/posters/joker.webp',
-    'assets/images/posters/off_campus.webp',
-    'assets/images/posters/oppenheimer.webp',
-    'assets/images/posters/reacher.webp',
-    'assets/images/posters/sex_education.webp',
-    'assets/images/posters/spiderman_no_way_home.webp',
-    'assets/images/posters/stranger_things.webp',
-    'assets/images/posters/the_dark_knight.webp',
-    'assets/images/posters/the_flash.webp',
-    'assets/images/posters/the_glory.webp',
-    'assets/images/posters/the_matrix.webp',
-    'assets/images/posters/top_gun_maverick.webp',
-    'assets/images/posters/twenty_five_twenty_one.webp',
-    'assets/images/posters/vincenzo.webp',
-    'assets/images/posters/when_life_gives_you_tangerines.webp',
-  ];
+  // Poster walls: one ready-made picture per screen, 360 x 600. No poster is
+  // used twice in the app.
+  static const String onboardingWall = 'assets/images/posters/wall_onboarding.webp';
+  /// Taller version of [onboardingWall] that fills the whole splash screen.
+  static const String splashWall = 'assets/images/posters/wall_splash.webp';
+  static const String loginWall = 'assets/images/posters/wall_login.webp';
+
+  /// For a sign-in prompt with no preview of its own, such as Feedback.
+  static const String signInWall = 'assets/images/posters/wall_sign_in.webp';
 }
