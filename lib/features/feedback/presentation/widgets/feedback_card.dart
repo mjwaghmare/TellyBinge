@@ -1,12 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/models/feedback_item.dart';
-import 'feedback_media_preview.dart';
-import 'feedback_pill.dart';
-import '../../../../core/theme/app_radius.dart';
 
 class FeedbackCard extends StatelessWidget {
   final FeedbackItem item;
@@ -24,13 +25,13 @@ class FeedbackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
+    final meta = '${item.category.label} · ${item.status.label}';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
       decoration: BoxDecoration(
         color: context.palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
           color: context.palette.border,
           width: 1.0,
@@ -41,186 +42,56 @@ class FeedbackCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
               children: [
-                // Top section: Left upvote button + Right content
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 1. Upvote Button
-                    _buildUpvoteButton(context),
-                    const SizedBox(width: AppSpacing.md),
-
-                    // 2. Main content area
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Badges row: Milestone pill (if any, FIRST) + Category pill + Severity pill + Status pill
-                          Wrap(
-                            spacing: 6.0,
-                            runSpacing: 4.0,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              if (item.voteMilestone != null)
-                                FeedbackPill.milestone(
-                                  milestone: item.voteMilestone!,
-                                  isLight: isLight,
-                                ),
-                              FeedbackPill.category(
-                                category: item.category,
-                                isLight: isLight,
-                              ),
-                              if (item.severity != null &&
-                                  item.severity!.isNotEmpty)
-                                FeedbackPill.severity(
-                                  severity: item.severity!,
-                                  isLight: isLight,
-                                ),
-                              FeedbackPill.status(
-                                status: item.status,
-                                isLight: isLight,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10.0),
-
-                          // Title
-                          Text(
-                            item.title,
-                            style: AppTextStyles.mdBold.copyWith(
-                              color: context.textPrimary,
-                              fontWeight: FontWeight.w700,
-                              height: 1.25,
-                            ),
-                          ),
-                          const SizedBox(height: 6.0),
-
-                          // Description
-                          Text(
-                            item.description,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.sm.copyWith(
-                              color: context.textSecondary,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
+                _buildUpvoteButton(context),
+                AppSpacing.gapW12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        item.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.smBold.copyWith(
+                          color: context.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        meta,
+                        style: AppTextStyles.xs.copyWith(
+                          color: context.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-
-                // 3. Media Preview (if any)
-                if (item.media.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 60.0),
-                    child: FeedbackMediaPreview(
-                      media: item.media,
-                      size: 54.0,
-                      maxCount: 3,
+                if (item.commentCount > 0) ...[
+                  AppSpacing.gapW8,
+                  Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 13,
+                    color: context.textTertiary,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    '${item.commentCount}',
+                    style: AppTextStyles.xs.copyWith(
+                      color: context.textTertiary,
                     ),
                   ),
                 ],
-
-                const SizedBox(height: AppSpacing.md),
-                Divider(
-                  height: 1,
-                  thickness: 0.6,
-                  color: context.palette.border,
-                ),
-                const SizedBox(height: 10.0),
-
-                // 4. Bottom Author / Metadata Row
-                Row(
-                  children: [
-                    // Avatar circle
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: context.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(
-                          item.userName.isNotEmpty
-                              ? item.userName[0].toUpperCase()
-                              : 'U',
-                          style: AppTextStyles.xxsBold.copyWith(
-                            color: context.onPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8.0),
-
-                    // Username
-                    Text(
-                      item.userName,
-                      style: AppTextStyles.xsMedium.copyWith(
-                        color: context.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-
-                    // App Version Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xs,
-                        vertical: AppSpacing.xxs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.palette.surfaceElevated,
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                        border: Border.all(
-                          color: context.palette.border,
-                        ),
-                      ),
-                      child: Text(
-                        item.appVersion,
-                        style: AppTextStyles.xxs.copyWith(
-                          color: context.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8.0),
-
-                    // Comment count (if any)
-                    if (item.commentCount > 0) ...[
-                      Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        size: 12.0,
-                        color: context.textTertiary,
-                      ),
-                      const SizedBox(width: 3.5),
-                      Text(
-                        '${item.commentCount}',
-                        style: AppTextStyles.xxs.copyWith(
-                          color: context.textTertiary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(width: 8.0),
-                    ],
-
-                    // Timestamp
-                    Text(
-                      item.timeAgo,
-                      style: AppTextStyles.xs.copyWith(
-                        color: context.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
@@ -229,22 +100,14 @@ class FeedbackCard extends StatelessWidget {
     );
   }
 
-  // --- SUB WIDGETS ---
-
   Widget _buildUpvoteButton(BuildContext context) {
     final isUpvoted = item.isUpvoted;
-
-    final borderColor = isUpvoted
-        ? context.primary
-        : (context.palette.border);
-
-    final numberColor = isUpvoted
-        ? context.primary
-        : (context.textPrimary);
-
-    final arrowColor = isUpvoted
-        ? context.primary
-        : (context.textSecondary);
+    final bgColor = isUpvoted
+        ? context.primary.withValues(alpha: 0.12)
+        : (context.isLight
+              ? context.palette.surfaceInset
+              : context.palette.surfaceElevated);
+    final fgColor = isUpvoted ? context.primary : context.textPrimary;
 
     return Material(
       color: Colors.transparent,
@@ -252,56 +115,49 @@ class FeedbackCard extends StatelessWidget {
         onTap: isVotePending
             ? null
             : () {
-                AppHaptics.mediumImpact();
+                unawaited(AppHaptics.mediumImpact());
                 onUpvote?.call();
               },
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 50.0,
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.xs,
-            horizontal: AppSpacing.xxs,
-          ),
+          duration: const Duration(milliseconds: 180),
+          width: 42,
+          height: 44,
           decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(
-              color: borderColor,
-              width: isUpvoted ? 1.4 : 1.0,
-            ),
+            color: bgColor,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: isUpvoted
+                ? Border.all(color: context.primary, width: 1.2)
+                : null,
           ),
           child: isVotePending
-              ? const SizedBox(
-                  height: 38,
-                  child: Center(
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                    ),
+              ? const Center(
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                   ),
                 )
               : Column(
-                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      Icons.keyboard_arrow_up_rounded,
-                      color: arrowColor,
-                      size: 23,
+                      Icons.arrow_drop_up_rounded,
+                      color: fgColor,
+                      size: 20,
                     ),
-                    const SizedBox(height: 1.0),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        item.formattedVotes,
-                        maxLines: 1,
-                        style: AppTextStyles.mdBold.copyWith(
-                          color: numberColor,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
-                          height: 1.1,
+                    Transform.translate(
+                      offset: const Offset(0, -3),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          item.formattedVotes,
+                          maxLines: 1,
+                          style: AppTextStyles.xsBold.copyWith(
+                            color: fgColor,
+                            fontWeight: FontWeight.w800,
+                            height: 1.0,
+                          ),
                         ),
                       ),
                     ),

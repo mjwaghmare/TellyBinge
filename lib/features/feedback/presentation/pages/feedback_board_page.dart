@@ -14,8 +14,8 @@ import '../../domain/models/feedback_item.dart';
 import '../../domain/repositories/feedback_repository.dart';
 import '../../data/repositories/feedback_repository_impl.dart';
 import '../widgets/feedback_card.dart';
-import '../widgets/submit_feedback_sheet.dart';
 import 'feedback_details_page.dart';
+import 'submit_feedback_page.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 
@@ -214,7 +214,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
       );
       return;
     }
-    SubmitFeedbackSheet.show(
+    SubmitFeedbackPage.show(
       context,
       feedbackRepository: _repository,
       existingItems: _items,
@@ -249,12 +249,15 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
           scrolledUnderElevation: 0,
+          toolbarHeight: 56,
           leading: const AppBackButton(),
+          titleSpacing: 0,
           title: Text(
-            'Feedback & requests',
-            style: AppTextStyles.lg.copyWith(
+            'Feedback',
+            style: AppTextStyles.xl.copyWith(
               color: context.textPrimary,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
             ),
           ),
           centerTitle: false,
@@ -282,41 +285,39 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
+        toolbarHeight: 56,
         leading: const AppBackButton(),
+        titleSpacing: 0,
         title: Text(
-          'Feedback & requests',
-          style: AppTextStyles.lg.copyWith(
+          'Feedback',
+          style: AppTextStyles.xl.copyWith(
             color: context.textPrimary,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
           ),
         ),
         centerTitle: false,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: context.primary,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: context.primary.withValues(alpha: 0.25),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: IconButton(
-                tooltip: 'Submit feedback',
-                padding: EdgeInsets.zero,
-                icon: Icon(
-                  Icons.add_rounded,
-                  color: context.onPrimary,
-                  size: 24,
+            padding: const EdgeInsets.only(right: AppSpacing.md),
+            child: IconButton(
+              tooltip: 'Submit feedback',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+              onPressed: _openSubmitSheet,
+              icon: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: context.palette.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: context.palette.border),
                 ),
-                onPressed: _openSubmitSheet,
+                child: Icon(
+                  Icons.add_rounded,
+                  color: context.textPrimary,
+                  size: 20,
+                ),
               ),
             ),
           ),
@@ -365,14 +366,9 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                           color: context.textPrimary,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Search feedback or ideas...',
+                          hintText: 'Search ideas and bugs',
                           hintStyle: AppTextStyles.sm.copyWith(
                             color: context.textTertiary,
-                          ),
-                          prefixIcon: Icon(
-                            Icons.search_rounded,
-                            color: context.textTertiary,
-                            size: 20,
                           ),
                           suffixIcon: _searchQuery.isNotEmpty
                               ? IconButton(
@@ -416,23 +412,11 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                         children: [
                           _buildFilterChip('All'),
                           AppSpacing.gapW8,
-                          _buildFilterChip(
-                            'Bug',
-                            label: 'Bugs',
-                            icon: Icons.bug_report_outlined,
-                          ),
+                          _buildFilterChip('Bug', label: 'Bugs'),
                           AppSpacing.gapW8,
-                          _buildFilterChip(
-                            'Feature',
-                            label: 'Features',
-                            icon: Icons.lightbulb_outline_rounded,
-                          ),
+                          _buildFilterChip('Feature', label: 'Features'),
                           AppSpacing.gapW8,
-                          _buildFilterChip(
-                            'Improvement',
-                            label: 'Improvements',
-                            icon: Icons.trending_up_rounded,
-                          ),
+                          _buildFilterChip('Improvement', label: 'Improvements'),
                         ],
                       ),
                     ),
@@ -498,54 +482,40 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
 
   // --- SUB WIDGETS ---
 
-  Widget _buildFilterChip(String filterKey, {String? label, IconData? icon}) {
+  Widget _buildFilterChip(String filterKey, {String? label}) {
     final isSelected = _selectedFilter == filterKey;
     final displayLabel = label ?? filterKey;
-    final textColor = isSelected ? context.onPrimary : context.textPrimary;
+    final textColor = isSelected ? context.palette.background : context.textPrimary;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () {
-          AppHaptics.lightImpact();
+          unawaited(AppHaptics.selectionClick());
           setState(() {
             _selectedFilter = filterKey;
           });
         },
         borderRadius: BorderRadius.circular(AppRadius.full),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
+            horizontal: AppSpacing.md,
             vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: isSelected
-                ? context.primary
-                : (context.palette.surface),
+            color: isSelected ? context.textPrimary : context.palette.surface,
             borderRadius: BorderRadius.circular(AppRadius.full),
             border: Border.all(
-              color: isSelected
-                  ? context.primary
-                  : (context.palette.border),
+              color: isSelected ? context.textPrimary : context.palette.border,
               width: 1.0,
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: textColor),
-                AppSpacing.gapW4,
-              ],
-              Text(
-                displayLabel,
-                style: AppTextStyles.smMedium.copyWith(
-                  color: textColor,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                ),
-              ),
-            ],
+          child: Text(
+            displayLabel,
+            style: (isSelected ? AppTextStyles.xsBold : AppTextStyles.xsMedium).copyWith(
+              color: textColor,
+            ),
           ),
         ),
       ),
