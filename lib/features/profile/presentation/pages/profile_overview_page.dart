@@ -152,15 +152,6 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
         ? showWatchlistState.shows
         : const <Map<String, dynamic>>[];
     final watchedMoviesCount = rawMovies.where((m) => m['isWatched'] as bool? ?? false).length;
-    final profileTag = _calculateProfileTag(
-      watchedMoviesCount: stats.watchedMoviesCount,
-      watchedShowsCount: stats.watchedShowsCount,
-      totalEpisodesCount: stats.totalEpisodesCount,
-      totalMovieMinutes: stats.totalMovieMinutes,
-      totalShowMinutes: stats.totalShowMinutes,
-      rawMovies: rawMovies,
-      rawShows: rawShows,
-    );
 
     AchievementsState? achievementsState;
     try {
@@ -177,7 +168,7 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
     final totalMinutes = stats.totalShowMinutes + stats.totalMovieMinutes;
     final totalWatchHeadline = _formatHeroDuration(totalMinutes);
     final watchBreakdown =
-        '${_formatShortDuration(stats.totalShowMinutes)} of shows · ${_formatShortDuration(stats.totalMovieMinutes)} of movies';
+        '${_formatShortDuration(stats.totalShowMinutes)} of shows Â· ${_formatShortDuration(stats.totalMovieMinutes)} of movies';
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -233,28 +224,15 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xxl),
         children: [
-          // Username & Rank row
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  username,
-                  style: AppTextStyles.mdBold.copyWith(
-                    color: context.textPrimary,
-                    letterSpacing: -0.2,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              AppSpacing.gapW8,
-              Icon(profileTag.icon, size: 16, color: context.primary),
-              const SizedBox(width: 6),
-              Text(
-                profileTag.label,
-                style: AppTextStyles.smBold.copyWith(color: context.textPrimary),
-              ),
-            ],
+          // Username
+          Text(
+            username,
+            style: AppTextStyles.mdBold.copyWith(
+              color: context.textPrimary,
+              letterSpacing: -0.2,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           AppSpacing.gapH16,
 
@@ -337,12 +315,7 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
           AppSpacing.gapH24,
 
           // Watch activity calendar (always visible)
-          _buildHeatmapSection(
-            context,
-            user?.uid ?? '',
-            username: username,
-            rankTitle: profileTag.label,
-          ),
+          _buildHeatmapSection(context, user?.uid ?? ''),
         ],
       ),
     );
@@ -371,104 +344,7 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
     return '${m}m';
   }
 
-  ProfileTag _calculateProfileTag({
-    required int watchedMoviesCount,
-    required int watchedShowsCount,
-    required int totalEpisodesCount,
-    required int totalMovieMinutes,
-    required int totalShowMinutes,
-    required List<Map<String, dynamic>> rawMovies,
-    required List<Map<String, dynamic>> rawShows,
-  }) {
-    // 1. On a Streak overrides other tags when user has an active qualifying streak (>= 3 days)
-    final streak = _calculateViewingStreak(rawMovies, rawShows);
-    if (streak >= 3) {
-      return ProfileTag.onAStreak;
-    }
-
-    final totalTitles = watchedMoviesCount + watchedShowsCount;
-    final totalMinutes = totalMovieMinutes + totalShowMinutes;
-
-    // 4. Fresh Watcher used for new or low-activity users
-    if (totalTitles < 5 && totalEpisodesCount < 10 && totalMinutes < 300) {
-      return ProfileTag.freshWatcher;
-    }
-
-    // 2. Screen Veteran applies to highly experienced users
-    if (totalTitles >= 60 || totalEpisodesCount >= 150 || totalMinutes >= 20 * 24 * 60) {
-      return ProfileTag.screenVeteran;
-    }
-
-    // 3. Viewing balance between movies and TV shows
-    final effectiveMovieWeight = watchedMoviesCount * 1.5 + (totalMovieMinutes / 60);
-    final effectiveShowWeight = watchedShowsCount * 1.5 + totalEpisodesCount + (totalShowMinutes / 60);
-
-    if (effectiveMovieWeight >= 2.0 * (effectiveShowWeight == 0 ? 1 : effectiveShowWeight)) {
-      return ProfileTag.movieBuff;
-    } else if (effectiveShowWeight >= 2.0 * (effectiveMovieWeight == 0 ? 1 : effectiveMovieWeight)) {
-      return ProfileTag.seriesExplorer;
-    } else {
-      return ProfileTag.screenExplorer;
-    }
-  }
-
-  int _calculateViewingStreak(List<Map<String, dynamic>> rawMovies, List<Map<String, dynamic>> rawShows) {
-    final activeDates = <DateTime>{};
-
-    for (final movie in rawMovies) {
-      final isWatched = movie['isWatched'] as bool? ?? false;
-      if (!isWatched) continue;
-      final dateStr = movie['watchedAt'] as String? ?? movie['addedAt'] as String?;
-      if (dateStr != null && dateStr.isNotEmpty) {
-        final dt = DateTime.tryParse(dateStr);
-        if (dt != null) {
-          activeDates.add(DateTime(dt.year, dt.month, dt.day));
-        }
-      }
-    }
-
-    for (final show in rawShows) {
-      final watchedEps = show['watchedEpisodes'] as List?;
-      if (watchedEps == null || watchedEps.isEmpty) continue;
-      final dateStr = show['watchedAt'] as String? ?? show['addedAt'] as String?;
-      if (dateStr != null && dateStr.isNotEmpty) {
-        final dt = DateTime.tryParse(dateStr);
-        if (dt != null) {
-          activeDates.add(DateTime(dt.year, dt.month, dt.day));
-        }
-      }
-    }
-
-    if (activeDates.isEmpty) return 0;
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = DateTime(today.year, today.month, today.day - 1);
-
-    DateTime checkDate;
-    if (activeDates.contains(today)) {
-      checkDate = today;
-    } else if (activeDates.contains(yesterday)) {
-      checkDate = yesterday;
-    } else {
-      return 0;
-    }
-
-    int streak = 0;
-    while (activeDates.contains(checkDate)) {
-      streak++;
-      checkDate = DateTime(checkDate.year, checkDate.month, checkDate.day - 1);
-    }
-
-    return streak;
-  }
-
-  Widget _buildHeatmapSection(
-    BuildContext context,
-    String uid, {
-    required String username,
-    required String rankTitle,
-  }) {
+  Widget _buildHeatmapSection(BuildContext context, String uid) {
     return BlocBuilder<ProfileHeatmapCubit, ProfileHeatmapState>(
       builder: (context, state) {
         if (state is ProfileHeatmapError) {
@@ -848,18 +724,4 @@ class _RippleShimmerGridState extends State<_RippleShimmerGrid> with SingleTicke
       },
     );
   }
-}
-
-enum ProfileTag {
-  freshWatcher(icon: Icons.eco_rounded, label: 'Fresh Watcher'),
-  movieBuff(icon: Icons.movie_outlined, label: 'Movie Buff'),
-  seriesExplorer(icon: Icons.tv_rounded, label: 'Series Explorer'),
-  screenExplorer(icon: Icons.local_movies_outlined, label: 'Screen Explorer'),
-  onAStreak(icon: Icons.local_fire_department_rounded, label: 'On a Streak'),
-  screenVeteran(icon: Icons.emoji_events_outlined, label: 'Screen Veteran');
-
-  final IconData icon;
-  final String label;
-
-  const ProfileTag({required this.icon, required this.label});
 }
