@@ -11,7 +11,6 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../onboarding/data/onboarding_storage.dart';
 import '../../../onboarding/presentation/widgets/genre_poster_collage.dart';
-import '../../../onboarding/presentation/widgets/onboarding_slide.dart';
 import '../../../search/data/explore_genres.dart';
 import '../cubit/settings_cubit.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -128,8 +127,8 @@ class _PreferredGenresBottomSheetState
 
     final count = _selectedGenres.length;
     final subtitle = count == 0
-        ? AppConstants.onboardingSlide5Body
-        : '$count ${count == 1 ? 'genre' : 'genres'} selected • Tap to adjust';
+        ? 'Pick at least one genre to personalize Explore.'
+        : '$count ${count == 1 ? 'genre' : 'genres'} selected · Tap posters to update your picks';
 
     return Container(
       constraints: BoxConstraints(
@@ -150,13 +149,10 @@ class _PreferredGenresBottomSheetState
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppSheetHandle(),
-              AppSpacing.gapH8,
-
-              // FOR YOU Eyebrow Badge
-              const OnboardingBadge(label: AppConstants.onboardingSlide5Badge),
-              AppSpacing.gapH4,
+              const Center(child: AppSheetHandle()),
+              AppSpacing.gapH12,
 
               // Header Title
               Text(
@@ -165,33 +161,30 @@ class _PreferredGenresBottomSheetState
                   color: context.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.left,
               ),
               AppSpacing.gapH4,
 
-              // Dynamic Subtitle matching OBS Screen
+              // Dynamic Subtitle
               Text(
                 subtitle,
                 style: AppTextStyles.xs.copyWith(
                   color: context.textSecondary,
                 ),
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.left,
               ),
-              AppSpacing.gapH8,
+              AppSpacing.gapH12,
 
               // Removable chips for selected feed genres not represented on posters
               if (unsupportedGenres.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  child: Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (final genre in unsupportedGenres)
-                        _buildUnsupportedGenreChip(genre, isDark),
-                    ],
-                  ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  alignment: WrapAlignment.start,
+                  children: [
+                    for (final genre in unsupportedGenres)
+                      _buildUnsupportedGenreChip(genre, isDark),
+                  ],
                 ),
                 AppSpacing.gapH8,
               ],

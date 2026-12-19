@@ -240,7 +240,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ? 'None'
                     : (count == 1
                         ? settingsState.preferredGenres.first
-                        : '$count selected');
+                        : '$count');
 
                 return _SettingsTile(
                   icon: Icons.star_outline_rounded,

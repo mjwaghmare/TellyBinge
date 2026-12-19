@@ -48,11 +48,11 @@ void main() {
     await tester.pumpWidget(buildTestApp());
     await tester.pump();
 
-    // Verify Eyebrow Badge, Title & dynamic Subtitle
-    expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsOneWidget);
+    // Verify FOR YOU badge is removed, Title & dynamic Subtitle are shown
+    expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsNothing);
     expect(find.text('Preferred genres'), findsOneWidget);
     expect(
-      find.textContaining('selected • Tap to adjust'),
+      find.textContaining('selected · Tap posters to update your picks'),
       findsOneWidget,
     );
 
