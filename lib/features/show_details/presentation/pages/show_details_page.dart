@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../../core/utils/language_names.dart';
 import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
@@ -1009,9 +1008,19 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     }
 
     Widget buildAboutSection() {
-      final String? language = languageNameOf(
-        details['original_language'] as String?,
+      final String langCode = (details['original_language'] as String? ?? '')
+          .trim()
+          .toUpperCase();
+      final String year = _getYear(
+        details['first_air_date'] ?? details['release_date'],
       );
+      final String genresStr = _getGenresString(details['genres']);
+      final metaLine = [
+        if (year.isNotEmpty) year,
+        if (genresStr.isNotEmpty) genresStr,
+        if (langCode.isNotEmpty) langCode,
+      ].join(' · ');
+
       final bool hasCreators = creatorsOrDirectors.any(
         (c) => c['role'] == 'CREATOR',
       );
@@ -1020,12 +1029,9 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
       );
       final String creatorsOrDirectorsLabel;
       if (hasCreators && hasDirectors) {
-        creatorsOrDirectorsLabel = 'Creators / Directors';
+        creatorsOrDirectorsLabel = 'Created & directed by';
       } else if (hasDirectors) {
-        final directorCount = creatorsOrDirectors
-            .where((c) => c['role'] == 'DIRECTOR')
-            .length;
-        creatorsOrDirectorsLabel = directorCount > 1 ? 'Directors' : 'Director';
+        creatorsOrDirectorsLabel = 'Directed by';
       } else {
         creatorsOrDirectorsLabel = 'Created by';
       }
@@ -1036,119 +1042,73 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (isLoading)
-              AppSpacing.gapH24
+              AppSpacing.gapH8
             else
               Row(children: [Expanded(child: _buildTrackButton(details))]),
-            const SectionTitle('Show info'),
-            AppSpacing.gapH4,
-            Text(
-              '${_getYear(details['first_air_date'] ?? details['release_date'])} • ${_getGenresString(details['genres'])}',
-              semanticsLabel: spokenMeta(
-                '${_getYear(details['first_air_date'] ?? details['release_date'])} • ${_getGenresString(details['genres'])}',
-              ),
-              style: AppTextStyles.sm.copyWith(color: context.textSecondary),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (language != null) ...[
-              AppSpacing.gapH4,
-              Row(
-                children: [
-                  Icon(
-                    Icons.language,
-                    color: Theme.of(context).disabledColor,
-                    size: 14,
-                  ),
-                  AppSpacing.gapW8,
-                  Text(
-                    'Language: $language',
-                    style: AppTextStyles.sm.copyWith(
-                      color: context.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (creatorsOrDirectors.isNotEmpty) ...[
-              AppSpacing.gapH4,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    isMovie ? Icons.movie_creation_outlined : Icons.tv_outlined,
-                    color: Theme.of(context).disabledColor,
-                    size: 14,
-                  ),
-                  AppSpacing.gapW8,
-                  Text(
-                    '$creatorsOrDirectorsLabel: ',
-                    style: AppTextStyles.sm.copyWith(
-                      color: context.textSecondary,
-                    ),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (
-                            int i = 0;
-                            i < creatorsOrDirectors.length;
-                            i++
-                          ) ...[
-                            if (i > 0)
-                              Text(
-                                ', ',
-                                style: AppTextStyles.sm.copyWith(
-                                  color: context.textSecondary,
-                                ),
-                              ),
-                            GestureDetector(
-                              onTap: () {
-                                final id =
-                                    (creatorsOrDirectors[i]['id'] as num?)
-                                        ?.toInt() ??
-                                    0;
-                                if (id > 0) {
-                                  PersonDetailsBottomSheet.show(
-                                    context,
-                                    personId: id,
-                                    initialName:
-                                        creatorsOrDirectors[i]['name']
-                                            as String?,
-                                    initialProfilePath:
-                                        creatorsOrDirectors[i]['profile_path']
-                                            as String?,
-                                  );
-                                }
-                              },
-                              child: Text(
-                                creatorsOrDirectors[i]['name'] as String? ?? '',
-                                style: AppTextStyles.smMedium.copyWith(
-                                  color: context.primary,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor: context.primary.withValues(
-                                    alpha: 0.5,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            AppSpacing.gapH12,
             RatingLabel.details(
               voteAverage,
               voteCount: voteCount,
               released: _hasAired(firstAirDate),
             ),
+            if (metaLine.isNotEmpty) ...[
+              AppSpacing.gapH4,
+              Text(
+                metaLine,
+                semanticsLabel: spokenMeta(metaLine),
+                style: AppTextStyles.xs.copyWith(color: context.textSecondary),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+            if (creatorsOrDirectors.isNotEmpty) ...[
+              AppSpacing.gapH4,
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    '$creatorsOrDirectorsLabel ',
+                    style: AppTextStyles.xs.copyWith(
+                      color: context.textSecondary,
+                    ),
+                  ),
+                  for (int i = 0; i < creatorsOrDirectors.length; i++) ...[
+                    if (i > 0)
+                      Text(
+                        ', ',
+                        style: AppTextStyles.xs.copyWith(
+                          color: context.textSecondary,
+                        ),
+                      ),
+                    GestureDetector(
+                      onTap: () {
+                        final id =
+                            (creatorsOrDirectors[i]['id'] as num?)?.toInt() ??
+                            0;
+                        if (id > 0) {
+                          PersonDetailsBottomSheet.show(
+                            context,
+                            personId: id,
+                            initialName:
+                                creatorsOrDirectors[i]['name'] as String?,
+                            initialProfilePath:
+                                creatorsOrDirectors[i]['profile_path']
+                                    as String?,
+                          );
+                        }
+                      },
+                      child: Text(
+                        creatorsOrDirectors[i]['name'] as String? ?? '',
+                        style: AppTextStyles.xsBold.copyWith(
+                          color: context.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
             if (tagline.isNotEmpty) ...[
-              AppSpacing.gapH8,
+              AppSpacing.gapH12,
               Text(
                 '“$tagline”',
                 style: AppTextStyles.editorialTagline.copyWith(
@@ -1160,7 +1120,10 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             AppSpacing.gapH12,
             Text(
               overview.isNotEmpty ? overview : 'No overview available.',
-              style: AppTextStyles.sm.copyWith(height: 1.4),
+              style: AppTextStyles.sm.copyWith(
+                color: context.textPrimary,
+                height: 1.45,
+              ),
             ),
             AppSpacing.gapH24,
             if (trailer != null) ...[
@@ -1684,15 +1647,15 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     if (isTracked) {
       return Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.md,
-          bottom: AppSpacing.xl,
+          top: AppSpacing.xs,
+          bottom: AppSpacing.md,
         ),
         child: InWatchlistButton(label: trackedLabel, onPressed: onPressed),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xl),
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.md),
       child: ElevatedButton.icon(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(

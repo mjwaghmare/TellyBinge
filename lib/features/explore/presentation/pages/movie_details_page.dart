@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../../core/utils/language_names.dart';
 import '../../../../core/utils/rating_format.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/tmdb_client.dart';
@@ -460,9 +459,6 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
         final voteCount = (movie['vote_count'] as num?)?.toInt() ?? 0;
         final runtimeMinutes = (movie['runtime'] as num?)?.toInt() ?? 0;
         final runtime = _formatRuntime(runtimeMinutes);
-        final language = languageNameOf(
-          movie['original_language'] as String?,
-        );
         final released = _isReleased(releaseDate);
 
         final videos = isLoading
@@ -1171,138 +1167,121 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                           ),
                                     ),
                                   ],
-                                  const SizedBox(height: AppSpacing.md),
-                                  AppSpacing.gapH16,
+                                  AppSpacing.gapH8,
                                   Divider(
                                     color: Theme.of(context).dividerColor,
                                     height: 1,
                                     thickness: 0.5,
                                   ),
-                                  AppSpacing.gapH16,
+                                  AppSpacing.gapH8,
 
                                   // Movie Info Section
-                                  const SectionTitle('Movie info'),
-                                  AppSpacing.gapH8,
                                   RatingLabel.details(
                                     voteAverage,
                                     voteCount: voteCount,
                                     released: released,
                                   ),
-                                  if (language != null) ...[
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.language,
-                                          color: context.textTertiary,
-                                          size: 14,
+                                  Builder(
+                                    builder: (context) {
+                                      final year = (releaseDate != null &&
+                                              releaseDate.length >= 4)
+                                          ? releaseDate.substring(0, 4)
+                                          : '';
+                                      final langCode =
+                                          (movie['original_language']
+                                                      as String? ??
+                                                  '')
+                                              .trim()
+                                              .toUpperCase();
+                                      final metaLine = [
+                                        if (year.isNotEmpty) year,
+                                        if (genres.isNotEmpty) genres,
+                                        if (langCode.isNotEmpty) langCode,
+                                      ].join(' · ');
+                                      if (metaLine.isEmpty) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: AppSpacing.xxs,
                                         ),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          'Language: $language',
+                                        child: Text(
+                                          metaLine,
                                           style: AppTextStyles.xs.copyWith(
                                             color: context.textSecondary,
                                           ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                      ],
-                                    ),
-                                  ],
+                                      );
+                                    },
+                                  ),
                                   if (directors.isNotEmpty) ...[
-                                    const SizedBox(height: 6),
-                                    Row(
+                                    AppSpacing.gapH4,
+                                    Wrap(
                                       crossAxisAlignment:
-                                          CrossAxisAlignment.center,
+                                          WrapCrossAlignment.center,
                                       children: [
-                                        Icon(
-                                          Icons.movie_creation_outlined,
-                                          color: context.textTertiary,
-                                          size: 14,
-                                        ),
-                                        const SizedBox(width: 6),
                                         Text(
-                                          'Director${directors.length > 1 ? 's' : ''}: ',
+                                          'Directed by ',
                                           style: AppTextStyles.xs.copyWith(
                                             color: context.textSecondary,
                                           ),
                                         ),
-                                        Expanded(
-                                          child: SingleChildScrollView(
-                                            scrollDirection: Axis.horizontal,
-                                            child: Row(
-                                              children: [
-                                                for (
-                                                  int i = 0;
-                                                  i < directors.length;
-                                                  i++
-                                                ) ...[
-                                                  if (i > 0)
-                                                    Text(
-                                                      ', ',
-                                                      style: AppTextStyles.xs
-                                                          .copyWith(
-                                                            color: context
-                                                                .textSecondary,
-                                                          ),
-                                                    ),
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      final id =
-                                                          (directors[i]['id']
-                                                                  as num?)
-                                                              ?.toInt() ??
-                                                          0;
-                                                      if (id > 0) {
-                                                        PersonDetailsBottomSheet.show(
-                                                          context,
-                                                          personId: id,
-                                                          initialName:
-                                                              directors[i]['name']
-                                                                  as String?,
-                                                          initialProfilePath:
-                                                              directors[i]['profile_path']
-                                                                  as String?,
-                                                        );
-                                                      }
-                                                    },
-                                                    child: Text(
+                                        for (
+                                          int i = 0;
+                                          i < directors.length;
+                                          i++
+                                        ) ...[
+                                          if (i > 0)
+                                            Text(
+                                              ', ',
+                                              style: AppTextStyles.xs.copyWith(
+                                                color: context.textSecondary,
+                                              ),
+                                            ),
+                                          GestureDetector(
+                                            onTap: () {
+                                              final id =
+                                                  (directors[i]['id'] as num?)
+                                                      ?.toInt() ??
+                                                  0;
+                                              if (id > 0) {
+                                                PersonDetailsBottomSheet.show(
+                                                  context,
+                                                  personId: id,
+                                                  initialName:
                                                       directors[i]['name']
-                                                              as String? ??
-                                                          '',
-                                                      style: AppTextStyles
-                                                          .xsMedium
-                                                          .copyWith(
-                                                            color: context
-                                                                .primary,
-                                                            decoration:
-                                                                TextDecoration
-                                                                    .underline,
-                                                            decorationColor:
-                                                                context
-                                                                    .primary
-                                                                    .withValues(
-                                                                      alpha:
-                                                                          0.5,
-                                                                    ),
-                                                          ),
-                                                    ),
+                                                          as String?,
+                                                  initialProfilePath:
+                                                      directors[i]['profile_path']
+                                                          as String?,
+                                                );
+                                              }
+                                            },
+                                            child: Text(
+                                              directors[i]['name'] as String? ??
+                                                  '',
+                                              style: AppTextStyles.xsBold
+                                                  .copyWith(
+                                                    color: context.textPrimary,
                                                   ),
-                                                ],
-                                              ],
                                             ),
                                           ),
-                                        ),
+                                        ],
                                       ],
                                     ),
                                   ],
-                                  const SizedBox(height: AppSpacing.md),
-                                  if (overview.isNotEmpty)
+                                  if (overview.isNotEmpty) ...[
+                                    AppSpacing.gapH12,
                                     Text(
                                       overview,
                                       style: AppTextStyles.sm.copyWith(
                                         color: context.textPrimary,
-                                        height: 1.5,
+                                        height: 1.45,
                                       ),
                                     ),
+                                  ],
                                   if (trailer != null) ...[
                                     const SizedBox(height: AppSpacing.lg),
                                     Divider(
