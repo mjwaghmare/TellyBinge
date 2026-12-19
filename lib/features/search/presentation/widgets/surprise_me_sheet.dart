@@ -22,6 +22,7 @@ import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
 import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_segmented_tab_bar.dart';
 import '../../data/explore_sources.dart';
 import 'explore_language_filter_button.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
@@ -465,11 +466,14 @@ class _SurpriseMeSheetState extends State<SurpriseMeSheet>
               ),
             ),
 
-            TabBar(
+            AppSegmentedTabBar(
               controller: _tabController,
-              indicatorColor: context.primary,
-              labelColor: context.primary,
-              unselectedLabelColor: context.textSecondary,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
               tabs: const [
                 Tab(text: 'SHOWS'),
                 Tab(text: 'MOVIES'),

@@ -186,17 +186,7 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         toolbarHeight: 64,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: AppSpacing.sm),
-          child: Center(
-            child: _CircleHeaderButton(
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: AppBackButton.icon,
-              iconSize: 18,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-        ),
+        leading: const AppBackButton(),
         titleSpacing: AppSpacing.xs,
         title: Text(
           'Profile',
@@ -331,9 +321,11 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
               AppSpacing.gapW12,
               Expanded(
                 child: _ProfileStatCard(
-                  value: '$unlockedAchievements/$totalAchievements',
+                  value: '$unlockedAchievements',
+                  suffix: '/$totalAchievements',
                   label: 'Badges',
                   sublabel: 'unlocked',
+                  animationTrigger: _profileVisitCount,
                   onTap: () {
                     AppHaptics.lightImpact();
                     Navigator.push(context, AchievementsPage.route());
@@ -522,39 +514,61 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
                   ),
                 ),
                 if (hasPrevious)
-                  _CircleHeaderButton(
+                  IconButton(
                     tooltip: 'Previous month',
-                    icon: Icons.chevron_left_rounded,
-                    iconSize: 20,
-                    size: 36,
                     onPressed: isLoading ? null : () => _showHeatmapMonth(uid, currentMonth, -1),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                    icon: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 22,
+                      color: context.textPrimary,
+                    ),
                   ),
-                AppSpacing.gapW8,
+                AppSpacing.gapW4,
                 Text(
                   DateFormats.monthYear(currentMonth),
                   style: AppTextStyles.smBold.copyWith(color: context.textPrimary),
                 ),
                 if (hasNext) ...[
-                  AppSpacing.gapW8,
-                  _CircleHeaderButton(
+                  AppSpacing.gapW4,
+                  IconButton(
                     tooltip: 'Next month',
-                    icon: Icons.chevron_right_rounded,
-                    iconSize: 20,
-                    size: 36,
                     onPressed: isLoading ? null : () => _showHeatmapMonth(uid, currentMonth, 1),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                    icon: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 22,
+                      color: context.textPrimary,
+                    ),
                   ),
                 ],
               ],
             ),
             AppSpacing.gapH12,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _heatmapPageIndex != 0 ? 'MOVIES WATCHED' : 'EPISODES WATCHED',
+                  style: AppTextStyles.xxs.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: context.palette.textMuted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const HeatmapLegend(),
+              ],
+            ),
+            AppSpacing.gapH8,
             HeatmapMonthPage(
               month: currentMonth,
               counts: _heatmapPageIndex == 0 ? tvCounts : movieCounts,
               isMovies: _heatmapPageIndex != 0,
+              showCaption: false,
               loading: showShimmer ? _RippleShimmerGrid(totalSlots: totalSlots) : null,
             ),
-            AppSpacing.gapH4,
-            const HeatmapLegend(),
           ],
         );
       },
@@ -607,17 +621,15 @@ class _CircleHeaderButton extends StatelessWidget {
     required this.tooltip,
     required this.icon,
     required this.onPressed,
-    this.iconSize = 20,
-    this.size = 40,
     this.showDot = false,
   });
 
   final String tooltip;
   final IconData icon;
   final VoidCallback? onPressed;
-  final double iconSize;
-  final double size;
   final bool showDot;
+
+  static const double _size = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -625,19 +637,19 @@ class _CircleHeaderButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       padding: EdgeInsets.zero,
-      constraints: BoxConstraints.tightFor(width: size, height: size),
+      constraints: const BoxConstraints.tightFor(width: _size, height: _size),
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
           Container(
-            width: size,
-            height: size,
+            width: _size,
+            height: _size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: context.palette.surface,
               border: Border.all(color: context.palette.border),
             ),
-            child: Icon(icon, size: iconSize, color: context.textPrimary),
+            child: Icon(icon, size: 20, color: context.textPrimary),
           ),
           if (showDot)
             Positioned(
@@ -668,11 +680,13 @@ class _ProfileStatCard extends StatelessWidget {
     required this.label,
     required this.sublabel,
     required this.onTap,
+    this.suffix,
     this.isSelected = false,
     this.animationTrigger = 0,
   });
 
   final String value;
+  final String? suffix;
   final String label;
   final String sublabel;
   final VoidCallback onTap;
@@ -687,6 +701,7 @@ class _ProfileStatCard extends StatelessWidget {
       letterSpacing: -0.5,
       color: context.textPrimary,
     );
+    final displayText = suffix == null ? value : '$value$suffix';
 
     return Material(
       color: context.palette.surface,
@@ -709,13 +724,21 @@ class _ProfileStatCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: parsed != null && animationTrigger > 0
-                    ? RollingDigitText(
-                        value: parsed,
-                        animationTrigger: animationTrigger,
-                        animateInitial: true,
-                        style: valueStyle,
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          RollingDigitText(
+                            value: parsed,
+                            animationTrigger: animationTrigger,
+                            animateInitial: true,
+                            style: valueStyle,
+                          ),
+                          if (suffix != null) Text(suffix!, style: valueStyle),
+                        ],
                       )
-                    : Text(value, style: valueStyle),
+                    : Text(displayText, style: valueStyle),
               ),
               AppSpacing.gapH4,
               Text(

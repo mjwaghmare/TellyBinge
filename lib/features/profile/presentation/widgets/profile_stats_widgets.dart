@@ -321,6 +321,7 @@ class HeatmapMonthPage extends StatelessWidget {
     required this.isMovies,
     this.loading,
     this.today,
+    this.showCaption = true,
   });
 
   /// Any day in the month to draw.
@@ -335,6 +336,10 @@ class HeatmapMonthPage extends StatelessWidget {
 
   /// The current day; defaults to now. Tests pass a fixed one.
   final DateTime? today;
+
+  /// Whether to render the centered "EPISODES / MOVIES WATCHED" caption above
+  /// the weekday row.
+  final bool showCaption;
 
   static const _dayPadding = EdgeInsets.only(
     bottom: AppSpacing.micro,
@@ -361,126 +366,125 @@ class HeatmapMonthPage extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(
-          child: Text(
-            isMovies ? 'MOVIES WATCHED' : 'EPISODES WATCHED',
-            style: AppTextStyles.xsBold.copyWith(
-              color: context.palette.textMuted,
-              letterSpacing: 1.1,
+        if (showCaption) ...[
+          Center(
+            child: Text(
+              isMovies ? 'MOVIES WATCHED' : 'EPISODES WATCHED',
+              style: AppTextStyles.xsBold.copyWith(
+                color: context.palette.textMuted,
+                letterSpacing: 1.1,
+              ),
             ),
           ),
-        ),
-        AppSpacing.gapH8,
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) {
-                  return Expanded(
-                    child: Center(
-                      child: Text(
-                        day,
-                        style: AppTextStyles.xsBold.copyWith(
-                          color: context.palette.textMuted,
-                        ),
+          AppSpacing.gapH8,
+        ],
+        Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) {
+                return Expanded(
+                  child: Center(
+                    child: Text(
+                      day,
+                      style: AppTextStyles.xsBold.copyWith(
+                        color: context.palette.textMuted,
                       ),
                     ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 6),
-              loading ??
-                  GridView.builder(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      crossAxisSpacing: 6,
-                      mainAxisSpacing: 6,
-                      childAspectRatio: 1.85,
-                    ),
-                    itemCount: slots,
-                    itemBuilder: (context, index) {
-                      if (index < offset || index >= slots) {
-                        return Container(decoration: const BoxDecoration(color: Colors.transparent));
-                      }
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 6),
+            loading ??
+                GridView.builder(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7,
+                    crossAxisSpacing: 6,
+                    mainAxisSpacing: 6,
+                    childAspectRatio: 1.85,
+                  ),
+                  itemCount: slots,
+                  itemBuilder: (context, index) {
+                    if (index < offset || index >= slots) {
+                      return Container(decoration: const BoxDecoration(color: Colors.transparent));
+                    }
 
-                      final int day = index - offset + 1;
-                      final DateTime date = DateTime(month.year, month.month, day);
-                      final int count = counts[date] ?? 0;
+                    final int day = index - offset + 1;
+                    final DateTime date = DateTime(month.year, month.month, day);
+                    final int count = counts[date] ?? 0;
 
-                      if (count == 0 && date.isAfter(today)) {
-                        return ExcludeSemantics(
-                          child: Container(
-                            padding: _dayPadding,
-                            alignment: Alignment.bottomRight,
-                            child: Text(
-                              '$day',
-                              style: AppTextStyles.xs.copyWith(
-                                color: context.palette.textMuted,
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-
-                      final isToday = date == today;
-                      final Color cellColor = colorScale[count.clamp(0, 4)];
-                      // White or near-black, whichever contrasts more.
-                      final Color dayTextColor =
-                          cellColor.computeLuminance() < 0.18
-                          ? AppColors.textOnPrimary
-                          : AppColors.darkBackground;
-
-                      final items = isMovies
-                          ? (count == 1 ? 'movie' : 'movies')
-                          : (count == 1 ? 'episode' : 'episodes');
-                      final spokenCount = count == 0
-                          ? 'no $items watched'
-                          : '$count $items watched';
-
-                      return Semantics(
-                        container: true,
-                        label:
-                            '${isToday ? 'Today, ' : ''}'
-                            '${DateFormats.spoken(date)}, $spokenCount',
-                        excludeSemantics: true,
-                        child: Tooltip(
-                          message: '$count $items watched on ${DateFormats.full(date)}',
-                          triggerMode: TooltipTriggerMode.tap,
-                          child: Listener(
-                            onPointerDown: (_) {
-                              AppHaptics.lightImpact();
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: cellColor,
-                                borderRadius: BorderRadius.circular(AppRadius.xs),
-                              ),
-                              // Drawn over the cell, so it doesn't move the number.
-                              foregroundDecoration: isToday
-                                  ? BoxDecoration(
-                                      border: Border.all(
-                                        color: context.textPrimary,
-                                        width: 1.5,
-                                      ),
-                                      borderRadius: BorderRadius.circular(AppRadius.xs),
-                                    )
-                                  : null,
-                              padding: _dayPadding,
-                              alignment: Alignment.bottomRight,
-                              child: Text('$day', style: AppTextStyles.xsBold.copyWith(color: dayTextColor)),
+                    if (count == 0 && date.isAfter(today)) {
+                      return ExcludeSemantics(
+                        child: Container(
+                          padding: _dayPadding,
+                          alignment: Alignment.bottomRight,
+                          child: Text(
+                            '$day',
+                            style: AppTextStyles.xs.copyWith(
+                              color: context.palette.textMuted,
                             ),
                           ),
                         ),
                       );
-                    },
-                  ),
-            ],
-          ),
+                    }
+
+                    final isToday = date == today;
+                    final Color cellColor = colorScale[count.clamp(0, 4)];
+                    // White or near-black, whichever contrasts more.
+                    final Color dayTextColor =
+                        cellColor.computeLuminance() < 0.18
+                        ? AppColors.textOnPrimary
+                        : AppColors.darkBackground;
+
+                    final items = isMovies
+                        ? (count == 1 ? 'movie' : 'movies')
+                        : (count == 1 ? 'episode' : 'episodes');
+                    final spokenCount = count == 0
+                        ? 'no $items watched'
+                        : '$count $items watched';
+
+                    return Semantics(
+                      container: true,
+                      label:
+                          '${isToday ? 'Today, ' : ''}'
+                          '${DateFormats.spoken(date)}, $spokenCount',
+                      excludeSemantics: true,
+                      child: Tooltip(
+                        message: '$count $items watched on ${DateFormats.full(date)}',
+                        triggerMode: TooltipTriggerMode.tap,
+                        child: Listener(
+                          onPointerDown: (_) {
+                            AppHaptics.lightImpact();
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: cellColor,
+                              borderRadius: BorderRadius.circular(AppRadius.xs),
+                            ),
+                            // Drawn over the cell, so it doesn't move the number.
+                            foregroundDecoration: isToday
+                                ? BoxDecoration(
+                                    border: Border.all(
+                                      color: context.textPrimary,
+                                      width: 1.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                                  )
+                                : null,
+                            padding: _dayPadding,
+                            alignment: Alignment.bottomRight,
+                            child: Text('$day', style: AppTextStyles.xsBold.copyWith(color: dayTextColor)),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+          ],
         ),
       ],
     );
@@ -494,30 +498,30 @@ class HeatmapLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = [AppColors.heatmapEmpty(context), ...AppColors.heatmapGreen(context)];
-    final labelStyle = AppTextStyles.xsBold.copyWith(
+    final labelStyle = AppTextStyles.xxs.copyWith(
+      fontWeight: FontWeight.w600,
       color: context.palette.textMuted,
     );
 
     // Days already say their counts, so the colour key is for sighted users.
-    return ExcludeSemantics(child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+    return ExcludeSemantics(
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text('Less', style: labelStyle),
           AppSpacing.gapW4,
           for (int i = 0; i < 5; i++) ...[
-            if (i > 0) const SizedBox(width: 3),
+            if (i > 0) const SizedBox(width: 2),
             Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(color: colors[i], borderRadius: BorderRadius.circular(AppRadius.xs)),
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(color: colors[i], borderRadius: BorderRadius.circular(2)),
             ),
           ],
           AppSpacing.gapW4,
           Text('More', style: labelStyle),
         ],
       ),
-    ));
+    );
   }
 }

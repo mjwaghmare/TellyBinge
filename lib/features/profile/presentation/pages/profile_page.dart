@@ -16,6 +16,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_segmented_tab_bar.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../custom_lists/domain/models/custom_list_model.dart';
@@ -607,26 +608,25 @@ class _ProfilePageState extends State<ProfilePage>
     final rowItems = items.sublist(start, min(start + 3, items.length));
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.micro,
-        vertical: 1.0,
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xxs,
       ),
       child: Row(
         children: [
-          for (int j = 0; j < 3; j++)
+          for (int j = 0; j < 3; j++) ...[
+            if (j > 0) AppSpacing.gapW8,
             Expanded(
               child: j < rowItems.length
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 1.0),
-                      child: AspectRatio(
-                        aspectRatio: 2 / 3,
-                        child: _buildGridItem(
-                          rowItems[j],
-                          showStopped: showStopped,
-                        ),
+                  ? AspectRatio(
+                      aspectRatio: 2 / 3,
+                      child: _buildGridItem(
+                        rowItems[j],
+                        showStopped: showStopped,
                       ),
                     )
                   : const SizedBox(),
             ),
+          ],
         ],
       ),
     );
@@ -848,20 +848,32 @@ class _ProfilePageState extends State<ProfilePage>
           showProfileQuickActions(context, item: item);
         },
         child: ExcludeSemantics(
-          child: SizedBox(
-            width: 150,
-            height: 225,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                item.imageUrl.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: item.imageUrl,
-                        fit: BoxFit.cover,
-                        memCacheWidth: 360,
-                        placeholder: (context, url) =>
-                            Container(color: context.palette.surfaceInset),
-                        errorWidget: (context, url, error) => Container(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: SizedBox(
+              width: 150,
+              height: 225,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  item.imageUrl.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: item.imageUrl,
+                          fit: BoxFit.cover,
+                          memCacheWidth: 360,
+                          placeholder: (context, url) =>
+                              Container(color: context.palette.surfaceInset),
+                          errorWidget: (context, url, error) => Container(
+                            color: context.palette.surfaceInset,
+                            child: Center(
+                              child: Icon(
+                                Icons.movie_outlined,
+                                color: context.textTertiary,
+                              ),
+                            ),
+                          ),
+                        )
+                      : Container(
                           color: context.palette.surfaceInset,
                           child: Center(
                             child: Icon(
@@ -870,24 +882,15 @@ class _ProfilePageState extends State<ProfilePage>
                             ),
                           ),
                         ),
-                      )
-                    : Container(
-                        color: context.palette.surfaceInset,
-                        child: Center(
-                          child: Icon(
-                            Icons.movie_outlined,
-                            color: context.textTertiary,
-                          ),
-                        ),
-                      ),
-                LibraryPosterBadges(
-                  isMovie: item.isMovie,
-                  isFavorite: item.isFavorite,
-                  watchedCount: item.watchedCount,
-                  totalEpisodes: item.totalEpisodes,
-                  showStopped: showStopped && item.isStopped,
-                ),
-              ],
+                  LibraryPosterBadges(
+                    isMovie: item.isMovie,
+                    isFavorite: item.isFavorite,
+                    watchedCount: item.watchedCount,
+                    totalEpisodes: item.totalEpisodes,
+                    showStopped: showStopped && item.isStopped,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1488,53 +1491,19 @@ class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
 class _LibrarySwitch extends StatelessWidget {
   const _LibrarySwitch({required this.controller});
 
-  static const double height = 64.0; // 4 top + 44 switch + 16 gap
+  static const double height = AppSegmentedTabBar.defaultHeight;
 
   final TabController controller;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.xxs,
-        AppSpacing.md,
-        AppSpacing.md,
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.xxs),
-        decoration: BoxDecoration(
-          color: context.palette.surfaceInset,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: context.palette.border.withValues(alpha: 0.7)),
-        ),
-        child: TabBar(
-          controller: controller,
-          indicator: BoxDecoration(
-            color: context.palette.surfaceOverlay,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 4,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          dividerColor: Colors.transparent,
-          labelColor: context.textPrimary,
-          unselectedLabelColor: context.textPrimary.withValues(alpha: 0.72),
-          labelStyle: AppTextStyles.smBold,
-          unselectedLabelStyle: AppTextStyles.smMedium,
-          splashBorderRadius: BorderRadius.circular(AppRadius.md),
-          tabs: const [
-            Tab(text: 'Shows', height: 36),
-            Tab(text: 'Movies', height: 36),
-            Tab(text: 'Lists', height: 36),
-          ],
-        ),
-      ),
+    return AppSegmentedTabBar(
+      controller: controller,
+      tabs: const [
+        Tab(text: 'Shows', height: AppSegmentedTabBar.tabHeight),
+        Tab(text: 'Movies', height: AppSegmentedTabBar.tabHeight),
+        Tab(text: 'Lists', height: AppSegmentedTabBar.tabHeight),
+      ],
     );
   }
 }

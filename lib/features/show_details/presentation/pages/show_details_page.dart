@@ -19,6 +19,7 @@ import '../../../../core/widgets/animated_check_button.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/app_confirm_sheet.dart';
 import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/widgets/app_segmented_tab_bar.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/collapsing_header_snap.dart';
 import '../../../../core/widgets/media_hero_image.dart';
@@ -1441,7 +1442,13 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
           child: NestedScrollView(
             controller: _scrollController,
             headerSliverBuilder: (context, innerBoxIsScrolled) {
-              const tabBar = TabBar(
+              const tabBar = AppSegmentedTabBar(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                ),
                 tabs: [
                   Tab(text: 'ABOUT'),
                   Tab(text: 'EPISODES'),

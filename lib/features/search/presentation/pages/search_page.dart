@@ -12,6 +12,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_segmented_tab_bar.dart';
 import '../../data/explore_sources.dart';
 import '../cubit/explore_feed_cubit.dart';
 import '../cubit/explore_feed_state.dart';
@@ -279,8 +280,14 @@ class _SearchPageState extends State<SearchPage>
           elevation: 0,
           toolbarHeight:
               0, // Hide main toolbar for clean view, matching dashboard
-          bottom: TabBar(
+          bottom: AppSegmentedTabBar(
             controller: _tabController,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.sm,
+            ),
             tabs: const [
               Tab(text: 'SHOWS'),
               Tab(text: 'MOVIES'),

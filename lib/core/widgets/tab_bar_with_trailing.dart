@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../services/app_haptics.dart';
+import '../theme/app_spacing.dart';
+import 'app_segmented_tab_bar.dart';
 
-/// A [TabBar] for an [AppBar.bottom] that can reserve a 48 dp slot at its
+/// A segmented tab bar for an [AppBar.bottom] that can reserve space at its
 /// right edge for one action (e.g. the grid/list toggle), so that action sits
 /// in the header instead of floating over the scrolling content.
 class TabBarWithTrailing extends StatelessWidget
@@ -14,33 +16,26 @@ class TabBarWithTrailing extends StatelessWidget
   /// Optional action shown at the right end of the tab bar.
   final Widget? trailing;
 
-  static const double _trailingWidth = 48.0;
-
-  TabBar _tabBar() => TabBar(
-    tabs: tabs,
-    padding: trailing == null
-        ? EdgeInsets.zero
-        : const EdgeInsets.only(right: _trailingWidth),
+  static const EdgeInsets _padding = EdgeInsets.fromLTRB(
+    AppSpacing.md,
+    AppSpacing.xs,
+    AppSpacing.md,
+    AppSpacing.sm,
   );
 
   @override
-  Size get preferredSize => _tabBar().preferredSize;
+  Size get preferredSize => AppSegmentedTabBar(
+    tabs: tabs,
+    padding: _padding,
+    trailing: trailing,
+  ).preferredSize;
 
   @override
   Widget build(BuildContext context) {
-    final tabBar = _tabBar();
-    if (trailing == null) return tabBar;
-    return Stack(
-      children: [
-        tabBar,
-        Positioned(
-          top: 0,
-          bottom: 0,
-          right: 0,
-          width: _trailingWidth,
-          child: Center(child: trailing),
-        ),
-      ],
+    return AppSegmentedTabBar(
+      tabs: tabs,
+      padding: _padding,
+      trailing: trailing,
     );
   }
 }

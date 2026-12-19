@@ -11,6 +11,7 @@ import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_segmented_tab_bar.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/ticket_card.dart';
@@ -163,7 +164,13 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
               appBar: AppBar(
                 elevation: 0,
                 toolbarHeight: 0, // Hide main toolbar for clean tab view
-                bottom: const TabBar(
+                bottom: const AppSegmentedTabBar(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.xs,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                  ),
                   tabs: [
                     Tab(text: 'WATCHLIST'),
                     Tab(text: 'UPCOMING'),
