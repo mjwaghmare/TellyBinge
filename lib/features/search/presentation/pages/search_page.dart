@@ -277,9 +277,19 @@ class _SearchPageState extends State<SearchPage>
       ],
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
-          toolbarHeight:
-              0, // Hide main toolbar for clean view, matching dashboard
+          scrolledUnderElevation: 0,
+          toolbarHeight: 56,
+          titleSpacing: AppSpacing.md,
+          title: Text(
+            'Explore',
+            style: AppTextStyles.xl.copyWith(
+              color: context.textPrimary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+          ),
           bottom: AppSegmentedTabBar(
             controller: _tabController,
             padding: const EdgeInsets.fromLTRB(

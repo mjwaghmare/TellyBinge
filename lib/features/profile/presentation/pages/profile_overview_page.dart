@@ -255,7 +255,6 @@ class _ProfileOverviewPageState extends State<ProfileOverviewPage> {
                 Text(
                   totalWatchHeadline,
                   style: AppTextStyles.display.copyWith(
-                    fontSize: 38,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -1.0,
                     height: 1.1,

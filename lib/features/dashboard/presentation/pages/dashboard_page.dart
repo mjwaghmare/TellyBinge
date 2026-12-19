@@ -121,19 +121,34 @@ class DashboardPageState extends State<DashboardPage>
       length: 2,
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
-          toolbarHeight: 0,
-          bottom: TabBarWithTrailing(
-            tabs: const [
+          scrolledUnderElevation: 0,
+          toolbarHeight: 56,
+          titleSpacing: AppSpacing.md,
+          title: Text(
+            'Shows',
+            style: AppTextStyles.xl.copyWith(
+              color: context.textPrimary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+          ),
+          actions: [
+            if (showGridToggle)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: GridListToggleButton(
+                  isGridView: _isGridView,
+                  onToggle: () => setState(() => _isGridView = !_isGridView),
+                ),
+              ),
+          ],
+          bottom: const TabBarWithTrailing(
+            tabs: [
               Tab(text: 'WATCHLIST'),
               Tab(text: 'UPCOMING'),
             ],
-            trailing: showGridToggle
-                ? GridListToggleButton(
-                    isGridView: _isGridView,
-                    onToggle: () => setState(() => _isGridView = !_isGridView),
-                  )
-                : null,
           ),
         ),
         body: BlocBuilder<AuthCubit, AuthState>(

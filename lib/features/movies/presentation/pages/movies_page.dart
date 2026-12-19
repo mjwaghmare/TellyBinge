@@ -162,8 +162,19 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
             length: 2,
             child: Scaffold(
               appBar: AppBar(
+                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                 elevation: 0,
-                toolbarHeight: 0, // Hide main toolbar for clean tab view
+                scrolledUnderElevation: 0,
+                toolbarHeight: 56,
+                titleSpacing: AppSpacing.md,
+                title: Text(
+                  'Movies',
+                  style: AppTextStyles.xl.copyWith(
+                    color: context.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
+                ),
                 bottom: const AppSegmentedTabBar(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.md,
@@ -205,17 +216,33 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
           length: 2,
           child: Scaffold(
             appBar: AppBar(
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               elevation: 0,
-              toolbarHeight: 0, // Hide main toolbar for clean tab view
-              bottom: TabBarWithTrailing(
-                tabs: const [
+              scrolledUnderElevation: 0,
+              toolbarHeight: 56,
+              titleSpacing: AppSpacing.md,
+              title: Text(
+                'Movies',
+                style: AppTextStyles.xl.copyWith(
+                  color: context.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: GridListToggleButton(
+                    isGridView: _isGridView,
+                    onToggle: () => setState(() => _isGridView = !_isGridView),
+                  ),
+                ),
+              ],
+              bottom: const TabBarWithTrailing(
+                tabs: [
                   Tab(text: 'WATCHLIST'),
                   Tab(text: 'UPCOMING'),
                 ],
-                trailing: GridListToggleButton(
-                  isGridView: _isGridView,
-                  onToggle: () => setState(() => _isGridView = !_isGridView),
-                ),
               ),
             ),
             body: TabBarView(

@@ -149,15 +149,15 @@ class AppIconSelectionBottomSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
 
-                    // 3x4 Grid of Icons
+                    // 4-column Grid of Icons
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: AppSpacing.md,
-                        crossAxisSpacing: AppSpacing.md,
-                        childAspectRatio: 0.68,
+                        crossAxisCount: 4,
+                        mainAxisSpacing: AppSpacing.sm,
+                        crossAxisSpacing: AppSpacing.xs,
+                        childAspectRatio: 0.8,
                       ),
                       itemCount: AppIconOption.values.length,
                       itemBuilder: (context, index) {
@@ -248,7 +248,6 @@ class _AppIconTile extends StatelessWidget {
     final ringColor = context.primary;
     final activeText = context.palette.accentText;
     final regularText = context.textPrimary;
-    final subtitleText = context.textTertiary;
 
     return GestureDetector(
       onTap: onTap,
@@ -257,7 +256,7 @@ class _AppIconTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Outer selection ring with rounded icon card
+          // Outer selection ring with home-screen-sized rounded icon
           Stack(
             clipBehavior: Clip.none,
             children: [
@@ -266,25 +265,16 @@ class _AppIconTile extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.all(3.0),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.lg + 3),
+                  borderRadius: BorderRadius.circular(AppRadius.md + 3),
                   border: Border.all(
                     color: isSelected ? ringColor : Colors.transparent,
-                    width: 2.2,
+                    width: 2.0,
                   ),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: ringColor.withValues(alpha: isDark ? 0.4 : 0.22),
-                            blurRadius: 10,
-                            spreadRadius: 1,
-                          ),
-                        ]
-                      : null,
                 ),
-                child: AspectRatio(
-                  aspectRatio: 1.0,
+                child: SizedBox.square(
+                  dimension: 56,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -295,7 +285,7 @@ class _AppIconTile extends StatelessWidget {
                           errorBuilder: (context, error, stackTrace) => Container(
                             color: context.palette.surfaceInset,
                             child: Center(
-                              child: Icon(Icons.movie_filter_rounded, size: 28, color: context.primary),
+                              child: Icon(Icons.movie_filter_rounded, size: 24, color: context.primary),
                             ),
                           ),
                         ),
@@ -304,7 +294,7 @@ class _AppIconTile extends StatelessWidget {
                         IgnorePointer(
                           child: Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.12),
                                 width: 1.0,
@@ -324,24 +314,18 @@ class _AppIconTile extends StatelessWidget {
                   bottom: -1,
                   right: -1,
                   child: Container(
-                    padding: const EdgeInsets.all(2.5),
+                    padding: const EdgeInsets.all(2.0),
                     decoration: BoxDecoration(
                       color: ringColor,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: context.palette.surfaceOverlay,
-                        width: 2.0,
+                        width: 1.8,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: ringColor.withValues(alpha: 0.4),
-                          blurRadius: 4,
-                        ),
-                      ],
                     ),
                     child: Icon(
                       Icons.check_rounded,
-                      size: 11,
+                      size: 10,
                       color: context.onPrimary,
                     ),
                   ),
@@ -349,9 +333,9 @@ class _AppIconTile extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.xxs),
 
-          // Title
+          // Title only
           Text(
             option.title,
             maxLines: 1,
@@ -360,17 +344,6 @@ class _AppIconTile extends StatelessWidget {
             style: isSelected
                 ? AppTextStyles.xsBold.copyWith(color: activeText)
                 : AppTextStyles.xsMedium.copyWith(color: regularText),
-          ),
-
-          // Subtitle / Tagline
-          Text(
-            option.subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.xxs.copyWith(
-              color: subtitleText,
-            ),
           ),
         ],
       ),

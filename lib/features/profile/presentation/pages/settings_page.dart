@@ -22,15 +22,7 @@ import '../../../../core/theme/cubit/theme_cubit.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
-import '../../../movies/presentation/cubit/movie_watchlist_cubit.dart';
-import '../../../movies/presentation/cubit/movie_watchlist_state.dart';
-import '../../../dashboard/presentation/cubit/tv_show_watchlist_cubit.dart';
-import '../../../dashboard/presentation/cubit/tv_show_watchlist_state.dart';
-import '../../domain/services/achievements_service.dart';
-import '../cubit/achievements_cubit.dart';
-import '../cubit/achievements_state.dart';
 import '../cubit/settings_cubit.dart';
-import 'achievements_page.dart';
 import 'app_licenses_page.dart';
 import 'terms_and_conditions_page.dart';
 import 'privacy_policy_page.dart';
@@ -184,7 +176,7 @@ class _SettingsPageState extends State<SettingsPage> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
       children: [
         // 1. APPEARANCE SECTION
-        _buildSectionHeader('APPEARANCE & INTERACTION'),
+        _buildSectionHeader('Appearance'),
         _buildSectionCard(
           children: [
             BlocBuilder<ThemeCubit, ThemeState>(
@@ -192,64 +184,45 @@ class _SettingsPageState extends State<SettingsPage> {
                 final themeText = themeModeLabel(themeState.themeMode);
 
                 return _SettingsTile(
-                  icon: Icons.palette_outlined,
+                  icon: Icons.dark_mode_outlined,
                   title: 'Theme',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        themeText,
-                        style: AppTextStyles.smMedium.copyWith(
-                          color: context.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
-                    ],
-                  ),
+                  trailing: _valueTrailing(themeText),
                   onTap: () => ThemeSelectionBottomSheet.show(context),
                 );
               },
             ),
             _buildDivider(),
             _SettingsTile(
-              icon: Icons.app_shortcut_rounded,
+              icon: Icons.grid_view_rounded,
               title: 'App icon',
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 26,
-                    height: 26,
+                    width: 24,
+                    height: 24,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderRadius: BorderRadius.circular(AppRadius.xs),
                       border: Border.all(
                         color: context.palette.border,
                         width: 1,
                       ),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderRadius: BorderRadius.circular(AppRadius.xs),
                       child: Image.asset(
                         _selectedAppIcon.previewAsset,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Icon(
                           Icons.crop_square_rounded,
-                          size: 16,
-                          color: context.primary,
+                          size: 14,
+                          color: context.textSecondary,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    _selectedAppIcon.title,
-                    style: AppTextStyles.smMedium.copyWith(
-                      color: context.primary,
-                    ),
-                  ),
                   const SizedBox(width: 4),
-                  Icon(Icons.chevron_right_rounded, color: context.primary, size: 20),
+                  Icon(Icons.chevron_right_rounded, color: context.textTertiary, size: 20),
                 ],
               ),
               onTap: () async {
@@ -270,26 +243,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         : '$count selected');
 
                 return _SettingsTile(
-                  icon: Icons.movie_filter_outlined,
+                  icon: Icons.star_outline_rounded,
                   title: 'Preferred genres',
-                  subtitle: 'Shapes “For you” in Explore',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        text,
-                        style: AppTextStyles.smMedium.copyWith(
-                          color: context.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: context.primary,
-                        size: 20,
-                      ),
-                    ],
-                  ),
+                  trailing: _valueTrailing(text),
                   onTap: () => PreferredGenresBottomSheet.show(context),
                 );
               },
@@ -299,19 +255,14 @@ class _SettingsPageState extends State<SettingsPage> {
               buildWhen: (previous, current) =>
                   previous.hapticsEnabled != current.hapticsEnabled,
               builder: (context, settingsState) {
-                return _SettingsTile(
+                return _buildSwitchTile(
                   icon: Icons.vibration_rounded,
                   title: 'Haptic feedback',
-                  subtitle: 'Vibrate on taps and gestures',
-                  trailing: Switch.adaptive(
-                    value: settingsState.hapticsEnabled,
-                    activeTrackColor: context.primary,
-                    activeThumbColor: context.onPrimary,
-                    onChanged: (value) {
-                      AppHaptics.lightImpact();
-                      context.read<SettingsCubit>().toggleHaptics(value);
-                    },
-                  ),
+                  value: settingsState.hapticsEnabled,
+                  onChanged: (value) {
+                    AppHaptics.lightImpact();
+                    context.read<SettingsCubit>().toggleHaptics(value);
+                  },
                 );
               },
             ),
@@ -320,18 +271,14 @@ class _SettingsPageState extends State<SettingsPage> {
               buildWhen: (previous, current) =>
                   previous.reducedMotion != current.reducedMotion,
               builder: (context, settingsState) {
-                return _SettingsTile(
+                return _buildSwitchTile(
                   icon: Icons.motion_photos_off_outlined,
                   title: 'Reduce motion',
-                  trailing: Switch.adaptive(
-                    value: settingsState.reducedMotion,
-                    activeTrackColor: context.primary,
-                    activeThumbColor: context.onPrimary,
-                    onChanged: (value) {
-                      AppHaptics.lightImpact();
-                      context.read<SettingsCubit>().toggleReducedMotion(value);
-                    },
-                  ),
+                  value: settingsState.reducedMotion,
+                  onChanged: (value) {
+                    AppHaptics.lightImpact();
+                    context.read<SettingsCubit>().toggleReducedMotion(value);
+                  },
                 );
               },
             ),
@@ -339,7 +286,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
 
         // 2. NOTIFICATIONS SECTION
-        _buildSectionHeader('NOTIFICATIONS'),
+        _buildSectionHeader('Notifications'),
         _buildSectionCard(
           children: [
             BlocBuilder<SettingsCubit, SettingsState>(
@@ -347,34 +294,25 @@ class _SettingsPageState extends State<SettingsPage> {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _SettingsTile(
+                    _buildSwitchTile(
                       icon: Icons.notifications_none_rounded,
                       title: 'Push notifications',
                       subtitle: settingsState.notificationsBlocked
                           ? 'Blocked in your phone settings'
-                          : '1 hour before releases',
-                      trailing: Switch.adaptive(
-                        value: settingsState.alertsOn,
-                        activeTrackColor: context.primary,
-                        activeThumbColor: context.onPrimary,
-                        onChanged: _toggleNotifications,
-                      ),
+                          : '1 hour before release',
+                      value: settingsState.alertsOn,
+                      onChanged: _toggleNotifications,
                     ),
                     if (settingsState.alertsOn) ...[
                       _buildDivider(),
-                      _SettingsTile(
+                      _buildSwitchTile(
                         icon: Icons.calendar_today_outlined,
-                        title: 'Extra reminder',
-                        subtitle: '1 day before releases',
-                        trailing: Switch.adaptive(
-                          value: settingsState.notify1DayBefore,
-                          activeTrackColor: context.primary,
-                          activeThumbColor: context.onPrimary,
-                          onChanged: (value) {
-                            AppHaptics.lightImpact();
-                            context.read<SettingsCubit>().toggleNotify1DayBefore(value);
-                          },
-                        ),
+                        title: '1 day before release',
+                        value: settingsState.notify1DayBefore,
+                        onChanged: (value) {
+                          AppHaptics.lightImpact();
+                          context.read<SettingsCubit>().toggleNotify1DayBefore(value);
+                        },
                       ),
                     ],
                   ],
@@ -384,94 +322,33 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
 
-        // 3. ACHIEVEMENTS SECTION
-        _buildSectionHeader('ACHIEVEMENTS'),
-        _buildSectionCard(
-          children: [
-            Builder(
-              builder: (context) {
-                AchievementsState? achievementsState;
-                try {
-                  achievementsState = context.watch<AchievementsCubit>().state;
-                } catch (_) {
-                  achievementsState = null;
-                }
-                final int unlocked;
-                final int total;
-                if (achievementsState is AchievementsLoaded) {
-                  unlocked = achievementsState.unlockedCount;
-                  total = achievementsState.totalCount;
-                } else {
-                  final movieState = context.watch<MovieWatchlistCubit>().state;
-                  final showState = context.watch<TvShowWatchlistCubit>().state;
-                  final movies = movieState is MovieWatchlistSuccess ? movieState.movies : <Map<String, dynamic>>[];
-                  final shows = showState is TvShowWatchlistSuccess ? showState.shows : <Map<String, dynamic>>[];
-                  final evaluated = AchievementsService.evaluate(movies: movies, shows: shows);
-                  unlocked = evaluated.where((a) => a.isUnlocked).length;
-                  total = evaluated.length;
-                }
-
-                return _SettingsTile(
-                  icon: Icons.emoji_events_rounded,
-                  iconColor: AppColors.gold,
-                  iconBgColor: AppColors.gold.withValues(alpha: 0.14),
-                  title: 'Achievements',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.micro),
-                        decoration: BoxDecoration(
-                          color: context.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                        ),
-                        child: Text(
-                          '$unlocked / $total',
-                          style: AppTextStyles.xsMedium.copyWith(color: context.primary),
-                        ),
-                      ),
-                      AppSpacing.gapW4,
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: context.textTertiary,
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                  onTap: () {
-                    AppHaptics.lightImpact();
-                    Navigator.push(context, AchievementsPage.route());
-                  },
-                );
-              },
-            ),
-          ],
-        ),
-
-        // 4. DATA & STORAGE SECTION
-        _buildSectionHeader('DATA & STORAGE'),
+        // 3. STORAGE SECTION
+        _buildSectionHeader('Storage'),
         _buildSectionCard(
           children: [
             _SettingsTile(
-              icon: Icons.storage_rounded,
-              iconColor: AppColors.skyBlue,
-              iconBgColor: AppColors.skyBlue.withValues(alpha: 0.14),
+              icon: Icons.delete_outline_rounded,
               title: 'Clear cache',
               subtitle: _isClearingCache
                   ? 'Clearing cache...'
                   : _cacheSizeBytes != null
-                  ? 'Images & metadata — ${_formatCacheSize(_cacheSizeBytes!)}'
+                  ? '${_formatCacheSize(_cacheSizeBytes!)} of images and data'
                   : 'Calculating...',
               trailing: _isClearingCache
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator.adaptive(strokeWidth: 2.0))
                   : _cacheSizeBytes != null && _cacheSizeBytes! > 0
                   ? Container(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
-                        color: context.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        color: context.isLight
+                            ? context.palette.surfaceInset
+                            : context.palette.surfaceElevated,
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
-                      child: Text('Clear', style: AppTextStyles.xsMedium.copyWith(color: context.primary)),
+                      child: Text(
+                        'Clear',
+                        style: AppTextStyles.xsBold.copyWith(color: context.textPrimary),
+                      ),
                     )
                   : Icon(
                       Icons.check_circle_outline_rounded,
@@ -485,14 +362,13 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
 
-        // 5. HELP & SUPPORT SECTION
-        _buildSectionHeader('HELP & SUPPORT'),
+        // 4. HELP SECTION
+        _buildSectionHeader('Help'),
         _buildSectionCard(
           children: [
             _SettingsTile(
               icon: Icons.forum_outlined,
-              title: 'Feedback & requests',
-              subtitle: 'Report bugs, suggest features and vote on ideas',
+              title: 'Feedback and requests',
               onTap: () {
                 AppHaptics.lightImpact();
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const FeedbackBoardPage()));
@@ -502,7 +378,6 @@ class _SettingsPageState extends State<SettingsPage> {
             _SettingsTile(
               icon: Icons.headphones_outlined,
               title: 'Contact support',
-              subtitle: 'Opens your email app',
               onTap: () => _launchSupportEmail(context),
             ),
             _buildDivider(),
@@ -534,20 +409,20 @@ class _SettingsPageState extends State<SettingsPage> {
               _SettingsTile(
                 icon: Icons.star_outline_rounded,
                 title: 'Rate PopVerse',
-                trailing: Icon(Icons.open_in_new_rounded, color: context.primary, size: 18),
+                trailing: Icon(Icons.open_in_new_rounded, color: context.textTertiary, size: 18),
                 onTap: () => _launchAppRating(context),
               ),
             ],
           ],
         ),
 
-        // 6. LEGAL & PRIVACY SECTION
-        _buildSectionHeader('LEGAL & PRIVACY'),
+        // 5. LEGAL SECTION
+        _buildSectionHeader('Legal'),
         _buildSectionCard(
           children: [
             _SettingsTile(
               icon: Icons.description_outlined,
-              title: 'Terms & Conditions',
+              title: 'Terms and conditions',
               onTap: () {
                 AppHaptics.lightImpact();
                 Navigator.push(
@@ -561,7 +436,7 @@ class _SettingsPageState extends State<SettingsPage> {
             _buildDivider(),
             _SettingsTile(
               icon: Icons.shield_outlined,
-              title: 'Privacy Policy',
+              title: 'Privacy policy',
               onTap: () {
                 AppHaptics.lightImpact();
                 Navigator.push(
@@ -575,8 +450,7 @@ class _SettingsPageState extends State<SettingsPage> {
             _buildDivider(),
             _SettingsTile(
               customIcon: _buildTmdbBadge(),
-              title: 'TMDB',
-              subtitle: 'Our movie and TV data source',
+              title: 'TMDB attribution',
               onTap: () => _showTmdbAttributionSheet(context),
             ),
             _buildDivider(),
@@ -597,17 +471,18 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
 
-        // 7. ACCOUNT SECTION
+        // 6. ACCOUNT SECTION
         if (isAuthenticated) ...[
-          _buildSectionHeader('ACCOUNT'),
+          _buildSectionHeader('Account'),
           _buildSectionCard(
             children: [
               _SettingsTile(
                 icon: Icons.delete_outline_rounded,
                 iconColor: AppColors.error,
-                iconBgColor: AppColors.error.withValues(alpha: 0.12),
+                iconBgColor: AppColors.error.withValues(alpha: 0.10),
                 title: 'Delete account',
-                subtitle: 'You can\'t undo this',
+                titleColor: AppColors.error,
+                subtitle: 'Permanently deletes your data',
                 onTap: () => _showDeleteAccountSheet(context),
               ),
             ],
@@ -626,15 +501,67 @@ class _SettingsPageState extends State<SettingsPage> {
 
   // --- UI BUILDERS ---
 
+  Widget _buildSwitchTile({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    // Make the full row (>= 48dp tall) operate the switch so the compact
+    // scaled visual never shrinks the interactive touch target.
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        child: _SettingsTile(
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          onTap: () => onChanged(!value),
+          trailing: ExcludeSemantics(
+            child: IgnorePointer(
+              child: SizedBox(
+                height: 28,
+                child: Transform.scale(
+                  scale: 0.82,
+                  alignment: Alignment.centerRight,
+                  child: Switch.adaptive(
+                    value: value,
+                    activeTrackColor: context.primary,
+                    activeThumbColor: context.onPrimary,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _valueTrailing(String value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: AppTextStyles.smMedium.copyWith(color: context.textSecondary),
+        ),
+        const SizedBox(width: 4),
+        Icon(Icons.chevron_right_rounded, color: context.textTertiary, size: 20),
+      ],
+    );
+  }
+
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.xxs, top: AppSpacing.lg, bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(left: AppSpacing.xxs, top: AppSpacing.sm, bottom: AppSpacing.xxs),
       child: Text(
         title,
-        style: AppTextStyles.xsMedium.copyWith(
-          color: context.palette.textMuted,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.8,
+        style: AppTextStyles.smBold.copyWith(
+          color: context.textSecondary,
         ),
       ),
     );
@@ -656,16 +583,16 @@ class _SettingsPageState extends State<SettingsPage> {
     return Divider(
       height: 1,
       thickness: 0.6,
-      indent: 64,
-      endIndent: 16,
+      indent: 58,
+      endIndent: AppSpacing.sm,
       color: context.palette.border,
     );
   }
 
   Widget _buildTmdbBadge() {
     return Container(
-      width: 38,
-      height: 38,
+      width: 34,
+      height: 34,
       decoration: BoxDecoration(color: AppColors.tmdbDarkBlue, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Center(
         child: Text(
@@ -996,6 +923,7 @@ class _SettingsTile extends StatelessWidget {
   final Color? iconColor;
   final Color? iconBgColor;
   final String title;
+  final Color? titleColor;
 
   /// Only when it adds something the title doesn't say.
   final String? subtitle;
@@ -1008,6 +936,7 @@ class _SettingsTile extends StatelessWidget {
     this.iconColor,
     this.iconBgColor,
     required this.title,
+    this.titleColor,
     this.subtitle,
     this.trailing,
     this.onTap,
@@ -1015,64 +944,65 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.isLight;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          child: Row(
-            children: [
-              customIcon ??
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color:
-                          iconBgColor ??
-                          (isLight
-                              ? AppColors.lightPrimary.withValues(alpha: 0.08)
-                              : AppColors.primary.withValues(alpha: 0.14)),
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Center(child: Icon(icon, color: iconColor ?? context.primary, size: 20)),
-                  ),
-              AppSpacing.gapW12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.mdMedium.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: context.textPrimary,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6.0),
+            child: Row(
+              children: [
+                customIcon ??
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color:
+                            iconBgColor ??
+                            (context.isLight
+                                ? context.palette.surfaceInset
+                                : context.palette.surfaceElevated),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
+                      child: Center(child: Icon(icon, color: iconColor ?? context.textPrimary, size: 18)),
                     ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2.0),
+                AppSpacing.gapW12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
-                        subtitle!,
-                        style: AppTextStyles.xs.copyWith(
-                          color: context.palette.textMuted,
-                          height: 1.25,
+                        title,
+                        style: AppTextStyles.mdMedium.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: titleColor ?? context.textPrimary,
                         ),
                       ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2.0),
+                        Text(
+                          subtitle!,
+                          style: AppTextStyles.xs.copyWith(
+                            color: context.palette.textMuted,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8.0),
-              trailing ??
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: context.textTertiary,
-                    size: 20,
                   ),
-            ],
+                ),
+                const SizedBox(width: 8.0),
+                trailing ??
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: context.textTertiary,
+                      size: 20,
+                    ),
+              ],
+            ),
           ),
         ),
       ),

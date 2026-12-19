@@ -515,7 +515,7 @@ class HeatmapLegend extends StatelessWidget {
             Container(
               width: 9,
               height: 9,
-              decoration: BoxDecoration(color: colors[i], borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(color: colors[i], borderRadius: BorderRadius.circular(AppRadius.xs)),
             ),
           ],
           AppSpacing.gapW4,

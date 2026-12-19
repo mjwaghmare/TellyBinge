@@ -8,12 +8,12 @@ class AppFontSize {
 
   /// Badges, units and captions under posters. Nothing smaller in the UI.
   static const double xxs = 11.0;
-  static const double xs = 12.0;
-  static const double sm = 14.0;
-  static const double md = 16.0;
-  static const double lg = 20.0;
-  static const double xl = 24.0;
-  static const double xxl = 32.0;
+  static const double xs = 11.5;
+  static const double sm = 13.0;
+  static const double md = 14.5;
+  static const double lg = 18.0;
+  static const double xl = 21.0;
+  static const double xxl = 28.0;
 }
 
 class AppTextStyles {
