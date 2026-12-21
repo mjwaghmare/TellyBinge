@@ -30,6 +30,7 @@ class QuickActionsService {
   QuickActionsService._();
   static final QuickActionsService instance = QuickActionsService._();
 
+  static const String actionUpNext = 'action_up_next';
   static const String actionSearch = 'action_search';
   static const String actionSurpriseMe = 'action_surprise_me';
   static const String actionFeedback = 'action_feedback';
@@ -53,10 +54,16 @@ class QuickActionsService {
 
   /// The shortcuts for a signed-in user, or for everyone else.
   ///
-  /// Search and Surprise Me only show public titles, so guests get them too;
-  /// Feedback needs an account.
+  /// Signed-in users get Up Next first so the core tracking queue is one tap
+  /// away; Search and Surprise Me only show public titles, so guests get them.
   @visibleForTesting
   static List<ShortcutItem> shortcutsFor({required bool isAuthenticated}) => [
+    if (isAuthenticated)
+      const ShortcutItem(
+        type: actionUpNext,
+        localizedTitle: 'Up Next',
+        icon: 'ic_shortcut_up_next',
+      ),
     const ShortcutItem(
       type: actionSearch,
       localizedTitle: 'Search',
@@ -67,16 +74,10 @@ class QuickActionsService {
       localizedTitle: 'Surprise Me',
       icon: 'ic_shortcut_surprise',
     ),
-    if (isAuthenticated)
-      const ShortcutItem(
-        type: actionFeedback,
-        localizedTitle: 'Feedback',
-        icon: 'ic_shortcut_feedback',
-      ),
   ];
 
-  /// What a queued shortcut should do now. Search and Surprise Me need the
-  /// shell; on a cold launch it may not be built yet.
+  /// What a queued shortcut should do now. Up Next, Search, and Surprise Me
+  /// need the shell; on a cold launch it may not be built yet.
   @visibleForTesting
   static PendingShortcutStep nextStep({
     required String action,
@@ -84,7 +85,9 @@ class QuickActionsService {
     required bool hasUser,
     required AuthState authState,
   }) {
-    final needsShell = action == actionSearch || action == actionSurpriseMe;
+    final needsShell = action == actionUpNext ||
+        action == actionSearch ||
+        action == actionSurpriseMe;
     if (!needsShell || shellReady) return PendingShortcutStep.run;
     // Signed in, or already entering guest mode: the shell is on its way.
     if (hasUser || authState is AuthGuest || authState is AuthLoginLoading) {
@@ -169,6 +172,9 @@ class QuickActionsService {
     _pendingAction = null;
 
     switch (action) {
+      case actionUpNext:
+        _handleUpNext(nav, context);
+        break;
       case actionSearch:
         _handleSearch(nav, context);
         break;
@@ -190,6 +196,33 @@ class QuickActionsService {
         break;
       default:
         debugPrint('QuickActionsService: Unknown shortcut type: $action');
+    }
+  }
+
+  void _handleUpNext(NavigatorState nav, BuildContext? context) {
+    bool poppedAny = false;
+    nav.popUntil((route) {
+      if (route.isFirst) return true;
+      poppedAny = true;
+      return false;
+    });
+
+    void triggerTabSwitch() {
+      if (ShellNavigationController.onSwitchTab != null) {
+        // Tab index 0 is Shows (Up Next) in ShellNavigationPage
+        ShellNavigationController.switchToTab(0, subTab: 0);
+      } else if (context != null && context.mounted) {
+        final authCubit = context.read<AuthCubit>();
+        if (authCubit.state is! Authenticated) {
+          authCubit.continueAsGuest();
+        }
+      }
+    }
+
+    if (poppedAny) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => triggerTabSwitch());
+    } else {
+      triggerTabSwitch();
     }
   }
 

@@ -98,7 +98,7 @@ void main() {
     );
   }
 
-  testWidgets('OnboardingPage displays 4 slides including genre matching and completes on finish',
+  testWidgets('OnboardingPage displays 3 slides including genre matching and completes on finish',
       (tester) async {
     bool finished = false;
 
@@ -134,19 +134,12 @@ void main() {
     expect(find.text(AppConstants.onboardingNextButton), findsNothing);
     expect(find.text(AppConstants.onboardingNotifyButton), findsOneWidget);
 
-    // Tap Not now -> Slide 3 (Surprise Me)
+    // Tap Not now -> Slide 3 (MatchingSlide)
     await tester.tap(find.text(AppConstants.onboardingNotifyLaterButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.byType(DiscoverSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingSlide3Title), findsOneWidget);
-
-    // Tap Next -> Slide 4 (MatchingSlide)
-    await tester.tap(find.text(AppConstants.onboardingNextButton));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
+    expect(find.byType(DiscoverSlide), findsNothing);
     expect(find.byType(MatchingSlide), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsNothing);
     expect(find.text(AppConstants.onboardingSlide5Title), findsOneWidget);
@@ -160,14 +153,14 @@ void main() {
     for (final genre in ['History', 'Reality', 'Adventure', 'Family']) {
       expect(find.text(genre), findsNothing);
     }
-    // Button on slide 4 is 'Start tracking' before any genre is selected
+    // Button on final slide stays focused on 'Start tracking'
     expect(find.text(AppConstants.onboardingStartButton), findsOneWidget);
 
-    // Selecting a genre switches CTA to 'Build my feed'
     await tester.tap(find.text('Comedy'));
     await tester.tap(find.text('Sci-Fi'));
     await tester.pump();
-    expect(find.text(AppConstants.onboardingBuildFeedButton), findsOneWidget);
+    expect(find.text(AppConstants.onboardingStartButton), findsOneWidget);
+    expect(find.text(AppConstants.onboardingBuildFeedButton), findsNothing);
 
     final skipVisibility = tester.widget<Visibility>(
       find.ancestor(
@@ -177,8 +170,8 @@ void main() {
     );
     expect(skipVisibility.visible, isFalse);
 
-    // Tap 'Build my feed'
-    await tester.tap(find.text(AppConstants.onboardingBuildFeedButton));
+    // Tap 'Start tracking'
+    await tester.tap(find.text(AppConstants.onboardingStartButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -225,7 +218,7 @@ void main() {
 
     await tester.tap(find.text(AppConstants.onboardingNextButton));
     await tester.pumpAndSettle();
-    expect(find.byType(DiscoverSlide), findsOneWidget);
+    expect(find.byType(MatchingSlide), findsOneWidget);
     expect(find.text(AppConstants.onboardingNotifyOnLabel), findsNothing);
   });
 
@@ -234,7 +227,7 @@ void main() {
     await tester.tap(find.text(AppConstants.onboardingNotifyButton));
     await tester.pumpAndSettle();
     expect(settings.asked, 1);
-    expect(find.byType(DiscoverSlide), findsOneWidget);
+    expect(find.byType(MatchingSlide), findsOneWidget);
   });
 
   testWidgets('a second tap while the dialog is open does not ask again', (tester) async {
@@ -275,7 +268,7 @@ void main() {
   testWidgets('screen readers hear which page they are on', (tester) async {
     final handle = tester.ensureSemantics();
     await openReleasesSlide(tester, allow: true);
-    expect(find.bySemanticsLabel('Page 2 of 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Page 2 of 3'), findsOneWidget);
     handle.dispose();
   });
 

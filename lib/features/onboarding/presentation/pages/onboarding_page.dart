@@ -15,8 +15,8 @@ import '../../../../core/widgets/poster_wall.dart';
 import '../widgets/onboarding_slides.dart';
 import '../../../../core/theme/app_radius.dart';
 
-/// Four-slide intro carousel shown once per install ahead of the login screen.
-/// Slide 4 includes the interactive 12-poster genre matching experience.
+/// Three-slide intro carousel shown once per install ahead of the login screen.
+/// Slide 3 includes the interactive 12-poster genre matching experience.
 /// Calls [onFinished] when the user completes the flow or skips.
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key, required this.onFinished});
@@ -47,7 +47,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final Set<int> _selectedPosterIndices = {};
   final Set<String> _selectedGenres = {};
 
-  static const int _totalSlideCount = 4;
+  static const int _totalSlideCount = 3;
   static const int _releasesSlideIndex = 1;
   bool get _isLastSlide => _index == _totalSlideCount - 1;
 
@@ -130,7 +130,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final slides = [
       const TrackingSlide(),
       const ReleasesSlide(),
-      const DiscoverSlide(),
       MatchingSlide(
         selectedIndices: _selectedPosterIndices,
         onToggle: _togglePoster,
@@ -250,9 +249,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         askToNotify
                             ? AppConstants.onboardingNotifyButton
                             : _isLastSlide
-                            ? (_selectedGenres.isNotEmpty
-                                ? AppConstants.onboardingBuildFeedButton
-                                : AppConstants.onboardingStartButton)
+                            ? AppConstants.onboardingStartButton
                             : AppConstants.onboardingNextButton,
                         style: AppTextStyles.smBold.withColor(
                           AppColors.darkBackground,

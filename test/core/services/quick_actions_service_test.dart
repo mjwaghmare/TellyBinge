@@ -3,6 +3,7 @@ import 'package:popverse/core/services/quick_actions_service.dart';
 import 'package:popverse/features/auth/presentation/cubit/auth_state.dart';
 
 void main() {
+  const upNext = QuickActionsService.actionUpNext;
   const search = QuickActionsService.actionSearch;
   const surprise = QuickActionsService.actionSurpriseMe;
   const feedback = QuickActionsService.actionFeedback;
@@ -13,12 +14,12 @@ void main() {
       .toList();
 
   group('shortcutsFor', () {
-    test('guests get Search and Surprise Me, not Feedback', () {
+    test('guests get Search and Surprise Me, not Up Next or Feedback', () {
       expect(typesFor(isAuthenticated: false), [search, surprise]);
     });
 
-    test('signed-in users also get Feedback', () {
-      expect(typesFor(isAuthenticated: true), [search, surprise, feedback]);
+    test('signed-in users get Up Next first, not Feedback', () {
+      expect(typesFor(isAuthenticated: true), [upNext, search, surprise]);
     });
   });
 
@@ -43,6 +44,10 @@ void main() {
     });
 
     test('a signed-out cold launch opens guest mode and keeps the action', () {
+      expect(
+        step(upNext, authState: Unauthenticated()),
+        PendingShortcutStep.startGuest,
+      );
       expect(
         step(surprise, authState: Unauthenticated()),
         PendingShortcutStep.startGuest,
