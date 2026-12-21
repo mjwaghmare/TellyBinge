@@ -70,14 +70,14 @@ class _TrackingPreviewState extends State<_TrackingPreview>
       child: Column(
         children: [
           _EpisodeRow(
-            title: 'Severance · S2 E4',
+            title: 'Stranger Things · S4 E7',
             subtitle: 'Watched · Season on track',
             isWatched: true,
             scaleAnimation: _scaleAnimation,
           ),
           AppSpacing.gapH12,
           const _EpisodeRow(
-            title: 'Dune: Part Two',
+            title: 'Inception',
             subtitle: 'In your movie watchlist',
             isWatched: false,
             icon: Icons.movie_filter_rounded,
@@ -263,7 +263,7 @@ class _ReleasesPreviewState extends State<_ReleasesPreview>
                     ),
                     AppSpacing.gapH4,
                     Text(
-                      "Severance S2 finale airs tonight at 9 PM. You're up to date!",
+                      "Stranger Things S5 finale airs tonight at 9 PM. You're up to date!",
                       style: AppTextStyles.xs
                           .withColor(AppColors.textSecondary)
                           .copyWith(height: 1.4),
