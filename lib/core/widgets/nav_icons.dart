@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 /// Custom-painted 24×24 bottom-navigation icons matching [PopcornIcon]'s
-/// stroke weight, rounded joins, and outlined / active style.
+/// visual weight, rounded joins, and outlined / filled-with-cutout style.
 
-/// A retro TV with rabbit-ear antennas and a play symbol for the Shows tab.
+/// A sleek modern display on a minimal stand for the Shows tab.
 class ShowsNavIcon extends StatelessWidget {
   const ShowsNavIcon({
     super.key,
@@ -37,33 +37,34 @@ class _ShowsNavPainter extends CustomPainter {
     final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = filled ? 2.0 : 1.8
+      ..strokeWidth = 1.8
       ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    final standLine = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = filled ? 2.0 : 1.8
       ..strokeCap = StrokeCap.round;
     final fill = Paint()..color = color;
 
-    // Rabbit-ear antennas.
-    canvas.drawLine(const Offset(8.6, 3.8), const Offset(12.0, 8.2), line);
-    canvas.drawLine(const Offset(15.4, 3.8), const Offset(12.0, 8.2), line);
-
-    // Subtle feet.
-    canvas.drawLine(const Offset(7.0, 19.6), const Offset(6.2, 21.4), line);
-    canvas.drawLine(const Offset(17.0, 19.6), const Offset(17.8, 21.4), line);
-
-    final cabinet = RRect.fromRectAndRadius(
-      const Rect.fromLTRB(3.0, 8.2, 21.0, 19.6),
-      const Radius.circular(3.0),
+    final screen = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(2.8, 5.2, 21.2, 16.6),
+      const Radius.circular(2.6),
     );
     final play = Path()
-      ..moveTo(9.9, 10.9)
-      ..lineTo(15.7, 13.9)
-      ..lineTo(9.9, 16.9)
+      ..moveTo(10.1, 8.3)
+      ..lineTo(15.2, 10.9)
+      ..lineTo(10.1, 13.5)
       ..close();
+
+    // Minimal center stand & base.
+    canvas.drawLine(const Offset(12.0, 16.6), const Offset(12.0, 19.6), standLine);
+    canvas.drawLine(const Offset(8.2, 19.6), const Offset(15.8, 19.6), standLine);
 
     if (filled) {
       canvas.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
-      canvas.drawRRect(cabinet, fill);
-      // Clear a slightly larger, softly rounded play triangle inside the screen.
+      canvas.drawRRect(screen, fill);
+      // Slightly soften the cut-out play symbol corners.
       canvas.drawPath(
         play,
         Paint()
@@ -75,12 +76,12 @@ class _ShowsNavPainter extends CustomPainter {
         Paint()
           ..blendMode = BlendMode.clear
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9
+          ..strokeWidth = 0.85
           ..strokeJoin = StrokeJoin.round,
       );
       canvas.restore();
     } else {
-      canvas.drawRRect(cabinet, line);
+      canvas.drawRRect(screen, line);
       canvas.drawPath(
         play,
         Paint()
@@ -97,7 +98,7 @@ class _ShowsNavPainter extends CustomPainter {
   bool shouldRepaint(_ShowsNavPainter old) => old.color != color || old.filled != filled;
 }
 
-/// A hinged clapperboard for the Movies tab.
+/// A horizontal cinema ticket with notched sides for the Movies tab.
 class MoviesNavIcon extends StatelessWidget {
   const MoviesNavIcon({
     super.key,
@@ -125,71 +126,62 @@ class _MoviesNavPainter extends CustomPainter {
   final Color color;
   final bool filled;
 
+  Path _ticketPath() {
+    final base = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTRB(2.6, 5.6, 21.4, 18.4),
+          const Radius.circular(2.2),
+        ),
+      );
+    final leftNotch = Path()
+      ..addOval(Rect.fromCircle(center: const Offset(2.4, 12.0), radius: 2.3));
+    final rightNotch = Path()
+      ..addOval(Rect.fromCircle(center: const Offset(21.6, 12.0), radius: 2.3));
+    var ticket = Path.combine(PathOperation.difference, base, leftNotch);
+    ticket = Path.combine(PathOperation.difference, ticket, rightNotch);
+    return ticket;
+  }
+
+  void _drawPerforation(Canvas canvas, Paint paint) {
+    const x = 15.0;
+    canvas.drawLine(const Offset(x, 7.6), const Offset(x, 9.2), paint);
+    canvas.drawLine(const Offset(x, 11.2), const Offset(x, 12.8), paint);
+    canvas.drawLine(const Offset(x, 14.8), const Offset(x, 16.4), paint);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 24, size.height / 24);
-    const stroke = 1.8;
     final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
+      ..strokeWidth = 1.8
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
     final fill = Paint()..color = color;
 
-    // Main slate body (with clear breathing room below the top bar).
-    final body = RRect.fromRectAndCorners(
-      const Rect.fromLTRB(3.0, 10.6, 21.0, 20.6),
-      bottomLeft: const Radius.circular(2.6),
-      bottomRight: const Radius.circular(2.6),
-      topLeft: const Radius.circular(0.8),
-      topRight: const Radius.circular(1.2),
-    );
-
-    // Slightly cracked-open top clapper bar.
-    final bar = RRect.fromRectAndCorners(
-      const Rect.fromLTRB(3.0, 5.2, 21.0, 9.2),
-      topLeft: const Radius.circular(2.0),
-      topRight: const Radius.circular(2.0),
-      bottomLeft: const Radius.circular(0.8),
-      bottomRight: const Radius.circular(0.8),
-    );
-
-    void drawTopBar(Paint stripePaint, {required bool isFilled}) {
-      canvas.save();
-      canvas.translate(3.0, 9.4);
-      canvas.rotate(-0.10);
-      canvas.translate(-3.0, -9.4);
-      if (isFilled) {
-        canvas.drawRRect(bar, fill);
-      } else {
-        canvas.drawRRect(bar, line);
-      }
-      canvas.drawLine(const Offset(8.5, 4.9), const Offset(6.7, 9.5), stripePaint);
-      canvas.drawLine(const Offset(13.4, 4.9), const Offset(11.6, 9.5), stripePaint);
-      canvas.drawLine(const Offset(18.2, 4.9), const Offset(16.4, 9.5), stripePaint);
-      canvas.restore();
-    }
+    final ticket = _ticketPath();
 
     if (filled) {
       canvas.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
-      canvas.drawRRect(body, fill);
+      canvas.drawPath(ticket, fill);
       final cut = Paint()
         ..blendMode = BlendMode.clear
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.9
-        ..strokeCap = StrokeCap.butt;
-      drawTopBar(cut, isFilled: true);
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round;
+      _drawPerforation(canvas, cut);
       canvas.restore();
     } else {
-      canvas.drawRRect(body, line);
-      drawTopBar(
+      canvas.drawPath(ticket, line);
+      _drawPerforation(
+        canvas,
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6
+          ..strokeWidth = 1.5
           ..strokeCap = StrokeCap.round,
-        isFilled: false,
       );
     }
   }
@@ -198,7 +190,7 @@ class _MoviesNavPainter extends CustomPainter {
   bool shouldRepaint(_MoviesNavPainter old) => old.color != color || old.filled != filled;
 }
 
-/// A magnifying lens with a four-point sparkle for the Explore tab.
+/// A clean compass dial with a tilted diamond needle for the Explore tab.
 class ExploreNavIcon extends StatelessWidget {
   const ExploreNavIcon({
     super.key,
@@ -226,42 +218,63 @@ class _ExploreNavPainter extends CustomPainter {
   final Color color;
   final bool filled;
 
-  Path _sparklePath(Offset center, double outer, double inner) {
-    final cx = center.dx;
-    final cy = center.dy;
+  Path _needlePath() {
+    // Diagonal diamond needle pointing NE–SW inside the dial.
     return Path()
-      ..moveTo(cx, cy - outer)
-      ..quadraticBezierTo(cx + inner * 0.4, cy - inner * 0.4, cx + outer, cy)
-      ..quadraticBezierTo(cx + inner * 0.4, cy + inner * 0.4, cx, cy + outer)
-      ..quadraticBezierTo(cx - inner * 0.4, cy + inner * 0.4, cx - outer, cy)
-      ..quadraticBezierTo(cx - inner * 0.4, cy - inner * 0.4, cx, cy - outer)
+      ..moveTo(15.7, 8.3)
+      ..lineTo(13.5, 13.5)
+      ..lineTo(8.3, 15.7)
+      ..lineTo(10.5, 10.5)
       ..close();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 24, size.height / 24);
-    const center = Offset(10.6, 10.6);
-    const radius = 6.7;
+    const center = Offset(12.0, 12.0);
+    const radius = 8.6;
 
-    final ringPaint = Paint()
+    final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = filled ? 2.5 : 1.8
+      ..strokeWidth = 1.8
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
+    final fill = Paint()..color = color;
+    final needle = _needlePath();
 
-    final handlePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = filled ? 2.7 : 1.8
-      ..strokeCap = StrokeCap.round;
-
-    final sparkle = _sparklePath(center, filled ? 3.9 : 3.3, filled ? 1.45 : 1.2);
-
-    canvas.drawLine(const Offset(15.6, 15.6), const Offset(20.3, 20.3), handlePaint);
-    canvas.drawCircle(center, radius, ringPaint);
-    canvas.drawPath(sparkle, Paint()..color = color);
+    if (filled) {
+      canvas.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
+      canvas.drawCircle(center, radius, fill);
+      canvas.drawPath(
+        needle,
+        Paint()
+          ..blendMode = BlendMode.clear
+          ..style = PaintingStyle.fill,
+      );
+      canvas.drawPath(
+        needle,
+        Paint()
+          ..blendMode = BlendMode.clear
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.6
+          ..strokeJoin = StrokeJoin.round,
+      );
+      // Small center pin dot inside the clear diamond needle.
+      canvas.drawCircle(center, 1.0, fill);
+      canvas.restore();
+    } else {
+      canvas.drawCircle(center, radius, line);
+      canvas.drawPath(
+        needle,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.65
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round,
+      );
+    }
   }
 
   @override
