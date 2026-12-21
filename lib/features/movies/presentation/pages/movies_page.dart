@@ -908,20 +908,8 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
                         imageUrl: _getImageUrl(posterPath),
                         fit: BoxFit.cover,
                         memCacheWidth: 360,
-                        placeholder: (context, url) => Container(
+                        placeholder: (context, url) => ColoredBox(
                           color: context.palette.surfaceElevated,
-                          child: Center(
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator.adaptive(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(
-                                  context.primary,
-                                ),
-                              ),
-                            ),
-                          ),
                         ),
                         errorWidget: (context, url, error) => Container(
                           color: context.palette.surfaceElevated,

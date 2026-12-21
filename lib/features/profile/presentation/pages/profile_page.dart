@@ -1088,7 +1088,27 @@ class _ProfilePageState extends State<ProfilePage>
     return BlocBuilder<CustomListsCubit, CustomListsState>(
       builder: (context, state) {
         if (state is CustomListsLoading) {
-          return const Center(child: CircularProgressIndicator.adaptive());
+          return Skeletonizer(
+            enabled: true,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.bottomTabPadding,
+              ),
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: 4,
+              separatorBuilder: (_, _) => AppSpacing.gapH12,
+              itemBuilder: (_, _) => Container(
+                height: 76,
+                decoration: BoxDecoration(
+                  color: context.palette.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+            ),
+          );
         }
 
         final lists = state is CustomListsSuccess

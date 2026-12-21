@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/app_haptics.dart';
@@ -571,9 +572,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   Widget _buildBody(bool isLight) {
     if (_isLoading) {
-      return Center(
-        child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(context.primary),
+      return Skeletonizer(
+        enabled: true,
+        child: ListView.separated(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: 6,
+          separatorBuilder: (_, _) => AppSpacing.gapH12,
+          itemBuilder: (_, _) => Container(
+            height: 72,
+            decoration: BoxDecoration(
+              color: context.palette.surface,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+          ),
         ),
       );
     }

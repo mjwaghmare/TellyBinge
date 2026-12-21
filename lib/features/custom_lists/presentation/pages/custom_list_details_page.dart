@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -234,10 +235,24 @@ class _CustomListDetailsPageState extends State<CustomListDetailsPage> {
               elevation: 0,
               leading: const AppBackButton(),
             ),
-            body: Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: context.primary,
+            body: Skeletonizer(
+              enabled: true,
+              child: GridView.builder(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: 9,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  crossAxisSpacing: AppSpacing.sm,
+                  mainAxisSpacing: AppSpacing.sm,
+                  childAspectRatio: 2 / 3,
+                ),
+                itemBuilder: (_, _) => Container(
+                  decoration: BoxDecoration(
+                    color: context.palette.surfaceElevated,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                ),
               ),
             ),
           );

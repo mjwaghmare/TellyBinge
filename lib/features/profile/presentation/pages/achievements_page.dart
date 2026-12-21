@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/services/app_haptics.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -84,8 +85,25 @@ class _AchievementsViewState extends State<_AchievementsView> {
         body: BlocBuilder<AchievementsCubit, AchievementsState>(
           builder: (context, state) {
             if (state is! AchievementsLoaded) {
-              return Center(
-                child: CircularProgressIndicator(color: context.primary),
+              return Skeletonizer(
+                enabled: true,
+                child: GridView.builder(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 6,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: AppSpacing.sm,
+                    mainAxisSpacing: AppSpacing.sm,
+                    childAspectRatio: 0.92,
+                  ),
+                  itemBuilder: (_, _) => Container(
+                    decoration: BoxDecoration(
+                      color: context.palette.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                ),
               );
             }
 

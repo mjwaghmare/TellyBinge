@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -327,7 +328,22 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
         onTap: () => FocusScope.of(context).unfocus(),
         behavior: HitTestBehavior.translucent,
         child: _isLoading && _items.isEmpty
-            ? const Center(child: CircularProgressIndicator.adaptive())
+            ? Skeletonizer(
+                enabled: true,
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 5,
+                  separatorBuilder: (_, _) => AppSpacing.gapH12,
+                  itemBuilder: (_, _) => Container(
+                    height: 84,
+                    decoration: BoxDecoration(
+                      color: context.palette.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                ),
+              )
             : _loadFailed && _items.isEmpty
             ? AppErrorView(
                 failure: const ServerFailure(
