@@ -156,7 +156,7 @@ class NotificationService {
   NotificationService._internal();
 
   /// Generates varied, human, film-lover notification copy
-  /// for a TV show episode based on the show's ID.
+  /// for a TV show episode, rotating deterministically by show ID and episode code.
   static (String title, String body) generateTvNotificationContent({
     required int showId,
     required String showName,
@@ -174,7 +174,11 @@ class NotificationService {
       '$epText arrives {time}. One more reason to stay in.',
       '$epText goes live {time}. Queue it up.',
     ];
-    final index = showId.abs() % bodies.length;
+    final seed = episodeCode.codeUnits.fold<int>(
+      showId.abs(),
+      (hash, codeUnit) => (hash * 31 + codeUnit) & 0x7fffffff,
+    );
+    final index = seed % bodies.length;
     return (title, bodies[index]);
   }
 
