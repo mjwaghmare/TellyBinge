@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/services/app_haptics.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_motion.dart';
+import '../core/widgets/nav_icons.dart';
 import '../core/widgets/popcorn_icon.dart';
 import '../core/widgets/app_snackbar.dart';
 import '../core/widgets/lazy_indexed_stack.dart';
@@ -373,6 +374,8 @@ class _CustomGlowBottomBar extends StatelessWidget {
                     'Shows',
                     Icons.tv_outlined,
                     Icons.tv,
+                    iconBuilder: (color, isSelected) =>
+                        ShowsNavIcon(color: color, filled: isSelected),
                     selectedColor: selectedColor,
                     unselectedColor: unselectedColor,
                     isLight: isLight,
@@ -383,6 +386,8 @@ class _CustomGlowBottomBar extends StatelessWidget {
                     'Movies',
                     Icons.movie_filter_outlined,
                     Icons.movie_filter,
+                    iconBuilder: (color, isSelected) =>
+                        MoviesNavIcon(color: color, filled: isSelected),
                     selectedColor: selectedColor,
                     unselectedColor: unselectedColor,
                     isLight: isLight,
@@ -393,6 +398,8 @@ class _CustomGlowBottomBar extends StatelessWidget {
                     'Explore',
                     Icons.search_outlined,
                     Icons.search,
+                    iconBuilder: (color, isSelected) =>
+                        ExploreNavIcon(color: color, filled: isSelected),
                     selectedColor: selectedColor,
                     unselectedColor: unselectedColor,
                     isLight: isLight,

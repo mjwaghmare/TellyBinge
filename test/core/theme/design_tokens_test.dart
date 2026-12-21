@@ -12,6 +12,7 @@ void main() {
     'polaroid_share_card.dart',
     'mw_studio_footer.dart',
     'genre_poster_collage.dart',
+    'nav_icons.dart',
   };
 
   List<String> rawUses(RegExp pattern) {
