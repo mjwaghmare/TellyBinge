@@ -8,7 +8,7 @@ class AppConstants {
   static const String defaultAppVersion = '1.0.0';
   static const String appLegalese = '© 2026 PopVerse. All rights reserved.';
   static const String appTagline =
-      'Your premier destination for movie and TV show tracking, episode countdowns, and watch habits analysis.';
+      'Never miss what\'s up next — track shows, movies, and air-date countdowns in one place.';
 
   // --- MWStudio Social Links & Schemes ---
   static const String mwStudioYoutubeUrl =

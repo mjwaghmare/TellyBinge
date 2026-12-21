@@ -1,5 +1,5 @@
 name: popverse
-description: "PopVerse - Track your favorite TV shows & movies, manage watchlists, discover trending content, and set episode release reminders."
+description: "PopVerse - Never miss what's up next. Track shows, movies, and air-date countdowns in one place."
 publish_to: "none" # Prevents accidental publishing to pub.dev
 
 # The version and build number for your application (versionName + versionCode)
