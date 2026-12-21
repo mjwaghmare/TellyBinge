@@ -19,7 +19,7 @@ class AppFontSize {
 class AppTextStyles {
   AppTextStyles._();
 
-  static const String fontFamily = 'PlusJakartaSans';
+  static const String fontFamily = 'Inter';
 
   static const TextStyle xxs = TextStyle(
     fontFamily: fontFamily,

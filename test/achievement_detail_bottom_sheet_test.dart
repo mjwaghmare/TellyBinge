@@ -142,7 +142,7 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() async {
-      final loader = FontLoader('PlusJakartaSans');
+      final loader = FontLoader('Inter');
       for (final weight in const [
         'Regular',
         'Medium',
@@ -151,7 +151,7 @@ void main() {
         'ExtraBold',
       ]) {
         loader.addFont(
-          rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'),
+          rootBundle.load('assets/fonts/Inter-$weight.ttf'),
         );
       }
       await loader.load();
