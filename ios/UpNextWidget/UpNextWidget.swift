@@ -24,12 +24,12 @@ extension UpNextItem {
 
     var showURL: URL? {
         guard showId > 0 else { return nil }
-        return URL(string: "tvtimeapp://show/\(showId)")
+        return URL(string: "popverse://show/\(showId)")
     }
     
     var markWatchedURL: URL? {
         guard showId > 0, !episodeKey.isEmpty else { return nil }
-        var components = URLComponents(string: "tvtimeapp://mark_watched")
+        var components = URLComponents(string: "popverse://mark_watched")
         components?.queryItems = [
             URLQueryItem(name: "showId", value: String(showId)),
             URLQueryItem(name: "episodeKey", value: episodeKey)
@@ -46,7 +46,7 @@ enum WidgetConstants {
     static let backgroundColor = Color(red: 32/255, green: 32/255, blue: 34/255)
 }
 
-private let widgetLogger = Logger(subsystem: "tvtimeapp.widget", category: "UpNextWidget")
+private let widgetLogger = Logger(subsystem: "popverse.widget", category: "UpNextWidget")
 
 // MARK: - Image loading
 enum PosterImageLoader {
@@ -406,7 +406,7 @@ struct UpNextWidgetEntryView : View {
             }
         }
         .padding(12)
-        .widgetURL(URL(string: "tvtimeapp://"))
+        .widgetURL(URL(string: "popverse://"))
     }
 }
 

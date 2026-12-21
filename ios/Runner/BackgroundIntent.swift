@@ -4,7 +4,7 @@ import home_widget
 import WidgetKit
 import os.log
 
-private let widgetLogger = Logger(subsystem: "tvtimeapp.widget", category: "UpNextWidget")
+private let widgetLogger = Logger(subsystem: "popverse.widget", category: "UpNextWidget")
 
 @available(iOS 17.0, *)
 public struct MarkAsWatchedIntent: AppIntent {
@@ -26,7 +26,7 @@ public struct MarkAsWatchedIntent: AppIntent {
     public func perform() async throws -> some IntentResult {
         let rawShowId = String(showId)
         widgetLogger.notice("👉 [Widget Tap] MarkAsWatchedIntent triggered for showId: \(rawShowId, privacy: .public), episodeKey: \(episodeKey, privacy: .public)")
-        var components = URLComponents(string: "tvtimeapp://mark_watched")
+        var components = URLComponents(string: "popverse://mark_watched")
         components?.queryItems = [
             URLQueryItem(name: "showId", value: rawShowId),
             URLQueryItem(name: "episodeKey", value: episodeKey)

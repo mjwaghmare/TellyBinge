@@ -192,7 +192,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       if (uri != null) _handleWidgetUri(uri);
     });
 
-    // Notification taps carry the same tvtimeapp:// deep links the widget uses,
+    // Notification taps carry the same popverse:// deep links the widget uses,
     // so they route through the same handler. Assigned here rather than at
     // NotificationService.initialize() time, which runs before any navigator
     // exists.
@@ -269,19 +269,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Future<bool> didPushRouteInformation(
     RouteInformation routeInformation,
   ) async {
-    final location = routeInformation.uri.toString();
-    if (location.startsWith('tvtimeapp://') ||
-        location == '/' ||
-        location == '') {
+    final uri = routeInformation.uri;
+    final location = uri.toString();
+    if (location.startsWith('popverse://') ||
+        location.startsWith('tvtimeapp://')) {
+      // Android ACTION_VIEW intents are ignored by home_widget (which only
+      // handles HOME_WIDGET_LAUNCH_ACTION), so route them here.
+      _handleWidgetUri(uri);
+      return true;
+    }
+    if (location == '/' || location == '') {
       return true; // Intercepted: prevents Flutter Engine from pushing duplicate routes
     }
     return super.didPushRouteInformation(routeInformation);
   }
 
   /// Routes incoming widget URLs to the correct page.
-  /// Currently handles: tvtimeapp://show/{showId}
+  /// Currently handles: popverse://show/{showId} (and legacy tvtimeapp://)
   void _handleWidgetUri(Uri uri) {
-    if (uri.scheme != 'tvtimeapp') return;
+    if (uri.scheme != 'popverse' && uri.scheme != 'tvtimeapp') return;
     if (FirebaseAuth.instance.currentUser == null) return;
     if (uri.host == 'mark_watched') {
       interactiveWidgetCallback(uri);
@@ -350,7 +356,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         });
       }
     }
-    // tvtimeapp:// (root) — just open the app, no navigation needed.
+    // popverse:// (root) — just open the app, no navigation needed.
   }
 
   @override

@@ -438,17 +438,25 @@ class _NotificationsPageState extends State<NotificationsPage> {
     int? showId;
     int? movieId;
 
-    if (trimmed.startsWith('tvtimeapp://show/') ||
+    if (trimmed.startsWith('popverse://show/') ||
+        trimmed.startsWith('popverse:///show/') ||
+        trimmed.startsWith('tvtimeapp://show/') ||
         trimmed.startsWith('tvtimeapp:///show/')) {
       final idStr = trimmed.replaceFirst(
-        RegExp(r'^tvtimeapp:\/\/\/show\/|^tvtimeapp:\/\/show\/'),
+        RegExp(
+          r'^popverse:\/\/\/show\/|^popverse:\/\/show\/|^tvtimeapp:\/\/\/show\/|^tvtimeapp:\/\/show\/',
+        ),
         '',
       );
       showId = int.tryParse(idStr);
-    } else if (trimmed.startsWith('tvtimeapp://movie/') ||
+    } else if (trimmed.startsWith('popverse://movie/') ||
+        trimmed.startsWith('popverse:///movie/') ||
+        trimmed.startsWith('tvtimeapp://movie/') ||
         trimmed.startsWith('tvtimeapp:///movie/')) {
       final idStr = trimmed.replaceFirst(
-        RegExp(r'^tvtimeapp:\/\/\/movie\/|^tvtimeapp:\/\/movie\/'),
+        RegExp(
+          r'^popverse:\/\/\/movie\/|^popverse:\/\/movie\/|^tvtimeapp:\/\/\/movie\/|^tvtimeapp:\/\/movie\/',
+        ),
         '',
       );
       movieId = int.tryParse(idStr);

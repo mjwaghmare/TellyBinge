@@ -44,6 +44,7 @@
 			<string>com.mwstudio.popverse</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>popverse</string>
 				<string>tvtimeapp</string>
 			</array>
 		</dict>

@@ -287,7 +287,10 @@ Future<void> interactiveWidgetCallback(Uri? uri) async {
 
   if (uri == null) return;
 
-  if (uri.scheme != 'tvtimeapp' || uri.host != 'mark_watched') return;
+  if ((uri.scheme != 'popverse' && uri.scheme != 'tvtimeapp') ||
+      uri.host != 'mark_watched') {
+    return;
+  }
 
   final showIdStr = uri.queryParameters['showId'];
   final episodeKey = uri.queryParameters['episodeKey'];

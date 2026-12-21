@@ -85,7 +85,7 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
                         if (showId != null && showId > 0 && !episodeKey.isNullOrEmpty()) {
                             setViewVisibility(R.id.widget_mark_watched, View.VISIBLE)
                             val markUri = Uri.Builder()
-                                .scheme("tvtimeapp")
+                                .scheme("popverse")
                                 .authority("mark_watched")
                                 .appendQueryParameter("showId", showId.toString())
                                 .appendQueryParameter("episodeKey", episodeKey)
@@ -101,9 +101,9 @@ class UpNextWidgetProvider : HomeWidgetProvider() {
 
                         // Root click intent to open app/show details
                         val rootUri = if (showId != null && showId > 0) {
-                            Uri.parse("tvtimeapp://show/$showId")
+                            Uri.parse("popverse://show/$showId")
                         } else {
-                            Uri.parse("tvtimeapp://")
+                            Uri.parse("popverse://")
                         }
                         val launchPendingIntent = launchPendingIntent(context, rootUri)
                         setOnClickPendingIntent(R.id.widget_root, launchPendingIntent)

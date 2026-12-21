@@ -249,8 +249,8 @@ class NotificationService {
   /// taps route through the same handler.
   String _deepLinkFor(NotificationMedia media, int mediaId) =>
       media == NotificationMedia.tv
-      ? 'tvtimeapp://show/$mediaId'
-      : 'tvtimeapp://movie/$mediaId';
+      ? 'popverse://show/$mediaId'
+      : 'popverse://movie/$mediaId';
 
   /// Reactive notifier for whether unread notifications exist.
   final ValueNotifier<bool> hasUnreadNotifier = ValueNotifier<bool>(false);
@@ -508,7 +508,7 @@ class NotificationService {
     await scheduleReinstallReminderIfNeeded(isAdmin: false);
   }
 
-  /// Invoked with a `tvtimeapp://…` deep link when the user taps a scheduled
+  /// Invoked with a `popverse://…` deep link when the user taps a scheduled
   /// notification.
   ///
   /// Assigned by the app rather than passed in: [initialize] runs from `main()`
