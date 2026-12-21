@@ -17,6 +17,7 @@ import '../cubit/tv_show_watchlist_state.dart';
 import '../cubit/watchlist_enrichment_cubit.dart';
 import '../cubit/watch_history_cubit.dart';
 import '../cubit/watch_history_state.dart';
+import '../widgets/empty_shows_quick_pick.dart';
 import '../widgets/episode_progress_card.dart';
 import '../widgets/watched_episode_card.dart';
 import '../widgets/watched_episode_grid_card.dart';
@@ -192,12 +193,9 @@ class DashboardPageState extends State<DashboardPage>
                   if (watchlistState.shows.isEmpty) {
                     return TabBarView(
                       children: [
-                        AppEmptyState(
-                          icon: Icons.tv_outlined,
-                          title: 'Nothing queued up',
-                          body: 'Add a show you\'re watching and we\'ll track what\'s next.',
-                          primaryLabel: 'Browse shows',
-                          onPrimary: widget.onNavigateToExplore,
+                        EmptyShowsQuickPick(
+                          uid: uid,
+                          onNavigateToExplore: widget.onNavigateToExplore,
                         ),
                         AppEmptyState(
                           icon: Icons.calendar_today_outlined,
