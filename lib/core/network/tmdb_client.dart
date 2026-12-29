@@ -7,7 +7,6 @@ import 'tmdb_cache_manager.dart';
 
 class TmdbClient {
   final Dio _dio;
-  // static const String _baseUrl = 'https://api.themoviedb.org/3';
   static const String _defaultBaseUrl = AppConstants.tmdbDefaultBaseUrl;
   late final String _baseUrl;
 

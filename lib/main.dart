@@ -284,8 +284,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   ) async {
     final uri = routeInformation.uri;
     final location = uri.toString();
-    if (location.startsWith('popverse://') ||
-        location.startsWith('tvtimeapp://')) {
+    if (location.startsWith('popverse://')) {
       // Android ACTION_VIEW intents are ignored by home_widget (which only
       // handles HOME_WIDGET_LAUNCH_ACTION), so route them here.
       _handleWidgetUri(uri);
@@ -298,9 +297,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   /// Routes incoming widget URLs to the correct page.
-  /// Currently handles: popverse://show/{showId} (and legacy tvtimeapp://)
+  /// Currently handles: popverse://show/{showId} and popverse://movie/{movieId}
   void _handleWidgetUri(Uri uri) {
-    if (uri.scheme != 'popverse' && uri.scheme != 'tvtimeapp') return;
+    if (uri.scheme != 'popverse') return;
     if (FirebaseAuth.instance.currentUser == null) return;
     if (uri.host == 'mark_watched') {
       interactiveWidgetCallback(uri);
@@ -467,7 +466,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               theme: AppTheme.lightTheme(),
               navigatorKey: navigatorKey,
               scaffoldMessengerKey: scaffoldMessengerKey,
-              // Force dark theme like original TV Time
               debugShowCheckedModeBanner: false,
               builder: (context, child) {
                 return BlocBuilder<SettingsCubit, SettingsState>(

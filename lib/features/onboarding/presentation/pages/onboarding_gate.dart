@@ -7,7 +7,7 @@ import '../../../auth/presentation/pages/login_page.dart';
 import '../../data/onboarding_storage.dart';
 import 'onboarding_page.dart';
 
-/// What an unauthenticated user sees: the 5-slide intro carousel (including genre matching)
+/// What an unauthenticated user sees: the 3-slide intro carousel (including genre matching)
 /// on a first run, and the login screen every time after.
 ///
 /// The flag is read synchronously from the already-loaded [SharedPreferences]
