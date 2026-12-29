@@ -91,6 +91,30 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _refreshMovies(String? uid) async {
+    if (uid == null) return;
+    try {
+      await context
+          .read<MovieWatchlistCubit>()
+          .syncUpcomingMovies(uid, force: true)
+          .timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      if (mounted) {
+        AppSnackbar.showError(
+          context,
+          'Refresh timed out. Please check your connection and try again.',
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        AppSnackbar.showError(
+          context,
+          'Could not refresh movies. Please try again.',
+        );
+      }
+    }
+  }
+
   String _getImageUrl(String? path, {String size = 'w342'}) {
     return AppConstants.tmdbImageUrl(path ?? '', size: size);
   }
@@ -298,17 +322,7 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
         Skeletonizer(
           enabled: isLoading,
           child: RefreshIndicator.adaptive(
-        onRefresh: () async {
-          if (uid != null) {
-            unawaited(
-              context.read<MovieWatchlistCubit>().syncUpcomingMovies(
-                uid,
-                force: true,
-              ),
-            );
-          }
-          await Future.delayed(const Duration(milliseconds: 600));
-        },
+        onRefresh: () => _refreshMovies(uid),
         child: CustomScrollView(
           controller: watchlistScrollController,
           physics: isLoading
@@ -479,17 +493,7 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
         Skeletonizer(
           enabled: isLoading,
           child: RefreshIndicator.adaptive(
-        onRefresh: () async {
-          if (uid != null) {
-            unawaited(
-              context.read<MovieWatchlistCubit>().syncUpcomingMovies(
-                uid,
-                force: true,
-              ),
-            );
-          }
-          await Future.delayed(const Duration(milliseconds: 600));
-        },
+        onRefresh: () => _refreshMovies(uid),
         child: CustomScrollView(
         controller: upcomingScrollController,
         physics: isLoading

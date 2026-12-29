@@ -29,6 +29,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/widgets/poster_progress_bar.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/utils/upcoming_groups.dart';
@@ -178,6 +179,31 @@ class DashboardPageState extends State<DashboardPage>
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
+    }
+  }
+
+  Future<void> _refreshShows(
+    List<Map<String, dynamic>> rawShows,
+    String uid,
+  ) async {
+    try {
+      await _enrichmentCubit
+          .enrichShows(rawShows, uid, force: true)
+          .timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      if (mounted) {
+        AppSnackbar.showError(
+          context,
+          'Refresh timed out. Please check your connection and try again.',
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        AppSnackbar.showError(
+          context,
+          'Could not refresh shows. Please try again.',
+        );
+      }
     }
   }
 
@@ -538,12 +564,7 @@ class DashboardPageState extends State<DashboardPage>
             return Stack(
               children: [
                 RefreshIndicator.adaptive(
-                  onRefresh: () async {
-                    unawaited(
-                      _enrichmentCubit.enrichShows(rawShows, uid, force: true),
-                    );
-                    await Future.delayed(const Duration(milliseconds: 600));
-                  },
+                  onRefresh: () => _refreshShows(rawShows, uid),
                   child: CustomScrollView(
                     controller: watchlistScrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -776,11 +797,8 @@ class DashboardPageState extends State<DashboardPage>
         RefreshIndicator.adaptive(
           onRefresh: () async {
             if (rawShows != null && uid != null) {
-              unawaited(
-                _enrichmentCubit.enrichShows(rawShows, uid, force: true),
-              );
+              await _refreshShows(rawShows, uid);
             }
-            await Future.delayed(const Duration(milliseconds: 600));
           },
           child: CustomScrollView(
             controller: upcomingScrollController,
