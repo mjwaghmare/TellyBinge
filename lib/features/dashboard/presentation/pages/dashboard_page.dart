@@ -39,6 +39,80 @@ class DashboardPage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
   const DashboardPage({super.key, this.onNavigateToExplore});
 
+  /// Sorts shows in the "Watch Next" section by actionability:
+  /// 1. `PREMIERE` and `NEW` episode tags first (`PREMIERE` ahead of `NEW`).
+  /// 2. Most recently watched activity (from watch history or `lastWatchedAt`).
+  /// 3. Soonest upcoming episode air date.
+  /// 4. Fallback: `firstAirDate` descending.
+  @visibleForTesting
+  static int compareWatchNext(
+    EnrichedShow a,
+    EnrichedShow b, {
+    Map<int, DateTime> lastWatchedByShowId = const {},
+  }) {
+    int tagRank(EnrichedShow show) {
+      if (show.isPremiere) return 0;
+      if (show.isNew) return 1;
+      return 2;
+    }
+
+    final tagCmp = tagRank(a).compareTo(tagRank(b));
+    if (tagCmp != 0) return tagCmp;
+
+    DateTime? parseDate(dynamic value) {
+      if (value is DateTime) return value;
+      if (value is String && value.isNotEmpty) return DateTime.tryParse(value);
+      return null;
+    }
+
+    DateTime? lastWatchedOf(EnrichedShow show) {
+      final id = (show.rawShowData['id'] as num?)?.toInt();
+      if (id != null && lastWatchedByShowId.containsKey(id)) {
+        return lastWatchedByShowId[id];
+      }
+      return parseDate(show.rawShowData['lastWatchedAt']);
+    }
+
+    final aWatched = lastWatchedOf(a);
+    final bWatched = lastWatchedOf(b);
+    if (aWatched != null && bWatched != null) {
+      final watchedCmp = bWatched.compareTo(aWatched);
+      if (watchedCmp != 0) return watchedCmp;
+    } else if (aWatched != null) {
+      return -1;
+    } else if (bWatched != null) {
+      return 1;
+    }
+
+    final aAir = a.upcomingAirDate;
+    final bAir = b.upcomingAirDate;
+    if (aAir != null && bAir != null) {
+      final airCmp = aAir.compareTo(bAir);
+      if (airCmp != 0) return airCmp;
+    } else if (aAir != null) {
+      return -1;
+    } else if (bAir != null) {
+      return 1;
+    }
+
+    final aRelease = parseDate(
+      a.rawShowData['firstAirDate'] ??
+          a.rawShowData['first_air_date'] ??
+          a.rawShowData['releaseDate'] ??
+          a.rawShowData['release_date'],
+    );
+    final bRelease = parseDate(
+      b.rawShowData['firstAirDate'] ??
+          b.rawShowData['first_air_date'] ??
+          b.rawShowData['releaseDate'] ??
+          b.rawShowData['release_date'],
+    );
+    if (aRelease == null && bRelease == null) return 0;
+    if (aRelease == null) return 1;
+    if (bRelease == null) return -1;
+    return bRelease.compareTo(aRelease);
+  }
+
   @override
   State<DashboardPage> createState() => DashboardPageState();
 }
@@ -397,14 +471,6 @@ class DashboardPageState extends State<DashboardPage>
       return DateTime.tryParse(dateStr);
     }
 
-    watchNext.sort((a, b) {
-      final aDate = getReleaseDate(a);
-      final bDate = getReleaseDate(b);
-      if (aDate == null) return 1;
-      if (bDate == null) return -1;
-      return bDate.compareTo(aDate);
-    });
-
     haventStarted.sort((a, b) {
       final aDate = getReleaseDate(a);
       final bDate = getReleaseDate(b);
@@ -413,15 +479,10 @@ class DashboardPageState extends State<DashboardPage>
       return bDate.compareTo(aDate);
     });
 
-    if (watchNext.isEmpty && haventStarted.isEmpty) {
-      // NOTE: We still want to show empty state if history is empty too,
-      // but if history has items, we shouldn't show the empty state.
-      // We will handle this by returning the builder anyway.
-    }
-
     return BlocBuilder<WatchHistoryCubit, WatchHistoryState>(
       builder: (context, historyState) {
             List<WatchHistoryItem> history = [];
+            final lastWatchedByShowId = <int, DateTime>{};
             if (historyState is WatchHistoryLoaded) {
               // The stream's cutoff is set when it starts; check again here so
               // the heading stays true if the app is left open for days.
@@ -433,9 +494,27 @@ class DashboardPageState extends State<DashboardPage>
                   .toList();
               // Defensive sort: latest watched first
               history.sort((a, b) => b.watchedAt.compareTo(a.watchedAt));
+
+              for (final item in historyState.history) {
+                final watchedAt = DateTime.tryParse(item.watchedAt);
+                if (watchedAt == null) continue;
+                final existing = lastWatchedByShowId[item.showId];
+                if (existing == null || watchedAt.isAfter(existing)) {
+                  lastWatchedByShowId[item.showId] = watchedAt;
+                }
+              }
             }
 
-            if (watchNext.isEmpty && haventStarted.isEmpty && history.isEmpty) {
+            final sortedWatchNext = List<EnrichedShow>.from(watchNext)
+              ..sort(
+                (a, b) => DashboardPage.compareWatchNext(
+                  a,
+                  b,
+                  lastWatchedByShowId: lastWatchedByShowId,
+                ),
+              );
+
+            if (sortedWatchNext.isEmpty && haventStarted.isEmpty && history.isEmpty) {
               return AppEmptyState(
                 icon: Icons.tv_outlined,
                 title: 'Nothing queued up',
@@ -458,7 +537,7 @@ class DashboardPageState extends State<DashboardPage>
                     controller: watchlistScrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
-                  if (watchNext.isNotEmpty)
+                  if (sortedWatchNext.isNotEmpty)
                     SliverMainAxisGroup(
                       slivers: [
                         _buildStickyHeader('WATCH NEXT'),
@@ -479,19 +558,19 @@ class DashboardPageState extends State<DashboardPage>
                                     context,
                                     index,
                                   ) {
-                                    final item = watchNext[index];
+                                    final item = sortedWatchNext[index];
                                     return _buildShowGridCard(
                                       item,
                                       showProgress: true,
                                     );
-                                  }, childCount: watchNext.length),
+                                  }, childCount: sortedWatchNext.length),
                                 )
                               : SliverList(
                                   delegate: SliverChildBuilderDelegate((
                                     context,
                                     index,
                                   ) {
-                                    final item = watchNext[index];
+                                    final item = sortedWatchNext[index];
                                     return EpisodeProgressCard(
                                       key: ValueKey(
                                         'show_${item.rawShowData['id']}',
@@ -499,7 +578,7 @@ class DashboardPageState extends State<DashboardPage>
                                       enrichedShow: item,
                                       isGridView: _isGridView,
                                     );
-                                  }, childCount: watchNext.length),
+                                  }, childCount: sortedWatchNext.length),
                                 ),
                         ),
                       ],
