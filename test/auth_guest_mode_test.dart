@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:popverse/core/constants/app_storage_keys.dart';
 import 'package:popverse/features/auth/domain/models/account_deletion.dart';
 import 'package:popverse/features/auth/domain/models/user_model.dart';
 import 'package:popverse/features/auth/domain/repositories/auth_repository.dart';
 import 'package:popverse/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popverse/features/auth/presentation/cubit/auth_state.dart';
 import 'package:popverse/features/auth/presentation/widgets/auth_required_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockAuthRepository implements AuthRepository {
   @override
@@ -16,11 +18,12 @@ class MockAuthRepository implements AuthRepository {
   Future<UserModel?> getCurrentUser() async => null;
 
   Object? signInError;
+  UserModel? signInUser;
 
   @override
   Future<UserModel?> signInWithGoogle() async {
     if (signInError != null) throw signInError!;
-    return null;
+    return signInUser;
   }
 
   @override
@@ -41,6 +44,38 @@ void main() {
       cubit.continueAsGuest();
       expect(cubit.state, isA<AuthGuest>());
       await cubit.close();
+    });
+
+    test('AuthCubit persists guest mode across restarts and clears on sign-in', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = MockAuthRepository();
+
+      final firstCubit = AuthCubit(authRepository: repo, prefs: prefs);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(firstCubit.state, isA<Unauthenticated>());
+
+      firstCubit.continueAsGuest();
+      expect(firstCubit.state, isA<AuthGuest>());
+      expect(prefs.getBool(AppStorageKeys.isGuestMode), isTrue);
+      await firstCubit.close();
+
+      // Simulate cold restart with no signed-in user.
+      final restartedCubit = AuthCubit(authRepository: repo, prefs: prefs);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(restartedCubit.state, isA<AuthGuest>());
+
+      // Signing in clears the persisted guest flag.
+      repo.signInUser = const UserModel(
+        uid: 'u1',
+        email: 'test@example.com',
+        displayName: 'Test User',
+        photoUrl: '',
+      );
+      await restartedCubit.signInWithGoogle();
+      expect(restartedCubit.state, isA<Authenticated>());
+      expect(prefs.getBool(AppStorageKeys.isGuestMode), isNull);
+      await restartedCubit.close();
     });
 
     test(

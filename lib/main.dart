@@ -398,8 +398,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             ),
           ),
           BlocProvider<AuthCubit>(
-            create: (context) =>
-                AuthCubit(authRepository: context.read<AuthRepository>()),
+            create: (context) => AuthCubit(
+              authRepository: context.read<AuthRepository>(),
+              prefs: context.read<SharedPreferences>(),
+            ),
           ),
           BlocProvider<ExploreFeedCubit>(
             create: (context) =>

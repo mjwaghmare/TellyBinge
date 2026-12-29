@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../domain/models/account_deletion.dart';
@@ -9,6 +11,7 @@ import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthRepository authRepository;
+  final SharedPreferences? prefs;
   StreamSubscription? _userSubscription;
 
   /// True while an account is being deleted: the sign-out that deleting the
@@ -16,9 +19,22 @@ class AuthCubit extends Cubit<AuthState> {
   /// deletion sheet can finish showing its result.
   bool _deletingAccount = false;
 
-  AuthCubit({required this.authRepository}) : super(AuthInitial()) {
+  AuthCubit({required this.authRepository, this.prefs}) : super(AuthInitial()) {
     _monitorAuthState();
   }
+
+  void _setGuestMode(bool value) {
+    final p = prefs;
+    if (p == null) return;
+    if (value) {
+      unawaited(p.setBool(AppStorageKeys.isGuestMode, true));
+    } else {
+      unawaited(p.remove(AppStorageKeys.isGuestMode));
+    }
+  }
+
+  bool get _isPersistedGuest =>
+      prefs?.getBool(AppStorageKeys.isGuestMode) ?? false;
 
   void _monitorAuthState() {
     emit(AuthLoading());
@@ -26,6 +42,7 @@ class AuthCubit extends Cubit<AuthState> {
     _userSubscription = authRepository.user.listen(
       (user) {
         if (user != null) {
+          _setGuestMode(false);
           emit(Authenticated(user));
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             if (user.isAdmin) {
@@ -40,7 +57,7 @@ class AuthCubit extends Cubit<AuthState> {
           }
         } else {
           if (_deletingAccount) return;
-          emit(Unauthenticated());
+          emit(_isPersistedGuest ? AuthGuest() : Unauthenticated());
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             unawaited(NotificationService().cancelReinstallReminders());
           }
@@ -56,6 +73,7 @@ class AuthCubit extends Cubit<AuthState> {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       unawaited(NotificationService().cancelReinstallReminders());
     }
+    _setGuestMode(true);
     emit(AuthGuest());
   }
 
@@ -73,6 +91,7 @@ class AuthCubit extends Cubit<AuthState> {
           emit(Unauthenticated()); // User cancelled login
         }
       } else {
+        _setGuestMode(false);
         emit(Authenticated(user));
       }
     } catch (e) {
@@ -88,6 +107,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> signOut() async {
     try {
       await authRepository.signOut();
+      _setGuestMode(false);
       // The watchlist streams close on sign-out, so nothing would resubmit or
       // cancel what is already scheduled for this account.
       try {
@@ -126,6 +146,7 @@ class AuthCubit extends Cubit<AuthState> {
   /// Signs the app out after [deleteAccount] succeeded.
   Future<void> completeAccountDeletion() async {
     _deletingAccount = false;
+    _setGuestMode(false);
     // The watchlist streams are gone, so nothing would cancel what is
     // already scheduled for this account.
     try {
