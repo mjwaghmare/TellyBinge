@@ -98,34 +98,36 @@ void main() async {
   // fires in a headless isolate that requires Firebase to already be ready.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  await WidgetService.initialize();
-
-  // Initialize notification and background services
-  await NotificationService().initialize();
-  await WatchRegion.initialize();
-  await BackgroundSyncService().initialize();
-  await BackgroundSyncService().registerPeriodicSync();
-
-  // Initialize Google Sign-In
-  try {
-    final serverClientId = AppConstants.googleServerClientId;
-    await GoogleSignIn.instance.initialize(
-      serverClientId: serverClientId.isNotEmpty ? serverClientId : null,
-    );
-  } catch (e) {
-    debugPrint('Warning: Could not initialize Google Sign-In: $e');
-  }
-
-  // Load environment variables
-  try {
-    await dotenv.load(fileName: '.env');
-  } catch (e) {
-    debugPrint('Warning: Could not load .env file: $e');
-  }
-
-  // Load settings for theme
+  // Run independent startup initializers concurrently to reduce cold-start time.
   final settingsStorage = SettingsStorage();
-  final settings = await settingsStorage.readSettings();
+  late final Map<String, dynamic> settings;
+  late final SharedPreferences prefs;
+
+  await Future.wait([
+    WidgetService.initialize(),
+    NotificationService().initialize(),
+    WatchRegion.initialize(),
+    () async {
+      try {
+        final serverClientId = AppConstants.googleServerClientId;
+        await GoogleSignIn.instance.initialize(
+          serverClientId: serverClientId.isNotEmpty ? serverClientId : null,
+        );
+      } catch (e) {
+        debugPrint('Warning: Could not initialize Google Sign-In: $e');
+      }
+    }(),
+    () async {
+      try {
+        await dotenv.load(fileName: '.env');
+      } catch (e) {
+        debugPrint('Warning: Could not load .env file: $e');
+      }
+    }(),
+    settingsStorage.readSettings().then((value) => settings = value),
+    SharedPreferences.getInstance().then((value) => prefs = value),
+  ]);
+
   final themeModeStr = settings['theme_mode'] as String?;
   final ThemeMode initialThemeMode;
   if (themeModeStr == 'system') {
@@ -141,7 +143,6 @@ void main() async {
         : (isDarkLegacy ? ThemeMode.dark : ThemeMode.light);
   }
 
-  final prefs = await SharedPreferences.getInstance();
   AppHaptics.isEnabled = prefs.getBool(AppStorageKeys.hapticsEnabled) ?? true;
 
   runApp(
@@ -150,6 +151,18 @@ void main() async {
       initialThemeMode: initialThemeMode,
       prefs: prefs,
     ),
+  );
+
+  // Defer periodic background sync setup until after the app starts rendering.
+  unawaited(
+    BackgroundSyncService()
+        .initialize()
+        .then((_) => BackgroundSyncService().registerPeriodicSync())
+        .catchError(
+          (Object e) => debugPrint(
+            'Warning: Could not initialize background sync: $e',
+          ),
+        ),
   );
 }
 
