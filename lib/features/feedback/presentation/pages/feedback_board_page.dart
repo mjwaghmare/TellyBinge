@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -14,6 +15,8 @@ import '../../../auth/presentation/widgets/auth_required_view.dart';
 import '../../domain/models/feedback_item.dart';
 import '../../domain/repositories/feedback_repository.dart';
 import '../../data/repositories/feedback_repository_impl.dart';
+import '../cubit/feedback_cubit.dart';
+import '../cubit/feedback_state.dart';
 import '../widgets/feedback_card.dart';
 import 'feedback_details_page.dart';
 import 'submit_feedback_page.dart';
@@ -33,21 +36,13 @@ class FeedbackBoardPage extends StatefulWidget {
 }
 
 class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
-  /// How long to wait for a first answer before offering a retry.
-  static const _loadTimeout = Duration(seconds: 15);
-
   late final FeedbackRepository _repository;
   late final FirebaseAuth _auth;
-  Timer? _loadTimer;
-  StreamSubscription<List<FeedbackItem>>? _subscription;
+  late final FeedbackCubit _feedbackCubit;
   StreamSubscription<User?>? _authSubscription;
-  List<FeedbackItem> _items = [];
-  bool _isLoading = true;
-  bool _loadFailed = false;
   String _selectedFilter = 'All';
   String _searchQuery = '';
   String _currentUserId = '';
-  final Set<String> _pendingVoteIds = <String>{};
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -55,89 +50,41 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
     super.initState();
     _repository = widget.feedbackRepository ?? FeedbackRepositoryImpl();
     _auth = widget.auth ?? FirebaseAuth.instance;
+    _feedbackCubit = FeedbackCubit(feedbackRepository: _repository);
     _currentUserId = _auth.currentUser?.uid ?? '';
 
     if (_currentUserId.isNotEmpty) {
-      _subscribeToFeedbacks();
-    } else {
-      _isLoading = false;
+      _feedbackCubit.loadFeedbacks(currentUserId: _currentUserId);
     }
 
     _authSubscription = _auth.authStateChanges().listen((user) {
       if (!mounted) return;
       final newUid = user?.uid ?? '';
       if (newUid != _currentUserId) {
-        setState(() {
-          _currentUserId = newUid;
-          _isLoading = newUid.isNotEmpty;
-        });
+        setState(() => _currentUserId = newUid);
         if (newUid.isNotEmpty) {
-          _subscribeToFeedbacks();
+          _feedbackCubit.loadFeedbacks(currentUserId: newUid);
         } else {
-          _subscription?.cancel();
-          _loadTimer?.cancel();
-          setState(() {
-            _items = [];
-            _isLoading = false;
-            _loadFailed = false;
-          });
+          _feedbackCubit.clear();
         }
       }
     });
   }
 
-  void _subscribeToFeedbacks([Completer<void>? refreshCompleter]) {
-    _subscription?.cancel();
-    _loadTimer?.cancel();
-
-    void finish({required bool failed, List<FeedbackItem>? items}) {
-      _loadTimer?.cancel();
-      if (mounted) {
-        setState(() {
-          _items = items ?? _items;
-          _isLoading = false;
-          _loadFailed = failed;
-        });
-      }
-      if (refreshCompleter != null && !refreshCompleter.isCompleted) {
-        refreshCompleter.complete();
-      }
-    }
-
-    // "No feedback yet" may only be shown once the server has said so. With no
-    // answer at all, stop the spinner and offer a retry instead.
-    _loadTimer = Timer(_loadTimeout, () => finish(failed: true));
-
-    _subscription = _repository
-        .getFeedbacksStream(currentUserId: _currentUserId)
-        .listen(
-          (items) => finish(failed: false, items: items),
-          onError: (Object error) {
-            debugPrint('FeedbackBoardPage: Error in feedback stream: $error');
-            finish(failed: true);
-          },
-        );
-  }
-
   void _retryLoading() {
-    setState(() {
-      _isLoading = true;
-      _loadFailed = false;
-    });
-    _subscribeToFeedbacks();
+    _feedbackCubit.loadFeedbacks(currentUserId: _currentUserId);
   }
 
   @override
   void dispose() {
     _authSubscription?.cancel();
-    _subscription?.cancel();
-    _loadTimer?.cancel();
+    _feedbackCubit.close();
     _searchController.dispose();
     super.dispose();
   }
 
-  List<FeedbackItem> get _filteredItems {
-    return _items.where((item) {
+  List<FeedbackItem> _filterItems(List<FeedbackItem> source) {
+    return source.where((item) {
         // Category filter
         final matchesFilter = switch (_selectedFilter) {
           'Bug' => item.category == FeedbackCategory.bug,
@@ -175,36 +122,20 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
       return;
     }
 
-    final index = _items.indexWhere((i) => i.id == item.id);
-    if (index == -1 || _pendingVoteIds.contains(item.id)) return;
-
     unawaited(AppHaptics.mediumImpact());
-    setState(() {
-      _pendingVoteIds.add(item.id);
-      _items[index] = _items[index].upvoted(_currentUserId);
-    });
-
     try {
-      await _repository.toggleVote(
-        feedbackId: item.id,
-        userId: _currentUserId,
-      );
+      await _feedbackCubit.toggleVote(item: item, userId: _currentUserId);
     } catch (_) {
       if (mounted) {
-        final currentIndex = _items.indexWhere((entry) => entry.id == item.id);
-        setState(() {
-          if (currentIndex != -1) _items[currentIndex] = item;
-          _pendingVoteIds.remove(item.id);
-        });
-        AppSnackbar.showError(context, 'Failed to update your vote. Please try again.');
+        AppSnackbar.showError(
+          context,
+          'Failed to update your vote. Please try again.',
+        );
       }
-      return;
     }
-
-    if (mounted) setState(() => _pendingVoteIds.remove(item.id));
   }
 
-  void _openSubmitSheet() {
+  void _openSubmitSheet(List<FeedbackItem> existingItems) {
     AppHaptics.lightImpact();
     if (_auth.currentUser == null) {
       AuthRequiredBottomSheet.show(
@@ -218,7 +149,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
     SubmitFeedbackPage.show(
       context,
       feedbackRepository: _repository,
-      existingItems: _items,
+      existingItems: existingItems,
       onSubmit: (newItem) {
         AppSnackbar.showSuccess(
           context,
@@ -232,7 +163,10 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
   Future<void> _handleRefresh() async {
     unawaited(AppHaptics.lightImpact());
     final completer = Completer<void>();
-    _subscribeToFeedbacks(completer);
+    _feedbackCubit.loadFeedbacks(
+      currentUserId: _currentUserId,
+      refreshCompleter: completer,
+    );
 
     await Future.any([
       completer.future,
@@ -278,221 +212,237 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
       );
     }
 
-    final items = _filteredItems;
+    return BlocBuilder<FeedbackCubit, FeedbackState>(
+      bloc: _feedbackCubit,
+      builder: (context, state) {
+        final allItems = state is FeedbackLoaded
+            ? state.items
+            : const <FeedbackItem>[];
+        final pendingVoteIds = state is FeedbackLoaded
+            ? state.pendingVoteIds
+            : const <String>{};
+        final isLoading =
+            state is FeedbackLoading || state is FeedbackInitial;
+        final loadFailed = state is FeedbackError;
+        final items = _filterItems(allItems);
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        toolbarHeight: 56,
-        leading: const AppBackButton(),
-        titleSpacing: 0,
-        title: Text(
-          'Feedback',
-          style: AppTextStyles.xl.copyWith(
-            color: context.textPrimary,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-          ),
-        ),
-        centerTitle: false,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: IconButton(
-              tooltip: 'Submit feedback',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-              onPressed: _openSubmitSheet,
-              icon: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: context.palette.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: context.palette.border),
-                ),
-                child: Icon(
-                  Icons.add_rounded,
-                  color: context.textPrimary,
-                  size: 20,
-                ),
+        return Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          appBar: AppBar(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            toolbarHeight: 56,
+            leading: const AppBackButton(),
+            titleSpacing: 0,
+            title: Text(
+              'Feedback',
+              style: AppTextStyles.xl.copyWith(
+                color: context.textPrimary,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
               ),
             ),
-          ),
-        ],
-      ),
-      body: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        behavior: HitTestBehavior.translucent,
-        child: _isLoading && _items.isEmpty
-            ? Skeletonizer(
-                enabled: true,
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 5,
-                  separatorBuilder: (_, _) => AppSpacing.gapH12,
-                  itemBuilder: (_, _) => Container(
-                    height: 84,
+            centerTitle: false,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: IconButton(
+                  tooltip: 'Submit feedback',
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 40, height: 40),
+                  onPressed: () => _openSubmitSheet(allItems),
+                  icon: Container(
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: context.palette.surface,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: context.palette.border),
+                    ),
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: context.textPrimary,
+                      size: 20,
                     ),
                   ),
                 ),
-              )
-            : _loadFailed && _items.isEmpty
-            ? AppErrorView(
-                failure: const ServerFailure(
-                  'Check your connection, then try again.',
-                ),
-                title: 'Couldn\'t load feedback',
-                onRetry: _retryLoading,
-              )
-            : Column(
-                children: [
-                  // Nothing to search or filter on an empty board.
-                  if (_items.isNotEmpty) ...[
-                  // 1. Search Bar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xs,
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: context.palette.surface,
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        border: Border.all(
-                          color: context.palette.border,
-                          width: 1.0,
-                        ),
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (value) {
-                          setState(() {
-                            _searchQuery = value;
-                          });
-                        },
-                        style: AppTextStyles.sm.copyWith(
-                          color: context.textPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Search ideas and bugs',
-                          hintStyle: AppTextStyles.sm.copyWith(
-                            color: context.textTertiary,
-                          ),
-                          suffixIcon: _searchQuery.isNotEmpty
-                              ? IconButton(
-                                  tooltip: 'Clear search',
-                                  icon: Icon(
-                                    Icons.cancel_rounded,
-                                    color: context.textTertiary,
-                                    size: 18,
-                                  ),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    setState(() {
-                                      _searchQuery = '';
-                                    });
-                                  },
-                                )
-                              : null,
-                          filled: false,
-                          fillColor: Colors.transparent,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: AppSpacing.sm,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xs,
-                      ),
-                      child: Row(
-                        children: [
-                          _buildFilterChip('All'),
-                          AppSpacing.gapW8,
-                          _buildFilterChip('Bug', label: 'Bugs'),
-                          AppSpacing.gapW8,
-                          _buildFilterChip('Feature', label: 'Features'),
-                          AppSpacing.gapW8,
-                          _buildFilterChip('Improvement', label: 'Improvements'),
-                        ],
-                      ),
-                    ),
-
-                    AppSpacing.gapH4,
-                  ],
-
-                  // 3. Feedback Feed List with Pull-to-Refresh
-                  Expanded(
-                    child: RefreshIndicator.adaptive(
-                      onRefresh: _handleRefresh,
-                      color: context.primary,
-                      child: items.isEmpty
-                          ? _buildEmptyState()
-                          : ListView.builder(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: AppSpacing.xs,
-                              ),
-                              itemCount: items.length,
-                              itemBuilder: (context, index) {
-                                final item = items[index];
-                                return FeedbackCard(
-                                  item: item,
-                                  isVotePending: _pendingVoteIds.contains(item.id),
-                                  onUpvote: () => _handleUpvote(item),
-                                  onTap: () async {
-                                    unawaited(AppHaptics.lightImpact());
-                                    final updated =
-                                        await Navigator.push<FeedbackItem>(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => FeedbackDetailsPage(
-                                              item: item,
-                                              feedbackRepository: _repository,
-                                            ),
-                                          ),
-                                        );
-                                    if (updated != null) {
-                                      final idx = _items.indexWhere(
-                                        (i) => i.id == updated.id,
-                                      );
-                                      if (idx != -1) {
-                                        setState(() {
-                                          _items[idx] = updated;
-                                        });
-                                      }
-                                    }
-                                  },
-                                );
-                              },
-                            ),
-                    ),
-                  ),
-                ],
               ),
-      ),
+            ],
+          ),
+          body: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            behavior: HitTestBehavior.translucent,
+            child: isLoading && allItems.isEmpty
+                ? Skeletonizer(
+                    enabled: true,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 5,
+                      separatorBuilder: (_, _) => AppSpacing.gapH12,
+                      itemBuilder: (_, _) => Container(
+                        height: 84,
+                        decoration: BoxDecoration(
+                          color: context.palette.surface,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                      ),
+                    ),
+                  )
+                : loadFailed && allItems.isEmpty
+                ? AppErrorView(
+                    failure: const ServerFailure(
+                      'Check your connection, then try again.',
+                    ),
+                    title: 'Couldn\'t load feedback',
+                    onRetry: _retryLoading,
+                  )
+                : Column(
+                    children: [
+                      // Nothing to search or filter on an empty board.
+                      if (allItems.isNotEmpty) ...[
+                        // 1. Search Bar
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: context.palette.surface,
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              border: Border.all(
+                                color: context.palette.border,
+                                width: 1.0,
+                              ),
+                            ),
+                            child: TextField(
+                              controller: _searchController,
+                              onChanged: (value) {
+                                setState(() {
+                                  _searchQuery = value;
+                                });
+                              },
+                              style: AppTextStyles.sm.copyWith(
+                                color: context.textPrimary,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: 'Search ideas and bugs',
+                                hintStyle: AppTextStyles.sm.copyWith(
+                                  color: context.textTertiary,
+                                ),
+                                suffixIcon: _searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        tooltip: 'Clear search',
+                                        icon: Icon(
+                                          Icons.cancel_rounded,
+                                          color: context.textTertiary,
+                                          size: 18,
+                                        ),
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          setState(() {
+                                            _searchQuery = '';
+                                          });
+                                        },
+                                      )
+                                    : null,
+                                filled: false,
+                                fillColor: Colors.transparent,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                errorBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.sm,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Row(
+                            children: [
+                              _buildFilterChip('All'),
+                              AppSpacing.gapW8,
+                              _buildFilterChip('Bug', label: 'Bugs'),
+                              AppSpacing.gapW8,
+                              _buildFilterChip('Feature', label: 'Features'),
+                              AppSpacing.gapW8,
+                              _buildFilterChip(
+                                'Improvement',
+                                label: 'Improvements',
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        AppSpacing.gapH4,
+                      ],
+
+                      // 3. Feedback Feed List with Pull-to-Refresh
+                      Expanded(
+                        child: RefreshIndicator.adaptive(
+                          onRefresh: _handleRefresh,
+                          color: context.primary,
+                          child: items.isEmpty
+                              ? _buildEmptyState(allItems)
+                              : ListView.builder(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  keyboardDismissBehavior:
+                                      ScrollViewKeyboardDismissBehavior.onDrag,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.md,
+                                    vertical: AppSpacing.xs,
+                                  ),
+                                  itemCount: items.length,
+                                  itemBuilder: (context, index) {
+                                    final item = items[index];
+                                    return FeedbackCard(
+                                      item: item,
+                                      isVotePending: pendingVoteIds.contains(
+                                        item.id,
+                                      ),
+                                      onUpvote: () => _handleUpvote(item),
+                                      onTap: () async {
+                                        unawaited(AppHaptics.lightImpact());
+                                        final updated =
+                                            await Navigator.push<FeedbackItem>(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    FeedbackDetailsPage(
+                                                      item: item,
+                                                      feedbackRepository:
+                                                          _repository,
+                                                    ),
+                                              ),
+                                            );
+                                        if (updated != null) {
+                                          _feedbackCubit.replaceItem(updated);
+                                        }
+                                      },
+                                    );
+                                  },
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
     );
   }
 
@@ -538,9 +488,9 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(List<FeedbackItem> allItems) {
     final isFiltering =
-        _items.isNotEmpty &&
+        allItems.isNotEmpty &&
         (_selectedFilter != 'All' || _searchQuery.isNotEmpty);
 
     return Center(
@@ -572,7 +522,7 @@ class _FeedbackBoardPageState extends State<FeedbackBoardPage> {
                 body:
                     'Be the first to share an idea, report an issue, or suggest improvements.',
                 primaryLabel: 'Submit feedback',
-                onPrimary: _openSubmitSheet,
+                onPrimary: () => _openSubmitSheet(allItems),
                 compact: true,
               ),
       ),
