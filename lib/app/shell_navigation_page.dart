@@ -280,9 +280,9 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
                 : AuthRequiredView(
                     tabNotifier: _tabNotifier,
                     tabIndex: 3,
-                    title: 'Your Profile & Stats',
+                    title: 'Your Library & Stats',
                     subtitle:
-                        'Sign in to see your watching habits, total watch time, and unlock achievements.',
+                        'Sign in to browse your library, track watch time, and unlock achievements.',
                     preview: const ProfileGuestPreview(),
                   ),
           ];

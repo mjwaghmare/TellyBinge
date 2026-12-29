@@ -11,7 +11,6 @@ import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_segmented_tab_bar.dart';
 import '../../../../core/widgets/tab_bar_with_trailing.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/ticket_card.dart';
@@ -181,60 +180,8 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
           );
         }
 
-        if (state is MovieWatchlistSuccess && state.movies.isEmpty) {
-          return DefaultTabController(
-            length: 2,
-            child: Scaffold(
-              appBar: AppBar(
-                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                elevation: 0,
-                scrolledUnderElevation: 0,
-                toolbarHeight: 56,
-                titleSpacing: AppSpacing.md,
-                title: Text(
-                  'Movies',
-                  style: AppTextStyles.xl.copyWith(
-                    color: context.textPrimary,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                bottom: const AppSegmentedTabBar(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    AppSpacing.xs,
-                    AppSpacing.md,
-                    AppSpacing.sm,
-                  ),
-                  tabs: [
-                    Tab(text: 'WATCHLIST'),
-                    Tab(text: 'UPCOMING'),
-                  ],
-                ),
-              ),
-              body: TabBarView(
-                children: [
-                  AppEmptyState(
-                    icon: Icons.movie_filter_outlined,
-                    title: 'Your movie list is empty',
-                    body:
-                        'Save films from Explore to keep track of what you want to watch next.',
-                    primaryLabel: 'Browse movies',
-                    onPrimary: widget.onNavigateToExplore,
-                  ),
-                  AppEmptyState(
-                    icon: Icons.event_outlined,
-                    title: 'No upcoming premieres',
-                    body:
-                        'Add an unreleased film from Explore and we\'ll count down to opening day.',
-                    primaryLabel: 'Browse movies',
-                    onPrimary: widget.onNavigateToExplore,
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
+        final showGridToggle =
+            state is MovieWatchlistSuccess && state.movies.isNotEmpty;
 
         return DefaultTabController(
           length: 2,
@@ -254,13 +201,14 @@ class MoviesPageState extends State<MoviesPage> with WidgetsBindingObserver {
                 ),
               ),
               actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: GridListToggleButton(
-                    isGridView: _isGridView,
-                    onToggle: () => setState(() => _isGridView = !_isGridView),
+                if (showGridToggle)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                    child: GridListToggleButton(
+                      isGridView: _isGridView,
+                      onToggle: () => setState(() => _isGridView = !_isGridView),
+                    ),
                   ),
-                ),
               ],
               bottom: const TabBarWithTrailing(
                 tabs: [
