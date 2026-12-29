@@ -91,7 +91,8 @@ void main() {
 
       await cubit.executeSearch('dark');
 
-      expect(client.calls.map((c) => c.page), [1, 2]);
+      // Page 1 misses, so pages 2 and 3 are scanned in parallel; page 2 wins.
+      expect(client.calls.map((c) => c.page), [1, 2, 3]);
       expect(results().results, hasLength(20));
       expect(results().results.first['original_language'], 'hi');
       expect(results().page, 2);
@@ -119,7 +120,8 @@ void main() {
       client.calls.clear();
       await cubit.loadMore();
 
-      expect(client.calls.map((c) => c.page), [3, 4]);
+      // Page 3 misses, so pages 4 and 5 are scanned in parallel; page 4 wins.
+      expect(client.calls.map((c) => c.page), [3, 4, 5]);
       expect(results().results, hasLength(40));
       expect(results().page, 4);
     });

@@ -37,10 +37,17 @@ class SearchCubit extends Cubit<SearchState> {
   /// Raw pages scanned per request when a language filter empties them.
   static const int _maxPagesPerFetch = 5;
 
+  /// Number of follow-up pages fetched in parallel after the first page misses.
+  static const int _parallelBatchSize = 2;
+
   /// Fetches from [startPage] until a page has results in the active
   /// language. TMDB search takes no language filter, so it is applied here;
   /// without the scan, one page with no Hindi titles would end the results
   /// even with matches further on.
+  ///
+  /// The first page is always fetched alone so common hits cost one request.
+  /// Subsequent scan pages are fetched in small parallel batches to cut
+  /// round-trip latency while preserving page order and [_maxPagesPerFetch].
   ///
   /// Returns the matches, the last page read, and whether TMDB ran out.
   Future<(List<dynamic>, int, bool)> _fetchFiltered(
@@ -48,20 +55,48 @@ class SearchCubit extends Cubit<SearchState> {
     int startPage,
   ) async {
     final language = _language;
-    var page = startPage;
-    while (true) {
-      final raw = await _fetch(query, page);
-      if (raw.isEmpty) return (const <dynamic>[], page, true);
-      final matches = language == null
-          ? raw
-          : raw.where((item) => item['original_language'] == language).toList();
-      if (matches.isNotEmpty ||
-          page - startPage + 1 >= _maxPagesPerFetch ||
-          page >= 500) {
-        return (matches, page, page >= 500);
-      }
-      page++;
+    List<dynamic> filterMatches(List<dynamic> raw) => language == null
+        ? raw
+        : raw.where((item) => item['original_language'] == language).toList();
+
+    // Fast path: fetch the first page alone (1 request when it matches).
+    final firstRaw = await _fetch(query, startPage);
+    if (firstRaw.isEmpty) return (const <dynamic>[], startPage, true);
+    final firstMatches = filterMatches(firstRaw);
+    if (firstMatches.isNotEmpty ||
+        language == null ||
+        _maxPagesPerFetch <= 1 ||
+        startPage >= 500) {
+      return (firstMatches, startPage, startPage >= 500);
     }
+
+    final maxPage = (startPage + _maxPagesPerFetch - 1).clamp(startPage, 500);
+    var nextPage = startPage + 1;
+    var lastPage = startPage;
+
+    while (nextPage <= maxPage) {
+      final batchEnd = (nextPage + _parallelBatchSize - 1).clamp(
+        nextPage,
+        maxPage,
+      );
+      final pages = [for (var p = nextPage; p <= batchEnd; p++) p];
+      final rawPages = await Future.wait(pages.map((p) => _fetch(query, p)));
+
+      for (var i = 0; i < pages.length; i++) {
+        final page = pages[i];
+        final raw = rawPages[i];
+        lastPage = page;
+        if (raw.isEmpty) return (const <dynamic>[], page, true);
+        final matches = filterMatches(raw);
+        if (matches.isNotEmpty || page >= 500) {
+          return (matches, page, page >= 500);
+        }
+      }
+
+      nextPage = batchEnd + 1;
+    }
+
+    return (const <dynamic>[], lastPage, lastPage >= 500);
   }
 
   void onSearchTextChanged(String query) {
