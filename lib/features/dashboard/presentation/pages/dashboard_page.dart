@@ -183,15 +183,6 @@ class DashboardPageState extends State<DashboardPage>
 
   @override
   Widget build(BuildContext context) {
-    // The layout toggle lives in the tab bar (not floating over the list)
-    // and only appears when there are shows to lay out.
-    final authState = context.watch<AuthCubit>().state;
-    final watchlistState = context.watch<TvShowWatchlistCubit>().state;
-    final showGridToggle = authState is Authenticated &&
-        watchlistState is! TvShowWatchlistError &&
-        !(watchlistState is TvShowWatchlistSuccess &&
-            watchlistState.shows.isEmpty);
-
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -209,15 +200,35 @@ class DashboardPageState extends State<DashboardPage>
               letterSpacing: -0.4,
             ),
           ),
+          // The layout toggle lives in the tab bar (not floating over the list)
+          // and only appears when there are shows to lay out.
           actions: [
-            if (showGridToggle)
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                child: GridListToggleButton(
-                  isGridView: _isGridView,
-                  onToggle: () => setState(() => _isGridView = !_isGridView),
-                ),
-              ),
+            BlocSelector<AuthCubit, AuthState, bool>(
+              selector: (state) => state is Authenticated,
+              builder: (context, isAuthenticated) {
+                if (!isAuthenticated) return const SizedBox.shrink();
+                return BlocSelector<
+                  TvShowWatchlistCubit,
+                  TvShowWatchlistState,
+                  bool
+                >(
+                  selector: (state) =>
+                      state is! TvShowWatchlistError &&
+                      !(state is TvShowWatchlistSuccess && state.shows.isEmpty),
+                  builder: (context, showGridToggle) {
+                    if (!showGridToggle) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs),
+                      child: GridListToggleButton(
+                        isGridView: _isGridView,
+                        onToggle: () =>
+                            setState(() => _isGridView = !_isGridView),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
           ],
           bottom: const TabBarWithTrailing(
             tabs: [
