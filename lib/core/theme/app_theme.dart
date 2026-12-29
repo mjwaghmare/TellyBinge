@@ -20,6 +20,42 @@ class AppTheme {
         const Icon(AppCloseButton.icon, size: AppCloseButton.iconSize),
   );
 
+  static ColorScheme _colorSchemeFromPalette(
+    Brightness brightness,
+    AppPalette palette,
+  ) {
+    final isLight = brightness == Brightness.light;
+    return ColorScheme(
+      brightness: brightness,
+      primary: palette.primary,
+      onPrimary: palette.onPrimary,
+      primaryContainer: palette.primaryContainer,
+      onPrimaryContainer: palette.onPrimaryContainer,
+      secondary: AppColors.primaryDark,
+      onSecondary: AppColors.textOnPrimary,
+      secondaryContainer: palette.surfaceElevated,
+      onSecondaryContainer: palette.textPrimary,
+      error: AppColors.error,
+      onError: AppColors.textOnPrimary,
+      errorContainer: isLight
+          ? AppColors.lightErrorContainer
+          : AppColors.error.withValues(alpha: 0.2),
+      onErrorContainer: isLight
+          ? AppColors.lightOnErrorContainer
+          : AppColors.errorSoft,
+      surface: palette.surface,
+      onSurface: palette.textPrimary,
+      onSurfaceVariant: palette.textSecondary,
+      surfaceContainerLowest: palette.background,
+      surfaceContainerLow: palette.surface,
+      surfaceContainer: palette.surface,
+      surfaceContainerHigh: palette.surfaceElevated,
+      surfaceContainerHighest: palette.surfaceOverlay,
+      outline: palette.border,
+      outlineVariant: palette.border,
+    );
+  }
+
   static ThemeData darkTheme() {
     const scaffoldBg = AppColors.darkBackground;
     const cardBg = AppColors.surface;
@@ -41,14 +77,7 @@ class AppTheme {
         bodyColor: AppColors.textPrimary,
         displayColor: AppColors.textPrimary,
       ),
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primary,
-        secondary: AppColors.primaryDark,
-        surface: cardBg,
-        error: AppColors.error,
-        onPrimary: AppColors.darkBackground,
-        onSurface: AppColors.textPrimary,
-      ),
+      colorScheme: _colorSchemeFromPalette(Brightness.dark, AppPalette.dark),
       appBarTheme: const AppBarTheme(
         backgroundColor: appBarBg,
         elevation: 0,
@@ -205,16 +234,7 @@ class AppTheme {
         bodyColor: AppColors.lightTextPrimary,
         displayColor: AppColors.lightTextPrimary,
       ),
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.lightPrimary,
-        primaryContainer: AppColors.lightPrimaryContainer,
-        onPrimaryContainer: AppColors.lightOnPrimaryContainer,
-        secondary: AppColors.primaryDark,
-        surface: cardBg,
-        error: AppColors.error,
-        onPrimary: AppColors.textOnPrimary,
-        onSurface: AppColors.lightTextPrimary,
-      ),
+      colorScheme: _colorSchemeFromPalette(Brightness.light, AppPalette.light),
       appBarTheme: const AppBarTheme(
         backgroundColor: appBarBg,
         elevation: 0,
