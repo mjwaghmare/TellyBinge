@@ -98,9 +98,8 @@ class _CreateListPageState extends State<CreateListPage> {
       if (success) {
         AppSnackbar.showSuccess(context, 'List updated');
         Navigator.of(context).pop(widget.listId);
-      } else {
-        AppSnackbar.showError(context, 'Failed to update list');
       }
+      // Errors are surfaced once by ShellNavigationPage via CustomListsCubit.failureStream.
     } else {
       final newListId = await customListsCubit.createList(
         uid: authState.user.uid,
@@ -112,9 +111,8 @@ class _CreateListPageState extends State<CreateListPage> {
       if (newListId != null) {
         AppSnackbar.showSuccess(context, 'List created');
         Navigator.of(context).pop(newListId);
-      } else {
-        AppSnackbar.showError(context, 'Failed to create list');
       }
+      // Errors are surfaced once by ShellNavigationPage via CustomListsCubit.failureStream.
     }
   }
 
@@ -186,6 +184,7 @@ class _CreateListPageState extends State<CreateListPage> {
               TextField(
                 controller: _nameController,
                 autofocus: true,
+                maxLength: 80,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
                 style: AppTextStyles.md.copyWith(color: context.textPrimary),
@@ -199,6 +198,7 @@ class _CreateListPageState extends State<CreateListPage> {
               AppSpacing.gapH8,
               TextField(
                 controller: _descriptionController,
+                maxLength: 500,
                 textCapitalization: TextCapitalization.sentences,
                 minLines: 4,
                 maxLines: 5,
