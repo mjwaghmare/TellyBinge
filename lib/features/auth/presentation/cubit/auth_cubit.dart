@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_storage_keys.dart';
@@ -44,23 +43,9 @@ class AuthCubit extends Cubit<AuthState> {
         if (user != null) {
           _setGuestMode(false);
           emit(Authenticated(user));
-          if (defaultTargetPlatform == TargetPlatform.iOS) {
-            if (user.isAdmin) {
-              unawaited(
-                NotificationService().scheduleReinstallReminderIfNeeded(
-                  isAdmin: true,
-                ),
-              );
-            } else {
-              unawaited(NotificationService().cancelReinstallReminders());
-            }
-          }
         } else {
           if (_deletingAccount) return;
           emit(_isPersistedGuest ? AuthGuest() : Unauthenticated());
-          if (defaultTargetPlatform == TargetPlatform.iOS) {
-            unawaited(NotificationService().cancelReinstallReminders());
-          }
         }
       },
       onError: (error) {
@@ -70,9 +55,6 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void continueAsGuest() {
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      unawaited(NotificationService().cancelReinstallReminders());
-    }
     _setGuestMode(true);
     emit(AuthGuest());
   }

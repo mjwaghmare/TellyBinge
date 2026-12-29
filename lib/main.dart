@@ -600,6 +600,17 @@ class _AuthGateState extends State<AuthGate> {
         ));
         if (state is Authenticated) {
           syncWidget(state.user.uid);
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            if (state.user.isAdmin) {
+              unawaited(
+                NotificationService().scheduleReinstallReminderIfNeeded(
+                  isAdmin: true,
+                ),
+              );
+            } else {
+              unawaited(NotificationService().cancelReinstallReminders());
+            }
+          }
           if (state.user.preferredGenres.isNotEmpty) {
             unawaited(context.read<SettingsCubit>().setPreferredGenres(
               state.user.preferredGenres,
@@ -607,6 +618,9 @@ class _AuthGateState extends State<AuthGate> {
             ));
           }
         } else if (state is Unauthenticated || state is AuthGuest) {
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            unawaited(NotificationService().cancelReinstallReminders());
+          }
           // A shortcut tapped on a cold launch waits for sign-in to resolve.
           if (state is Unauthenticated) {
             QuickActionsService.instance.consumePendingAction();
