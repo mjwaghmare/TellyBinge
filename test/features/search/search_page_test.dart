@@ -197,4 +197,21 @@ void main() {
     expect(feed.state.feedFor(ExploreMediaType.tv).language, isNull);
     expect(find.byType(ExplorePosterGrid), findsOneWidget);
   });
+
+  testWidgets('supports two-character auto search and one-character submit', (
+    tester,
+  ) async {
+    client.respond = (call) async => titles(1, 4);
+    await pumpPage(tester);
+
+    await search(tester, 'up');
+    expect(client.calls.where((c) => c.method == 'searchTv'), hasLength(1));
+    expect(find.byType(ExplorePosterGrid).hitTestable(), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'v');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+    expect(client.calls.where((c) => c.method == 'searchTv'), hasLength(2));
+    expect(find.byType(ExplorePosterGrid).hitTestable(), findsOneWidget);
+  });
 }

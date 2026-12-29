@@ -85,7 +85,8 @@ class _SearchPageState extends State<SearchPage>
 
   bool _isSearching(bool isTv) =>
       _searchControllerFor(isTv).text.trim().length >=
-      SearchCubit.minQueryLength;
+          SearchCubit.minQueryLength ||
+      _searchCubitFor(isTv).state is! SearchInitial;
 
   String _queryFor(bool isTv) => _searchControllerFor(isTv).text.trim();
 
@@ -329,73 +330,86 @@ class _SearchPageState extends State<SearchPage>
         _buildSearchBar(_searchControllerFor(isTv), isTv: isTv),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _searchControllerFor(isTv),
-          builder: (context, value, child) {
-            final isSearching =
-                value.text.trim().length >= SearchCubit.minQueryLength;
-            if (isSearching) return const SizedBox.shrink();
-            return BlocSelector<
-              ExploreFeedCubit,
-              ExploreFeedState,
-              GenreOption
-            >(
-              selector: (state) =>
-                  state.feedFor(type).genre ?? kExploreGenres.first,
-              builder: (context, selectedGenre) => ExploreGenrePillsRow(
-                genres: kExploreGenres,
-                selectedGenre: selectedGenre,
-                onGenreSelected: (genre) {
-                  final current = context
-                      .read<ExploreFeedCubit>()
-                      .state
-                      .feedFor(type)
-                      .genre;
-                  final newGenre = (current == genre && !genre.isAll)
-                      ? null
-                      : (genre.isAll ? null : genre);
-                  final feedScroll = isTv
-                      ? _showsFeedScrollController
-                      : _moviesFeedScrollController;
-                  if (feedScroll.hasClients) feedScroll.jumpTo(0);
-                  context.read<ExploreFeedCubit>().setGenre(type, newGenre);
+          builder: (context, value, child) =>
+              BlocSelector<SearchCubit, SearchState, bool>(
+                bloc: _searchCubitFor(isTv),
+                selector: (state) => state is! SearchInitial,
+                builder: (context, hasActiveSearch) {
+                  final isSearching =
+                      value.text.trim().length >= SearchCubit.minQueryLength ||
+                      hasActiveSearch;
+                  if (isSearching) return const SizedBox.shrink();
+                  return BlocSelector<
+                    ExploreFeedCubit,
+                    ExploreFeedState,
+                    GenreOption
+                  >(
+                    selector: (state) =>
+                        state.feedFor(type).genre ?? kExploreGenres.first,
+                    builder: (context, selectedGenre) => ExploreGenrePillsRow(
+                      genres: kExploreGenres,
+                      selectedGenre: selectedGenre,
+                      onGenreSelected: (genre) {
+                        final current = context
+                            .read<ExploreFeedCubit>()
+                            .state
+                            .feedFor(type)
+                            .genre;
+                        final newGenre = (current == genre && !genre.isAll)
+                            ? null
+                            : (genre.isAll ? null : genre);
+                        final feedScroll = isTv
+                            ? _showsFeedScrollController
+                            : _moviesFeedScrollController;
+                        if (feedScroll.hasClients) feedScroll.jumpTo(0);
+                        context.read<ExploreFeedCubit>().setGenre(
+                          type,
+                          newGenre,
+                        );
+                      },
+                    ),
+                  );
                 },
               ),
-            );
-          },
         ),
         Expanded(
           child: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _searchControllerFor(isTv),
-            builder: (context, value, child) {
-              final isSearching =
-                  value.text.trim().length >= SearchCubit.minQueryLength;
-              // Separate storage keys: with one shared key, the results opened
-              // at the feed's scroll position, and the feed at the results'.
-              if (isSearching) {
-                return RefreshIndicator.adaptive(
-                  key: PageStorageKey('explore_${type.tmdbType}_results'),
-                  color: context.primary,
-                  backgroundColor: Theme.of(context).cardColor,
-                  onRefresh: () async {
-                    await _searchCubitFor(isTv).executeSearch(_queryFor(isTv));
-                  },
-                  child: BlocBuilder<SearchCubit, SearchState>(
-                    bloc: _searchCubitFor(isTv),
-                    builder: (context, searchState) =>
-                        _buildSearchResults(searchState, isTv: isTv),
-                  ),
-                );
-              }
+            builder: (context, value, child) =>
+                BlocBuilder<SearchCubit, SearchState>(
+                  bloc: _searchCubitFor(isTv),
+                  builder: (context, searchState) {
+                    final isSearching =
+                        value.text.trim().length >=
+                            SearchCubit.minQueryLength ||
+                        searchState is! SearchInitial;
+                    // Separate storage keys: with one shared key, the results opened
+                    // at the feed's scroll position, and the feed at the results'.
+                    if (isSearching) {
+                      return RefreshIndicator.adaptive(
+                        key: PageStorageKey('explore_${type.tmdbType}_results'),
+                        color: context.primary,
+                        backgroundColor: Theme.of(context).cardColor,
+                        onRefresh: () async {
+                          await _searchCubitFor(
+                            isTv,
+                          ).executeSearch(_queryFor(isTv));
+                        },
+                        child: _buildSearchResults(searchState, isTv: isTv),
+                      );
+                    }
 
-              return RefreshIndicator.adaptive(
-                key: PageStorageKey('explore_${type.tmdbType}_feed'),
-                color: context.primary,
-                backgroundColor: Theme.of(context).cardColor,
-                onRefresh: () async {
-                  await context.read<ExploreFeedCubit>().refresh(type);
-                },
-                child: _buildFeed(isTv: isTv),
-              );
-            },
+                    return RefreshIndicator.adaptive(
+                      key: PageStorageKey('explore_${type.tmdbType}_feed'),
+                      color: context.primary,
+                      backgroundColor: Theme.of(context).cardColor,
+                      onRefresh: () async {
+                        await context.read<ExploreFeedCubit>().refresh(type);
+                      },
+                      child: _buildFeed(isTv: isTv),
+                    );
+                  },
+                ),
           ),
         ),
       ],
@@ -417,7 +431,9 @@ class _SearchPageState extends State<SearchPage>
         height: 44.0,
         child: TextField(
           controller: controller,
+          textInputAction: TextInputAction.search,
           onChanged: _searchCubitFor(isTv).onSearchTextChanged,
+          onSubmitted: _searchCubitFor(isTv).submitSearch,
           style: AppTextStyles.smMedium.copyWith(
             color: context.textPrimary,
           ),

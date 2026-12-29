@@ -15,7 +15,7 @@ class SearchCubit extends Cubit<SearchState> {
   SearchCubit({required this.tmdbClient, required this.isTv})
     : super(SearchInitial());
 
-  static const int minQueryLength = 3;
+  static const int minQueryLength = 2;
 
   final TmdbClient tmdbClient;
   final bool isTv;
@@ -85,7 +85,21 @@ class SearchCubit extends Cubit<SearchState> {
     if (state is! SearchInitial) emit(SearchInitial());
   }
 
+  /// Runs a search immediately for explicit keyboard submission (allowing
+  /// 1-character titles like "V" or "9" without auto-searching every first
+  /// keystroke while typing).
+  void submitSearch(String query) {
+    _debounceTimer?.cancel();
+    final trimmedQuery = query.trim();
+    if (trimmedQuery.isEmpty) {
+      clear();
+      return;
+    }
+    executeSearch(trimmedQuery);
+  }
+
   Future<void> executeSearch(String query) async {
+    _debounceTimer?.cancel();
     final int requestId = ++_currentSearchRequestId;
     emit(SearchLoading());
     final startTime = DateTime.now();

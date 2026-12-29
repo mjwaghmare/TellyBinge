@@ -23,11 +23,31 @@ void main() {
 
   SearchResultsSuccess results() => cubit.state as SearchResultsSuccess;
 
-  test('queries shorter than three characters stay on the feed', () async {
-    cubit.onSearchTextChanged('ab');
+  test('queries shorter than two characters stay on the feed', () async {
+    cubit.onSearchTextChanged('a');
     await Future<void>.delayed(const Duration(milliseconds: 350));
     expect(cubit.state, isA<SearchInitial>());
     expect(client.calls, isEmpty);
+  });
+
+  test('two-character queries search after the debounce', () async {
+    client.respond = (call) async => titles(1, 5);
+    cubit.onSearchTextChanged('up');
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+
+    expect(client.calls.single.method, 'searchTv');
+    expect(results().query, 'up');
+    expect(results().results, hasLength(5));
+  });
+
+  test('submitSearch runs immediately even for a one-character query', () async {
+    client.respond = (call) async => titles(1, 3);
+    cubit.submitSearch('v');
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+
+    expect(client.calls.single.method, 'searchTv');
+    expect(results().query, 'v');
+    expect(results().results, hasLength(3));
   });
 
   test('searches its own media type after the debounce', () async {
