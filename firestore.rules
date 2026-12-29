@@ -58,11 +58,23 @@ service cloud.firestore {
       }
     }
 
-    // Comments collection
+    // Comments collection (validated schema, types, and length limits)
     match /comments/{commentId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && request.resource.data.authorId == request.auth.uid;
-      allow update, delete: if isAuthenticated() && (resource.data.authorId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() &&
+                       request.resource.data.authorId == request.auth.uid &&
+                       request.resource.data.keys().hasAll(['authorId', 'text']) &&
+                       request.resource.data.keys().size() <= 10 &&
+                       request.resource.data.text is string &&
+                       request.resource.data.text.size() > 0 &&
+                       request.resource.data.text.size() <= 2000;
+      allow update: if isAuthenticated() &&
+                       (resource.data.authorId == request.auth.uid || isAdmin()) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'updatedAt']) &&
+                       request.resource.data.text is string &&
+                       request.resource.data.text.size() > 0 &&
+                       request.resource.data.text.size() <= 2000;
+      allow delete: if isAuthenticated() && (resource.data.authorId == request.auth.uid || isAdmin());
     }
 
     // App configuration & version info (read-only for all clients)
@@ -115,14 +127,20 @@ service cloud.firestore {
                request.resource.data.votes >= 0;
       }
 
-      // Allow atomic commentCount increment/decrement by signed-in users
+      // Allow atomic integer commentCount increment/decrement by signed-in users.
+      // Note: strict 1:1 coupling to comment creation/deletion requires either
+      // a Cloud Function trigger on feedbacks/{id}/comments/{commentId} or
+      // passing the mutated commentId for existsAfter/!existsAfter verification.
       function isValidCommentCountUpdate() {
         let diff = request.resource.data.diff(resource.data);
-        let countDelta = request.resource.data.get('commentCount', 0) - resource.data.get('commentCount', 0);
+        let prevCount = resource.data.get('commentCount', 0);
+        let nextCount = request.resource.data.get('commentCount', 0);
         return isAuthenticated() &&
                diff.affectedKeys().hasOnly(['commentCount']) &&
-               (countDelta == 1 || countDelta == -1) &&
-               request.resource.data.commentCount >= 0;
+               prevCount is int &&
+               nextCount is int &&
+               nextCount >= 0 &&
+               (nextCount - prevCount == 1 || nextCount - prevCount == -1);
       }
 
       // Allow creator to safely edit content fields only (status, officialResponse, votes, and author identity are strictly locked)
