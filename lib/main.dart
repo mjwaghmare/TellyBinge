@@ -118,40 +118,60 @@ void main() async {
   };
 
   // Run independent startup initializers concurrently to reduce cold-start time.
+  // Non-critical initializers are bounded by a timeout so a slow or hanging
+  // platform channel cannot stall _SplashScreen indefinitely.
+  const startupTimeout = Duration(seconds: 5);
+  Future<void> runOptional(String name, Future<void> Function() task) async {
+    try {
+      final future = task();
+      future.ignore(); // Prevent late errors after timeout from becoming fatal.
+      await future.timeout(startupTimeout);
+    } on TimeoutException {
+      debugPrint('Warning: $name timed out after ${startupTimeout.inSeconds}s');
+    } catch (e) {
+      debugPrint('Warning: Could not initialize $name: $e');
+    }
+  }
+
   final settingsStorage = SettingsStorage();
-  late final Map<String, dynamic> settings;
+  Map<String, dynamic> settings = const {};
   late final SharedPreferences prefs;
 
   await Future.wait([
+    runOptional(
+      'Crashlytics',
+      () => FirebaseCrashlytics.instance
+          .setCrashlyticsCollectionEnabled(!kDebugMode),
+    ),
+    runOptional('WidgetService', WidgetService.initialize),
+    runOptional('NotificationService', () => NotificationService().initialize()),
+    runOptional('WatchRegion', WatchRegion.initialize),
+    runOptional('Google Sign-In', () async {
+      final serverClientId = AppConstants.googleServerClientId;
+      await GoogleSignIn.instance.initialize(
+        serverClientId: serverClientId.isNotEmpty ? serverClientId : null,
+      );
+    }),
+    runOptional('.env file', () => dotenv.load(fileName: '.env')),
     () async {
       try {
-        await FirebaseCrashlytics.instance
-            .setCrashlyticsCollectionEnabled(!kDebugMode);
-      } catch (e) {
-        debugPrint('Warning: Could not configure Crashlytics: $e');
-      }
-    }(),
-    WidgetService.initialize(),
-    NotificationService().initialize(),
-    WatchRegion.initialize(),
-    () async {
-      try {
-        final serverClientId = AppConstants.googleServerClientId;
-        await GoogleSignIn.instance.initialize(
-          serverClientId: serverClientId.isNotEmpty ? serverClientId : null,
+        final future = settingsStorage.readSettings();
+        future.ignore();
+        settings = await future.timeout(
+          startupTimeout,
+          onTimeout: () {
+            debugPrint(
+              'Warning: SettingsStorage timed out after '
+              '${startupTimeout.inSeconds}s',
+            );
+            return const {};
+          },
         );
       } catch (e) {
-        debugPrint('Warning: Could not initialize Google Sign-In: $e');
+        debugPrint('Warning: Could not initialize SettingsStorage: $e');
       }
     }(),
-    () async {
-      try {
-        await dotenv.load(fileName: '.env');
-      } catch (e) {
-        debugPrint('Warning: Could not load .env file: $e');
-      }
-    }(),
-    settingsStorage.readSettings().then((value) => settings = value),
+    // Required synchronously by MyApp / OnboardingGate.
     SharedPreferences.getInstance().then((value) => prefs = value),
   ]);
 
