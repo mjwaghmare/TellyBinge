@@ -203,7 +203,7 @@ class TmdbClient {
       return _filterContent(results);
     } catch (e) {
       debugPrint('Error searching TV shows: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -218,7 +218,7 @@ class TmdbClient {
       return _filterContent(results);
     } catch (e) {
       debugPrint('Error searching movies: $e');
-      return [];
+      rethrow;
     }
   }
 

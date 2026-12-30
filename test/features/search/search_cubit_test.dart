@@ -50,6 +50,13 @@ void main() {
     expect(results().results, hasLength(3));
   });
 
+  test('emits SearchError when search fails instead of empty results', () async {
+    client.respond = (call) async => throw Exception('offline');
+    await cubit.executeSearch('dark');
+
+    expect(cubit.state, isA<SearchError>());
+  });
+
   test('searches its own media type after the debounce', () async {
     client.respond = (call) async => titles(1, 20);
     cubit.onSearchTextChanged('dark');
