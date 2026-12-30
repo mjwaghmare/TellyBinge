@@ -53,17 +53,17 @@ The activity calendar ramp is in the same green family.
 ### 3-Tier Surface Hierarchy (Dark & Light)
 | Token Name | Dark Hex | Light Hex | Tier / Usage |
 | :--- | :--- | :--- | :--- |
-| `AppColors.background` / `darkBackground` | `#0D0D0D` | `#F9F9FB` | **Level 0 (Canvas):** Scaffold screen background |
-| `AppColors.surface` | `#161616` | `#FFFFFF` | **Level 1 (Cards):** Content cards (elevation 0, 1px border: `#2C2C2E` / `#E5E7EB`) |
-| `AppColors.surfaceElevated` | `#242424` | `#F3F4F6` | **Level 2 (Modals):** Bottom sheets, dialogs, inputs |
-| `AppColors.borderDark` / `borderLight` | `#2C2C2E` | `#E5E7EB` | Dividers, chip outlines, input borders |
+| `AppColors.background` / `darkBackground` | `#0D0D0D` | `#FAFAFA` | **Level 0 (Canvas):** Scaffold screen background |
+| `AppColors.surface` | `#161616` | `#FFFFFF` | **Level 1 (Cards & Sheets):** Content cards, bottom sheets (elevation 0, 1px border: `#2C2C2E` / `#E4E4E7`) |
+| `AppColors.surfaceElevated` | `#242424` | `#F4F4F5` | **Level 2 / Inset:** Dark modals; light inputs & placeholders |
+| `AppColors.borderDark` / `borderLight` | `#2C2C2E` | `#E4E4E7` | Dividers, chip outlines, input borders |
 
 ### Text Color Tokens
 | Token Name | Dark Hex | Light Hex | Usage |
 | :--- | :--- | :--- | :--- |
-| `AppColors.textPrimary` | `#F4F4F5` | `#1F2937` | Primary body text and headers (92% off-white anti-halation in Dark) |
-| `AppColors.textSecondary` | `#A1A1AA` | `#6B7280` | Subtitles, metadata, secondary text (balanced zinc neutral in Dark) |
-| `AppColors.textTertiary` | `#8E8E93` | `#4B5563` | Inactive icons, subtle text, placeholder hints |
+| `AppColors.textPrimary` | `#F4F4F5` | `#18181B` | Primary body text and headers (92% off-white anti-halation in Dark, Zinc 900 in Light) |
+| `AppColors.textSecondary` | `#A1A1AA` | `#52525B` | Subtitles, metadata, secondary text (Zinc neutral) |
+| `AppColors.textTertiary` | `#8E8E93` | `#686870` | Inactive icons, subtle text, placeholder hints (WCAG AA ≥ 5.0:1 on all light surfaces) |
 | `context.onPrimary` | `#0D0D0D` | `#FFFFFF` | Text and icons on a `context.primary` fill. Dark-mode primary is near-white, so never hardcode white here |
 | `AppColors.textOnPrimary` | `#FFFFFF` | `#FFFFFF` | White, for saturated fills only (e.g. `completeFill`, `error`) |
 

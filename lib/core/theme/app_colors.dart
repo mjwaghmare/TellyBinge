@@ -25,12 +25,12 @@ class AppColors {
   static const Color surfaceLight = surfaceElevated; // Compatibility alias
   static const Color surfaceDarkAlt = surfaceElevated; // Compatibility alias
 
-  // 3-Tier Surface Hierarchy (Light Mode)
-  static const Color lightBackground = Color(0xFFF9F9FB); // Level 0: Canvas
-  static const Color lightSurface = Color(0xFFFFFFFF); // Level 1: Cards
+  // 3-Tier Surface Hierarchy (Light Mode — Zinc Neutral Family)
+  static const Color lightBackground = Color(0xFFFAFAFA); // Level 0: Canvas (Zinc 50)
+  static const Color lightSurface = Color(0xFFFFFFFF); // Level 1: Cards & Sheets
   static const Color lightSurfaceElevated = Color(
-    0xFFF3F4F6,
-  ); // Level 2: Modals
+    0xFFF4F4F5,
+  ); // Inset fills: Inputs / Placeholders (Zinc 100)
 
   // Ambient Card Shadow (Light Mode)
   static const List<BoxShadow> lightCardShadow = [
@@ -59,14 +59,14 @@ class AppColors {
   static const Color lightOnAiringContainer = Color(0xFF1D4ED8);
   static const Color lightErrorContainer = Color(0xFFFEE2E2);
   static const Color lightOnErrorContainer = Color(0xFFB91C1C);
-  static const Color lightEndedContainer = Color(0xFFF3F4F6);
-  static const Color lightOnEndedContainer = Color(0xFF4B5563);
+  static const Color lightEndedContainer = Color(0xFFF4F4F5);
+  static const Color lightOnEndedContainer = Color(0xFF52525B);
 
   // 4. Accent & Divider Tokens
   static const Color brandGreen = Color(0xFF6B8E23); // Green badge accent
   static const Color accentBlue = Color(0xFF1E88E5); // Blue action accent
   static const Color skyBlue = Color(0xFF64B5F6); // Sky blue accent
-  static const Color borderLight = Color(0xFFE5E7EB); // Light divider / border
+  static const Color borderLight = Color(0xFFE4E4E7); // Light divider / border (Zinc 200)
   static const Color borderDark = Color(0xFF2C2C2E); // Dark divider / border
   static const Color errorSoft = Color(0xFFFF6B6B); // Soft error/red
 
@@ -98,12 +98,12 @@ class AppColors {
   ); // Balanced zinc tertiary (WCAG AA 4.8:1 on elevated, 5.5:1 on surface)
   static const Color textOnPrimary = Color(0xFFFFFFFF);
 
-  // Text Tokens (Light Mode)
-  static const Color lightTextPrimary = Color(0xFF1F2937);
-  static const Color lightTextSecondary = Color(0xFF6B7280);
+  // Text Tokens (Light Mode — Zinc Neutral Family)
+  static const Color lightTextPrimary = Color(0xFF18181B); // Zinc 900 (17.7:1 on white)
+  static const Color lightTextSecondary = Color(0xFF52525B); // Zinc 600 (7.7:1 on white)
   static const Color lightTextTertiary = Color(
-    0xFF4B5563,
-  ); // High contrast tertiary (WCAG AA 6.8:1 on light surface)
+    0xFF686870,
+  ); // Zinc 550 (5.5:1 on white, 5.0:1 on inset)
 
   // 6. Heatmap Activity Tokens
   static const Color heatmapEmptyLight = Color(0xFFEBEDF0);
