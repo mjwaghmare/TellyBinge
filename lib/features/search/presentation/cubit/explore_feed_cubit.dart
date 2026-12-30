@@ -12,9 +12,9 @@ import 'explore_feed_state.dart';
 /// its own row in skeleton. A failed or empty section ends up with no items,
 /// and the page hides it.
 ///
-/// For You currently shows Top Rated for everyone. Once onboarding collects
-/// genres it should come from those instead, and be hidden when none were
-/// picked.
+/// For You filters by `personalizedGenre` (from watchlist history) or
+/// `preferredGenres` (from onboarding/settings), falling back to Top Rated
+/// when neither is set.
 class ExploreFeedCubit extends Cubit<ExploreFeedState> {
   ExploreFeedCubit({required this.tmdbClient, DateTime Function()? clock})
     : _now = clock ?? DateTime.now,

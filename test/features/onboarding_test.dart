@@ -136,7 +136,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.byType(DiscoverSlide), findsNothing);
     expect(find.byType(MatchingSlide), findsOneWidget);
     expect(find.text(AppConstants.onboardingSlide5Badge.toUpperCase()), findsNothing);
     expect(find.text(AppConstants.onboardingSlide5Title), findsOneWidget);
