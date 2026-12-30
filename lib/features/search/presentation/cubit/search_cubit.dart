@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/network/tmdb_client.dart';
+import '../../../../core/services/analytics_service.dart';
 import 'explore_feed_cubit.dart';
 import 'search_state.dart';
 
@@ -137,6 +138,15 @@ class SearchCubit extends Cubit<SearchState> {
     _debounceTimer?.cancel();
     final int requestId = ++_currentSearchRequestId;
     emit(SearchLoading());
+    final mediaType = isTv ? 'tv' : 'movie';
+    final hasLanguageFilter = _language != null;
+    unawaited(
+      AnalyticsService.instance.logSearchExecuted(
+        mediaType: mediaType,
+        queryLength: query.length,
+        hasLanguageFilter: hasLanguageFilter,
+      ),
+    );
     final startTime = DateTime.now();
     try {
       final (results, lastPage, exhausted) = await _fetchFiltered(query, 1);
@@ -149,6 +159,15 @@ class SearchCubit extends Cubit<SearchState> {
       if (elapsed < 150) {
         await Future.delayed(Duration(milliseconds: 150 - elapsed));
         if (_currentSearchRequestId != requestId) return;
+      }
+
+      if (results.isEmpty) {
+        unawaited(
+          AnalyticsService.instance.logSearchZeroResults(
+            mediaType: mediaType,
+            hasLanguageFilter: hasLanguageFilter,
+          ),
+        );
       }
 
       // Left in TMDB's relevance order. The search endpoint paginates by
@@ -165,6 +184,9 @@ class SearchCubit extends Cubit<SearchState> {
       );
     } catch (e) {
       if (_currentSearchRequestId == requestId) {
+        unawaited(
+          AnalyticsService.instance.logSearchError(mediaType: mediaType),
+        );
         emit(SearchError(Failure.fromException(e)));
       }
     }

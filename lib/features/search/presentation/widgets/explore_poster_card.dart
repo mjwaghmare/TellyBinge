@@ -30,6 +30,7 @@ class ExplorePosterCard extends StatelessWidget {
     required this.item,
     required this.defaultType,
     this.rank,
+    this.onTap,
   });
 
   final dynamic item;
@@ -38,6 +39,9 @@ class ExplorePosterCard extends StatelessWidget {
   /// Draws the poster as a numbered ticket, without the title and rating
   /// lines (Top 5).
   final int? rank;
+
+  /// Optional callback invoked when the card is tapped (e.g. analytics).
+  final VoidCallback? onTap;
 
   static final Map<String, String> _formattedDateCache = {};
 
@@ -103,14 +107,17 @@ class ExplorePosterCard extends StatelessWidget {
     );
 
     return GestureDetector(
-      onTap: () => openExploreDetails(
-        context,
-        mediaId: id,
-        mediaType: mediaType,
-        title: title,
-        posterPath: posterPath,
-        backdropPath: item['backdrop_path'] as String?,
-      ),
+      onTap: () {
+        onTap?.call();
+        openExploreDetails(
+          context,
+          mediaId: id,
+          mediaType: mediaType,
+          title: title,
+          posterPath: posterPath,
+          backdropPath: item['backdrop_path'] as String?,
+        );
+      },
       onLongPress: () => showExploreQuickActions(
         context,
         item: item,

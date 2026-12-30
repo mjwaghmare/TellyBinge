@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../domain/repositories/movie_watchlist_repository.dart';
@@ -457,6 +458,11 @@ class MovieWatchlistCubit extends Cubit<MovieWatchlistState> {
         movieId: movieId,
         isWatched: isWatched,
       );
+      if (isWatched) {
+        unawaited(
+          AnalyticsService.instance.logMovieMarkedWatched(movieId: movieId),
+        );
+      }
     } catch (e) {
       debugPrint('Error in MovieWatchlistCubit.toggleWatched: $e');
       if (!isClosed) {

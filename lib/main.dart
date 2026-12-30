@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'core/constants/app_constants.dart';
 import 'core/constants/app_storage_keys.dart';
 import 'core/network/app_http_overrides.dart';
 import 'core/network/tmdb_client.dart';
+import 'core/services/analytics_service.dart';
 import 'core/services/app_haptics.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/watch_region.dart';
@@ -98,12 +100,37 @@ void main() async {
   // fires in a headless isolate that requires Firebase to already be ready.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('Global Flutter Error: ${details.exceptionAsString()}');
+    if (!kDebugMode) {
+      unawaited(FirebaseCrashlytics.instance.recordFlutterFatalError(details));
+    }
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Global Platform Error: $error\n$stack');
+    if (!kDebugMode) {
+      unawaited(
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+      );
+    }
+    return true;
+  };
+
   // Run independent startup initializers concurrently to reduce cold-start time.
   final settingsStorage = SettingsStorage();
   late final Map<String, dynamic> settings;
   late final SharedPreferences prefs;
 
   await Future.wait([
+    () async {
+      try {
+        await FirebaseCrashlytics.instance
+            .setCrashlyticsCollectionEnabled(!kDebugMode);
+      } catch (e) {
+        debugPrint('Warning: Could not configure Crashlytics: $e');
+      }
+    }(),
     WidgetService.initialize(),
     NotificationService().initialize(),
     WatchRegion.initialize(),
@@ -211,7 +238,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     // exists.
     NotificationService().onNotificationTap = (payload) {
       final uri = Uri.tryParse(payload);
-      if (uri != null) _handleWidgetUri(uri);
+      if (uri != null) {
+        unawaited(
+          AnalyticsService.instance.logNotificationOpened(
+            targetType: uri.host.isEmpty ? 'root' : uri.host,
+          ),
+        );
+        _handleWidgetUri(uri, fromNotification: true);
+      }
     };
 
     // Cold launch from a notification: no live callback fired, so the launch
@@ -219,7 +253,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     NotificationService().takeLaunchPayload().then((payload) {
       if (payload == null) return;
       final uri = Uri.tryParse(payload);
-      if (uri != null) _handleWidgetUri(uri);
+      if (uri != null) {
+        unawaited(
+          AnalyticsService.instance.logNotificationOpened(
+            targetType: uri.host.isEmpty ? 'root' : uri.host,
+          ),
+        );
+        _handleWidgetUri(uri, fromNotification: true);
+      }
     });
   }
 
@@ -298,11 +339,24 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   /// Routes incoming widget URLs to the correct page.
   /// Currently handles: popverse://show/{showId} and popverse://movie/{movieId}
-  void _handleWidgetUri(Uri uri) {
+  void _handleWidgetUri(Uri uri, {bool fromNotification = false}) {
     if (uri.scheme != 'popverse') return;
     if (FirebaseAuth.instance.currentUser == null) return;
+    if (!fromNotification) {
+      unawaited(
+        AnalyticsService.instance.logDeepLinkOpened(
+          targetType: uri.host.isEmpty ? 'root' : uri.host,
+        ),
+      );
+    }
     if (uri.host == 'mark_watched') {
-      interactiveWidgetCallback(uri);
+      unawaited(
+        interactiveWidgetCallback(uri).then(
+          (_) => AnalyticsService.instance.logWidgetActionCompleted(
+            action: 'mark_watched',
+          ),
+        ),
+      );
       return;
     }
     if (uri.host == 'show') {

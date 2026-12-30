@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../domain/models/custom_list_item_model.dart';
 import '../../domain/models/custom_list_model.dart';
 import '../../domain/repositories/custom_lists_repository.dart';
@@ -51,6 +52,7 @@ class CustomListsCubit extends Cubit<CustomListsState> {
         name: name,
         description: description,
       );
+      unawaited(AnalyticsService.instance.logCustomListCreated());
       return listId;
     } catch (e) {
       debugPrint('Error in CustomListsCubit.createList: $e');

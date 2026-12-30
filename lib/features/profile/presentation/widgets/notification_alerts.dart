@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_storage_keys.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -64,6 +65,8 @@ Future<void> maybePromptPostTrackNotifications(
     await prefs.setBool(AppStorageKeys.hasPromptedPostTrackNotifications, true);
     if (!context.mounted) return;
 
+    final source = isMovie ? 'post_track_movie' : 'post_track_show';
+    var actionTaken = false;
     await AppBottomSheet.show<void>(
       context,
       isScrollControlled: true,
@@ -105,9 +108,20 @@ Future<void> maybePromptPostTrackNotifications(
               AppSpacing.gapH24,
               ElevatedButton(
                 onPressed: () async {
+                  actionTaken = true;
                   Navigator.of(sheetContext).pop();
                   if (!context.mounted) return;
                   await turnOnAlerts(context);
+                  unawaited(
+                    AnalyticsService.instance.logNotifPromptResult(
+                      result: settings.state.alertsOn
+                          ? 'allowed'
+                          : (settings.state.notificationsBlocked
+                              ? 'blocked'
+                              : 'error'),
+                      source: source,
+                    ),
+                  );
                   if (!context.mounted || !settings.state.notificationsBlocked) {
                     return;
                   }
@@ -153,6 +167,14 @@ Future<void> maybePromptPostTrackNotifications(
         ),
       ),
     );
+    if (!actionTaken) {
+      unawaited(
+        AnalyticsService.instance.logNotifPromptResult(
+          result: 'dismissed',
+          source: source,
+        ),
+      );
+    }
   } finally {
     _isPostTrackPromptOpen = false;
   }

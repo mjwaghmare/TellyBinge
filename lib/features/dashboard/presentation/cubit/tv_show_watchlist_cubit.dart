@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/network/tmdb_client.dart';
 import '../../domain/repositories/tv_watchlist_repository.dart';
 import 'tv_show_watchlist_state.dart';
@@ -223,6 +224,7 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
         originCountry: originCountry,
         originalLanguage: originalLanguage,
       );
+      unawaited(AnalyticsService.instance.logShowTracked(showId: showId));
     } catch (e) {
       debugPrint('Error in TvShowWatchlistCubit.addShow: $e');
       final failure = Failure.fromException(e);
@@ -534,6 +536,14 @@ class TvShowWatchlistCubit extends Cubit<TvShowWatchlistState> {
         episodeTitle: episodeTitle,
         nextEpisode: nextEpisode,
       );
+      if (isWatched) {
+        unawaited(
+          AnalyticsService.instance.logEpisodeMarkedWatched(
+            showId: showId,
+            episodeKey: episodeKey,
+          ),
+        );
+      }
     } catch (e) {
       debugPrint('Error in TvShowWatchlistCubit.toggleEpisodeWatched: $e');
       if (!isClosed) {

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_storage_keys.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../domain/models/account_deletion.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -56,6 +57,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   void continueAsGuest() {
     _setGuestMode(true);
+    unawaited(AnalyticsService.instance.logGuestModeEntered());
     emit(AuthGuest());
   }
 
@@ -63,6 +65,12 @@ class AuthCubit extends Cubit<AuthState> {
     final wasGuest =
         state is AuthGuest ||
         (state is AuthLoginLoading && (state as AuthLoginLoading).isGuest);
+    unawaited(
+      AnalyticsService.instance.logAuthAttempt(
+        method: 'google',
+        isGuest: wasGuest,
+      ),
+    );
     emit(AuthLoginLoading(isGuest: wasGuest));
     try {
       final user = await authRepository.signInWithGoogle();
@@ -74,9 +82,21 @@ class AuthCubit extends Cubit<AuthState> {
         }
       } else {
         _setGuestMode(false);
+        unawaited(AnalyticsService.instance.logAuthSuccess(method: 'google'));
+        if (wasGuest) {
+          unawaited(
+            AnalyticsService.instance.logGuestToAuthConverted(method: 'google'),
+          );
+        }
         emit(Authenticated(user));
       }
     } catch (e) {
+      unawaited(
+        AnalyticsService.instance.logAuthError(
+          method: 'google',
+          isGuest: wasGuest,
+        ),
+      );
       if (wasGuest) {
         emit(AuthError(Failure.fromException(e), isGuest: true));
         emit(AuthGuest());

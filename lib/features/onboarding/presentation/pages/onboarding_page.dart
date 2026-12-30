@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -49,6 +50,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
   bool get _isLastSlide => _index == _totalSlideCount - 1;
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(AnalyticsService.instance.logOnboardingStarted());
+    unawaited(AnalyticsService.instance.logOnboardingSlideViewed(0));
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -78,10 +86,18 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _skip() async {
     unawaited(AppHaptics.lightImpact());
-    await _finish();
+    unawaited(AnalyticsService.instance.logOnboardingSkipped(atSlide: _index));
+    await _finish(completed: false);
   }
 
-  Future<void> _finish() async {
+  Future<void> _finish({bool completed = true}) async {
+    if (completed) {
+      unawaited(
+        AnalyticsService.instance.logOnboardingCompleted(
+          genreCount: _selectedGenres.length,
+        ),
+      );
+    }
     if (mounted) {
       await saveOnboardingGenres(
         context: context,
@@ -169,7 +185,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   Expanded(
                     child: PageView(
                       controller: _controller,
-                      onPageChanged: (index) => setState(() => _index = index),
+                      onPageChanged: (index) {
+                        setState(() => _index = index);
+                        unawaited(
+                          AnalyticsService.instance.logOnboardingSlideViewed(
+                            index,
+                          ),
+                        );
+                      },
                       children: slides,
                     ),
                   ),

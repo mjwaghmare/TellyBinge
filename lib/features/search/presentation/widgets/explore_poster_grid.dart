@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -165,6 +168,13 @@ class ExplorePosterGrid extends StatelessWidget {
                   child: ExplorePosterCard(
                     item: item,
                     defaultType: defaultType,
+                    onTap: () => unawaited(
+                      AnalyticsService.instance.logSearchResultTapped(
+                        mediaType:
+                            item['media_type'] as String? ?? defaultType,
+                        position: index,
+                      ),
+                    ),
                   ),
                 );
               },
