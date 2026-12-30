@@ -21,6 +21,8 @@ class AppStorageKeys {
 
   // Notification Service State
   static const String hasUnreadNotifications = 'has_unread_notifications';
+  static const String hasPromptedPostTrackNotifications =
+      'has_prompted_post_track_notifications';
   static const String scheduledNotificationsRegistry =
       'scheduled_notifications_registry';
   static const String receivedNotificationsHistory =

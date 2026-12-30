@@ -25,6 +25,7 @@ import '../features/search/presentation/widgets/surprise_me_sheet.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/profile/presentation/cubit/achievements_cubit.dart';
 import '../features/profile/presentation/utils/profile_stats.dart';
+import '../features/profile/presentation/widgets/notification_alerts.dart';
 import '../features/custom_lists/presentation/cubit/custom_lists_cubit.dart';
 
 import '../core/services/app_update_service.dart';
@@ -70,6 +71,8 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
   final GlobalKey<MoviesPageState> _moviesKey = GlobalKey<MoviesPageState>();
   final StatsWidgetPublisher _statsWidget = StatsWidgetPublisher();
   bool _hasStartedWatchers = false;
+  Set<int>? _seenMovieIds;
+  Set<int>? _seenShowIds;
   StreamSubscription? _movieFailureSub;
   StreamSubscription? _tvFailureSub;
   StreamSubscription? _customListsFailureSub;
@@ -196,6 +199,8 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
               _publishStats();
             } else {
               _hasStartedWatchers = false;
+              _seenMovieIds = null;
+              _seenShowIds = null;
               _statsWidget.reset();
               context.read<MovieWatchlistCubit>().clearWatchlist();
               context.read<TvShowWatchlistCubit>().clearWatchlist();
@@ -206,11 +211,54 @@ class _ShellNavigationPageState extends State<ShellNavigationPage> {
         ),
         BlocListener<MovieWatchlistCubit, MovieWatchlistState>(
           listenWhen: (previous, current) => current is MovieWatchlistSuccess,
-          listener: (context, state) => _onWatchlistLoaded(),
+          listener: (context, state) {
+            _onWatchlistLoaded();
+            final movies = (state as MovieWatchlistSuccess).movies;
+            final currentIds = {
+              for (final m in movies)
+                if (m['id'] is num) (m['id'] as num).toInt(),
+            };
+            final seen = _seenMovieIds;
+            if (seen == null) {
+              _seenMovieIds = currentIds;
+              return;
+            }
+            final addedUnwatchedMovie = movies.any((m) {
+              final id = (m['id'] as num?)?.toInt();
+              return id != null &&
+                  !seen.contains(id) &&
+                  m['isWatched'] != true;
+            });
+            _seenMovieIds = {...seen, ...currentIds};
+            if (addedUnwatchedMovie) {
+              unawaited(
+                maybePromptPostTrackNotifications(context, isMovie: true),
+              );
+            }
+          },
         ),
         BlocListener<TvShowWatchlistCubit, TvShowWatchlistState>(
           listenWhen: (previous, current) => current is TvShowWatchlistSuccess,
-          listener: (context, state) => _onWatchlistLoaded(),
+          listener: (context, state) {
+            _onWatchlistLoaded();
+            final shows = (state as TvShowWatchlistSuccess).shows;
+            final currentIds = {
+              for (final s in shows)
+                if (s['id'] is num) (s['id'] as num).toInt(),
+            };
+            final seen = _seenShowIds;
+            if (seen == null) {
+              _seenShowIds = currentIds;
+              return;
+            }
+            final addedNewShow = currentIds.any((id) => !seen.contains(id));
+            _seenShowIds = {...seen, ...currentIds};
+            if (addedNewShow) {
+              unawaited(
+                maybePromptPostTrackNotifications(context, isMovie: false),
+              );
+            }
+          },
         ),
       ],
       child: BlocBuilder<AuthCubit, AuthState>(

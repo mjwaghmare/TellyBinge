@@ -1,14 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../profile/presentation/cubit/settings_cubit.dart';
 import '../widgets/genre_poster_collage.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/widgets/poster_wall.dart';
@@ -48,12 +46,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final Set<String> _selectedGenres = {};
 
   static const int _totalSlideCount = 3;
-  static const int _releasesSlideIndex = 1;
   bool get _isLastSlide => _index == _totalSlideCount - 1;
-
-  /// True while the system permission dialog is up, so a second tap can't
-  /// open it again.
-  bool _isAskingToNotify = false;
 
   @override
   void dispose() {
@@ -83,25 +76,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
     );
   }
 
-  /// Opens the system permission dialog and saves the choice. If allowed, the
-  /// slide stays to confirm it; if not, the flow moves on.
-  Future<void> _turnOnNotifications() async {
-    if (_isAskingToNotify) return;
-    setState(() => _isAskingToNotify = true);
-    unawaited(AppHaptics.selectionClick());
-    final settings = context.read<SettingsCubit>();
-    try {
-      await settings.toggleNotifications(true);
-    } catch (e) {
-      debugPrint('Onboarding: could not turn on notifications: $e');
-    }
-    if (!mounted) return;
-    setState(() => _isAskingToNotify = false);
-    if (!settings.state.alertsOn && _index == _releasesSlideIndex) {
-      await _next();
-    }
-  }
-
   Future<void> _skip() async {
     unawaited(AppHaptics.lightImpact());
     await _finish();
@@ -121,12 +95,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final notificationsOn = context.select<SettingsCubit, bool>(
-      (cubit) => cubit.state.alertsOn,
-    );
-    final isReleasesSlide = _index == _releasesSlideIndex;
-    final askToNotify = isReleasesSlide && !notificationsOn;
-
     final slides = [
       const TrackingSlide(),
       const ReleasesSlide(),
@@ -207,25 +175,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   ),
                   AppSpacing.gapH16,
                   _PageDots(count: _totalSlideCount, activeIndex: _index),
-                  // Above the button, so the button never moves between slides.
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOut,
-                    alignment: Alignment.bottomCenter,
-                    child: isReleasesSlide
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.xs,
-                            ),
-                            child: _NotifyLine(
-                              isOn: notificationsOn,
-                              onNotNow: _isAskingToNotify ? null : _next,
-                            ),
-                          )
-                        : const SizedBox(
-                            width: double.infinity,
-                            height: AppSpacing.md,
-                          ),
+                  const SizedBox(
+                    width: double.infinity,
+                    height: AppSpacing.md,
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -235,7 +187,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       0,
                     ),
                     child: ElevatedButton(
-                      onPressed: askToNotify ? _turnOnNotifications : _next,
+                      onPressed: _next,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.darkBackground,
@@ -246,9 +198,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         elevation: 0,
                       ),
                       child: Text(
-                        askToNotify
-                            ? AppConstants.onboardingNotifyButton
-                            : _isLastSlide
+                        _isLastSlide
                             ? AppConstants.onboardingStartButton
                             : AppConstants.onboardingNextButton,
                         style: AppTextStyles.smBold.withColor(
@@ -263,60 +213,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Line above the main button on the Releases slide: a way past the question,
-/// or confirmation once notifications are on.
-class _NotifyLine extends StatelessWidget {
-  const _NotifyLine({required this.isOn, required this.onNotNow});
-
-  final bool isOn;
-  final VoidCallback? onNotNow;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = AppTextStyles.xsMedium.withColor(AppColors.textSecondary);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: AppSpacing.xxxl,
-        minWidth: double.infinity,
-      ),
-      child: Center(
-        heightFactor: 1,
-        child: isOn
-            ? Semantics(
-                liveRegion: true,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.check_rounded,
-                      size: AppSpacing.md,
-                      color: AppColors.primary,
-                    ),
-                    AppSpacing.gapW8,
-                    Flexible(
-                      child: Text(
-                        AppConstants.onboardingNotifyOnLabel,
-                        style: style,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            : TextButton(
-                onPressed: onNotNow,
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(AppSpacing.huge, AppSpacing.xxxl),
-                ),
-                child: Text(
-                  AppConstants.onboardingNotifyLaterButton,
-                  style: style,
-                ),
-              ),
       ),
     );
   }

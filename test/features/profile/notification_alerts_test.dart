@@ -243,4 +243,79 @@ void main() {
     expect(taps, 2);
     expect(tester.takeException(), isNull);
   });
+
+  group('maybePromptPostTrackNotifications', () {
+    Future<BuildContext> pumpHost(
+      WidgetTester tester,
+      SettingsCubit cubit,
+    ) async {
+      late BuildContext hostContext;
+      await tester.pumpWidget(
+        RepositoryProvider<SharedPreferences>.value(
+          value: prefs,
+          child: BlocProvider<SettingsCubit>.value(
+            value: cubit,
+            child: MaterialApp(
+              theme: AppTheme.darkTheme(),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    hostContext = context;
+                    return const SizedBox();
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return hostContext;
+    }
+
+    testWidgets('shows once for a tracked show and enables alerts on tap', (
+      tester,
+    ) async {
+      final cubit = await cubitWith(saved: false);
+      final host = await pumpHost(tester, cubit);
+
+      final prompt = maybePromptPostTrackNotifications(host, isMovie: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Never miss a new episode'), findsOneWidget);
+      expect(
+        prefs.getBool(AppStorageKeys.hasPromptedPostTrackNotifications),
+        isTrue,
+      );
+
+      await tester.tap(find.text('Turn on notifications'));
+      await tester.pumpAndSettle();
+      await prompt;
+      expect(phone.asked, 1);
+      expect(cubit.state.alertsOn, isTrue);
+
+      // Calling a second time is a no-op.
+      await maybePromptPostTrackNotifications(host, isMovie: true);
+      await tester.pumpAndSettle();
+      expect(find.text('Get release reminders?'), findsNothing);
+    });
+
+    testWidgets('skips when alerts are already on or blocked', (tester) async {
+      final onCubit = await cubitWith(saved: true);
+      final onHost = await pumpHost(tester, onCubit);
+      await maybePromptPostTrackNotifications(onHost, isMovie: true);
+      await tester.pumpAndSettle();
+      expect(find.text('Get release reminders?'), findsNothing);
+      expect(
+        prefs.getBool(AppStorageKeys.hasPromptedPostTrackNotifications),
+        isNull,
+      );
+
+      final blockedCubit = await cubitWith(saved: false);
+      phone.allowed = false;
+      await blockedCubit.toggleNotifications(true);
+      final blockedHost = await pumpHost(tester, blockedCubit);
+      await maybePromptPostTrackNotifications(blockedHost, isMovie: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Never miss a new episode'), findsNothing);
+    });
+  });
 }

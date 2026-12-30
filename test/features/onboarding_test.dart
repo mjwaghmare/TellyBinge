@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:popverse/core/constants/app_assets.dart';
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,12 +46,10 @@ class _FakeSettingsCubit extends SettingsCubit {
 
   final bool allow;
   int asked = 0;
-  Completer<void>? dialog;
 
   @override
   Future<void> toggleNotifications(bool value) async {
     asked++;
-    await dialog?.future;
     emit(state.copyWith(notificationsEnabled: allow));
   }
 }
@@ -130,12 +127,12 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 300)); // footer slides in
 
-    // This slide asks about notifications instead of offering Next
-    expect(find.text(AppConstants.onboardingNextButton), findsNothing);
-    expect(find.text(AppConstants.onboardingNotifyButton), findsOneWidget);
+    // Slide 2 explains air-date alerts and keeps a plain Next button;
+    // OS notification permission is deferred until after the first track.
+    expect(find.text(AppConstants.onboardingNextButton), findsOneWidget);
 
-    // Tap Not now -> Slide 3 (MatchingSlide)
-    await tester.tap(find.text(AppConstants.onboardingNotifyLaterButton));
+    // Tap Next -> Slide 3 (MatchingSlide)
+    await tester.tap(find.text(AppConstants.onboardingNextButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -183,13 +180,10 @@ void main() {
   Future<_FakeSettingsCubit> openReleasesSlide(
     WidgetTester tester, {
     required bool allow,
-    double textScale = 1,
   }) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
-    tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     final settings = _FakeSettingsCubit(
       prefs: prefs,
@@ -204,51 +198,17 @@ void main() {
     return settings;
   }
 
-  testWidgets('allowing notifications confirms it and then offers Next', (tester) async {
+  testWidgets('Releases slide does not request notification permission', (
+    tester,
+  ) async {
     final settings = await openReleasesSlide(tester, allow: true);
-    expect(settings.asked, 0, reason: 'only a tap may open the dialog');
-
-    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
-    await tester.pumpAndSettle();
-
-    expect(settings.asked, 1);
-    expect(find.byType(ReleasesSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingNotifyOnLabel), findsOneWidget);
-    expect(find.text(AppConstants.onboardingNotifyLaterButton), findsNothing);
+    expect(settings.asked, 0);
+    expect(find.text(AppConstants.onboardingNextButton), findsOneWidget);
 
     await tester.tap(find.text(AppConstants.onboardingNextButton));
     await tester.pumpAndSettle();
+    expect(settings.asked, 0);
     expect(find.byType(MatchingSlide), findsOneWidget);
-    expect(find.text(AppConstants.onboardingNotifyOnLabel), findsNothing);
-  });
-
-  testWidgets('refusing notifications moves on to the next slide', (tester) async {
-    final settings = await openReleasesSlide(tester, allow: false);
-    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
-    await tester.pumpAndSettle();
-    expect(settings.asked, 1);
-    expect(find.byType(MatchingSlide), findsOneWidget);
-  });
-
-  testWidgets('a second tap while the dialog is open does not ask again', (tester) async {
-    final settings = await openReleasesSlide(tester, allow: true);
-    settings.dialog = Completer<void>();
-    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
-    await tester.pump();
-    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
-    await tester.pump();
-    expect(settings.asked, 1);
-    settings.dialog!.complete();
-    await tester.pumpAndSettle();
-    expect(find.text(AppConstants.onboardingNotifyOnLabel), findsOneWidget);
-  });
-
-  testWidgets('the notification buttons fit with large text', (tester) async {
-    await openReleasesSlide(tester, allow: true, textScale: 1.5);
-    expect(tester.takeException(), isNull);
-    await tester.tap(find.text(AppConstants.onboardingNotifyButton));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Skip saves no genres, so Explore can still ask', (tester) async {
