@@ -26,9 +26,6 @@ class AppConstants {
   static const String mwStudioGithubUrl = 'https://github.com/mjwaghmare';
   static const String mwStudioGithubAppScheme = 'github://';
 
-  static const String mwStudioBuyMeACoffeeUrl =
-      'https://buymeacoffee.com/mjwaghmare5';
-
   // --- Contact & Support ---
   static const String supportEmail = 'mjwaghmare.mtw@gmail.com';
   static const String supportEmailSubjectPrefix = 'PopVerse Support';

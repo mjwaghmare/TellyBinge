@@ -16,7 +16,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 ///
 /// Features:
 /// 1. the "Crafted with love" line with interactive tap easter-egg.
-/// 2. Outlined social & support icons: YouTube, Instagram, GitHub, and Buy Me a Coffee.
+/// 2. Outlined social icons: YouTube, Instagram, and GitHub.
 /// 3. Dynamic App Version & Copyright stamp.
 class MWStudioFooter extends StatefulWidget {
   final String? appVersion;
@@ -197,7 +197,7 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
               ),
               const SizedBox(height: AppSpacing.xs),
 
-              // 2. SOCIAL & SUPPORT OUTLINED ICONS ROW
+              // 2. SOCIAL OUTLINED ICONS ROW
               Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -242,18 +242,6 @@ class _MWStudioFooterState extends State<MWStudioFooter> {
                       iosAppUrl: AppConstants.mwStudioGithubAppScheme,
                     ),
                     painter: _GitHubOutlinePainter(color: iconColor),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _SocialIconButton(
-                    tooltip: 'Buy Me a Coffee',
-                    size: _iconGlyphSize,
-                    touchSize: _touchTargetSize,
-                    color: iconColor,
-                    onTap: () => _launchSocialLink(
-                      context: context,
-                      webUrl: AppConstants.mwStudioBuyMeACoffeeUrl,
-                    ),
-                    painter: _CoffeeOutlinePainter(color: iconColor),
                   ),
                 ],
               ),
@@ -466,68 +454,5 @@ class _GitHubOutlinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GitHubOutlinePainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
-class _CoffeeOutlinePainter extends CustomPainter {
-  final Color color;
-  const _CoffeeOutlinePainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final strokePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final scale = size.width / 20.0;
-    canvas.save();
-    canvas.scale(scale, scale);
-
-    // Cup body
-    final cupPath = Path()
-      ..moveTo(3.0, 5.5)
-      ..lineTo(14.0, 5.5)
-      ..lineTo(12.8, 14.0)
-      ..arcToPoint(
-        const Offset(4.2, 14.0),
-        radius: const Radius.circular(2.5),
-        clockwise: true,
-      )
-      ..close();
-    canvas.drawPath(cupPath, strokePaint);
-
-    // Cup Handle
-    final handlePath = Path()
-      ..moveTo(13.8, 7.2)
-      ..cubicTo(18.2, 7.2, 18.2, 12.2, 13.0, 12.2);
-    canvas.drawPath(handlePath, strokePaint);
-
-    // Saucer line
-    canvas.drawLine(
-      const Offset(2.8, 16.8),
-      const Offset(14.2, 16.8),
-      strokePaint,
-    );
-
-    // Steam wisps above cup
-    canvas.drawLine(
-      const Offset(6.5, 3.2),
-      const Offset(6.5, 1.6),
-      strokePaint,
-    );
-    canvas.drawLine(
-      const Offset(10.5, 3.2),
-      const Offset(10.5, 1.6),
-      strokePaint,
-    );
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _CoffeeOutlinePainter oldDelegate) =>
       oldDelegate.color != color;
 }
