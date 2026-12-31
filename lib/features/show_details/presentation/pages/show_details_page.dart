@@ -43,8 +43,8 @@ import '../../../custom_lists/presentation/widgets/add_to_list_bottom_sheet.dart
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/ticket_card.dart';
 import '../../../../core/widgets/cast_card.dart';
-import '../../../../core/widgets/in_watchlist_button.dart';
 import '../../../../core/widgets/app_nav_buttons.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/rating_label.dart';
@@ -546,7 +546,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               ),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 6,
-                left: 16,
+                left: AppSpacing.xs,
                 child: const AppBackButton.onImage(),
               ),
             ],
@@ -766,65 +766,6 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
               ),
             ),
           ),
-          BlocBuilder<AuthCubit, AuthState>(
-            builder: (context, authState) {
-              final uid = authState is Authenticated
-                  ? authState.user.uid
-                  : null;
-              return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
-                builder: (context, watchState) {
-                  bool isTracked = false;
-                  bool isStopped = false;
-                  if (watchState is TvShowWatchlistSuccess) {
-                    for (var s in watchState.shows) {
-                      if (s['id'] == widget.mediaId) {
-                        isTracked = true;
-                        isStopped = s['status'] == 'STOPPED';
-                        break;
-                      }
-                    }
-                  }
-                  if (uid != null) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.xs),
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          tooltip: 'More actions',
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(
-                            Icons.more_horiz,
-                            size: 24,
-                            color: AppColors.textOnPrimary,
-                          ),
-                          onPressed: () {
-                            _showMoreActions(
-                              context: context,
-                              uid: uid,
-                              isTracked: isTracked,
-                              isStopped: isStopped,
-                              title: title,
-                              posterPath: posterPath,
-                              backdropPath: backdropPath,
-                              firstAirDate: firstAirDate,
-                              rating: voteAverage,
-                              hasLoadedDetails: !isLoading,
-                            );
-                          },
-                        ),
-                      ),
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
-              );
-            },
-          ),
         ],
         flexibleSpace: FlexibleSpaceBar(
           background: Padding(
@@ -868,8 +809,9 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                           children: [
                             Text(
                               title,
-                              style: AppTextStyles.xxl.copyWith(
+                              style: AppTextStyles.xl.copyWith(
                                 color: AppColors.textPrimary,
+                                height: 1.15,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -920,11 +862,13 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                         builder: (context, watchState) {
                           bool isFavorite = false;
                           bool isAdded = false;
+                          bool isStopped = false;
                           if (watchState is TvShowWatchlistSuccess) {
                             for (var s in watchState.shows) {
                               if (s['id'] == widget.mediaId) {
                                 isAdded = true;
                                 isFavorite = s['isFavorite'] as bool? ?? false;
+                                isStopped = s['status'] == 'STOPPED';
                                 break;
                               }
                             }
@@ -938,62 +882,111 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                             return const SizedBox.shrink();
                           }
 
-                          return ActionCircleButton(
-                            isActive: isFavorite,
-                            inactiveLabel: 'Add to favorites',
-                            activeLabel: 'Favorite, remove from favorites',
-                            onTap: () async {
-                              if (isLoading) return;
-                              unawaited(AppHaptics.mediumImpact());
-                              final cubit =
-                                  context.read<TvShowWatchlistCubit>();
-                              if (isAdded) {
-                                unawaited(
-                                  cubit
-                                      .toggleFavorite(
-                                        uid: uid,
-                                        showId: widget.mediaId,
-                                        isFavorite: !isFavorite,
-                                      )
-                                      .catchError((_) {}),
-                                );
-                                return;
-                              }
-                              // Favoriting an untracked show tracks it too
-                              // (same as movies), instead of a dead-end error.
-                              try {
-                                await _addShowToWatchlist(uid, details);
-                                await cubit.toggleFavorite(
-                                  uid: uid,
-                                  showId: widget.mediaId,
-                                  isFavorite: true,
-                                );
-                                if (context.mounted) {
-                                  AppSnackbar.showSuccess(
-                                    context,
-                                    'Added "$title" to your shows and favorites',
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ActionCircleButton(
+                                isActive: isFavorite,
+                                inactiveLabel: 'Add to favorites',
+                                activeLabel: 'Favorite, remove from favorites',
+                                onTap: () async {
+                                  if (isLoading) return;
+                                  unawaited(AppHaptics.mediumImpact());
+                                  final cubit =
+                                      context.read<TvShowWatchlistCubit>();
+                                  if (isAdded) {
+                                    final nextFav = !isFavorite;
+                                    unawaited(
+                                      cubit
+                                          .toggleFavorite(
+                                            uid: uid,
+                                            showId: widget.mediaId,
+                                            isFavorite: nextFav,
+                                          )
+                                          .then((_) {
+                                            if (context.mounted) {
+                                              if (nextFav) {
+                                                AppSnackbar.showSuccess(
+                                                  context,
+                                                  'Added to favorites',
+                                                );
+                                              } else {
+                                                AppSnackbar.showInfo(
+                                                  context,
+                                                  'Removed from favorites',
+                                                );
+                                              }
+                                            }
+                                          })
+                                          .catchError((_) {}),
+                                    );
+                                    return;
+                                  }
+                                  // Favoriting an untracked show tracks it too
+                                  // (same as movies), instead of a dead-end error.
+                                  try {
+                                    await _addShowToWatchlist(uid, details);
+                                    await cubit.toggleFavorite(
+                                      uid: uid,
+                                      showId: widget.mediaId,
+                                      isFavorite: true,
+                                    );
+                                    if (context.mounted) {
+                                      AppSnackbar.showSuccess(
+                                        context,
+                                        'Added "$title" to your shows and favorites',
+                                      );
+                                    }
+                                  } catch (_) {
+                                    if (context.mounted) {
+                                      AppSnackbar.showError(
+                                        context,
+                                        'Couldn\'t add "$title". Try again.',
+                                      );
+                                    }
+                                  }
+                                },
+                                activeIcon: Icons.favorite,
+                                inactiveIcon: Icons.favorite_border,
+                                activeIconColor: AppColors.error,
+                                inactiveIconColor: AppColors.textOnPrimary,
+                                activeBgColor: AppColors.surfaceElevated
+                                    .withValues(alpha: 0.6),
+                                inactiveBgColor: AppColors.surfaceElevated
+                                    .withValues(alpha: 0.6),
+                                size: 28.0,
+                                iconSize: 16.0,
+                              ),
+                              ActionCircleButton(
+                                isActive: false,
+                                inactiveLabel: 'More actions',
+                                activeLabel: 'More actions',
+                                onTap: () {
+                                  _showMoreActions(
+                                    context: context,
+                                    uid: uid,
+                                    isTracked: isAdded,
+                                    isStopped: isStopped,
+                                    title: title,
+                                    posterPath: posterPath,
+                                    backdropPath: backdropPath,
+                                    firstAirDate: firstAirDate,
+                                    rating: voteAverage,
+                                    hasLoadedDetails: !isLoading,
                                   );
-                                }
-                              } catch (_) {
-                                if (context.mounted) {
-                                  AppSnackbar.showError(
-                                    context,
-                                    'Couldn\'t add "$title". Try again.',
-                                  );
-                                }
-                              }
-                            },
-                            activeIcon: Icons.favorite,
-                            inactiveIcon: Icons.favorite_border,
-                            activeIconColor: AppColors.error,
-                            inactiveIconColor: AppColors.textOnPrimary,
-                            activeBgColor: AppColors.surfaceElevated.withValues(
-                              alpha: 0.6,
-                            ),
-                            inactiveBgColor: AppColors.surfaceElevated
-                                .withValues(alpha: 0.6),
-                            size: 28.0,
-                            iconSize: 16.0,
+                                },
+                                activeIcon: Icons.more_vert_rounded,
+                                inactiveIcon: Icons.more_vert_rounded,
+                                activeIconColor: AppColors.textOnPrimary,
+                                inactiveIconColor: AppColors.textOnPrimary,
+                                activeBgColor: AppColors.surfaceElevated
+                                    .withValues(alpha: 0.6),
+                                inactiveBgColor: AppColors.surfaceElevated
+                                    .withValues(alpha: 0.6),
+                                size: 28.0,
+                                iconSize: 18.0,
+                              ),
+                            ],
                           );
                         },
                       ),
@@ -1041,9 +1034,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (isLoading)
-              AppSpacing.gapH8
-            else
+            AppSpacing.gapH8,
+            if (!isLoading)
               Row(children: [Expanded(child: _buildTrackButton(details))]),
             RatingLabel.details(
               voteAverage,
@@ -1207,7 +1199,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                   return Skeletonizer(
                     enabled: isSimilarLoading || isLoading,
                     child: SizedBox(
-                      height: 200,
+                      height: 150,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: (details['similar']['results'] as List)
@@ -1246,8 +1238,8 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                               );
                             },
                             child: SizedBox(
-                              width: 130,
-                              height: 200,
+                              width: 100,
+                              height: 150,
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(AppRadius.sm),
                                 child: Stack(
@@ -1372,7 +1364,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         sliver: SliverMainAxisGroup(
           slivers: [
-            const SliverToBoxAdapter(child: AppSpacing.gapH24),
+            const SliverToBoxAdapter(child: AppSpacing.gapH8),
             _buildSeasonsAccordion(displayedSeasons, seasonsData, details),
             const SliverToBoxAdapter(child: AppSpacing.gapH48),
           ],
@@ -1599,7 +1591,16 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
                     );
                   } else {
                     unawaited(
-                      _addShowToWatchlist(uid, details).catchError((_) {}),
+                      _addShowToWatchlist(uid, details)
+                          .then((_) {
+                            if (context.mounted) {
+                              AppSnackbar.showSuccess(
+                                context,
+                                'Added to watchlist',
+                              );
+                            }
+                          })
+                          .catchError((_) {}),
                     );
                     Future.delayed(const Duration(milliseconds: 300), () {
                       if (context.mounted) {
@@ -1645,13 +1646,7 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
     String trackedLabel = 'In watchlist',
   }) {
     if (isTracked) {
-      return Padding(
-        padding: const EdgeInsets.only(
-          top: AppSpacing.xs,
-          bottom: AppSpacing.md,
-        ),
-        child: InWatchlistButton(label: trackedLabel, onPressed: onPressed),
-      );
+      return const SizedBox.shrink();
     }
 
     return Padding(
@@ -2084,463 +2079,327 @@ class _ShowDetailsViewState extends State<ShowDetailsView> {
             'S${seasonNumber.toString().padLeft(2, '0')}';
         final String episodeLabel = 'E${epNum.toString().padLeft(2, '0')}';
 
-        return Container(
-          margin: const EdgeInsets.only(
-            left: AppSpacing.micro,
-            right: AppSpacing.micro,
-            bottom: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: context.palette.surfaceOverlay,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: context.isLight
-                ? Border.all(color: AppColors.borderLight)
-                : null,
-          ),
-          clipBehavior: Clip.hardEdge,
-          child: InkWell(
-            onTap: () => _showEpisodeDetailsBottomSheet(
-              ep,
-              seasonNumber,
-              name,
-              epNum,
-              airDate,
-              stillPath,
-              overview,
-              voteAverage,
-              voteCount,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Episode Thumbnail – flush left, no extra padding
-                Container(
-                  width: 90,
-                  height: 90,
-                  color: context.palette.surfaceElevated,
-                  child: stillPath != null && stillPath.isNotEmpty
-                      ? CachedNetworkImage(
-                          imageUrl: _getImageUrl(stillPath, size: 'w300'),
-                          fit: BoxFit.cover,
-                          memCacheWidth: 300,
-                          placeholder: (context, url) => Container(
-                            color: context.palette.surfaceElevated,
-                          ),
-                          errorWidget: (context, url, error) => Center(
-                            child: Icon(
-                              Icons.tv,
-                              size: 24,
-                              color: context.textTertiary,
+        final String episodeCode = '$seasonLabel$episodeLabel';
+        final String imageUrl = (stillPath != null && stillPath.isNotEmpty)
+            ? _getImageUrl(stillPath, size: 'w300')
+            : '';
+
+        return BlocBuilder<AuthCubit, AuthState>(
+          builder: (context, authState) {
+            return BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
+              builder: (context, watchState) {
+                bool isTracked = false;
+                bool isWatched = false;
+                String? watchedAtStr;
+                List<String> watchedEpisodes = [];
+
+                if (watchState is TvShowWatchlistSuccess) {
+                  try {
+                    final showDoc = watchState.shows.firstWhere(
+                      (s) => s['id'] == widget.mediaId,
+                    );
+                    isTracked = true;
+                    if (showDoc['watchedEpisodes'] != null) {
+                      watchedEpisodes = List<String>.from(
+                        showDoc['watchedEpisodes'],
+                      );
+                      isWatched = watchedEpisodes.contains(episodeKey);
+
+                      if (isWatched &&
+                          showDoc.containsKey('episodeWatchedDates')) {
+                        final datesMap =
+                            showDoc['episodeWatchedDates']
+                                as Map<String, dynamic>?;
+                        if (datesMap != null &&
+                            datesMap.containsKey(episodeKey)) {
+                          watchedAtStr = datesMap[episodeKey] as String?;
+                        }
+                      }
+                    }
+                    watchedAtStr ??=
+                        showDoc['watchedAt'] as String? ??
+                        showDoc['addedAt'] as String?;
+                  } catch (e) {
+                    // Show not found in watchlist
+                  }
+                }
+
+                final isLoadingThisEp = _loadingEpisodeKeys.contains(
+                  episodeKey,
+                );
+                final isSeasonFinale = index == episodes.length - 1;
+
+                Widget stub;
+                if (isReleased) {
+                  stub = TicketStubFact.episode(
+                    episodeCode,
+                    compact: true,
+                    action: AnimatedCheckButton(
+                      isWatched: isWatched,
+                      isLoading: isLoadingThisEp,
+                      isFinale: isSeasonFinale,
+                      size: 36.0,
+                      onTap: () async {
+                        if (isLoadingThisEp) return;
+                        if (authState is! Authenticated) {
+                          unawaited(
+                            AuthRequiredBottomSheet.show(
+                              context,
+                              title: 'Sign in to track episodes',
+                              subtitle:
+                                  'Keep track of episodes you have watched and see your progress.',
+                              icon: Icons.check_circle_outline_rounded,
                             ),
-                          ),
-                        )
-                      : Center(
-                          child: Icon(
-                            Icons.tv,
-                            size: 24,
-                            color: context.textTertiary,
-                          ),
-                        ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                // Episode info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '$seasonLabel | $episodeLabel',
-                        style: AppTextStyles.smBold.copyWith(
-                          color: context.textPrimary,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                      AppSpacing.gapH4,
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.sm.copyWith(
-                          color: context.textSecondary,
-                        ),
-                      ),
-                      AppSpacing.gapH4,
+                          );
+                          return;
+                        }
+
+                        if (!isTracked) {
+                          AppSnackbar.showInfo(
+                            context,
+                            'Add this show to your watchlist first',
+                          );
+                          return;
+                        }
+
+                        final uid = authState.user.uid;
+                        final cubit = context.read<TvShowWatchlistCubit>();
+
+                        if (!isWatched) {
+                          final showState =
+                              context.read<ShowDetailsCubit>().state;
+                          if (showState is ShowDetailsSuccess) {
+                            final details = showState.details;
+                            final unwatchedPrev =
+                                _getUnwatchedPreviousEpisodes(
+                                  details,
+                                  seasonNumber,
+                                  epNum,
+                                  watchedEpisodes,
+                                );
+                            if (unwatchedPrev.isNotEmpty) {
+                              Future<void> markJustThisOne() async {
+                                if (!mounted) return;
+                                setState(() {
+                                  _loadingEpisodeKeys.add(episodeKey);
+                                });
+                                try {
+                                  await cubit.toggleEpisodeWatched(
+                                    uid: uid,
+                                    showId: widget.mediaId,
+                                    episodeKey: episodeKey,
+                                    isWatched: true,
+                                    showName: details['name']?.toString(),
+                                    showPoster:
+                                        details['poster_path']?.toString(),
+                                    episodeTitle:
+                                        ep['name']?.toString() ??
+                                        'Episode ${ep['episode_number']}',
+                                  );
+                                  final milestone =
+                                      _evaluateCompletionMilestone(
+                                        details: details,
+                                        seasonsData: showState.seasonsData,
+                                        seasonNumber: seasonNumber,
+                                        previousWatched: watchedEpisodes,
+                                        newlyMarkedKeys: [episodeKey],
+                                      );
+                                  if (milestone != null && context.mounted) {
+                                    _openShowWinPolaroid(
+                                      context,
+                                      details,
+                                      milestone,
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() {
+                                      _loadingEpisodeKeys.remove(episodeKey);
+                                    });
+                                  }
+                                }
+                              }
+
+                              Future<void> markAll() async {
+                                if (!mounted) return;
+                                final allToMark = [
+                                  ...unwatchedPrev,
+                                  episodeKey,
+                                ];
+                                final rootContext = Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).context;
+                                setState(() {
+                                  _loadingEpisodeKeys.addAll(allToMark);
+                                });
+                                try {
+                                  await cubit.markMultipleEpisodesWatched(
+                                    uid: uid,
+                                    showId: widget.mediaId,
+                                    episodeKeys: allToMark,
+                                  );
+                                  final milestone =
+                                      _evaluateCompletionMilestone(
+                                        details: details,
+                                        seasonsData: showState.seasonsData,
+                                        seasonNumber: seasonNumber,
+                                        previousWatched: watchedEpisodes,
+                                        newlyMarkedKeys: allToMark,
+                                      );
+                                  if (milestone != null && context.mounted) {
+                                    final showName =
+                                        (details['name'] ?? widget.title)
+                                            .toString();
+                                    AppSnackbar.showWithAction(
+                                      context,
+                                      message: '$milestone — $showName',
+                                      actionLabel: 'View card',
+                                      type: AppSnackbarType.success,
+                                      onAction: () {
+                                        if (!rootContext.mounted) return;
+                                        _openShowWinPolaroid(
+                                          rootContext,
+                                          details,
+                                          milestone,
+                                        );
+                                      },
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() {
+                                      _loadingEpisodeKeys.removeAll(allToMark);
+                                    });
+                                  }
+                                }
+                              }
+
+                              unawaited(
+                                AppConfirmSheet.show(
+                                  context,
+                                  icon: Icons.playlist_add_check_rounded,
+                                  title: 'Mark previous episodes?',
+                                  message:
+                                      'You have ${unwatchedPrev.length} unwatched previous episodes. Would you like to mark them as watched too?',
+                                  confirmLabel: 'Yes, mark all',
+                                  cancelLabel: 'No, just this one',
+                                  isDestructive: false,
+                                  onCancel: markJustThisOne,
+                                ).then((confirmed) {
+                                  if (confirmed) markAll();
+                                }),
+                              );
+                              return;
+                            }
+                          }
+                        }
+
+                        final showState =
+                            context.read<ShowDetailsCubit>().state;
+                        final details = showState is ShowDetailsSuccess
+                            ? showState.details
+                            : null;
+
+                        setState(() {
+                          _loadingEpisodeKeys.add(episodeKey);
+                        });
+
+                        try {
+                          await cubit.toggleEpisodeWatched(
+                            uid: uid,
+                            showId: widget.mediaId,
+                            episodeKey: episodeKey,
+                            isWatched: !isWatched,
+                            showName: details?['name']?.toString(),
+                            showPoster: details?['poster_path']?.toString(),
+                            episodeTitle:
+                                ep['name']?.toString() ??
+                                'Episode ${ep['episode_number']}',
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() {
+                              _loadingEpisodeKeys.remove(episodeKey);
+                            });
+                          }
+                        }
+                        if (!isWatched &&
+                            context.mounted &&
+                            showState is ShowDetailsSuccess) {
+                          final milestone = _evaluateCompletionMilestone(
+                            details: showState.details,
+                            seasonsData: showState.seasonsData,
+                            seasonNumber: seasonNumber,
+                            previousWatched: watchedEpisodes,
+                            newlyMarkedKeys: [episodeKey],
+                          );
+                          if (milestone != null) {
+                            _openShowWinPolaroid(
+                              context,
+                              showState.details,
+                              milestone,
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  );
+                } else if (daysUntilRelease != null) {
+                  stub = TicketStubCountdown(daysLeft: daysUntilRelease);
+                } else {
+                  stub = TicketStubFact.episode(episodeCode, compact: true);
+                }
+
+                return TicketCard(
+                  imageUrl: imageUrl,
+                  fallbackIcon: Icons.tv_outlined,
+                  title: name,
+                  titleStyle: AppTextStyles.xsBold,
+                  dimPoster: isWatched,
+                  lines: [
+                    TicketLine(airDate),
+                    if (isWatched)
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.calendar_today,
+                            Icons.remove_red_eye_outlined,
+                            color: context.statusColors.complete,
                             size: 11,
-                            color: context.textTertiary,
                           ),
                           AppSpacing.gapW4,
-                          Text(
-                            airDate,
-                            style: AppTextStyles.xs.copyWith(
-                              color: context.textTertiary,
+                          Flexible(
+                            child: Text(
+                              watchedAtStr != null
+                                  ? _formatDate(watchedAtStr)
+                                  : 'Watched',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.xsBold.copyWith(
+                                color: context.statusColors.complete,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      BlocBuilder<TvShowWatchlistCubit, TvShowWatchlistState>(
-                        builder: (context, watchState) {
-                          bool isWatched = false;
-                          String? watchedAtStr;
-                          if (watchState is TvShowWatchlistSuccess) {
-                            try {
-                              final showDoc = watchState.shows.firstWhere(
-                                (s) => s['id'] == widget.mediaId,
-                              );
-                              if (showDoc['watchedEpisodes'] != null) {
-                                final watchedEpisodes = List<String>.from(
-                                  showDoc['watchedEpisodes'],
-                                );
-                                isWatched = watchedEpisodes.contains(
-                                  episodeKey,
-                                );
-
-                                // Try to get exact episode watched date
-                                if (isWatched &&
-                                    showDoc.containsKey(
-                                      'episodeWatchedDates',
-                                    )) {
-                                  final datesMap =
-                                      showDoc['episodeWatchedDates']
-                                          as Map<String, dynamic>?;
-                                  if (datesMap != null &&
-                                      datesMap.containsKey(episodeKey)) {
-                                    watchedAtStr =
-                                        datesMap[episodeKey] as String?;
-                                  }
-                                }
-                              }
-                              // Fallback to show-level date if episode date is not available
-                              watchedAtStr ??=
-                                  showDoc['watchedAt'] as String? ??
-                                  showDoc['addedAt'] as String?;
-                            } catch (e) {
-                              // Ignore
-                            }
-                          }
-                          if (!isWatched) return const SizedBox.shrink();
-                          return Padding(
-                            padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.remove_red_eye_outlined,
-                                  color: context.statusColors.complete,
-                                  size: 11,
-                                ),
-                                AppSpacing.gapW4,
-                                Text(
-                                  watchedAtStr != null
-                                      ? _formatDate(watchedAtStr)
-                                      : 'Watched',
-                                  style: AppTextStyles.xsBold.copyWith(
-                                    color: context.statusColors.complete,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                  ],
+                  stub: stub,
+                  onTap: () => _showEpisodeDetailsBottomSheet(
+                    ep,
+                    seasonNumber,
+                    name,
+                    epNum,
+                    airDate,
+                    stillPath,
+                    overview,
+                    voteAverage,
+                    voteCount,
                   ),
-                ),
-                AppSpacing.gapW12,
-                // Checkmark / days-until-release
-                if (isReleased)
-                  BlocBuilder<AuthCubit, AuthState>(
-                    builder: (context, authState) {
-                      return BlocBuilder<
-                        TvShowWatchlistCubit,
-                        TvShowWatchlistState
-                      >(
-                        builder: (context, watchState) {
-                          bool isTracked = false;
-                          bool isWatched = false;
-                          List<String> watchedEpisodes = [];
-
-                          if (watchState is TvShowWatchlistSuccess) {
-                            try {
-                              final showDoc = watchState.shows.firstWhere(
-                                (s) => s['id'] == widget.mediaId,
-                              );
-                              isTracked = true;
-                              if (showDoc['watchedEpisodes'] != null) {
-                                watchedEpisodes = List<String>.from(
-                                  showDoc['watchedEpisodes'],
-                                );
-                                isWatched = watchedEpisodes.contains(
-                                  episodeKey,
-                                );
-                              }
-                            } catch (e) {
-                              // Show not found in watchlist
-                            }
-                          }
-
-                          final isLoadingThisEp = _loadingEpisodeKeys.contains(
-                            episodeKey,
-                          );
-
-                          final isSeasonFinale = index == episodes.length - 1;
-
-                          return AnimatedCheckButton(
-                            isWatched: isWatched,
-                            isLoading: isLoadingThisEp,
-                            isFinale: isSeasonFinale,
-                            size: 36.0,
-                            onTap: () async {
-                              if (isLoadingThisEp) return;
-                              if (authState is! Authenticated) {
-                                unawaited(
-                                  AuthRequiredBottomSheet.show(
-                                    context,
-                                    title: 'Sign in to track episodes',
-                                    subtitle: 'Keep track of episodes you have watched and see your progress.',
-                                    icon: Icons.check_circle_outline_rounded,
-                                  ),
-                                );
-                                return;
-                              }
-
-                              if (!isTracked) {
-                                AppSnackbar.showInfo(
-                                  context,
-                                  'Add this show to your watchlist first',
-                                );
-                                return;
-                              }
-
-                              final uid = authState.user.uid;
-                              final cubit = context
-                                  .read<TvShowWatchlistCubit>();
-
-                              if (!isWatched) {
-                                final showState = context
-                                    .read<ShowDetailsCubit>()
-                                    .state;
-                                if (showState is ShowDetailsSuccess) {
-                                  final details = showState.details;
-                                  final unwatchedPrev =
-                                      _getUnwatchedPreviousEpisodes(
-                                        details,
-                                        seasonNumber,
-                                        epNum,
-                                        watchedEpisodes,
-                                      );
-                                  if (unwatchedPrev.isNotEmpty) {
-                                    Future<void> markJustThisOne() async {
-                                      if (!mounted) return;
-                                      setState(() {
-                                        _loadingEpisodeKeys.add(episodeKey);
-                                      });
-                                      try {
-                                        await cubit.toggleEpisodeWatched(
-                                          uid: uid,
-                                          showId: widget.mediaId,
-                                          episodeKey: episodeKey,
-                                          isWatched: true,
-                                          showName: details['name']?.toString(),
-                                          showPoster: details['poster_path']
-                                              ?.toString(),
-                                          episodeTitle:
-                                              ep['name']?.toString() ??
-                                              'Episode ${ep['episode_number']}',
-                                        );
-                                        final milestone =
-                                            _evaluateCompletionMilestone(
-                                              details: details,
-                                              seasonsData:
-                                                  showState.seasonsData,
-                                              seasonNumber: seasonNumber,
-                                              previousWatched: watchedEpisodes,
-                                              newlyMarkedKeys: [episodeKey],
-                                            );
-                                        if (milestone != null &&
-                                            context.mounted) {
-                                          _openShowWinPolaroid(
-                                            context,
-                                            details,
-                                            milestone,
-                                          );
-                                        }
-                                      } finally {
-                                        if (mounted) {
-                                          setState(() {
-                                            _loadingEpisodeKeys.remove(
-                                              episodeKey,
-                                            );
-                                          });
-                                        }
-                                      }
-                                    }
-
-                                    Future<void> markAll() async {
-                                      if (!mounted) return;
-                                      final allToMark = [
-                                        ...unwatchedPrev,
-                                        episodeKey,
-                                      ];
-                                      final rootContext = Navigator.of(
-                                        context,
-                                        rootNavigator: true,
-                                      ).context;
-                                      setState(() {
-                                        _loadingEpisodeKeys.addAll(allToMark);
-                                      });
-                                      try {
-                                        await cubit.markMultipleEpisodesWatched(
-                                          uid: uid,
-                                          showId: widget.mediaId,
-                                          episodeKeys: allToMark,
-                                        );
-                                        final milestone =
-                                            _evaluateCompletionMilestone(
-                                              details: details,
-                                              seasonsData:
-                                                  showState.seasonsData,
-                                              seasonNumber: seasonNumber,
-                                              previousWatched: watchedEpisodes,
-                                              newlyMarkedKeys: allToMark,
-                                            );
-                                        if (milestone != null &&
-                                            context.mounted) {
-                                          final showName =
-                                              (details['name'] ?? widget.title)
-                                                  .toString();
-                                          AppSnackbar.showWithAction(
-                                            context,
-                                            message: '$milestone — $showName',
-                                            actionLabel: 'View card',
-                                            type: AppSnackbarType.success,
-                                            onAction: () {
-                                              if (!rootContext.mounted) return;
-                                              _openShowWinPolaroid(
-                                                rootContext,
-                                                details,
-                                                milestone,
-                                              );
-                                            },
-                                          );
-                                        }
-                                      } finally {
-                                        if (mounted) {
-                                          setState(() {
-                                            _loadingEpisodeKeys.removeAll(
-                                              allToMark,
-                                            );
-                                          });
-                                        }
-                                      }
-                                    }
-
-                                    unawaited(
-                                      AppConfirmSheet.show(
-                                        context,
-                                        icon: Icons.playlist_add_check_rounded,
-                                        title: 'Mark previous episodes?',
-                                        message:
-                                            'You have ${unwatchedPrev.length} unwatched previous episodes. Would you like to mark them as watched too?',
-                                        confirmLabel: 'Yes, mark all',
-                                        cancelLabel: 'No, just this one',
-                                        isDestructive: false,
-                                        onCancel: markJustThisOne,
-                                      ).then((confirmed) {
-                                        if (confirmed) markAll();
-                                      }),
-                                    );
-                                    return;
-                                  }
-                                }
-                              }
-
-                              final showState = context
-                                  .read<ShowDetailsCubit>()
-                                  .state;
-                              final details = showState is ShowDetailsSuccess
-                                  ? showState.details
-                                  : null;
-
-                              setState(() {
-                                _loadingEpisodeKeys.add(episodeKey);
-                              });
-
-                              try {
-                                await cubit.toggleEpisodeWatched(
-                                  uid: uid,
-                                  showId: widget.mediaId,
-                                  episodeKey: episodeKey,
-                                  isWatched: !isWatched,
-                                  showName: details?['name']?.toString(),
-                                  showPoster: details?['poster_path']
-                                      ?.toString(),
-                                  episodeTitle:
-                                      ep['name']?.toString() ??
-                                      'Episode ${ep['episode_number']}',
-                                );
-                              } finally {
-                                if (mounted) {
-                                  setState(() {
-                                    _loadingEpisodeKeys.remove(episodeKey);
-                                  });
-                                }
-                              }
-                              if (!isWatched &&
-                                  context.mounted &&
-                                  showState is ShowDetailsSuccess) {
-                                final milestone = _evaluateCompletionMilestone(
-                                  details: showState.details,
-                                  seasonsData: showState.seasonsData,
-                                  seasonNumber: seasonNumber,
-                                  previousWatched: watchedEpisodes,
-                                  newlyMarkedKeys: [episodeKey],
-                                );
-                                if (milestone != null) {
-                                  _openShowWinPolaroid(
-                                    context,
-                                    showState.details,
-                                    milestone,
-                                  );
-                                }
-                              }
-                            },
-                          );
-                        },
-                      );
-                    },
-                  )
-                else if (daysUntilRelease != null)
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        '$daysUntilRelease',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.lg.copyWith(
-                          color: context.textPrimary,
-                          height: 1.0,
-                        ),
-                      ),
-                      AppSpacing.gapH4,
-                      Text(
-                        daysUntilRelease == 1 ? 'DAY' : 'DAYS',
-                        textAlign: TextAlign.right,
-                        style: AppTextStyles.xsBold.copyWith(
-                          color: context.textTertiary,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                    ],
-                  ),
-                AppSpacing.gapW12,
-              ],
-            ),
-          ),
+                );
+              },
+            );
+          },
         );
       },
     );

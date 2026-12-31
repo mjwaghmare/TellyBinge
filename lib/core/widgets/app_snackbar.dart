@@ -191,7 +191,7 @@ class AppSnackbar {
       padding: EdgeInsets.zero,
       margin: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        vertical: AppSpacing.xs,
       ),
       duration: duration,
       persist: persist,
@@ -199,18 +199,18 @@ class AppSnackbar {
         // With an action the 48 dp button sets the height, so trim padding.
         padding: hasAction
             ? const EdgeInsets.fromLTRB(
-                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.micro,
                 AppSpacing.xxs,
-                AppSpacing.xxs,
-                AppSpacing.xxs,
+                AppSpacing.micro,
               )
             : const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
               ),
         decoration: BoxDecoration(
           color: context.palette.surfaceOverlay,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           border: Border.all(
             color: context.palette.border,
             width: 1,
@@ -218,31 +218,31 @@ class AppSnackbar {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.4),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
                 color: accentColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Icon(icon ?? typeIcon, color: accentColor, size: 18),
+              child: Icon(icon ?? typeIcon, color: accentColor, size: 15),
             ),
-            AppSpacing.gapW12,
+            AppSpacing.gapW8,
             Expanded(
               child: Text(
                 message,
-                style: AppTextStyles.smMedium.copyWith(
+                style: AppTextStyles.xsMedium.copyWith(
                   color: context.textPrimary,
                 ),
-                maxLines: 3,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

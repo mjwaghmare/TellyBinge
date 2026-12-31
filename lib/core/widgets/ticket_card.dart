@@ -30,6 +30,7 @@ class TicketCard extends StatefulWidget {
     super.key,
     required this.imageUrl,
     required this.title,
+    this.titleStyle,
     required this.lines,
     required this.stub,
     this.fallbackIcon = Icons.movie_outlined,
@@ -77,6 +78,9 @@ class TicketCard extends StatefulWidget {
   /// A network image, or an `assets/` path for a bundled poster.
   final String imageUrl;
   final String title;
+
+  /// Optional override for the title style; defaults to [AppTextStyles.smBold].
+  final TextStyle? titleStyle;
 
   /// What goes under the title, usually one or two [TicketLine]s.
   final List<Widget> lines;
@@ -296,7 +300,7 @@ class _TicketCardState extends State<TicketCard> with TickerProviderStateMixin {
                 widget.title,
                 maxLines: largeText ? 3 : 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.smBold.copyWith(
+                style: (widget.titleStyle ?? AppTextStyles.smBold).copyWith(
                   color: context.textPrimary,
                   height: 1.25,
                 ),
@@ -517,10 +521,20 @@ class TicketStubFact extends StatelessWidget {
   });
 
   /// Splits an episode code such as "S03 | E02" over the two lines.
-  factory TicketStubFact.episode(String code, {Key? key, Widget? action}) {
+  factory TicketStubFact.episode(
+    String code, {
+    Key? key,
+    bool compact = false,
+    Widget? action,
+  }) {
     final parts = code.split('|').map((p) => p.trim()).toList();
     if (parts.length != 2) {
-      return TicketStubFact(key: key, value: code, action: action);
+      return TicketStubFact(
+        key: key,
+        value: code,
+        compact: compact,
+        action: action,
+      );
     }
     int? number(String part) =>
         part.length > 1 ? int.tryParse(part.substring(1)) : null;
@@ -529,6 +543,7 @@ class TicketStubFact extends StatelessWidget {
       key: key,
       label: parts[0],
       value: parts[1],
+      compact: compact,
       semanticsLabel: season == null || episode == null
           ? null
           : 'Season $season episode $episode',

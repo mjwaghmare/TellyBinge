@@ -31,7 +31,6 @@ import '../../../../core/widgets/polaroid_share_modal.dart';
 import '../../../../core/utils/date_formats.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/cast_card.dart';
-import '../../../../core/widgets/in_watchlist_button.dart';
 import '../cubit/movie_details_cubit.dart';
 import '../cubit/movie_details_state.dart';
 import '../../../person/presentation/widgets/person_details_bottom_sheet.dart';
@@ -579,9 +578,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               bottomNavigationBar: AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
-                // Stays once added, switching to the "In watchlist" state
-                // instead of vanishing (audit #18).
-                height: isLoading ? 0.0 : totalContainerHeight,
+                height: (isLoading || (isAdded && uid != null))
+                    ? 0.0
+                    : totalContainerHeight,
                 curve: Curves.easeInOut,
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(),
@@ -592,27 +591,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                       top: verticalMargin,
                       bottom: verticalMargin + bottomPadding,
                     ),
-                    child: isAdded && uid != null
-                        ? InWatchlistButton(
-                            onPressed: () => _showMoreActions(
-                              context: context,
-                              uid: uid,
-                              isAdded: true,
-                              isWatched: isWatched,
-                              released: released,
-                              title: title,
-                              posterPath:
-                                  movie['poster_path'] as String? ??
-                                  widget.posterPath,
-                              backdropPath:
-                                  movie['backdrop_path'] as String? ??
-                                  widget.backdropPath,
-                              releaseDate: movie['release_date'] as String?,
-                              rating: voteAverage,
-                              hasLoadedDetails: state is MovieDetailsSuccess,
-                            ),
-                          )
-                        : ElevatedButton(
+                    child: ElevatedButton(
                       onPressed: () {
                         if (uid != null) {
                           AppHaptics.mediumImpact();
@@ -645,6 +624,14 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                         .toList(),
                                 originalLanguage: movie['original_language'],
                               )
+                              .then((_) {
+                                if (context.mounted) {
+                                  AppSnackbar.showSuccess(
+                                    context,
+                                    'Added to watchlist',
+                                  );
+                                }
+                              })
                               .catchError((_) {});
                         } else {
                           AuthRequiredBottomSheet.show(
@@ -764,54 +751,6 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                   ),
                                 ),
                               ),
-                              if (uid != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    right: AppSpacing.xs,
-                                  ),
-                                  child: Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.6,
-                                      ),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: IconButton(
-                                      tooltip: 'More actions',
-                                      padding: EdgeInsets.zero,
-                                      icon: const Icon(
-                                        Icons.more_horiz,
-                                        size: 24,
-                                        color: AppColors.textOnPrimary,
-                                      ),
-                                      onPressed: () {
-                                        _showMoreActions(
-                                          context: context,
-                                          uid: uid,
-                                          isAdded: isAdded,
-                                          isWatched: isWatched,
-                                          released: released,
-                                          title: title,
-                                          posterPath:
-                                              movie['poster_path'] as String? ??
-                                              widget.posterPath,
-                                          backdropPath:
-                                              movie['backdrop_path']
-                                                  as String? ??
-                                              widget.backdropPath,
-                                          releaseDate:
-                                              movie['release_date'] as String?,
-                                          rating: voteAverage,
-                                          hasLoadedDetails:
-                                              !isLoading &&
-                                              state is MovieDetailsSuccess,
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
                             ],
                             flexibleSpace: FlexibleSpaceBar(
                               background: Stack(
@@ -878,11 +817,15 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                           ),
                           SliverToBoxAdapter(
                             child: Padding(
-                              padding: const EdgeInsets.all(AppSpacing.md),
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.md,
+                                AppSpacing.xs,
+                                AppSpacing.md,
+                                AppSpacing.md,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const SizedBox(height: AppSpacing.sm),
                                   // Date & Runtime Row
                                   Column(
                                     crossAxisAlignment:
@@ -942,6 +885,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                   return;
                                                 }
                                                 if (isAdded) {
+                                                  final nextFav = !isFavorite;
                                                   context
                                                       .read<
                                                         MovieWatchlistCubit
@@ -949,8 +893,24 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                       .toggleFavorite(
                                                         uid: uid,
                                                         movieId: widget.movieId,
-                                                        isFavorite: !isFavorite,
-                                                      );
+                                                        isFavorite: nextFav,
+                                                      )
+                                                      .then((_) {
+                                                        if (context.mounted) {
+                                                          if (nextFav) {
+                                                            AppSnackbar.showSuccess(
+                                                              context,
+                                                              'Added to favorites',
+                                                            );
+                                                          } else {
+                                                            AppSnackbar.showInfo(
+                                                              context,
+                                                              'Removed from favorites',
+                                                            );
+                                                          }
+                                                        }
+                                                      })
+                                                      .catchError((_) {});
                                                 } else {
                                                   context.read<MovieWatchlistCubit>().addMovie(
                                                     uid: uid,
@@ -986,7 +946,14 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                     originalLanguage:
                                                         movie['original_language'],
                                                     isFavorite: true,
-                                                  );
+                                                  ).then((_) {
+                                                    if (context.mounted) {
+                                                      AppSnackbar.showSuccess(
+                                                        context,
+                                                        'Added to watchlist & favorites',
+                                                      );
+                                                    }
+                                                  }).catchError((_) {});
                                                 }
                                               },
                                               activeIcon: Icons.favorite,
@@ -1087,6 +1054,19 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                         isWatched: true,
                                                       );
                                                     }
+                                                    if (context.mounted) {
+                                                      if (markWatched) {
+                                                        AppSnackbar.showSuccess(
+                                                          context,
+                                                          'Marked as watched',
+                                                        );
+                                                      } else {
+                                                        AppSnackbar.showInfo(
+                                                          context,
+                                                          'Removed from watched',
+                                                        );
+                                                      }
+                                                    }
                                                     if (markWatched &&
                                                         mounted) {
                                                       _openWatchedPolaroid(
@@ -1126,6 +1106,73 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                                           ),
                                                 size: 28.0,
                                                 iconSize: 16.0,
+                                              ),
+                                            ),
+                                          if (uid != null)
+                                            Skeleton.ignore(
+                                              child: ActionCircleButton(
+                                                isActive: false,
+                                                inactiveLabel: 'More actions',
+                                                activeLabel: 'More actions',
+                                                onTap: () {
+                                                  _showMoreActions(
+                                                    context: context,
+                                                    uid: uid,
+                                                    isAdded: isAdded,
+                                                    isWatched: isWatched,
+                                                    released: released,
+                                                    title: title,
+                                                    posterPath:
+                                                        movie['poster_path']
+                                                            as String? ??
+                                                        widget.posterPath,
+                                                    backdropPath:
+                                                        movie['backdrop_path']
+                                                            as String? ??
+                                                        widget.backdropPath,
+                                                    releaseDate:
+                                                        movie['release_date']
+                                                            as String?,
+                                                    rating: voteAverage,
+                                                    hasLoadedDetails:
+                                                        !isLoading &&
+                                                        state
+                                                            is MovieDetailsSuccess,
+                                                  );
+                                                },
+                                                activeIcon:
+                                                    Icons.more_vert_rounded,
+                                                inactiveIcon:
+                                                    Icons.more_vert_rounded,
+                                                activeIconColor: context.isLight
+                                                    ? AppColors
+                                                          .lightTextSecondary
+                                                    : AppColors.textPrimary,
+                                                inactiveIconColor:
+                                                    context.isLight
+                                                    ? AppColors
+                                                          .lightTextSecondary
+                                                    : AppColors.textPrimary,
+                                                activeBgColor: context.isLight
+                                                    ? AppColors.borderLight
+                                                          .withValues(
+                                                            alpha: 0.5,
+                                                          )
+                                                    : AppColors.surfaceElevated
+                                                          .withValues(
+                                                            alpha: 0.5,
+                                                          ),
+                                                inactiveBgColor: context.isLight
+                                                    ? AppColors.borderLight
+                                                          .withValues(
+                                                            alpha: 0.5,
+                                                          )
+                                                    : AppColors.surfaceElevated
+                                                          .withValues(
+                                                            alpha: 0.5,
+                                                          ),
+                                                size: 28.0,
+                                                iconSize: 18.0,
                                               ),
                                             ),
                                         ],
@@ -1385,7 +1432,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                     const SizedBox(height: AppSpacing.md),
                                     SizedBox(
                                       height:
-                                          177.0 +
+                                          150.0 +
+                                          12.0 +
                                           (40.0 *
                                               MediaQuery.textScalerOf(context)
                                                   .scale(1.0)
@@ -1395,7 +1443,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                         itemCount:
                                             visibleCollectionParts.length,
                                         separatorBuilder: (context, index) =>
-                                            const SizedBox(width: 14),
+                                            AppSpacing.gapW12,
                                         itemBuilder: (context, index) {
                                           final data = _parseRecommendationData(
                                             visibleCollectionParts[index],
@@ -1438,7 +1486,8 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                     const SizedBox(height: AppSpacing.md),
                                     SizedBox(
                                       height:
-                                          177.0 +
+                                          150.0 +
+                                          12.0 +
                                           (40.0 *
                                               MediaQuery.textScalerOf(context)
                                                   .scale(1.0)
@@ -1447,7 +1496,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                                         scrollDirection: Axis.horizontal,
                                         itemCount: visibleSimilarMovies.length,
                                         separatorBuilder: (context, index) =>
-                                            const SizedBox(width: 14),
+                                            AppSpacing.gapW12,
                                         itemBuilder: (context, index) {
                                           final rec =
                                               visibleSimilarMovies[index]
@@ -1512,7 +1561,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
                   ),
                   Positioned(
                     top: MediaQuery.paddingOf(context).top + 6,
-                    left: 16,
+                    left: AppSpacing.xs,
                     child: const AppBackButton.onImage(),
                   ),
                 ],
@@ -1604,7 +1653,7 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
         );
       },
       child: SizedBox(
-        width: 110,
+        width: 100,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1613,8 +1662,9 @@ class _MovieDetailsViewState extends State<MovieDetailsView> {
               borderRadius: BorderRadius.circular(AppRadius.sm),
               child: Stack(
                 children: [
-                  AspectRatio(
-                    aspectRatio: 2 / 3,
+                  SizedBox(
+                    width: 100,
+                    height: 150,
                     child: posterPath != null && posterPath.isNotEmpty
                         ? CachedNetworkImage(
                             imageUrl: _getImageUrl(posterPath, size: 'w342'),

@@ -133,7 +133,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
 
   Widget _regionLine(BuildContext context, String text) => Text(
     text,
-    style: AppTextStyles.sm.copyWith(color: context.textSecondary),
+    style: AppTextStyles.xs.copyWith(color: context.textSecondary),
   );
 
   @override
@@ -235,7 +235,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
               : 'Not listed in ${WatchRegion.nameOf(home)}. '
                     'Showing ${WatchRegion.nameOf(targetCountry)}.',
         ),
-        AppSpacing.gapH12,
+        AppSpacing.gapH8,
 
         // Category Filter Tabs (if more than 1 category exists)
         if (categoryMap.length > 1) ...[
@@ -261,7 +261,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                     : context.textSecondary;
 
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                     onTap: () {
@@ -273,41 +273,44 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                       }
                     },
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: chipBg,
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(
-                          color: chipBorder,
-                          width: isSelected ? 1.2 : 1.0,
+                      constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
+                      alignment: Alignment.center,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            cat.label,
-                            style: AppTextStyles.smMedium.copyWith(
-                              color: chipTextColor,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
+                        decoration: BoxDecoration(
+                          color: chipBg,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(
+                            color: chipBorder,
+                            width: isSelected ? 1.2 : 1.0,
                           ),
-                          AppSpacing.gapW4,
-                          Text(
-                            '($count)',
-                            style: AppTextStyles.xs.copyWith(
-                              color: isSelected
-                                  ? chipTextColor.withValues(alpha: 0.8)
-                                  : context.textTertiary,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              cat.label,
+                              style: AppTextStyles.xsMedium.copyWith(
+                                color: chipTextColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
                             ),
-                          ),
-                        ],
+                            AppSpacing.gapW4,
+                            Text(
+                              '($count)',
+                              style: AppTextStyles.xxs.copyWith(
+                                color: isSelected
+                                    ? chipTextColor.withValues(alpha: 0.8)
+                                    : context.textTertiary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -315,16 +318,16 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
               }).toList(),
             ),
           ),
-          AppSpacing.gapH16,
+          AppSpacing.gapH8,
         ],
 
-        // Provider Cards Horizontal List with comfortable height for two-line text
+        // Provider Cards Horizontal List (compact tiles matching details UI)
         SizedBox(
-          height: 106,
+          height: 82,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: currentProviders.length,
-            separatorBuilder: (context, index) => AppSpacing.gapW12,
+            separatorBuilder: (context, index) => AppSpacing.gapW8,
             itemBuilder: (context, index) {
               final provider = currentProviders[index];
               final providerName =
@@ -377,7 +380,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
       child: Tooltip(
         message: 'Watch on $name',
         child: SizedBox(
-          width: 78,
+          width: 64,
           child: GestureDetector(
             onTap: () async {
               await AppHaptics.lightImpact();
@@ -402,11 +405,11 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                   clipBehavior: Clip.none,
                   children: [
                     Container(
-                      width: 56,
-                      height: 56,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: cardBgColor,
-                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         border: Border.all(
                           color: cardBorderColor,
                           width: 1,
@@ -414,7 +417,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                         boxShadow: isLight ? AppColors.lightCardShadow : null,
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.md - 1),
+                        borderRadius: BorderRadius.circular(AppRadius.sm - 1),
                         child: logoUrl != null
                             ? CachedNetworkImage(
                                 imageUrl: logoUrl,
@@ -424,8 +427,8 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                                   color: context.palette.surfaceElevated,
                                   child: Center(
                                     child: SizedBox(
-                                      width: 16,
-                                      height: 16,
+                                      width: 14,
+                                      height: 14,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 1.5,
                                         color: context.primary,
@@ -437,7 +440,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                                   color: context.palette.surfaceElevated,
                                   child: Icon(
                                     Icons.live_tv,
-                                    size: 24,
+                                    size: 20,
                                     color: textTertiary,
                                   ),
                                 ),
@@ -446,7 +449,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                                 color: context.palette.surfaceElevated,
                                 child: Icon(
                                   Icons.live_tv,
-                                  size: 24,
+                                  size: 20,
                                   color: textTertiary,
                                 ),
                               ),
@@ -456,7 +459,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                       bottom: -2,
                       right: -2,
                       child: Container(
-                        padding: const EdgeInsets.all(2.5),
+                        padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
                           color: context.palette.surfaceElevated,
                           shape: BoxShape.circle,
@@ -467,7 +470,7 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                         ),
                         child: Icon(
                           Icons.arrow_outward_rounded,
-                          size: 10,
+                          size: 9,
                           color: textSecondary,
                         ),
                       ),
@@ -477,9 +480,9 @@ class _WatchProvidersSectionState extends State<WatchProvidersSection> {
                 AppSpacing.gapH4,
                 Text(
                   name,
-                  style: AppTextStyles.xsMedium.copyWith(
+                  style: AppTextStyles.xxsMedium.copyWith(
                     color: textSecondary,
-                    height: 1.2,
+                    height: 1.15,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
